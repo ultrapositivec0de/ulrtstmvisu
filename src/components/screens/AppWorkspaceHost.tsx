@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { MotionConfig } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { usePerformanceStore } from '../../stores/usePerformanceStore';
@@ -7,6 +7,7 @@ import { GlobalEditorStyles } from '../common/GlobalEditorStyles';
 import { EditorScreen, type EditorScreenProps } from './EditorScreen';
 import { ReaderScreen, type ReaderScreenProps } from './ReaderScreen';
 import { AppModalsHost, type AppModalsHostProps } from '../modals/AppModalsHost';
+import { ReadingRulerOverlay } from '../accessibility/ReadingRulerOverlay';
 
 export interface AppWorkspaceHostProps {
   // Theme & Root layout
@@ -45,6 +46,7 @@ export const AppWorkspaceHost: React.FC<AppWorkspaceHostProps> = ({
   const globalPerfMode = usePerformanceStore((s) => s.performanceMode);
   const lowGpuMode = usePerformanceStore((s) => s.lowGpuMode);
   const effectivePerf = performanceMode || globalPerfMode;
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <MotionConfig reducedMotion={(effectivePerf || lowGpuMode) ? 'always' : 'user'}>
@@ -52,10 +54,10 @@ export const AppWorkspaceHost: React.FC<AppWorkspaceHostProps> = ({
         className={cn(
           "flex flex-col w-full h-full relative font-sans overflow-hidden transition-colors duration-500 selection:bg-[rgb(var(--accent-color)/0.3)]",
           visualStyle === 'neon'
-            ? "theme-neon bg-slate-950 text-cyan-400"
+            ? "theme-neon bg-[var(--bg-main)] text-cyan-400"
             : isDarkMode
-            ? "bg-slate-950 text-slate-100"
-            : "theme-light bg-white text-slate-900 border-slate-200",
+            ? "bg-[var(--bg-main)] text-[var(--text-main)]"
+            : "theme-light bg-[var(--bg-main)] text-[var(--text-main)] border-[var(--border-color)]",
           effectivePerf && "perf-mode",
           lowGpuMode && "low-gpu-mode"
         )}
@@ -70,7 +72,7 @@ export const AppWorkspaceHost: React.FC<AppWorkspaceHostProps> = ({
         <Header {...headerProps} />
 
         {/* Main Workspace Area: Reader Screen & Editor Screen */}
-        <div className="flex flex-1 overflow-hidden relative">
+        <div ref={workspaceRef} className="flex flex-1 overflow-hidden relative">
           <ReaderScreen
             isVisible={activeView === 'reader'}
             {...readerProps}
@@ -80,6 +82,8 @@ export const AppWorkspaceHost: React.FC<AppWorkspaceHostProps> = ({
             isVisible={activeView === 'editor'}
             {...editorProps}
           />
+
+          <ReadingRulerOverlay containerRef={workspaceRef} />
         </div>
 
         {/* Global Modals, Dialogs and Popups Host */}

@@ -61,9 +61,9 @@ export const AboutModal: React.FC<AboutModalProps> = ({
       </button>
 
       <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-cyan-500 rounded-2xl flex items-center justify-center text-white text-4xl font-bold mx-auto mb-6 shadow-none">U</div>
+          <div className="w-20 h-20 bg-cyan-500 rounded-2xl flex items-center justify-center text-on-accent text-4xl font-bold mx-auto mb-6 shadow-none">U</div>
           <h2 className="text-3xl font-bold mb-2 tracking-tight">Ultra Steem <span className="text-cyan-400">Editor</span></h2>
-          <p className="text-slate-400 text-sm max-w-sm mx-auto leading-relaxed mb-4">{t('aboutDesc')}</p>
+          <p className="text-muted-token text-sm max-w-sm mx-auto leading-relaxed mb-4">{t('aboutDesc')}</p>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 rounded-full text-[10px] font-bold text-cyan-400 uppercase tracking-widest">
             <Shield size={14} /> Web Crypto AES-GCM Secured
           </div>
@@ -78,47 +78,47 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             
             <div className="space-y-3">
               {/* Human Role */}
-              <div className="p-3 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1.5">
+              <div className="p-3 bg-[var(--bg-main)]/60 border border-token rounded-xl space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 bg-blue-500/10 text-blue-400 rounded-lg">
                     <User size={14} />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-slate-200 block">{t('humanCredits')}</span>
-                    <span className="text-[9px] text-slate-500 font-medium">{t('developer')} / {t('architectRole')}</span>
+                    <span className="text-xs font-bold text-primary block">{t('humanCredits')}</span>
+                    <span className="text-[9px] text-muted-token font-medium">{t('developer')} / {t('architectRole')}</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400 leading-snug">
+                <p className="text-[10px] text-muted-token leading-snug">
                   {t('humanTasks')}
                 </p>
               </div>
 
               {/* AI Role */}
-              <div className="p-3 bg-slate-950/60 border border-slate-800 rounded-xl space-y-1.5">
+              <div className="p-3 bg-[var(--bg-main)]/60 border border-token rounded-xl space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 bg-cyan-500/10 text-cyan-400 rounded-lg">
                     <Bot size={14} />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-cyan-300 block">{t('aiCredits')}</span>
-                    <span className="text-[9px] text-slate-500 font-medium">{t('techDevRole')}</span>
+                    <span className="text-xs font-bold text-cyan-400 block">{t('aiCredits')}</span>
+                    <span className="text-[9px] text-muted-token font-medium">{t('techDevRole')}</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400 leading-snug">
+                <p className="text-[10px] text-muted-token leading-snug">
                   {t('aiTasks')}
                 </p>
               </div>
 
-              <div className="p-2 bg-slate-950/40 border border-slate-800/60 rounded-xl flex items-center justify-between text-[10px] text-slate-400 px-3">
+              <div className="p-2 bg-[var(--bg-main)]/40 border border-subtle-token rounded-xl flex items-center justify-between text-[10px] text-muted-token px-3">
                 <span className="flex items-center gap-1.5">
                   <Code size={12} className="text-cyan-400" /> {t('license')}: Apache 2.0 (Open Source)
                 </span>
-                <span className="text-slate-500 font-mono text-[9px]">© 2026</span>
+                <span className="text-muted-token font-mono text-[9px]">© 2026</span>
               </div>
 
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t('appAgent')}</label>
+                  <label className="text-[10px] font-bold text-muted-token uppercase tracking-widest">{t('appAgent')}</label>
                   {appAgent !== DEFAULT_APP_AGENT && (
                     <button
                       type="button"
@@ -141,10 +141,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                       setAppAgent(e.target.value);
                       localStorage.setItem('steem_app_agent', e.target.value);
                     }}
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-cyan-400 focus:outline-none focus:border-cyan-500/50"
+                    className="flex-1 surface-input border rounded-lg px-3 py-2 text-xs font-mono text-cyan-400 focus:outline-none focus:border-cyan-500/50"
                   />
                 </div>
-                <p className="text-[9px] text-slate-600 italic">{t('appAgentDesc')}</p>
+                <p className="text-[9px] text-muted-token italic">{t('appAgentDesc')}</p>
               </div>
             </div>
           </div>
@@ -152,7 +152,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           {/* Tech Stack Section */}
           <div className="space-y-6">
             <div>
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-muted-token uppercase tracking-widest mb-3 flex items-center gap-2">
                  <Terminal size={18} /> {t('packagesUsed')}
               </h3>
               <div className="mt-2 space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
@@ -170,12 +170,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                   { n: 'idiomorph', v: '0.7.4', d: t('pkgDesc_idiomorph') },
                   { n: 'zustand', v: '5.0.14', d: t('pkgDesc_zustand') }
                 ].map(pkg => (
-                  <div key={pkg.n} className="p-2 bg-slate-950/60 border border-slate-800/80 rounded-xl flex flex-col gap-0.5">
+                  <div key={pkg.n} className="p-2 bg-[var(--bg-main)]/60 border border-token rounded-xl flex flex-col gap-0.5">
                     <div className="flex justify-between items-center">
                       <span className="text-[10px] font-black text-cyan-400 font-mono leading-none">{pkg.n}</span>
-                      <span className="text-[8px] text-slate-500 font-mono font-bold">v.{pkg.v}</span>
+                      <span className="text-[8px] text-muted-token font-mono font-bold">v.{pkg.v}</span>
                     </div>
-                    <p className="text-[9px] text-slate-400 leading-normal">{pkg.d}</p>
+                    <p className="text-[9px] text-muted-token leading-normal">{pkg.d}</p>
                   </div>
                 ))}
               </div>
@@ -184,7 +184,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             <div className="pt-2">
               <button 
                 onClick={() => window.open('https://github.com/ultrapositivecode/steem-editor-pro-react', '_blank')}
-                className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-bold transition-all flex items-center justify-center gap-2 border border-slate-700/50 group"
+                className="w-full py-3 surface-card hover:surface-card-hover text-primary rounded-2xl font-bold transition-all flex items-center justify-center gap-2 border border-subtle-token group"
               >
                  GitHub <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </button>
@@ -192,7 +192,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           </div>
           
           {/* Changelog Section */}
-          <div className="col-span-1 md:col-span-2 space-y-4 pt-6 mt-2 border-t border-slate-800">
+          <div className="col-span-1 md:col-span-2 space-y-4 pt-6 mt-2 border-t border-token">
             <div className="flex items-center justify-between">
                <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest flex items-center gap-2">
                  <FileText size={18} /> Changelog & Updates
@@ -210,20 +210,20 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                    }
                  }}
                  id="copy-log-btn"
-                 className="text-[9px] font-bold text-slate-400 hover:text-cyan-400 transition-colors uppercase tracking-widest px-2 py-1 bg-slate-800/50 rounded flex gap-1 items-center"
+                 className="text-[9px] font-bold text-muted-token hover:text-cyan-400 transition-colors uppercase tracking-widest px-2 py-1 bg-[var(--bg-card)]/50 rounded flex gap-1 items-center"
                >
                  <Copy size={10} /> COPY LOG
                </button>
             </div>
             
-            <div className="space-y-4 max-h-48 overflow-y-auto custom-scrollbar bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div className="space-y-4 max-h-48 overflow-y-auto custom-scrollbar surface-sidebar border border-token rounded-xl p-4">
                {changelog.map((log, index) => (
-                 <div key={`${log.version}-${index}`} className={cn("space-y-2", index > 0 && "pt-3 border-t border-slate-800/50")}>
+                 <div key={`${log.version}-${index}`} className={cn("space-y-2", index > 0 && "pt-3 border-t border-subtle-token")}>
                    <div className="flex items-center gap-2">
-                     <span className={cn("text-xs font-bold px-2 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-slate-400 bg-slate-800")}>{log.version}</span>
-                     <span className="text-[10px] text-slate-500">{log.date}</span>
+                     <span className={cn("text-xs font-bold px-2 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-muted-token surface-card")}>{log.version}</span>
+                     <span className="text-[10px] text-muted-token">{log.date}</span>
                    </div>
-                   <ul className={cn("text-sm list-inside list-disc space-y-2 pl-1", index === 0 ? "text-slate-300" : "text-slate-400 space-y-1")}>
+                   <ul className={cn("text-sm list-inside list-disc space-y-2 pl-1", index === 0 ? "text-secondary" : "text-muted-token space-y-1")}>
                      {log.changes.map((change, i) => (
                        <li key={i}>{change}</li>
                      ))}

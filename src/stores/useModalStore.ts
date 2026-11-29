@@ -26,6 +26,7 @@ export interface ModalStoreState {
   // Direct boolean helpers for non-exclusive floating modals/overlays
   isSMenuOpen: boolean;
   isTableSelectorOpen: boolean;
+  isAudioPresetsModalOpen: boolean;
 
   // Actions
   setActiveModal: (modal: ModalType | null, params?: Record<string, any>) => void;
@@ -34,6 +35,7 @@ export interface ModalStoreState {
   closeAllModals: () => void;
   setIsSMenuOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setIsTableSelectorOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
+  setIsAudioPresetsModalOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
 }
 
 export const useModalStore = create<ModalStoreState>((set, get) => ({
@@ -43,6 +45,7 @@ export const useModalStore = create<ModalStoreState>((set, get) => ({
 
   isSMenuOpen: false,
   isTableSelectorOpen: false,
+  isAudioPresetsModalOpen: false,
 
   setActiveModal: (modal, params = {}) => {
     const current = get().activeModal;
@@ -80,6 +83,7 @@ export const useModalStore = create<ModalStoreState>((set, get) => ({
       modalParams: {},
       isSMenuOpen: false,
       isTableSelectorOpen: false,
+      isAudioPresetsModalOpen: false,
     });
   },
 
@@ -91,5 +95,10 @@ export const useModalStore = create<ModalStoreState>((set, get) => ({
   setIsTableSelectorOpen: (action) =>
     set((state) => ({
       isTableSelectorOpen: typeof action === 'function' ? action(state.isTableSelectorOpen) : action,
+    })),
+
+  setIsAudioPresetsModalOpen: (action) =>
+    set((state) => ({
+      isAudioPresetsModalOpen: typeof action === 'function' ? action(state.isAudioPresetsModalOpen) : action,
     })),
 }));

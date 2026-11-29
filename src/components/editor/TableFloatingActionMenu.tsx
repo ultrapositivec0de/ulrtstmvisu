@@ -83,13 +83,13 @@ export const TableFloatingActionMenu: React.FC<TableFloatingActionMenuProps> = R
                 /* ignore */
               }
             }} 
-            className={cn("p-1.5 rounded-lg transition-colors flex items-center justify-center cursor-pointer", isTableMenuPinned ? "text-cyan-400 bg-cyan-900/40" : "text-slate-400 hover:text-white hover:bg-slate-800")}
+            className={cn("p-1.5 rounded-lg transition-colors flex items-center justify-center cursor-pointer", isTableMenuPinned ? "text-cyan-400 bg-cyan-900/40" : "text-muted-token hover:text-primary hover:surface-card")}
             title={isTableMenuPinned ? t('tablePinUnlockTitle') : t('tablePinLockTitle')}
             aria-label={isTableMenuPinned ? t('tablePinUnlockTitle') : t('tablePinLockTitle')}
           >
             <Settings size={15} />
           </button>
-          <div key="table-action-sep-1" className="h-4 w-px bg-slate-700/70 mx-0.5" />
+          <div key="table-action-sep-1" className="h-4 w-px bg-[var(--border-color)] mx-0.5" />
           <button 
             id="table-action-del-row"
             key="table-action-del-row"
@@ -97,12 +97,12 @@ export const TableFloatingActionMenu: React.FC<TableFloatingActionMenuProps> = R
             onMouseDown={(e) => e.preventDefault()}
             onPointerDown={(e) => e.preventDefault()}
             onClick={deleteActiveTableRow} 
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-red-500/80 rounded-lg transition-colors flex items-center gap-1 cursor-pointer text-xs" 
+            className="group p-1.5 text-muted-token hover:text-white hover:bg-red-500/80 rounded-lg transition-colors flex items-center gap-1 cursor-pointer text-xs" 
             title={t('tableDeleteRowTitle')}
             aria-label={t('tableDeleteRowTitle')}
           >
             <Trash2 size={15} />
-            <span className="hidden sm:inline text-[11px] text-slate-300">{t('tableDeleteRowLabel')}</span>
+            <span className="hidden sm:inline text-[11px] text-secondary group-hover:text-white">{t('tableDeleteRowLabel')}</span>
           </button>
           <button 
             id="table-action-del-col"
@@ -111,14 +111,14 @@ export const TableFloatingActionMenu: React.FC<TableFloatingActionMenuProps> = R
             onMouseDown={(e) => e.preventDefault()}
             onPointerDown={(e) => e.preventDefault()}
             onClick={deleteActiveTableCol} 
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-red-500/80 rounded-lg transition-colors flex items-center gap-1 cursor-pointer text-xs" 
+            className="group p-1.5 text-muted-token hover:text-white hover:bg-red-500/80 rounded-lg transition-colors flex items-center gap-1 cursor-pointer text-xs" 
             title={t('tableDeleteColTitle')}
             aria-label={t('tableDeleteColTitle')}
           >
             <Trash2 size={15} className="rotate-90" />
-            <span className="hidden sm:inline text-[11px] text-slate-300">{t('tableDeleteColLabel')}</span>
+            <span className="hidden sm:inline text-[11px] text-secondary group-hover:text-white">{t('tableDeleteColLabel')}</span>
           </button>
-          <div key="table-action-sep-2" className="h-4 w-px bg-slate-700/70 mx-0.5" />
+          <div key="table-action-sep-2" className="h-4 w-px bg-[var(--border-color)] mx-0.5" />
           <button 
             id="table-action-del-table"
             key="table-action-del-table"

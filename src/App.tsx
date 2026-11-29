@@ -23,6 +23,8 @@ import { useWindowInteractions } from './hooks/useWindowInteractions';
 import { useWorkspaceDOMRefs } from './hooks/useWorkspaceDOMRefs';
 import { useWorkspaceEditorState } from './hooks/useWorkspaceEditorState';
 import { useWorkspaceServices } from './hooks/useWorkspaceServices';
+import { useEditorUiStore } from './stores/useEditorUiStore';
+import { useModalStore } from './stores/useModalStore';
 import { useAppWorkspaceSuite } from './hooks/useAppWorkspaceSuite';
 
 // Components
@@ -87,11 +89,13 @@ function App() {
   // 6. Post Metadata & Menu State
   const [pubTitle, setPubTitle] = useState('');
   const [pubTags, setPubTags] = useState('');
-  const [isWidgetMenuOpen, setIsWidgetMenuOpen] = useState(false);
+  const isWidgetMenuOpen = useEditorUiStore((s) => s.isWidgetMenuOpen);
+  const setIsWidgetMenuOpen = useEditorUiStore((s) => s.setIsWidgetMenuOpen);
 
   // 7. Audio Typing Synth Hook & Modal State
   const typingSound = useTypingSound();
-  const [isAudioPresetsModalOpen, setIsAudioPresetsModalOpen] = useState(false);
+  const isAudioPresetsModalOpen = useModalStore((s) => s.isAudioPresetsModalOpen);
+  const setIsAudioPresetsModalOpen = useModalStore((s) => s.setIsAudioPresetsModalOpen);
 
   // 8. Theme, Styling & Custom CSS Variables
   const themeAndStyles = useThemeAndStyles();

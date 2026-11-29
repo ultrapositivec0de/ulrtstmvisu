@@ -37,10 +37,43 @@ const canonicalToObjectUrl = new Map<string, string>();
 const objectUrlToCanonical = new Map<string, string>();
 const memoryFallbackRecords = new Map<string, CachedImageRecord>();
 const inflightFetches = new Map<string, Promise<CachedImageRecord | null>>();
+let cacheClearEpoch = 0;
+let activeDbInstance: IDBDatabase | null = null;
+let openDbPromise: Promise<IDBDatabase | null> | null = null;
 
 export function emitImageCacheUpdated(): void {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('steem-image-cache-updated'));
+  }
+}
+
+export function extractFilenameFromUrl(url: string): string {
+  const canonical = getCanonicalImageUrl(url);
+  if (!canonical) return '';
+  try {
+    const parsed = new URL(canonical);
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    const last = segments[segments.length - 1] || '';
+    if (!last || /^(?:DQm[A-Za-z0-9]{38,}|[A-Za-z0-9]{42,})$/.test(last)) {
+      return '';
+    }
+    try {
+      return decodeURIComponent(last);
+    } catch {
+      return last;
+    }
+  } catch {
+    const clean = canonical.split('?')[0].split('#')[0];
+    const parts = clean.split('/').filter(Boolean);
+    const last = parts[parts.length - 1] || '';
+    if (!last || /^(?:DQm[A-Za-z0-9]{38,}|[A-Za-z0-9]{42,})$/.test(last)) {
+      return '';
+    }
+    try {
+      return decodeURIComponent(last);
+    } catch {
+      return last;
+    }
   }
 }
 
@@ -51,14 +84,32 @@ export function extractServerHashName(url: string): string {
     const parsed = new URL(canonical);
     const segments = parsed.pathname.split('/').filter(Boolean);
     if (segments.length >= 2 && /^DQm|^[A-Za-z0-9]{20,}/.test(segments[segments.length - 2])) {
-      return `${segments[segments.length - 2]}/${segments[segments.length - 1]}`;
+      let filePart = segments[segments.length - 1];
+      try {
+        filePart = decodeURIComponent(filePart);
+      } catch {
+        // keep encoded segment if malformed
+      }
+      return `${segments[segments.length - 2]}/${filePart}`;
     }
-    return segments[segments.length - 1] || canonical;
+    const last = segments[segments.length - 1] || canonical;
+    try {
+      return decodeURIComponent(last);
+    } catch {
+      return last;
+    }
   } catch {
     const clean = canonical.split('?')[0];
     const parts = clean.split('/').filter(Boolean);
     return parts[parts.length - 1] || clean;
   }
+}
+
+function getBareSteemHashUrl(canonicalUrl: string): string | null {
+  const match = canonicalUrl.match(
+    /^(https?:\/\/(?:cdn\.)?steemitimages\.com\/(?:DQm[A-Za-z0-9]{38,}|[A-Za-z0-9]{42,}))\/[^/?#]+/i
+  );
+  return match ? match[1] : null;
 }
 
 function revokeObjectUrlForCanonical(canonicalUrl: string): void {
@@ -87,8 +138,29 @@ export function restoreCanonicalUrl(urlOrBlob: string): string {
   if (!urlOrBlob) return '';
   const trimmed = urlOrBlob.trim();
   const mapped = objectUrlToCanonical.get(trimmed);
-  if (mapped) return mapped;
+  if (mapped) return getCanonicalImageUrl(mapped);
   return getCanonicalImageUrl(trimmed);
+}
+
+/**
+ * Resolves the complete canonical HTTP(S) image URL from an <img> element,
+ * preferring data-canonical-src and raw src attribute over cached blob: ObjectURLs,
+ * and unwrapping resize proxy prefixes.
+ */
+export function resolveCanonicalImgFromElement(img: HTMLImageElement | null | undefined): string {
+  if (!img) return '';
+  const attrCanonical = img.getAttribute('data-canonical-src');
+  const attrSrc = img.getAttribute('src');
+  const candidates = [attrCanonical, attrSrc, img.currentSrc, img.src];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const restored = restoreCanonicalUrl(raw);
+    if (restored && !restored.startsWith('blob:') && !restored.startsWith('data:')) {
+      return getCanonicalImageUrl(restored);
+    }
+  }
+  const fallback = attrCanonical || attrSrc || img.src || '';
+  return getCanonicalImageUrl(restoreCanonicalUrl(fallback));
 }
 
 /**
@@ -108,11 +180,43 @@ export function sanitizeContentImageUrls(content: string): string {
   return result;
 }
 
+function closeImageCacheDb(): void {
+  if (activeDbInstance) {
+    try {
+      activeDbInstance.close();
+    } catch {
+      // ignore close errors
+    }
+    activeDbInstance = null;
+  }
+  openDbPromise = null;
+}
+
 function openImageCacheDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') {
     return Promise.resolve(null);
   }
-  return new Promise((resolve) => {
+  if (activeDbInstance) {
+    return Promise.resolve(activeDbInstance);
+  }
+  if (openDbPromise) {
+    return openDbPromise;
+  }
+
+  openDbPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (db: IDBDatabase | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!db) {
+        openDbPromise = null;
+      }
+      resolve(db);
+    };
+
+    const timer = setTimeout(() => finish(null), 3000);
+
     try {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
@@ -124,11 +228,52 @@ function openImageCacheDb(): Promise<IDBDatabase | null> {
           store.createIndex('lastUsedAt', 'lastUsedAt', { unique: false });
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-      req.onblocked = () => resolve(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        activeDbInstance = db;
+        db.onversionchange = () => {
+          closeImageCacheDb();
+        };
+        db.onclose = () => {
+          if (activeDbInstance === db) {
+            activeDbInstance = null;
+            openDbPromise = null;
+          }
+        };
+        finish(db);
+      };
+      req.onerror = () => finish(null);
+      req.onblocked = () => finish(null);
     } catch {
-      resolve(null);
+      finish(null);
+    }
+  });
+
+  return openDbPromise;
+}
+
+function deleteImageCacheDatabase(): Promise<boolean> {
+  closeImageCacheDb();
+  if (typeof indexedDB === 'undefined') {
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), 3000);
+
+    try {
+      const req = indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = () => finish(true);
+      req.onerror = () => finish(false);
+      req.onblocked = () => finish(false);
+    } catch {
+      finish(false);
     }
   });
 }
@@ -144,6 +289,15 @@ export async function getCachedImage(rawUrl: string): Promise<CachedImageRecord 
   if (!db) return mem || null;
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: CachedImageRecord | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(mem || null), 3000);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -152,14 +306,15 @@ export async function getCachedImage(rawUrl: string): Promise<CachedImageRecord 
         const res = req.result as CachedImageRecord | undefined;
         if (res) {
           memoryFallbackRecords.set(canonicalUrl, res);
-          resolve(res);
+          finish(res);
         } else {
-          resolve(mem || null);
+          finish(mem || null);
         }
       };
-      req.onerror = () => resolve(mem || null);
+      req.onerror = () => finish(mem || null);
+      tx.onabort = () => finish(mem || null);
     } catch {
-      resolve(mem || null);
+      finish(mem || null);
     }
   });
 }
@@ -171,6 +326,18 @@ export async function getAllCachedImages(): Promise<CachedImageRecord[]> {
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: CachedImageRecord[]) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(
+      () => finish(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt)),
+      3500
+    );
+
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -183,13 +350,16 @@ export async function getAllCachedImages(): Promise<CachedImageRecord[]> {
           }
         });
         list.sort((a, b) => (b.lastUsedAt || b.createdAt || 0) - (a.lastUsedAt || a.createdAt || 0));
-        resolve(list);
+        finish(list);
       };
       req.onerror = () => {
-        resolve(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt));
+        finish(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt));
+      };
+      tx.onabort = () => {
+        finish(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt));
       };
     } catch {
-      resolve(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt));
+      finish(Array.from(memoryFallbackRecords.values()).sort((a, b) => b.lastUsedAt - a.lastUsedAt));
     }
   });
 }
@@ -208,9 +378,19 @@ export async function upsertCachedImage(params: {
     return null;
   }
 
-  const existing = await getCachedImage(canonicalUrl);
+  let existing = await getCachedImage(canonicalUrl);
+  const bareHashKey = getBareSteemHashUrl(canonicalUrl);
+  let legacyBareRecord: CachedImageRecord | null = null;
+  if (!existing && bareHashKey && bareHashKey !== canonicalUrl) {
+    legacyBareRecord = await getCachedImage(bareHashKey);
+    if (legacyBareRecord) {
+      existing = legacyBareRecord;
+    }
+  }
+
   const now = Date.now();
   const serverHashName = extractServerHashName(canonicalUrl);
+  const urlFilename = extractFilenameFromUrl(canonicalUrl);
 
   const chosenBlob = params.blob !== undefined ? params.blob : (existing?.blob ?? null);
   if (params.blob !== undefined && existing?.blob !== params.blob) {
@@ -220,12 +400,19 @@ export async function upsertCachedImage(params: {
   const isUsefulName = (name?: string) => {
     if (!name) return false;
     const trimmed = name.trim();
-    return Boolean(trimmed && trimmed !== 'image' && trimmed !== 'image.jpg' && trimmed !== serverHashName);
+    const lower = trimmed.toLowerCase();
+    if (!trimmed) return false;
+    if (lower === 'image' || lower === 'image.jpg' || lower === 'image.png' || lower === 'photo') return false;
+    if (trimmed === serverHashName) return false;
+    if (/^(?:DQm[A-Za-z0-9]{38,}|[A-Za-z0-9]{42,})$/.test(trimmed)) return false;
+    return true;
   };
 
   const resolvedOriginalName = isUsefulName(params.originalName)
     ? params.originalName!.trim()
-    : (existing?.originalName || params.originalName?.trim() || serverHashName || 'image');
+    : isUsefulName(existing?.originalName)
+      ? existing!.originalName.trim()
+      : (urlFilename || params.originalName?.trim() || existing?.originalName || serverHashName || 'image');
 
   const resolvedSource: CachedImageSource =
     existing?.source === 'uploaded'
@@ -247,6 +434,10 @@ export async function upsertCachedImage(params: {
   };
 
   memoryFallbackRecords.set(canonicalUrl, record);
+  if (legacyBareRecord && bareHashKey) {
+    revokeObjectUrlForCanonical(bareHashKey);
+    memoryFallbackRecords.delete(bareHashKey);
+  }
 
   const db = await openImageCacheDb();
   if (db) {
@@ -255,6 +446,9 @@ export async function upsertCachedImage(params: {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
         store.put(record);
+        if (legacyBareRecord && bareHashKey) {
+          store.delete(bareHashKey);
+        }
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
         tx.onabort = () => resolve();
@@ -300,6 +494,7 @@ export async function cacheImageFromUrlIfMissing(
   const inflight = inflightFetches.get(canonicalUrl);
   if (inflight) return inflight;
 
+  const startEpoch = cacheClearEpoch;
   const task = (async (): Promise<CachedImageRecord | null> => {
     try {
       let blob: Blob | null = null;
@@ -309,6 +504,7 @@ export async function cacheImageFromUrlIfMissing(
       }
 
       for (const candidate of candidates) {
+        if (startEpoch !== cacheClearEpoch) return null;
         try {
           const res = await fetch(candidate, { mode: 'cors', credentials: 'omit' });
           if (res.ok) {
@@ -323,7 +519,7 @@ export async function cacheImageFromUrlIfMissing(
         }
       }
 
-      if (!blob) return null;
+      if (!blob || startEpoch !== cacheClearEpoch) return null;
 
       return await upsertCachedImage({
         url: canonicalUrl,
@@ -378,13 +574,22 @@ export async function removeImageBlobOnly(rawUrl: string): Promise<void> {
   const db = await openImageCacheDb();
   if (db) {
     await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finish, 3000);
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).put(updated);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+        tx.oncomplete = finish;
+        tx.onerror = finish;
+        tx.onabort = finish;
       } catch {
-        resolve();
+        finish();
       }
     });
   }
@@ -400,13 +605,22 @@ export async function deleteCachedImageFull(rawUrl: string): Promise<void> {
   const db = await openImageCacheDb();
   if (db) {
     await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finish, 3000);
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).delete(canonicalUrl);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+        tx.oncomplete = finish;
+        tx.onerror = finish;
+        tx.onabort = finish;
       } catch {
-        resolve();
+        finish();
       }
     });
   }
@@ -417,6 +631,9 @@ export async function clearImageCache(options?: {
   removeLinksToo?: boolean;
   onlySources?: CachedImageSource[];
 }): Promise<{ removedBlobs: number; removedRecords: number; freedBytes: number }> {
+  cacheClearEpoch += 1;
+  inflightFetches.clear();
+
   const all = await getAllCachedImages();
   const removeLinksToo = Boolean(options?.removeLinksToo);
   const sources = options?.onlySources;
@@ -425,19 +642,102 @@ export async function clearImageCache(options?: {
   let removedRecords = 0;
   let freedBytes = 0;
 
+  const recordsToKeep: CachedImageRecord[] = [];
+  let hasBlobLeftInKeptRecords = false;
+
   for (const item of all) {
-    if (sources && !sources.includes(item.source)) continue;
+    const matchesFilter = !sources || sources.includes(item.source);
+    if (!matchesFilter) {
+      recordsToKeep.push(item);
+      if (item.blob && item.blob.size > 0) {
+        hasBlobLeftInKeptRecords = true;
+      }
+      continue;
+    }
 
     if (item.blob && item.blob.size > 0) {
       removedBlobs++;
       freedBytes += item.byteSize || item.blob.size;
     }
 
+    revokeObjectUrlForCanonical(item.canonicalUrl);
+
     if (removeLinksToo || !item.keepLink) {
-      await deleteCachedImageFull(item.canonicalUrl);
+      memoryFallbackRecords.delete(item.canonicalUrl);
       removedRecords++;
-    } else if (item.blob) {
-      await removeImageBlobOnly(item.canonicalUrl);
+    } else {
+      const stripped: CachedImageRecord = {
+        ...item,
+        blob: null,
+        byteSize: 0,
+        lastUsedAt: Date.now(),
+      };
+      memoryFallbackRecords.set(item.canonicalUrl, stripped);
+      recordsToKeep.push(stripped);
+    }
+  }
+
+  // Physically delete the IndexedDB database when no blobs remain to force WebKitGTK/Neutralino
+  // to unlink all on-disk .blob files immediately, then restore metadata-only kept links if any.
+  let dbClearedPhysically = false;
+  if (!hasBlobLeftInKeptRecords) {
+    dbClearedPhysically = await deleteImageCacheDatabase();
+  }
+
+  if (dbClearedPhysically) {
+    if (recordsToKeep.length > 0) {
+      const freshDb = await openImageCacheDb();
+      if (freshDb) {
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(finish, 3000);
+          try {
+            const tx = freshDb.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            for (const rec of recordsToKeep) {
+              store.put(rec);
+            }
+            tx.oncomplete = finish;
+            tx.onerror = finish;
+            tx.onabort = finish;
+          } catch {
+            finish();
+          }
+        });
+      }
+    }
+  } else {
+    const db = await openImageCacheDb();
+    if (db) {
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, 3500);
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          for (const rec of recordsToKeep) {
+            store.put(rec);
+          }
+          tx.oncomplete = finish;
+          tx.onerror = finish;
+          tx.onabort = finish;
+        } catch {
+          finish();
+        }
+      });
     }
   }
 

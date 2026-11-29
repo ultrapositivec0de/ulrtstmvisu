@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v4.8.17",
+    date: "2026-11-29",
+    changes: [
+      "Cross-platform release synchronization and system improvements."
+    ]
+  },
+  {
     version: "v4.8.16",
     date: "2026-11-25",
     changes: [

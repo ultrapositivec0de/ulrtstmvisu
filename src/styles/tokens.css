@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  font-size: clamp(14px, 0.8vw, 18px);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Core Surface Tokens (Dark Default) */
+  --bg-main: #020617;
+  --bg-sidebar: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #293548;
+  --bg-elevated: #0f172a;
+  --bg-input: #020617;
+  --bg-overlay-surface: rgba(15, 23, 42, 0.92);
+  --backdrop-filter-val: blur(8px);
+
+  /* Text Tokens */
+  --text-main: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-accent: #ffffff;
+  --switch-thumb: #ffffff;
+
+  /* Border & Focus Tokens */
+  --border-color: #1e293b;
+  --border-subtle: rgba(51, 65, 85, 0.5);
+  --border-focus: #06b6d4;
+
+  /* Scrollbar Tokens */
+  --scrollbar-thumb: #334155;
+  --scrollbar-thumb-hover: #475569;
+
+  /* Accent Colors (overridden dynamically by useThemeAndStyles) */
+  --accent-color: 6 182 212;
+  --accent-rgb: 6 182 212;
+  --accent-hex: #06b6d4;
+  --accent: #06b6d4;
+  --font-editor: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --read-line-height: 1.6;
+  --read-letter-spacing: 0em;
+  --read-word-spacing: 0em;
+  --read-measure: 72ch;
+
+  /* Safe Area Insets (Android / iOS / Desktop Notch & Status Bars) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Unified Modal & Surface Tokens */
+  --modal-bg: #0f172a;
+  --modal-border: #334155;
+  --modal-backdrop: transparent;
+  --modal-header-border: #1e293b;
+  --modal-radius: 1.25rem;
+  --modal-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+
+  /* Unified Stacking Context (Z-Index Tokens) */
+  --z-focus-fullscreen: 200;
+  --z-modal: 500;
+  --z-modal-critical: 1000;
+  --z-toast: 2000;
+}
+
+.theme-neon body {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgb(var(--accent-color) / 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 100% 100%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+}
+
+html, body, #root {
+  height: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: manipulation;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  @apply antialiased overflow-hidden transition-colors duration-300;
+  font-family: var(--font-sans);
+}
+
+.editor-font,
+.markdown-body,
+.wysiwyg-editor {
+  font-family: var(--font-editor) !important;
+  font-size: var(--editor-font-size, 16px) !important;
+  line-height: var(--read-line-height, 1.6);
+  letter-spacing: var(--read-letter-spacing, 0em);
+  word-spacing: var(--read-word-spacing, 0em);
+}
+
+/* Tailwind v4 Semantic Utilities (supports hover:, focus:, etc.) */
+@utility surface-main {
+  background-color: var(--bg-main);
+}
+@utility surface-sidebar {
+  background-color: var(--bg-sidebar);
+}
+@utility surface-card {
+  background-color: var(--bg-card);
+}
+@utility surface-card-hover {
+  background-color: var(--bg-card-hover);
+}
+@utility surface-elevated {
+  background-color: var(--bg-elevated);
+}
+@utility surface-input {
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+@utility text-primary {
+  color: var(--text-main);
+}
+@utility text-secondary {
+  color: var(--text-secondary);
+}
+@utility text-muted-token {
+  color: var(--text-muted);
+}
+@utility text-on-accent {
+  color: var(--text-on-accent);
+}
+@utility border-token {
+  border-color: var(--border-color);
+}
+@utility border-subtle-token {
+  border-color: var(--border-subtle);
+}
+@utility border-focus-token {
+  border-color: var(--border-focus);
+}
+
+/* Universal Semantic Overlay & Modal Utilities */
+.overlay-surface {
+  background-color: var(--bg-overlay-surface) !important;
+  backdrop-filter: var(--backdrop-filter-val);
+  -webkit-backdrop-filter: var(--backdrop-filter-val);
+}
+.bg-overlay-surface {
+  background-color: var(--bg-overlay-surface) !important;
+}
+.backdrop-blur-dynamic {
+  backdrop-filter: var(--backdrop-filter-val);
+  -webkit-backdrop-filter: var(--backdrop-filter-val);
+}
+.border-subtle {
+  border-color: var(--border-subtle) !important;
+}
+.modal-surface {
+  background-color: var(--modal-bg);
+  border-color: var(--modal-border);
+}
+.modal-backdrop-surface {
+  background-color: var(--modal-backdrop);
+}
+
+/* Light mode inputs & textareas baseline */
+.theme-light input:not([type="checkbox"]):not([type="radio"]),
+.theme-light select,
+.theme-light textarea {
+  background-color: var(--bg-input);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+.theme-light input:not([type="checkbox"]):not([type="radio"]):focus,
+.theme-light select:focus,
+.theme-light textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+/* Semantic Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  transition: background-color 150ms ease;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}

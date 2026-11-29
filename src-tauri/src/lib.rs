@@ -14,6 +14,7 @@ const KNOWN_APP_IDENTIFIERS: &[&str] = &[
 
 const SAFE_CACHE_DIR_NAMES: &[&str] = &[
     "webkitcache",
+    "networkcache",
     "mediacache",
     "cache",
     "code cache",
@@ -24,6 +25,12 @@ const SAFE_CACHE_DIR_NAMES: &[&str] = &[
     "shader_cache",
     "shadercache",
     "grshadercache",
+    "cachestorage",
+    "applicationcache",
+    "offlinewebapplicationcache",
+    "blob_storage",
+    "resourceloadstatistics",
+    "blobs",
 ];
 
 const PROTECTED_DIR_NAMES: &[&str] = &[

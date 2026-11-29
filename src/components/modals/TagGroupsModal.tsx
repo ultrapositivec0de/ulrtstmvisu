@@ -126,7 +126,7 @@ export const TagGroupsModal: React.FC<TagGroupsModalProps> = ({
                       className={cn(
                         "text-xs px-2.5 py-1 rounded-l-lg transition-colors font-medium cursor-pointer h-7 flex items-center justify-center border-y border-l",
                         isSelected 
-                          ? "bg-cyan-600 border-cyan-500 text-white shadow-sm" 
+                          ? "bg-[rgb(var(--accent-color))] border-[rgb(var(--accent-color))] text-[var(--text-on-accent)] shadow-sm" 
                           : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                       )}
                     >
@@ -136,10 +136,10 @@ export const TagGroupsModal: React.FC<TagGroupsModalProps> = ({
                       type="button"
                       onClick={() => pinTag(tag)}
                       className={cn(
-                        "px-1.5 rounded-r-lg border-y border-r transition-all h-7 flex items-center justify-center hover:text-amber-400 cursor-pointer text-slate-500",
+                        "px-1.5 rounded-r-lg border-y border-r transition-all h-7 flex items-center justify-center hover:text-amber-400 cursor-pointer",
                         isSelected
-                          ? "bg-cyan-600 border-cyan-500 text-cyan-200"
-                          : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-slate-500"
+                          ? "bg-[rgb(var(--accent-color))] border-[rgb(var(--accent-color))] text-[var(--text-on-accent)] opacity-90"
+                          : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--text-muted)]"
                       )}
                       title={t('pinTagQuickSelect')}
                     >

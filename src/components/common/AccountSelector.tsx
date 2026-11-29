@@ -91,9 +91,9 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
 
   if (isAdding) {
     return (
-      <div className={cn("flex items-center gap-1 bg-slate-900 border border-cyan-500 rounded-xl px-2 py-1 shadow-sm shrink-0", className)}>
+      <div className={cn("flex items-center gap-1 surface-sidebar border border-cyan-500 rounded-xl px-2 py-1 shadow-sm shrink-0", className)}>
         <Shield size={14} className="text-cyan-400 shrink-0" />
-        <span className="text-slate-500 text-xs font-bold">@</span>
+        <span className="text-muted-token text-xs font-bold">@</span>
         <input
           autoFocus
           type="text"
@@ -104,7 +104,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
             if (e.key === 'Enter') handleSaveNewKeychainUser();
             if (e.key === 'Escape') setIsAdding(false);
           }}
-          className="bg-transparent text-xs text-slate-200 outline-none w-24 sm:w-28 font-medium"
+          className="bg-transparent text-xs text-primary outline-none w-24 sm:w-28 font-medium"
         />
         <button
           type="button"
@@ -117,7 +117,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
         <button
           type="button"
           onClick={() => setIsAdding(false)}
-          className="p-1 hover:bg-slate-800 text-slate-400 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
+          className="p-1 hover:surface-card text-muted-token hover:text-red-400 rounded-lg transition-colors cursor-pointer"
           title={t('cancel')}
         >
           <X size={13} />
@@ -129,12 +129,12 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
   const hasKeychainInstalled = typeof window !== 'undefined' && !!(window as any).steem_keychain;
 
   return (
-    <div className={cn("flex items-center gap-1 bg-slate-800/80 border border-slate-700/80 rounded-xl px-2 py-1 shadow-sm shrink-0", className)}>
+    <div className={cn("flex items-center gap-1 bg-[var(--bg-card)]/80 border border-token rounded-xl px-2 py-1 shadow-sm shrink-0", className)}>
       <div className="shrink-0">
         {authType === 'VAULT' ? (
-          <Key size={14} className="text-amber-400" />
+          <Key size={14} className="text-amber-500" />
         ) : (
-          <Shield size={14} className="text-cyan-400" />
+          <Shield size={14} className="text-cyan-500" />
         )}
       </div>
 
@@ -143,10 +143,9 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
         onChange={handleSelectChange}
         className={cn(
           "bg-transparent text-xs font-semibold outline-none cursor-pointer truncate pr-1 focus:ring-0",
-          authType === 'VAULT' ? "text-amber-300" : "text-cyan-300",
+          authType === 'VAULT' ? "text-amber-500" : "text-cyan-500",
           compact ? "max-w-[120px]" : "max-w-[160px]"
         )}
-        style={{ colorScheme: 'dark' }}
         title={t('switchAccount')}
       >
         {/* Keychain Accounts Group */}
@@ -156,17 +155,17 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
               <option
                 key={`kc-${acc}`}
                 value={`KEYCHAIN:${acc}`}
-                className="bg-slate-900 text-slate-200 py-1"
+                className="bg-[var(--bg-sidebar)] text-[var(--text-main)] py-1"
               >
                 🛡️ @{acc} ({t('signingWithKeychain')})
               </option>
             ))}
             {allKeychainAccounts.length === 0 && (
-              <option value="KEYCHAIN:guest" className="bg-slate-900 text-slate-300 py-1">
+              <option value="KEYCHAIN:guest" className="bg-[var(--bg-sidebar)] text-[var(--text-secondary)] py-1">
                 🛡️ @guest ({t('signingWithKeychain')})
               </option>
             )}
-            <option value="__ADD_KEYCHAIN__" className="bg-slate-900 text-cyan-400 font-bold py-1">
+            <option value="__ADD_KEYCHAIN__" className="bg-[var(--bg-sidebar)] text-cyan-500 font-bold py-1">
               ➕ {t('addKeychainAccount')}...
             </option>
           </optgroup>
@@ -179,7 +178,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
               <option
                 key={`vault-${acc}`}
                 value={`VAULT:${acc}`}
-                className="bg-slate-900 text-slate-200 py-1"
+                className="bg-[var(--bg-sidebar)] text-[var(--text-main)] py-1"
               >
                 🔑 @{acc} ({t('signingWithVault')}) {!isVaultLocked ? '✓' : '🔒'}
               </option>
@@ -188,7 +187,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
         )}
 
         {onOpenVaultManager && (
-          <option value="__MANAGE_VAULT__" className="bg-slate-900 text-amber-400 font-bold py-1">
+          <option value="__MANAGE_VAULT__" className="bg-[var(--bg-sidebar)] text-amber-500 font-bold py-1">
             ⚙️ {t('manageVaultAccounts')}...
           </option>
         )}
@@ -198,7 +197,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
       <button
         type="button"
         onClick={() => setIsAdding(true)}
-        className="p-1 text-slate-400 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer shrink-0"
+        className="p-1 text-muted-token hover:text-cyan-400 hover:surface-card-hover rounded-lg transition-colors cursor-pointer shrink-0"
         title={t('addKeychainAccount')}
       >
         <Plus size={13} />

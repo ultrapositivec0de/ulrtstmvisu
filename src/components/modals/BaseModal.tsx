@@ -151,7 +151,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
           isCompactKeyboard
             ? 'max-h-[calc(var(--vv-height,100dvh)-0.75rem)]'
             : 'max-h-[calc(var(--vv-height,100dvh)-1.5rem)] sm:max-h-[90vh]',
-          'border border-[var(--modal-border)] shadow-[0_25px_70px_rgba(0,0,0,0.55)] dark:shadow-[0_30px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/10 dark:ring-white/10',
+          'border border-[var(--modal-border)] shadow-[var(--modal-shadow)]',
           'overscroll-contain',
           SIZE_CLASSES[size],
           className

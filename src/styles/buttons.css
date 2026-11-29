@@ -1,0 +1,91 @@
+/* --- DYNAMIC INTERACTIVE BUTTONS SYSTEM --- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.825rem;
+  border-radius: 0.75rem;
+  transition-property: all;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  background-color: var(--accent-hex, #0891b2);
+  color: var(--text-on-accent, #ffffff) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.12) contrast(1.05);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+  filter: brightness(0.9) contrast(1.1);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* Light Theme adaptive styles */
+.theme-light .btn-primary {
+  background-color: var(--accent-hex, #0891b2);
+  color: var(--text-on-accent, #ffffff) !important;
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.theme-light .btn-primary:hover {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+/* Cyberpunk / Neon Theme adaptive styles */
+.theme-neon .btn-primary {
+  background-color: rgb(var(--accent-color, 6 182 212)) !important;
+  color: var(--text-on-accent, #000000) !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 15px rgb(var(--accent-color, 6 182 212) / 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  font-weight: 900;
+}
+.theme-neon .btn-primary:hover {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: rgb(var(--accent-color, 6 182 212)) !important;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Global Secondary Button styles */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.825rem;
+  border-radius: 0.75rem;
+  transition-property: all;
+  transition-duration: 150ms;
+  cursor: pointer;
+  border: 1px solid var(--border-color, #1e293b);
+  background-color: var(--bg-card, #1e293b);
+  color: var(--text-main, #f1f5f9);
+  user-select: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.btn-secondary:hover {
+  background-color: var(--bg-card-hover, #293548);
+  border-color: var(--text-muted, #94a3b8);
+  color: var(--text-main, #f1f5f9);
+}
+.btn-secondary:active {
+  transform: scale(0.97);
+}

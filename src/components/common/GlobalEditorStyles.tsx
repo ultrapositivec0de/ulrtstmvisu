@@ -28,7 +28,7 @@ export const GlobalEditorStyles: React.FC<GlobalEditorStylesProps> = React.memo(
         }
         .theme-neon .logo-s {
           text-shadow: 1px 1px 0 rgba(0,0,0,0.8), -1px -1px 0 rgba(0,0,0,0.8), 2px 2px 6px rgba(0,0,0,0.6);
-          color: white !important;
+          color: var(--text-main);
           font-weight: 1000;
           -webkit-text-stroke: 0.3px rgba(0,0,0,0.4);
           display: flex;
@@ -114,11 +114,11 @@ export const GlobalEditorStyles: React.FC<GlobalEditorStylesProps> = React.memo(
         background: transparent;
       }
       .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #334155;
+        background: var(--scrollbar-thumb, #334155);
         border-radius: 10px;
       }
       .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: #475569;
+        background: var(--scrollbar-thumb-hover, #475569);
       }
       
       .prose img {
@@ -129,25 +129,25 @@ export const GlobalEditorStyles: React.FC<GlobalEditorStylesProps> = React.memo(
         border-collapse: collapse;
         width: 100%;
         margin: 1.5rem 0;
-        border: 1px dashed rgba(255, 255, 255, 0.15);
+        border: 1px dashed var(--border-color);
       }
       .wysiwyg-editor th, .wysiwyg-editor td {
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid var(--border-color);
         padding: 10px 12px !important;
         min-width: 90px;
         height: 42px !important;
         position: relative;
       }
       .wysiwyg-editor th {
-        background-color: rgba(255, 255, 255, 0.07);
+        background-color: var(--bg-card);
         font-weight: 700;
         text-align: left;
-        color: #22d3ee !important;
+        color: var(--accent);
       }
       /* Empty cells helper */
       .wysiwyg-editor th:empty::before, .wysiwyg-editor td:empty::before {
         content: "✎...";
-        color: rgba(6, 182, 212, 0.45);
+        color: rgb(var(--accent-color) / 0.55);
         font-size: 0.75rem;
         position: absolute;
         left: 12px;
@@ -157,9 +157,9 @@ export const GlobalEditorStyles: React.FC<GlobalEditorStylesProps> = React.memo(
         font-style: italic;
       }
       .wysiwyg-editor th:focus, .wysiwyg-editor td:focus {
-        outline: 2px solid #06b6d4 !important;
+        outline: 2px solid var(--accent) !important;
         outline-offset: -2px;
-        background-color: rgba(6, 182, 212, 0.08) !important;
+        background-color: rgb(var(--accent-color) / 0.08) !important;
       }
       .pull-left {
         float: left;

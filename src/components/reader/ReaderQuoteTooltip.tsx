@@ -97,7 +97,7 @@ export const ReaderQuoteTooltip: React.FC<ReaderQuoteTooltipProps> = React.memo(
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowPreview(!showPreview)}
               className={cn(
-                'p-1 transition-all rounded hover:bg-slate-800/50',
+                'p-1 transition-all rounded hover:surface-card',
                 showPreview
                   ? 'text-cyan-400 bg-cyan-400/5'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]',
@@ -121,30 +121,30 @@ export const ReaderQuoteTooltip: React.FC<ReaderQuoteTooltipProps> = React.memo(
 
           <div className="bg-[var(--modal-bg)] border border-[var(--border-color)] rounded-2xl p-3 sm:p-4 shadow-2xl space-y-3 animate-in zoom-in-95 flex flex-col overflow-hidden max-h-[60vh]">
             <div className="flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-1 p-0.5 bg-slate-800/50 rounded border border-slate-700/50">
+              <div className="flex items-center gap-1 p-0.5 bg-[var(--bg-card)]/60 rounded border border-token">
                 <button
                   onClick={() => insertFloatingText('**', '**')}
-                  className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white"
+                  className="p-1 hover:surface-card-hover rounded text-muted-token hover:text-primary"
                   title={t('bold')}
                 >
                   <Bold size={18} />
                 </button>
                 <button
                   onClick={() => insertFloatingText('_', '_')}
-                  className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white"
+                  className="p-1 hover:surface-card-hover rounded text-muted-token hover:text-primary"
                   title={t('italic')}
                 >
                   <Italic size={18} />
                 </button>
                 <button
                   onClick={() => insertFloatingText('>', '')}
-                  className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white"
+                  className="p-1 hover:surface-card-hover rounded text-muted-token hover:text-primary"
                   title={t('quote')}
                 >
                   <QuoteIcon size={18} />
                 </button>
               </div>
-              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter truncate max-w-[150px]">
+              <span className="text-[9px] font-bold text-muted-token uppercase tracking-tighter truncate max-w-[150px]">
                 {t('toUser')} @{commentingPost?.author}
               </span>
             </div>
@@ -152,7 +152,7 @@ export const ReaderQuoteTooltip: React.FC<ReaderQuoteTooltipProps> = React.memo(
             <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[50vh]">
               {showPreview ? (
                 <div
-                  className="p-4 bg-slate-950 rounded-xl border border-slate-800 text-[11px] markdown-body min-h-[120px]"
+                  className="p-4 surface-main rounded-xl border border-token text-[11px] markdown-body min-h-[120px]"
                   dangerouslySetInnerHTML={{
                     __html: renderContent(
                       floatingCommentBody,

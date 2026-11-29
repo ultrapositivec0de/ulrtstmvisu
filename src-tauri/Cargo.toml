@@ -1,6 +1,6 @@
 [package]
 name = "ultra-steem-editor"
-version = "4.8.16"
+version = "4.8.17"
 description = "Tauri Desktop Builder App"
 authors = ["Desktop Developer"]
 edition = "2024"

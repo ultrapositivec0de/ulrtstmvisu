@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { normalizeHtmlForVisualEditor } from '../../utils/markdownParser';
-import { hydrateCachedImagesInContainer, restoreCanonicalUrl } from '../../services/imageCacheDb';
+import { hydrateCachedImagesInContainer, resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 
 export interface WysiwygCanvasProps {
   wysiwygRef: React.RefObject<HTMLDivElement | null>;
@@ -25,6 +25,7 @@ export interface WysiwygCanvasProps {
   setIsWidgetVisible: (v: boolean) => void;
   handleWysiwygScroll: () => void;
   visualStyle: string;
+  isDarkMode?: boolean;
   neonTextColored: boolean;
   beautifyEnabled: boolean;
   bottomSpacingClass: string;
@@ -65,6 +66,7 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
   setIsWidgetVisible,
   handleWysiwygScroll,
   visualStyle,
+  isDarkMode = true,
   neonTextColored,
   beautifyEnabled,
   bottomSpacingClass,
@@ -316,17 +318,18 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
       onDoubleClick={(e) => {
         const trg = e.target as HTMLElement;
         const img = trg.tagName === 'IMG' ? (trg as HTMLImageElement) : trg.closest('img');
-        if (img && img.src) {
+        const canonical = img ? resolveCanonicalImgFromElement(img) : '';
+        if (img && canonical) {
           e.preventDefault();
           e.stopPropagation();
-          const canonical = restoreCanonicalUrl(img.getAttribute('data-canonical-src') || img.src);
           useLightboxStore.getState().openLightbox(canonical, img.alt || '');
         }
       }}
       className={cn(
-        "relative flex-1 w-full bg-transparent text-base outline-none overflow-y-auto custom-scrollbar editor-font prose prose-invert prose-cyan max-w-none wysiwyg-editor break-words overscroll-contain",
-        (visualStyle === 'neon' && neonTextColored) ? "text-cyan-400 font-normal" : "text-slate-300",
-        beautifyEnabled ? "px-4 lg:px-8 pt-4 lg:pt-6 max-w-4xl mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]" : "px-4 pt-4 lg:px-6 lg:pt-6",
+        "relative flex-1 w-full bg-transparent text-base outline-none overflow-y-auto custom-scrollbar editor-font max-w-none wysiwyg-editor break-words overscroll-contain",
+        (visualStyle === 'neon' || isDarkMode) ? "prose prose-invert prose-cyan" : "prose prose-neutral",
+        (visualStyle === 'neon' && neonTextColored) ? "text-cyan-400 font-normal" : "text-[var(--text-secondary)]",
+        beautifyEnabled ? "px-4 lg:px-8 pt-4 lg:pt-6 max-w-[min(100%,var(--read-measure,72ch))] mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]" : "px-4 pt-4 lg:px-6 lg:pt-6",
         bottomSpacingClass
       )}
       data-is-empty={useEditorStore.getState().content.trim() === '' ? 'true' : undefined}

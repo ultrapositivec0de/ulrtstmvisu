@@ -82,7 +82,7 @@ const ImageItem = React.memo(({
         galleryView === 'grid' ? "flex flex-col w-full min-h-[140px]" : "flex flex-row items-center p-1.5 gap-2 min-h-[50px]",
         img.selected
           ? "border-cyan-500 ring-2 ring-cyan-500/40 shadow-md shadow-cyan-500/15"
-          : "border-[var(--border-color)] hover:border-slate-400 dark:hover:border-slate-700"
+          : "border-[var(--border-color)] hover:border-[var(--border-focus)]"
       )}
       onClick={() => onToggle(idx)}
     >
@@ -97,8 +97,8 @@ const ImageItem = React.memo(({
           className={cn(
             "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
             img.selected
-              ? "bg-cyan-500 border-cyan-400 text-white"
-              : "bg-[var(--bg-main)] border-slate-600 text-transparent group-hover:border-cyan-500/60"
+              ? "bg-cyan-500 border-cyan-400 text-on-accent"
+              : "bg-[var(--bg-main)] border-token text-transparent group-hover:border-cyan-500/60"
           )}
           aria-pressed={!!img.selected}
         >
@@ -128,8 +128,8 @@ const ImageItem = React.memo(({
             className={cn(
               "absolute top-1.5 left-1.5 z-20 w-5 h-5 rounded-md border flex items-center justify-center transition-all shadow-sm",
               img.selected
-                ? "bg-cyan-500 border-cyan-300 text-white opacity-100 scale-100"
-                : "bg-slate-950/75 border-slate-500/80 text-transparent opacity-80 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400"
+                ? "bg-cyan-500 border-cyan-300 text-on-accent opacity-100 scale-100"
+                : "bg-[var(--bg-overlay-surface)] border-token text-transparent opacity-80 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400"
             )}
             aria-pressed={!!img.selected}
           >
@@ -142,13 +142,13 @@ const ImageItem = React.memo(({
             "absolute inset-x-0 bottom-0 bg-[var(--bg-overlay-surface)] backdrop-blur-dynamic border-t border-[var(--border-subtle)] px-1 py-1.5 flex flex-row items-center justify-center gap-1 transition-all z-10",
             "lg:opacity-0 lg:group-hover:opacity-100"
           )}>
-            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'left'); }} className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-cyan-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs" title={t('leftText')}>
+            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'left'); }} className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent outline-none text-primary transition-colors flex justify-center items-center shadow-xs" title={t('leftText')}>
               <AlignLeft className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
             </button>
-            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'plain'); }} className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-cyan-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs" title={t('asIs')}>
+            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'plain'); }} className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent outline-none text-primary transition-colors flex justify-center items-center shadow-xs" title={t('asIs')}>
               <FileText className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
             </button>
-            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'right'); }} className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-cyan-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs" title={t('rightText')}>
+            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onInsert(img.url, img.name, 'right'); }} className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent outline-none text-primary transition-colors flex justify-center items-center shadow-xs" title={t('rightText')}>
               <AlignRight className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
             </button>
             
@@ -159,7 +159,7 @@ const ImageItem = React.memo(({
               <button 
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => { e.stopPropagation(); onHost(img.url, img.name); }} 
-                className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-green-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs" 
+                className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-green-600 hover:text-white outline-none text-primary transition-colors flex justify-center items-center shadow-xs" 
                 title={t('uploadToSteemit')}
               >
                 <CloudUpload className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
@@ -168,7 +168,7 @@ const ImageItem = React.memo(({
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleCopyUrl}
-              className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-cyan-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs"
+              className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent outline-none text-primary transition-colors flex justify-center items-center shadow-xs"
               title={copiedUrl ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
             >
               {copiedUrl ? (
@@ -177,7 +177,7 @@ const ImageItem = React.memo(({
                 <Copy className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
               )}
             </button>
-            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onDelete(idx); }} className="p-1.5 bg-slate-800/80 dark:bg-slate-800 rounded flex-1 hover:bg-red-600 hover:text-white outline-none text-slate-100 dark:text-white transition-colors flex justify-center items-center shadow-xs" title={deleteTitle || t('delete')}>
+            <button onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); onDelete(idx); }} className="p-1.5 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-red-600 hover:text-white outline-none text-primary transition-colors flex justify-center items-center shadow-xs" title={deleteTitle || t('delete')}>
               <Trash2 className="shrink-0" style={{ width: 'calc(var(--gallery-icon-size, 16px) * 0.8)', height: 'calc(var(--gallery-icon-size, 16px) * 0.8)' }} />
             </button>
           </div>
@@ -228,7 +228,7 @@ const ImageItem = React.memo(({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => { e.stopPropagation(); onMoveLeft(idx); }} 
                 className={cn(
-                   "bg-[var(--bg-overlay-surface)] hover:bg-slate-700/80 border border-[var(--border-subtle)] backdrop-blur-dynamic rounded text-[var(--text-main)] transition-colors flex items-center justify-center shadow-xs",
+                   "bg-[var(--bg-overlay-surface)] hover:surface-card-hover border border-[var(--border-subtle)] backdrop-blur-dynamic rounded text-[var(--text-main)] transition-colors flex items-center justify-center shadow-xs",
                    galleryView === 'grid' ? "p-1" : "p-0.5"
                 )}
                 title={galleryView === 'grid' ? t('moveLeft') : t('moveUp')}
@@ -245,7 +245,7 @@ const ImageItem = React.memo(({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => { e.stopPropagation(); onMoveRight(idx); }} 
                 className={cn(
-                   "bg-[var(--bg-overlay-surface)] hover:bg-slate-700/80 border border-[var(--border-subtle)] backdrop-blur-dynamic rounded text-[var(--text-main)] transition-colors flex items-center justify-center shadow-xs",
+                   "bg-[var(--bg-overlay-surface)] hover:surface-card-hover border border-[var(--border-subtle)] backdrop-blur-dynamic rounded text-[var(--text-main)] transition-colors flex items-center justify-center shadow-xs",
                    galleryView === 'grid' ? "p-1" : "p-0.5"
                 )}
                 title={galleryView === 'grid' ? t('moveRight') : t('moveDown')}

@@ -1,3 +1,5 @@
+import { transliterateUkrainian } from './ukrainianTranslit';
+
 /**
  * Steem Image Prediction & Fallback Verification Module
  * 
@@ -89,32 +91,73 @@ export async function computeSteemImageKeys(file: File | Blob): Promise<{
   };
 }
 
-/**
- * Sanitizes a filename for URL candidates matching SteemitImages server convention
- */
-export function sanitizeImageFilename(name: string): string {
-  if (!name) return 'image.png';
-  const parts = name.split('.');
-  const ext = parts.length > 1 ? parts.pop() : '';
-  const base = parts.join('.');
-  const cleanBase = base
-    .toLowerCase()
-    .replace(/\s+/g, '_')
-    .replace(/[^a-z0-9_.-]/g, '')
-    .substring(0, 120);
-  return cleanBase + (ext ? '.' + ext : '');
+const MIME_TO_EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/svg+xml': 'svg',
+  'image/avif': 'avif',
+  'image/bmp': 'bmp',
+  'image/tiff': 'tiff',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+};
+
+const BARE_STEEM_HASH_URL_RE = /^(https?:\/\/(?:cdn\.)?steemitimages\.com\/(?:DQm[A-Za-z0-9]{38,}|[A-Za-z0-9]{42,}))\/?$/i;
+
+export function inferImageExtension(mimeType?: string, fileName?: string): string {
+  if (fileName) {
+    const clean = fileName.split('?')[0].split('#')[0].trim();
+    const dotIdx = clean.lastIndexOf('.');
+    if (dotIdx > 0 && dotIdx < clean.length - 1) {
+      const candidate = clean.slice(dotIdx + 1).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (candidate && candidate.length <= 6) {
+        return candidate;
+      }
+    }
+  }
+  if (mimeType) {
+    const mapped = MIME_TO_EXT[mimeType.toLowerCase().split(';')[0].trim()];
+    if (mapped) return mapped;
+  }
+  return 'png';
 }
 
 /**
- * Builds candidate URLs ordered by priority (CDN first, with 'D' prefix and with/without filename)
+ * Sanitizes a filename for URL candidates matching SteemitImages server convention,
+ * transliterating Cyrillic characters and always preserving a non-empty base name + extension.
+ */
+export function sanitizeImageFilename(name: string, mimeType?: string): string {
+  const trimmed = (name || '').trim();
+  const lastDot = trimmed.lastIndexOf('.');
+  const hasExt = lastDot > 0 && lastDot < trimmed.length - 1;
+  const rawExt = hasExt ? trimmed.slice(lastDot + 1).replace(/[^a-zA-Z0-9]/g, '').toLowerCase() : '';
+  const ext = rawExt || inferImageExtension(mimeType, trimmed);
+  const base = hasExt ? trimmed.slice(0, lastDot) : trimmed;
+
+  const transliterated = transliterateUkrainian(base);
+  const cleanBase = transliterated
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_.-]/g, '')
+    .replace(/^[._-]+|[._-]+$/g, '')
+    .substring(0, 120) || 'image';
+
+  return ext ? `${cleanBase}.${ext}` : cleanBase;
+}
+
+/**
+ * Builds candidate URLs ordered by priority (CDN first, with 'D' prefix and filename+extension first)
  */
 export async function getPredictedSteemImageUrls(
   file: File | Blob,
   customFileName?: string,
 ): Promise<string[]> {
   const keys = await computeSteemImageKeys(file);
-  const rawName = customFileName || (file instanceof File ? file.name : 'image.png');
-  const cleanName = sanitizeImageFilename(rawName);
+  const rawName = customFileName || (file instanceof File ? file.name : '') || `image.${inferImageExtension(file.type)}`;
+  const cleanName = sanitizeImageFilename(rawName, file.type);
   const encodedRaw = encodeURIComponent(rawName);
   const encodedClean = encodeURIComponent(cleanName);
 
@@ -186,6 +229,48 @@ export function verifyImageUrl(url: string, timeoutMs = 5000): Promise<boolean> 
 }
 
 /**
+ * Ensures a Steem CDN/ImageHoster URL that returned only a bare content hash (e.g.
+ * https://cdn.steemitimages.com/DQm...) retains the complete /<filename>.<ext> suffix
+ * whenever the CDN serves it cleanly.
+ */
+export async function ensureCompleteSteemImageUrl(
+  rawUrl: string,
+  fallbackFileName?: string,
+  mimeType?: string,
+): Promise<string> {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return '';
+
+  const bareMatch = trimmed.match(BARE_STEEM_HASH_URL_RE);
+  if (!bareMatch) {
+    return trimmed;
+  }
+
+  const baseUrl = bareMatch[1].replace(/\/+$/, '');
+  const safeName = sanitizeImageFilename(fallbackFileName || '', mimeType);
+  const withFilename = `${baseUrl}/${encodeURIComponent(safeName)}`;
+
+  if (typeof window === 'undefined') {
+    return withFilename;
+  }
+
+  const ok = await verifyImageUrl(withFilename, 3500);
+  if (ok) {
+    return withFilename;
+  }
+
+  // Fallback check: canonical CDN host if host lacked cdn. prefix
+  if (!/^https?:\/\/cdn\.steemitimages\.com\//i.test(baseUrl)) {
+    const cdnWithFilename = `${baseUrl.replace(/^https?:\/\/steemitimages\.com\//i, 'https://cdn.steemitimages.com/')}/${encodeURIComponent(safeName)}`;
+    if (await verifyImageUrl(cdnWithFilename, 3000)) {
+      return cdnWithFilename;
+    }
+  }
+
+  return trimmed;
+}
+
+/**
  * Asynchronously searches for the first working predicted URL with retries
  * (allowing cloud processing / S3 propagation delay).
  */
@@ -196,11 +281,16 @@ export async function findWorkingPredictedImageUrl(
   delayBetweenAttemptsMs = 1200,
 ): Promise<string | null> {
   const candidateUrls = await getPredictedSteemImageUrls(file, customFileName);
+  const rawName = customFileName || (file instanceof File ? file.name : '') || `image.${inferImageExtension(file.type)}`;
+  const safeName = sanitizeImageFilename(rawName, file.type);
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     for (const url of candidateUrls) {
       const isWorking = await verifyImageUrl(url, 3000);
       if (isWorking) {
+        if (BARE_STEEM_HASH_URL_RE.test(url)) {
+          return await ensureCompleteSteemImageUrl(url, safeName, file.type);
+        }
         return url;
       }
     }

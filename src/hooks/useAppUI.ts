@@ -2,6 +2,7 @@ import { useEffect, useCallback } from 'react';
 import { useDeviceStore } from '../store/deviceStore';
 import { useModalStore } from '../stores/useModalStore';
 import { useAppUIStore } from '../stores/useAppUIStore';
+import { useEditorUiStore } from '../stores/useEditorUiStore';
 
 export const isTauriEnv = () =>
   typeof window !== 'undefined' && (!!(window as any).__TAURI_INTERNALS__ || !!(window as any).__TAURI__);
@@ -17,10 +18,10 @@ export interface UseAppUIOptions {
 }
 
 export function useAppUI(options: UseAppUIOptions = {}) {
-  const {
-    isWidgetMenuOpen = false,
-    setIsWidgetMenuOpen,
-  } = options;
+  const storeIsWidgetMenuOpen = useEditorUiStore((s) => s.isWidgetMenuOpen);
+  const storeSetIsWidgetMenuOpen = useEditorUiStore((s) => s.setIsWidgetMenuOpen);
+  const isWidgetMenuOpen = options.isWidgetMenuOpen ?? storeIsWidgetMenuOpen;
+  const setIsWidgetMenuOpen = options.setIsWidgetMenuOpen ?? storeSetIsWidgetMenuOpen;
 
   const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
   

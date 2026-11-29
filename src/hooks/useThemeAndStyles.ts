@@ -1,4 +1,11 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  THEMES_REGISTRY,
+  getThemeDefinition,
+  useThemeStore,
+  type ThemeId,
+} from '../store/themeStore';
+import { useAccessibilityStore } from '../store/accessibilityStore';
 
 export interface ThemeOption {
   name: string;
@@ -10,6 +17,7 @@ export interface FontOption {
   id: string;
   label: string;
   family: string;
+  group?: 'accessibility' | 'sans' | 'serif' | 'mono';
 }
 
 export const THEME_ASSORTMENT: ThemeOption[] = [
@@ -41,27 +49,59 @@ export const NEON_ASSORTMENT: ThemeOption[] = [
 ];
 
 export const FONT_OPTIONS: FontOption[] = [
-  { id: 'sans', label: 'Inter Sans', family: '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
-  { id: 'roboto', label: 'Roboto', family: '"Roboto", "Segoe UI", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'open-sans', label: 'Open Sans', family: '"Open Sans", "Segoe UI", ui-sans-serif, sans-serif' },
-  { id: 'montserrat', label: 'Montserrat', family: '"Montserrat", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'poppins', label: 'Poppins', family: '"Poppins", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'lato', label: 'Lato', family: '"Lato", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'rubik', label: 'Rubik', family: '"Rubik", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'ubuntu', label: 'Ubuntu', family: '"Ubuntu", "Segoe UI", ui-sans-serif, sans-serif' },
-  { id: 'kanit', label: 'Kanit', family: '"Kanit", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'work-sans', label: 'Work Sans', family: '"Work Sans", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'serif', label: 'Merriweather', family: '"Merriweather", Georgia, Cambria, "Times New Roman", Times, serif' },
-  { id: 'lora', label: 'Lora', family: '"Lora", Georgia, Cambria, "Times New Roman", Times, serif' },
-  { id: 'playfair', label: 'Playfair', family: '"Playfair Display", Georgia, "Times New Roman", serif' },
-  { id: 'mono', label: 'JetBrains Mono', family: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
-  { id: 'fira', label: 'Fira Code', family: '"Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
-  { id: 'source-code', label: 'Source Code Pro', family: '"Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
-  { id: 'outfit', label: 'Outfit', family: '"Outfit", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'grotesk', label: 'Space Grotesk', family: '"Space Grotesk", ui-sans-serif, system-ui, sans-serif' },
-  { id: 'comfortaa', label: 'Comfortaa', family: '"Comfortaa", "Comic Sans MS", cursive, sans-serif' },
-  { id: 'oswald', label: 'Oswald', family: '"Oswald", "Arial Narrow", ui-sans-serif, sans-serif' },
-  { id: 'raleway', label: 'Raleway', family: '"Raleway", ui-sans-serif, system-ui, sans-serif' },
+  // Accessibility / Easy Reading (UA Cyrillic + Latin)
+  {
+    id: 'inclusion-ukr',
+    label: 'Inclusion UKR',
+    group: 'accessibility',
+    family: '"Inclusion UKR", "e-Ukraine", "Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'e-ukraine',
+    label: 'e-Ukraine',
+    group: 'accessibility',
+    family: '"e-Ukraine", "Inclusion UKR", "Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'atkinson',
+    label: 'Atkinson Hyperlegible',
+    group: 'accessibility',
+    family: '"Atkinson Hyperlegible Next", "e-Ukraine", "Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'lexend',
+    label: 'Lexend',
+    group: 'accessibility',
+    family: '"Lexend", "e-Ukraine", "Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'opendyslexic',
+    label: 'OpenDyslexic',
+    group: 'accessibility',
+    family: '"OpenDyslexic", "Inclusion UKR", "e-Ukraine", ui-sans-serif, sans-serif',
+  },
+  // Standard Fonts
+  { id: 'sans', label: 'Inter Sans', group: 'sans', family: '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+  { id: 'roboto', label: 'Roboto', group: 'sans', family: '"Roboto", "Segoe UI", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'open-sans', label: 'Open Sans', group: 'sans', family: '"Open Sans", "Segoe UI", ui-sans-serif, sans-serif' },
+  { id: 'montserrat', label: 'Montserrat', group: 'sans', family: '"Montserrat", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'poppins', label: 'Poppins', group: 'sans', family: '"Poppins", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'lato', label: 'Lato', group: 'sans', family: '"Lato", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'rubik', label: 'Rubik', group: 'sans', family: '"Rubik", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'ubuntu', label: 'Ubuntu', group: 'sans', family: '"Ubuntu", "Segoe UI", ui-sans-serif, sans-serif' },
+  { id: 'kanit', label: 'Kanit', group: 'sans', family: '"Kanit", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'work-sans', label: 'Work Sans', group: 'sans', family: '"Work Sans", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'serif', label: 'Merriweather', group: 'serif', family: '"Merriweather", Georgia, Cambria, "Times New Roman", Times, serif' },
+  { id: 'lora', label: 'Lora', group: 'serif', family: '"Lora", Georgia, Cambria, "Times New Roman", Times, serif' },
+  { id: 'playfair', label: 'Playfair', group: 'serif', family: '"Playfair Display", Georgia, "Times New Roman", serif' },
+  { id: 'mono', label: 'JetBrains Mono', group: 'mono', family: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
+  { id: 'fira', label: 'Fira Code', group: 'mono', family: '"Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
+  { id: 'source-code', label: 'Source Code Pro', group: 'mono', family: '"Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
+  { id: 'outfit', label: 'Outfit', group: 'sans', family: '"Outfit", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'grotesk', label: 'Space Grotesk', group: 'sans', family: '"Space Grotesk", ui-sans-serif, system-ui, sans-serif' },
+  { id: 'comfortaa', label: 'Comfortaa', group: 'sans', family: '"Comfortaa", "Comic Sans MS", cursive, sans-serif' },
+  { id: 'oswald', label: 'Oswald', group: 'sans', family: '"Oswald", "Arial Narrow", ui-sans-serif, sans-serif' },
+  { id: 'raleway', label: 'Raleway', group: 'sans', family: '"Raleway", ui-sans-serif, system-ui, sans-serif' },
 ];
 
 export type UiScalePreset = 'compact' | 'normal' | 'large' | 'touch' | 'custom';
@@ -74,59 +114,62 @@ export interface UiScaleConfig {
 }
 
 export const UI_SCALE_PRESETS: Record<Exclude<UiScalePreset, 'custom'>, UiScaleConfig> = {
-  compact: {
-    headerIconSize: 16,
-    headerHeight: 50,
-    galleryIconSize: 14,
-    toolbarIconSize: 16,
-  },
-  normal: {
-    headerIconSize: 18,
-    headerHeight: 56,
-    galleryIconSize: 16,
-    toolbarIconSize: 20,
-  },
-  large: {
-    headerIconSize: 20,
-    headerHeight: 62,
-    galleryIconSize: 18,
-    toolbarIconSize: 24,
-  },
-  touch: {
-    headerIconSize: 22,
-    headerHeight: 68,
-    galleryIconSize: 20,
-    toolbarIconSize: 26,
-  },
+  compact: { headerIconSize: 16, headerHeight: 50, galleryIconSize: 14, toolbarIconSize: 16 },
+  normal: { headerIconSize: 18, headerHeight: 56, galleryIconSize: 16, toolbarIconSize: 20 },
+  large: { headerIconSize: 20, headerHeight: 62, galleryIconSize: 18, toolbarIconSize: 24 },
+  touch: { headerIconSize: 22, headerHeight: 68, galleryIconSize: 20, toolbarIconSize: 26 },
 };
 
-export function useThemeAndStyles() {
-  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('steem_dark_mode') !== 'false');
-  const [visualStyle, setVisualStyle] = useState<'standard' | 'neon'>(() => (localStorage.getItem('steem_visual_style') as 'standard' | 'neon') || 'standard');
-  const [neonTextColored, setNeonTextColored] = useState(() => localStorage.getItem('steem_neon_text_colored') !== 'false');
+function resolvePresetFallback() {
+  const isMobile =
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
+  return isMobile ? 'touch' : 'normal';
+}
 
-  const [themeColor, setThemeColor] = useState<string>(localStorage.getItem('steem_theme_color') || 'cyan');
-  const [editorFont, setEditorFont] = useState<string>(localStorage.getItem('steem_editor_font') || 'sans');
+export function useThemeAndStyles() {
+  const themeId = useThemeStore((s) => s.themeId);
+  const storeSetThemeId = useThemeStore((s) => s.setThemeId);
+  const lastNonNeonThemeId = useThemeStore((s) => s.lastNonNeonThemeId);
+
+  const lineHeight = useAccessibilityStore((s) => s.lineHeight);
+  const letterSpacing = useAccessibilityStore((s) => s.letterSpacing);
+  const wordSpacing = useAccessibilityStore((s) => s.wordSpacing);
+  const columnMeasure = useAccessibilityStore((s) => s.columnMeasure);
+  const softenPeakContrast = useAccessibilityStore((s) => s.softenPeakContrast);
+
+  const activeThemeDef = useMemo(() => getThemeDefinition(themeId), [themeId]);
+  const isDarkMode = !activeThemeDef.isLight;
+  const visualStyle: 'standard' | 'neon' = themeId === 'neon' ? 'neon' : 'standard';
+
+  const [neonTextColored, setNeonTextColored] = useState(
+    () => localStorage.getItem('steem_neon_text_colored') !== 'false',
+  );
+  const [themeColor, setThemeColor] = useState<string>(
+    () => localStorage.getItem('steem_theme_color') || 'cyan',
+  );
+  const [editorFont, setEditorFont] = useState<string>(
+    () => localStorage.getItem('steem_editor_font') || 'sans',
+  );
   const [editorFontSize, setEditorFontSize] = useState<number>(() => {
     const saved = localStorage.getItem('steem_editor_font_size');
     return saved ? parseInt(saved, 10) : 16;
   });
 
-  // UI Scale & Sizing states
   const [uiScalePreset, setUiScalePreset] = useState<UiScalePreset>(() => {
     const saved = localStorage.getItem('steem_ui_scale_preset') as UiScalePreset | null;
-    if (saved && (saved in UI_SCALE_PRESETS || saved === 'custom')) {
-      return saved;
-    }
-    const isMobile = typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches);
-    return isMobile ? 'touch' : 'normal';
+    if (saved && (saved in UI_SCALE_PRESETS || saved === 'custom')) return saved;
+    return resolvePresetFallback();
   });
 
   const [headerIconSize, setHeaderIconSize] = useState<number>(() => {
     const saved = localStorage.getItem('steem_ui_header_icon_size');
     if (saved) return parseInt(saved, 10);
-    const preset = (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || (typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches) ? 'touch' : 'normal');
-    return (preset in UI_SCALE_PRESETS ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerIconSize : 18);
+    const preset =
+      (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
+    return preset in UI_SCALE_PRESETS
+      ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerIconSize
+      : 18;
   });
 
   const [headerHeightAuto, setHeaderHeightAuto] = useState<boolean>(() => {
@@ -137,15 +180,21 @@ export function useThemeAndStyles() {
   const [headerHeight, setHeaderHeight] = useState<number>(() => {
     const saved = localStorage.getItem('steem_ui_header_height');
     if (saved) return parseInt(saved, 10);
-    const preset = (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || (typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches) ? 'touch' : 'normal');
-    return (preset in UI_SCALE_PRESETS ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerHeight : 56);
+    const preset =
+      (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
+    return preset in UI_SCALE_PRESETS
+      ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerHeight
+      : 56;
   });
 
   const [galleryIconSize, setGalleryIconSize] = useState<number>(() => {
     const saved = localStorage.getItem('steem_ui_gallery_icon_size');
     if (saved) return parseInt(saved, 10);
-    const preset = (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || (typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches) ? 'touch' : 'normal');
-    return (preset in UI_SCALE_PRESETS ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].galleryIconSize : 16);
+    const preset =
+      (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
+    return preset in UI_SCALE_PRESETS
+      ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].galleryIconSize
+      : 16;
   });
 
   const [toolbarIconSize, setToolbarIconSize] = useState<number>(() => {
@@ -171,22 +220,45 @@ export function useThemeAndStyles() {
   });
   const [isSpacingMenuOpen, setIsSpacingMenuOpen] = useState(false);
 
+  const setIsDarkMode = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const targetDark = typeof next === 'function' ? next(isDarkMode) : next;
+      storeSetThemeId(targetDark ? 'dark' : 'light');
+    },
+    [isDarkMode, storeSetThemeId],
+  );
+
+  const setVisualStyle = useCallback(
+    (next: 'standard' | 'neon' | ((prev: 'standard' | 'neon') => 'standard' | 'neon')) => {
+      const targetStyle = typeof next === 'function' ? next(visualStyle) : next;
+      if (targetStyle === 'neon') {
+        storeSetThemeId('neon');
+      } else {
+        storeSetThemeId(lastNonNeonThemeId || 'dark');
+      }
+    },
+    [visualStyle, lastNonNeonThemeId, storeSetThemeId],
+  );
+
+  const setThemeId = useCallback(
+    (nextId: ThemeId, applyRecommendedAccent = false) => {
+      storeSetThemeId(nextId);
+      if (applyRecommendedAccent) {
+        const def = getThemeDefinition(nextId);
+        setThemeColor(def.recommendedAccent);
+      }
+    },
+    [storeSetThemeId],
+  );
+
   const themeAssortment = useMemo(() => THEME_ASSORTMENT, []);
   const neonAssortment = useMemo(() => NEON_ASSORTMENT, []);
   const fontOptions = useMemo(() => FONT_OPTIONS, []);
 
-  const activeAssortment = useMemo(() => {
-    return visualStyle === 'neon' ? neonAssortment : themeAssortment;
-  }, [visualStyle, neonAssortment, themeAssortment]);
-
-  // Persist states to localStorage
-  useEffect(() => {
-    localStorage.setItem('steem_dark_mode', String(isDarkMode));
-  }, [isDarkMode]);
-
-  useEffect(() => {
-    localStorage.setItem('steem_visual_style', visualStyle);
-  }, [visualStyle]);
+  const activeAssortment = useMemo(
+    () => (visualStyle === 'neon' ? neonAssortment : themeAssortment),
+    [visualStyle, neonAssortment, themeAssortment],
+  );
 
   useEffect(() => {
     localStorage.setItem('steem_neon_text_colored', String(neonTextColored));
@@ -232,72 +304,69 @@ export function useThemeAndStyles() {
     localStorage.setItem('steem_wysiwyg_spacing', String(wysiwygSpacing));
   }, [wysiwygSpacing]);
 
-  // Update CSS variables and document theme classes for theme color, font, font size, toolbar sizing, UI scaling, and WYSIWYG spacing
+  // Synchronize theme data attributes, accent colors, fonts, UI scale, and readability tokens
   useEffect(() => {
-    const theme = activeAssortment.find(t => t.name === themeColor) || activeAssortment[0];
+    const accent = activeAssortment.find((t) => t.name === themeColor) || activeAssortment[0];
     const root = document.documentElement;
     const body = document.body;
 
-    // Ensure valid themeColor if switching between standard and neon
-    if (!activeAssortment.some(t => t.name === themeColor) && theme) {
-      setThemeColor(theme.name);
+    if (!activeAssortment.some((t) => t.name === themeColor) && accent) {
+      setThemeColor(accent.name);
     }
 
-    root.style.setProperty('--accent-color', theme.rgb);
-    root.style.setProperty('--accent-rgb', theme.rgb);
-    root.style.setProperty('--accent-hex', theme.hex);
-    root.style.setProperty('--accent', theme.hex);
+    root.setAttribute('data-theme', activeThemeDef.id);
+    root.setAttribute('data-theme-tone', activeThemeDef.isLight ? 'light' : 'dark');
+    root.setAttribute('data-soft-contrast', softenPeakContrast ? 'true' : 'false');
 
-    // Synchronize theme classes directly on <html> and <body> for portals, native WebView2, and full cascade
-    const isLight = !isDarkMode && visualStyle !== 'neon';
-    const isNeon = visualStyle === 'neon';
+    const isLight = activeThemeDef.isLight;
+    const isNeon = activeThemeDef.id === 'neon';
 
     root.classList.toggle('theme-light', isLight);
     root.classList.toggle('theme-neon', isNeon);
-    root.classList.toggle('dark', isDarkMode || isNeon);
+    root.classList.toggle('dark', !isLight);
 
     if (body) {
       body.classList.toggle('theme-light', isLight);
       body.classList.toggle('theme-neon', isNeon);
-      body.classList.toggle('dark', isDarkMode || isNeon);
+      body.classList.toggle('dark', !isLight);
     }
 
-    // Explicitly set surface tokens so switching back from Neon or between Dark/Light never leaves stale colors
+    root.style.setProperty('--accent-color', accent.rgb);
+    root.style.setProperty('--accent-rgb', accent.rgb);
+    root.style.setProperty('--accent-hex', accent.hex);
+    root.style.setProperty('--accent', accent.hex);
+
+    const accentRgbComma = accent.rgb.split(' ').join(', ');
     if (isNeon) {
-      root.style.setProperty('--bg-main', '#020210');
-      root.style.setProperty('--bg-sidebar', '#010115');
-      root.style.setProperty('--bg-card', '#080820');
-      root.style.setProperty('--text-main', '#f0f0ff');
-      root.style.setProperty('--text-muted', '#a5b4fc');
-      root.style.setProperty('--border-color', `rgba(${theme.rgb.split(' ').join(', ')}, 0.25)`);
-      root.style.setProperty('--modal-bg', '#080820');
-      root.style.setProperty('--modal-border', `rgba(${theme.rgb.split(' ').join(', ')}, 0.35)`);
-    } else if (isLight) {
-      root.style.setProperty('--bg-main', '#ffffff');
-      root.style.setProperty('--bg-sidebar', '#f8fafc');
-      root.style.setProperty('--bg-card', '#f1f5f9');
-      root.style.setProperty('--text-main', '#0f172a');
-      root.style.setProperty('--text-muted', '#334155');
-      root.style.setProperty('--border-color', '#cbd5e1');
-      root.style.setProperty('--modal-bg', '#ffffff');
-      root.style.setProperty('--modal-border', '#cbd5e1');
+      root.style.setProperty('--border-color', `rgba(${accentRgbComma}, 0.25)`);
+      root.style.setProperty('--border-subtle', `rgba(${accentRgbComma}, 0.25)`);
+      root.style.setProperty('--border-focus', `rgba(${accentRgbComma}, 0.8)`);
+      root.style.setProperty('--scrollbar-thumb', `rgba(${accentRgbComma}, 0.35)`);
+      root.style.setProperty('--scrollbar-thumb-hover', `rgba(${accentRgbComma}, 0.6)`);
+      root.style.setProperty('--modal-border', `rgba(${accentRgbComma}, 0.4)`);
+      root.style.setProperty('--modal-header-border', `rgba(${accentRgbComma}, 0.25)`);
     } else {
-      root.style.setProperty('--bg-main', '#020617');
-      root.style.setProperty('--bg-sidebar', '#0f172a');
-      root.style.setProperty('--bg-card', '#1e293b');
-      root.style.setProperty('--text-main', '#f1f5f9');
-      root.style.setProperty('--text-muted', '#94a3b8');
-      root.style.setProperty('--border-color', '#1e293b');
-      root.style.setProperty('--modal-bg', '#0f172a');
-      root.style.setProperty('--modal-border', '#334155');
+      root.style.removeProperty('--border-color');
+      root.style.removeProperty('--border-subtle');
+      root.style.removeProperty('--scrollbar-thumb');
+      root.style.removeProperty('--scrollbar-thumb-hover');
+      root.style.removeProperty('--modal-border');
+      root.style.removeProperty('--modal-header-border');
+      root.style.setProperty('--border-focus', accent.hex);
     }
 
-    const font = fontOptions.find(f => f.id === editorFont) || fontOptions[0];
+    const font = fontOptions.find((f) => f.id === editorFont) || fontOptions[0];
     root.style.setProperty('--font-editor', font.family);
     root.style.setProperty('--editor-font-size', `${editorFontSize}px`);
 
+    // Accessibility readability tokens
+    root.style.setProperty('--read-line-height', String(lineHeight));
+    root.style.setProperty('--read-letter-spacing', `${letterSpacing}em`);
+    root.style.setProperty('--read-word-spacing', `${wordSpacing}em`);
+    root.style.setProperty('--read-measure', `${columnMeasure}ch`);
+
     // UI Scale tokens
-    const computedHeaderHeight = headerHeightAuto 
+    const computedHeaderHeight = headerHeightAuto
       ? Math.max(48, headerIconSize + 36)
       : headerHeight;
     const computedHeaderBtnSize = Math.max(32, headerIconSize + 14);
@@ -306,28 +375,34 @@ export function useThemeAndStyles() {
     root.style.setProperty('--header-btn-size', `${computedHeaderBtnSize}px`);
     root.style.setProperty('--header-height', `${computedHeaderHeight}px`);
     root.style.setProperty('--gallery-icon-size', `${galleryIconSize}px`);
-
     root.style.setProperty('--toolbar-icon-size', `${toolbarIconSize}px`);
     root.style.setProperty('--toolbar-btn-size', `${toolbarIconSize + 16}px`);
     root.style.setProperty('--toolbar-btn-font-size', `${Math.round(toolbarIconSize * 0.85)}px`);
     root.style.setProperty('--wysiwyg-spacing', `${wysiwygSpacing}px`);
   }, [
-    isDarkMode,
-    visualStyle,
-    themeColor, 
-    activeAssortment, 
-    editorFont, 
-    fontOptions, 
-    editorFontSize, 
-    toolbarIconSize, 
+    activeThemeDef,
+    softenPeakContrast,
+    themeColor,
+    activeAssortment,
+    editorFont,
+    fontOptions,
+    editorFontSize,
+    lineHeight,
+    letterSpacing,
+    wordSpacing,
+    columnMeasure,
+    toolbarIconSize,
     wysiwygSpacing,
     headerIconSize,
     headerHeight,
     headerHeightAuto,
-    galleryIconSize
+    galleryIconSize,
   ]);
 
   return {
+    themeId,
+    setThemeId,
+    themesRegistry: THEMES_REGISTRY,
     isDarkMode,
     setIsDarkMode,
     visualStyle,
@@ -340,7 +415,6 @@ export function useThemeAndStyles() {
     setEditorFont,
     editorFontSize,
     setEditorFontSize,
-    // UI Scaling
     uiScalePreset,
     setUiScalePreset,
     applyUiScalePreset,

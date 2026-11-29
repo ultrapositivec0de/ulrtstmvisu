@@ -3,33 +3,16 @@ import ExifReader from 'exifreader';
 import { Buffer } from 'buffer';
 import { SecurityService } from '../../services/securityService';
 import { NativeHttpService } from '../../services/nativeHttpService';
-import { findWorkingPredictedImageUrl } from '../../utils/steemImagePrediction';
+import {
+  findWorkingPredictedImageUrl,
+  sanitizeImageFilename,
+  ensureCompleteSteemImageUrl,
+} from '../../utils/steemImagePrediction';
 import { ImageItem, AuthType } from '../../types';
 import { useDeviceStore } from '../../store/deviceStore';
 import { upsertCachedImage } from '../../services/imageCacheDb';
 
-export const sanitizeFilename = (name: string): string => {
-  const ukrToLatin: Record<string, string> = {
-    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ye', 'ж': 'zh', 'з': 'z',
-    'и': 'y', 'і': 'i', 'ї': 'yi', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p',
-    'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
-    'ь': '', 'ю': 'yu', 'я': 'ya', 'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'H', 'Ґ': 'G', 'Д': 'D', 'Е': 'E',
-    'Є': 'Ye', 'Ж': 'Zh', 'З': 'Z', 'И': 'Y', 'І': 'I', 'Ї': 'Yi', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M',
-    'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U', 'Ф': 'F', 'Х': 'Kh', 'Ц': 'Ts',
-    'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shch', 'Ь': '', 'Ю': 'Yu', 'Я': 'Ya'
-  };
-
-  const parts = name.split('.');
-  const ext = parts.length > 1 ? parts.pop() : '';
-  const base = parts.join('.');
-  const result = base.split('').map(char => ukrToLatin[char] || char).join('');
-
-  return result
-    .toLowerCase()
-    .replace(/\s+/g, '_')
-    .replace(/[^a-z0-9_.-]/g, '')
-    .substring(0, 120) + (ext ? '.' + ext : '');
-};
+export const sanitizeFilename = sanitizeImageFilename;
 
 export interface UseImageUploadPipelineConfig {
   t: (key: any) => string;
@@ -192,7 +175,8 @@ export function useImageUploadPipeline({
         blob = await res.blob();
       }
 
-      const file = new File([blob], fileName, { type: blob.type });
+      const sanitizedExternalName = sanitizeImageFilename(fileName || 'image', blob.type);
+      const file = new File([blob], sanitizedExternalName, { type: blob.type });
       const cleanUser = (activeUser || '').replace(/^@+/, '').trim();
       let signature = '';
       if (uploadAuthType === 'VAULT') {
@@ -212,7 +196,7 @@ export function useImageUploadPipeline({
 
       // 1. Try Native HTTP if in Tauri, Neutralino, or Android
       if (NativeHttpService.isNativeEnvironment()) {
-        const nativeRes = await NativeHttpService.tryUpload(file, uploadUrl, fileName);
+        const nativeRes = await NativeHttpService.tryUpload(file, uploadUrl, sanitizedExternalName);
         if (nativeRes.handled && nativeRes.success && nativeRes.url) {
           finalUrl = nativeRes.url;
         }
@@ -243,21 +227,23 @@ export function useImageUploadPipeline({
       // 3. Deterministic DOM Image probing (exempt from CORS read blocking)
       if (!finalUrl) {
         setPubLog({ msg: t('verifyingImage'), type: 'loading' });
-        const predicted = await findWorkingPredictedImageUrl(file, fileName);
+        const predicted = await findWorkingPredictedImageUrl(file, sanitizedExternalName);
         if (predicted) {
           finalUrl = predicted;
         }
       }
 
       if (finalUrl) {
+        finalUrl = await ensureCompleteSteemImageUrl(finalUrl, sanitizedExternalName, blob.type);
+        const displayName = fileName && fileName !== 'image.jpg' ? fileName : sanitizedExternalName;
         await upsertCachedImage({
           url: finalUrl,
-          originalName: fileName,
+          originalName: displayName,
           blob,
           source: 'uploaded',
           keepLink: true,
         });
-        const newImg: ImageItem = { url: finalUrl, name: fileName, selected: false, addedAt: Date.now() };
+        const newImg: ImageItem = { url: finalUrl, name: displayName, selected: false, addedAt: Date.now() };
         setImages(prev => [newImg, ...prev]);
         setSourceInput(prev => finalUrl + "\n" + prev);
       } else {
@@ -442,7 +428,7 @@ export function useImageUploadPipeline({
       const cleanUser = (activeUser || '').replace(/^@+/, '').trim();
       for (let i = 0; i < files.length; i++) {
         const originalFile = files[i];
-        const sanitizedName = sanitizeFilename(originalFile.name);
+        const sanitizedName = sanitizeImageFilename(originalFile.name, originalFile.type);
         const file = new File([originalFile], sanitizedName, { type: originalFile.type });
 
         if (i > 0) await new Promise(resolve => setTimeout(resolve, 400));
@@ -469,11 +455,12 @@ export function useImageUploadPipeline({
                 });
                 signature = await SecurityService.signBuffer(dataToSign, cleanUser);
                 const data = await uploadVaultWithProgress(file, signature, cleanUser, i);
-                const url = data.url || data.link || data.data?.url;
-                if (url) {
+                const rawUrl = data.url || data.link || data.data?.url;
+                if (rawUrl) {
+                  const url = await ensureCompleteSteemImageUrl(rawUrl, sanitizedName, originalFile.type);
                   await upsertCachedImage({
                     url,
-                    originalName: originalFile.name || file.name,
+                    originalName: originalFile.name || sanitizedName,
                     blob: originalFile,
                     source: 'uploaded',
                     keepLink: true,
@@ -481,14 +468,14 @@ export function useImageUploadPipeline({
                   });
                   setImages(prev => [
                     ...prev.slice(0, i),
-                    { url, name: originalFile.name || file.name, selected: false, exif: exifTable, addedAt: Date.now() },
+                    { url, name: originalFile.name || sanitizedName, selected: false, exif: exifTable, addedAt: Date.now() },
                     ...prev.slice(i)
                   ]);
                   setSourceInput(prev => url + "\n" + prev);
                   successCount++;
                   uploaded = true;
                   if (i === 0) {
-                    insertImage(url, originalFile.name || file.name, 'plain');
+                    insertImage(url, originalFile.name || sanitizedName, 'plain');
                   }
                 } else {
                   const errMsg = data.error?.message || data.error?.name || data.message || (typeof data.error === 'string' ? data.error : 'No URL returned from image host');
@@ -563,9 +550,10 @@ export function useImageUploadPipeline({
             }
 
             if (url) {
+              const completeUrl = await ensureCompleteSteemImageUrl(url, sanitizedName, originalFile.type);
               await upsertCachedImage({
-                url,
-                originalName: originalFile.name || file.name,
+                url: completeUrl,
+                originalName: originalFile.name || sanitizedName,
                 blob: originalFile,
                 source: 'uploaded',
                 keepLink: true,
@@ -573,13 +561,13 @@ export function useImageUploadPipeline({
               });
               setImages(prev => [
                 ...prev.slice(0, i),
-                { url, name: originalFile.name || file.name, selected: false, exif: exifTable, addedAt: Date.now() },
+                { url: completeUrl, name: originalFile.name || sanitizedName, selected: false, exif: exifTable, addedAt: Date.now() },
                 ...prev.slice(i)
               ]);
-              setSourceInput(prev => url + "\n" + prev);
+              setSourceInput(prev => completeUrl + "\n" + prev);
               successCount++;
               if (i === 0) {
-                insertImage(url, originalFile.name || file.name, 'plain');
+                insertImage(completeUrl, originalFile.name || sanitizedName, 'plain');
               }
             } else {
               throw new Error('Image could not be verified on server');

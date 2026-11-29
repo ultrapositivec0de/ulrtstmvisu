@@ -1,4 +1,8 @@
 # Changelog
+## [2026-11-29] - Version 4.8.17 (ultrasteemeditor/4.8.17)
+### Added & Improved
+- **Release Updates**: Cross-platform release synchronization and system improvements.
+
 ## [2026-11-25] - Version 4.8.16 (ultrasteemeditor/4.8.16)
 ### Added & Improved
 - **Release Updates**: Android SAF least-privilege permissions, decoupled local gallery deletion from image cache, and gallery date sorting.

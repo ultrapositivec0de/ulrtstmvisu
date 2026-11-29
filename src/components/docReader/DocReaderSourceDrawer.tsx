@@ -79,16 +79,16 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
         isSepia
           ? "bg-[#f4ecd8] text-[#433422] border-[#dfd2be]"
           : isLight
-          ? "bg-[#fdfdfd] text-slate-800 border-slate-200"
+          ? "bg-[#fdfdfd] text-neutral-800 border-neutral-200"
           : theme === 'oled'
-          ? "bg-black text-slate-100 border-zinc-800"
-          : "bg-slate-900 text-slate-100 border-slate-800"
+          ? "bg-black text-neutral-100 border-zinc-800"
+          : "surface-sidebar text-primary border-token"
       )}
     >
         {/* Header */}
         <div className={cn(
           "p-4 border-b flex items-center justify-between",
-          isSepia ? "border-[#dfd2be]" : isLight ? "border-slate-200" : "border-slate-800"
+          isSepia ? "border-[#dfd2be]" : isLight ? "border-neutral-200" : "border-token"
         )}>
           <div className="flex items-center gap-2 font-medium">
             <Bookmark size={18} className={isSepia ? "text-[#8c6d37]" : isLight ? "text-cyan-600" : "text-cyan-400"} />
@@ -101,8 +101,8 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
               isSepia 
                 ? "hover:bg-[#e6d8be] text-[#6e583c]" 
                 : isLight 
-                ? "hover:bg-slate-100 text-slate-500" 
-                : "hover:bg-slate-800 text-slate-400"
+                ? "hover:bg-neutral-100 text-neutral-500" 
+                : "hover:surface-card text-muted-token"
             )}
             title={t('readerClosePanel')}
           >
@@ -113,7 +113,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
         {/* Current Active Doc Quick Edit Action */}
         <div className={cn(
           "p-3 border-b space-y-2",
-          isSepia ? "border-[#dfd2be] bg-[#ebe0cc]/50" : isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-950/40"
+          isSepia ? "border-[#dfd2be] bg-[#ebe0cc]/50" : isLight ? "border-neutral-200 bg-neutral-50" : "border-token bg-[var(--bg-main)]/40"
         )}>
           <div className="text-xs font-semibold uppercase tracking-wider opacity-60 px-1">
             {t('readerCurrentInReader')}
@@ -123,8 +123,8 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
             isSepia
               ? "bg-[#f9f3e5] border-[#dfd2be]"
               : isLight
-              ? "bg-white border-slate-200"
-              : "bg-slate-800/80 border-slate-700"
+              ? "bg-[#fdfdfd] border-neutral-200"
+              : "bg-[var(--bg-card)]/80 border-token"
           )}>
             <div className="font-medium text-sm line-clamp-1 flex items-center gap-2">
               <FileText size={15} className="text-cyan-500 shrink-0" />
@@ -141,7 +141,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                 onEditDocument('visual');
                 onClose();
               }}
-              className="mt-1 w-full py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+              className="mt-1 w-full py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 text-on-accent rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
               <Edit size={13} />
               <span>{t('readerEditThisText')}</span>
@@ -172,8 +172,8 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                   : isSepia
                   ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                   : isLight
-                  ? "bg-white border-slate-200 hover:bg-slate-50"
-                  : "bg-slate-800/40 border-slate-800 hover:bg-slate-800"
+                  ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                  : "bg-[var(--bg-card)]/40 border-token hover:surface-card"
               )}
             >
               <FileText size={16} className="mt-0.5 text-cyan-500 shrink-0" />
@@ -203,8 +203,8 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                 isSepia
                   ? "border-[#cbb797] hover:bg-[#ebe0cc] text-[#55422d]"
                   : isLight
-                  ? "border-slate-300 hover:bg-slate-50 text-slate-700"
-                  : "border-slate-700 hover:bg-slate-800/60 text-slate-300"
+                  ? "border-neutral-300 hover:bg-neutral-50 text-neutral-700"
+                  : "border-token hover:bg-[var(--bg-card)]/60 text-secondary"
               )}
             >
               <FolderOpen size={16} className="text-amber-500 shrink-0" />
@@ -248,8 +248,8 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                           : isSepia
                           ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                           : isLight
-                          ? "bg-white border-slate-200 hover:bg-slate-50"
-                          : "bg-slate-800/30 border-slate-800 hover:bg-slate-800/80"
+                          ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                          : "bg-[var(--bg-card)]/30 border-token hover:bg-[var(--bg-card)]/80"
                       )}
                     >
                       <div className="text-sm font-medium line-clamp-1">

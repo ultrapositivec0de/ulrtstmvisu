@@ -31,3 +31,9 @@ pnpm-debug.log*
 .cache/
 temp/
 tmp/
+
+# Архівні / резервні копії
+*.bak
+*.backup_*
+*.step*.bak
+

@@ -8,9 +8,12 @@ import { AppModals, type AppModalsProps } from './AppModals';
 import { AccountPromptModal } from './AccountPromptModal';
 import { NotificationToast } from '../common/NotificationToast';
 import { TableSelectorPopup } from '../editor/TableSelectorPopup';
-import { AudioPresetsModal } from './AudioPresetsModal';
 import { SystemDialogModal } from './SystemDialogModal';
 import { ImageLightboxModal } from '../common/ImageLightboxModal';
+
+const LazyAudioPresetsModal = React.lazy(() =>
+  import('./AudioPresetsModal').then((m) => ({ default: m.AudioPresetsModal }))
+);
 
 export interface AppModalsHostProps {
   // AppModals Suite Props
@@ -128,9 +131,9 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
             className={cn(
               "fixed z-[260] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-3 shrink-0 pointer-events-auto shadow-2xl backdrop-blur-md",
               "left-3 right-3 sm:left-auto sm:right-6 max-w-sm sm:max-w-md w-auto",
-              pubLog.type === 'success' && "bg-slate-900/95 border-emerald-500 text-emerald-400 shadow-emerald-950/40",
-              pubLog.type === 'error' && "bg-slate-900/95 border-rose-500 text-rose-400 shadow-rose-950/40",
-              pubLog.type === 'loading' && "bg-slate-900/95 border-cyan-500 text-cyan-400 shadow-cyan-950/40"
+              pubLog.type === 'success' && "bg-[var(--modal-bg)] border-emerald-500 text-emerald-500 shadow-emerald-950/30",
+              pubLog.type === 'error' && "bg-[var(--modal-bg)] border-rose-500 text-rose-500 shadow-rose-950/30",
+              pubLog.type === 'loading' && "bg-[var(--modal-bg)] border-cyan-500 text-cyan-500 shadow-cyan-950/30"
             )}
             style={{
               top: 'calc(var(--header-height, 3.5rem) + env(safe-area-inset-top, 0px) + 0.75rem)',
@@ -152,7 +155,7 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
                 clearPubLogTimer();
                 setPubLog({ msg: '', type: null });
               }}
-              className="p-1 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-white shrink-0 cursor-pointer"
+              className="p-1 hover:bg-[var(--bg-card)] rounded-full transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0 cursor-pointer"
               aria-label={t("closeNotificationAria")}
               title={t("closeNotificationAria")}
             >
@@ -183,23 +186,27 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
       />
 
       {/* Audio Typing Synth Presets Modal */}
-      <AudioPresetsModal
-        isOpen={isAudioPresetsModalOpen}
-        onClose={() => setIsAudioPresetsModalOpen(false)}
-        settings={typingSound.settings}
-        activePreset={typingSound.activePreset}
-        allPresets={typingSound.allPresets}
-        volume={typingSound.volume}
-        favoritePresetIds={typingSound.favoritePresetIds}
-        toggleEnabled={typingSound.toggleEnabled}
-        setVolume={typingSound.setVolume}
-        setActivePreset={typingSound.setActivePreset}
-        toggleFavoritePreset={typingSound.toggleFavoritePreset}
-        addCustomPreset={typingSound.addCustomPreset}
-        deleteCustomPreset={typingSound.deleteCustomPreset}
-        previewPreset={typingSound.previewPreset}
-        updateSettings={typingSound.updateSettings}
-      />
+      {isAudioPresetsModalOpen && (
+        <React.Suspense fallback={null}>
+          <LazyAudioPresetsModal
+            isOpen={isAudioPresetsModalOpen}
+            onClose={() => setIsAudioPresetsModalOpen(false)}
+            settings={typingSound.settings}
+            activePreset={typingSound.activePreset}
+            allPresets={typingSound.allPresets}
+            volume={typingSound.volume}
+            favoritePresetIds={typingSound.favoritePresetIds}
+            toggleEnabled={typingSound.toggleEnabled}
+            setVolume={typingSound.setVolume}
+            setActivePreset={typingSound.setActivePreset}
+            toggleFavoritePreset={typingSound.toggleFavoritePreset}
+            addCustomPreset={typingSound.addCustomPreset}
+            deleteCustomPreset={typingSound.deleteCustomPreset}
+            previewPreset={typingSound.previewPreset}
+            updateSettings={typingSound.updateSettings}
+          />
+        </React.Suspense>
+      )}
 
       {/* System Dialog Confirmation / Input */}
       <AnimatePresence>

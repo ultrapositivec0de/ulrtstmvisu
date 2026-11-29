@@ -55,7 +55,7 @@
 
 ## Аудит та уніфікація стилів (CSS Tokens Migration)
 
-- [ ] **Крок 1.1 — Розширення реєстру семантичних токенів у `src/index.css`**:
+- [x] **Крок 1.1 — Розширення реєстру семантичних токенів у `src/index.css`**:
   - Визначити повний контракт токенів поверхонь, станів і меж:
     - `--bg-main`, `--bg-sidebar`, `--bg-card`, `--bg-card-hover`, `--bg-elevated`, `--bg-input`, `--bg-overlay-surface`
     - `--text-main`, `--text-secondary`, `--text-muted`, `--text-on-accent`
@@ -63,14 +63,17 @@
     - `--modal-bg`, `--modal-border`, `--modal-header-border`, `--modal-shadow`
     - `--scrollbar-thumb`, `--scrollbar-thumb-hover`
   - Зареєструвати `@theme` / семантичні утилітні класи (`surface-main`, `surface-sidebar`, `surface-card`, `surface-input`, `text-primary`, `text-muted-token`, `border-token`), щоб компоненти не писали `style={{...}}`.
-- [ ] **Крок 1.2 — Пакетна міграція топ-компонентів (58 файлів, 1 602 класи)**:
+- [x] **Крок 1.2 — Пакетна міграція топ-компонентів (58 файлів, 1 602 класи)**:
   - Хвиля 1 (найбільш насичені): `EditorTopBar.tsx` (159), `Header.tsx` (125), `ReaderCurationView.tsx` (119), `ReaderSettingsView.tsx` (116), `Sidebar.tsx` (109), `ReaderFeedView.tsx` (100), `ReaderTopHeader.tsx` (100).
   - Хвиля 2: `ReaderInboxDrawer.tsx` (69), `TamedWidget.tsx` (61), `ReaderQuickPanel.tsx` (43), `DocReader*` (143 сумарно), `ImageItem.tsx` (39), `AboutModal.tsx` (39), `ImageLightboxModal.tsx` (31), `CachedImagesPanel.tsx` (28), `TableSelectorPopup.tsx` (27).
   - Хвиля 3: решта 40+ файлів та інлайнові `style={{...}}` блоки (залишити в `style` виключно динамічні математичні координати).
-- [ ] **Крок 1.3 — Розбиття `src/index.css` (960 рядків) та видалення `!important` костилів**:
+- [x] **Крок 1.3 — Розбиття `src/index.css` (960 рядків) та видалення `!important` костилів**:
   - Виділити модулі CSS у `src/styles/`: `tokens.css`, `themes.css`, `markdown.css`, `wysiwyg.css`, `reader.css`, `animations.css` з імпортом у `src/index.css`.
   - Видалити всі блоки `.theme-light .bg-slate-*`, `.theme-light .text-slate-*`, `.theme-neon .bg-slate-*` з `!important`.
   - Залишити в `@media` та глобальних правилах тільки чисті семантичні змінні.
+- [x] **Крок 1.4 — Оптимізація чанків збірки, ліниві імпорти та усунення конфліктів імпорту**:
+  - Впровадити `React.lazy` / динамічні `import()` для важких модулів (великі модальні вікна, Reader, DocReader, звуковий рушій, `dsteem`/крипто-утиліти) та налаштувати `manualChunks` / `codeSplitting` у `vite.config.ts`, щоб усунути попередження про чанки > 500 kB.
+  - Усунути попередження `[INEFFECTIVE_DYNAMIC_IMPORT]` для `src/utils/fileSaver.ts` (уніфікувати імпорт у `src/services/nativeService.ts` та точках виклику: або перевести всі виклики на динамічний `import()`, або використовувати єдиний легкий статичний імпорт без змішування з динамічним).
 
 ---
 
@@ -78,3 +81,4 @@
 - Усі мультидоменні модулі декомпозовано; файли, що перевищують орієнтовний поріг `~400` рядків, мають чітко обґрунтовану єдину відповідальність (словник, пресети, цілісний парсер або рушій стану без змішування UI й бізнес-логіки).
 - Повторний скрипт-аудит показує `0` жорстких `bg-slate-*` / `text-slate-*` / `border-slate-*` у UI-компонентах та `0` `!important` палітрових перевизначень у `src/index.css`.
 - Візуальне порівняння тем Dark, Light та Neon підтверджує ідентичну або вищу якість контрасту на Desktop та Mobile.
+- Збірка `npm run build` проходить без попереджень про великі чанки (> 500 kB) та без `[INEFFECTIVE_DYNAMIC_IMPORT]`.

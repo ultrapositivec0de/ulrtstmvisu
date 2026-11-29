@@ -19,19 +19,30 @@ function getCacheKey(body: string, options?: PostFormatOptions): string {
 }
 
 /**
- * Unwraps Steemit/Hive/Ecency image resize proxy prefixes (e.g. https://steemitimages.com/640x0/https://...)
- * to preserve and copy the full canonical image URL including filename.
+ * Unwraps Steemit/Hive/Ecency image resize proxy prefixes (including chained or cdn.* proxies,
+ * e.g. https://cdn.steemitimages.com/640x0/https://...) to preserve and copy the full canonical image URL.
  */
 export function getCanonicalImageUrl(url: string): string {
   if (!url) return '';
-  const trimmed = url.trim();
-  const proxyMatch = trimmed.match(
-    /^https?:\/\/(?:steemitimages\.com|images\.hive\.blog|images\.ecency\.com)\/\d+x\d+\/(https?:\/\/.+)$/i
-  );
-  if (proxyMatch && proxyMatch[1]) {
-    return proxyMatch[1];
+  let current = url.trim();
+  const proxyRegex = /^https?:\/\/(?:(?:cdn\.)?steemitimages\.com|images\.hive\.blog|images\.ecency\.com)\/\d+x\d+\/(https?(?::\/\/|%3a%2f%2f).+)$/i;
+
+  for (let depth = 0; depth < 4; depth++) {
+    const proxyMatch = current.match(proxyRegex);
+    if (!proxyMatch || !proxyMatch[1]) break;
+    let inner = proxyMatch[1].trim();
+    if (/^https?%3a%2f%2f/i.test(inner)) {
+      try {
+        inner = decodeURIComponent(inner);
+      } catch {
+        // keep as-is if malformed encoding
+      }
+    }
+    if (inner === current) break;
+    current = inner;
   }
-  return trimmed;
+
+  return current;
 }
 
 export async function copyTextWithFallback(text: string): Promise<boolean> {
@@ -50,10 +61,13 @@ export async function copyTextWithFallback(text: string): Promise<boolean> {
     textarea.value = text;
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
+    textarea.style.top = '0';
     textarea.style.left = '-9999px';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
     textarea.select();
+    textarea.setSelectionRange(0, text.length);
     const ok = document.execCommand('copy');
     document.body.removeChild(textarea);
     return ok;
@@ -177,7 +191,7 @@ export async function formatPostHtml(
       let headingIdx = 0;
       html = html.replace(/<h([1-6])([^>]*)>(.*?)<\/h\1>/gi, (_match, level, attrs, innerText) => {
         const rawText = innerText.replace(/<[^>]+>/g, '').trim();
-        const slug = rawText ? rawText.toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '-').slice(0, 30) : '';
+        const slug = rawText ? rawText.toLowerCase().replace(/[^a-zа-щьюяіїєґ0-9]/gi, '-').slice(0, 30) : '';
         const id = `heading-${headingIdx++}-${slug}`;
         return `<h${level}${attrs} id="${id}">${innerText}</h${level}>`;
       });

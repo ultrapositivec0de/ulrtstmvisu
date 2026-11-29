@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useEditorStore } from '../store';
 import { useAppUIStore, type SettingsTab } from '../stores/useAppUIStore';
 import { useModalStore } from '../stores/useModalStore';
 import { usePerformanceStore } from '../stores/usePerformanceStore';
-
-const LEGACY_ONDEMAND_SYNC_KEY = 'steem_on_demand_sync';
+import { useEditorUiStore, type TargetReaderPost } from '../stores/useEditorUiStore';
 
 export interface UseWorkspaceEditorStateParams {
   authType: string;
@@ -40,8 +39,8 @@ export interface WorkspaceEditorState {
   newMention: string;
   setNewMention: React.Dispatch<React.SetStateAction<string>>;
   currentUser: string;
-  targetReaderPost: { author: string; permlink: string; commentAuthor?: string; commentPermlink?: string } | null;
-  setTargetReaderPost: React.Dispatch<React.SetStateAction<{ author: string; permlink: string; commentAuthor?: string; commentPermlink?: string } | null>>;
+  targetReaderPost: TargetReaderPost | null;
+  setTargetReaderPost: React.Dispatch<React.SetStateAction<TargetReaderPost | null>>;
   editingPermlink: string | null;
   setEditingPermlink: (permlink: string | null) => void;
   editingOriginalTitle: string | null;
@@ -56,30 +55,21 @@ export function useWorkspaceEditorState({
   authType,
   selectedVaultUser,
   username,
-  storageKeyUsers,
 }: UseWorkspaceEditorStateParams): WorkspaceEditorState {
-  const [splitWords, setSplitWords] = useState(300);
+  const splitWords = useEditorUiStore((s) => s.splitWords);
+  const setSplitWords = useEditorUiStore((s) => s.setSplitWords);
   const performanceMode = usePerformanceStore((s) => s.performanceMode);
   const setPerformanceMode = usePerformanceStore((s) => s.setPerformanceMode);
-  const [activeMobileTab, setActiveMobileTab] = useState<'editor' | 'preview'>('editor');
-  const [isEditorFocused, setIsEditorFocused] = useState(false);
-  const [isMiniGalleryOpen, setIsMiniGalleryOpen] = useState(false);
-  const [justInsertedUrl, setJustInsertedUrl] = useState<string | null>(null);
-  const [onDemandSyncEnabled, setOnDemandSyncEnabled] = useState<boolean>(() => {
-    const current = localStorage.getItem('steem_ondemand_sync');
-    if (current !== null) return current === 'true';
-    const legacy = localStorage.getItem(LEGACY_ONDEMAND_SYNC_KEY);
-    if (legacy !== null) {
-      localStorage.setItem('steem_ondemand_sync', legacy);
-      localStorage.removeItem(LEGACY_ONDEMAND_SYNC_KEY);
-      return legacy === 'true';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('steem_ondemand_sync', String(onDemandSyncEnabled));
-  }, [onDemandSyncEnabled]);
+  const activeMobileTab = useEditorUiStore((s) => s.activeMobileTab);
+  const setActiveMobileTab = useEditorUiStore((s) => s.setActiveMobileTab);
+  const isEditorFocused = useEditorUiStore((s) => s.isEditorFocused);
+  const setIsEditorFocused = useEditorUiStore((s) => s.setIsEditorFocused);
+  const isMiniGalleryOpen = useEditorUiStore((s) => s.isMiniGalleryOpen);
+  const setIsMiniGalleryOpen = useEditorUiStore((s) => s.setIsMiniGalleryOpen);
+  const justInsertedUrl = useEditorUiStore((s) => s.justInsertedUrl);
+  const setJustInsertedUrl = useEditorUiStore((s) => s.setJustInsertedUrl);
+  const onDemandSyncEnabled = useEditorUiStore((s) => s.onDemandSyncEnabled);
+  const setOnDemandSyncEnabled = useEditorUiStore((s) => s.setOnDemandSyncEnabled);
 
   const syncScrollEnabled = useEditorStore((s) => s.syncScrollEnabled);
   const setSyncScrollEnabled = useEditorStore((s) => s.setSyncScrollEnabled);
@@ -95,15 +85,10 @@ export function useWorkspaceEditorState({
   const isSMenuOpen = useModalStore((s) => s.isSMenuOpen);
   const setIsSMenuOpen = useModalStore((s) => s.setIsSMenuOpen);
 
-  const [mentions, setMentions] = useState<string[]>(() => {
-    const saved = localStorage.getItem(storageKeyUsers);
-    try {
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [newMention, setNewMention] = useState('');
+  const mentions = useEditorUiStore((s) => s.mentions);
+  const setMentions = useEditorUiStore((s) => s.setMentions);
+  const newMention = useEditorUiStore((s) => s.newMention);
+  const setNewMention = useEditorUiStore((s) => s.setNewMention);
   const currentUser = authType === 'VAULT' ? (selectedVaultUser || username) : username;
 
   useEffect(() => {
@@ -114,7 +99,8 @@ export function useWorkspaceEditorState({
     }
   }, [username]);
 
-  const [targetReaderPost, setTargetReaderPost] = useState<{ author: string; permlink: string; commentAuthor?: string; commentPermlink?: string } | null>(null);
+  const targetReaderPost = useEditorUiStore((s) => s.targetReaderPost);
+  const setTargetReaderPost = useEditorUiStore((s) => s.setTargetReaderPost);
   const editingPermlink = useEditorStore((s) => s.editingPermlink);
   const setEditingPermlink = useEditorStore((s) => s.setEditingPermlink);
   const editingOriginalTitle = useEditorStore((s) => s.editingOriginalTitle);

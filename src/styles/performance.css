@@ -1,0 +1,87 @@
+/* --- PERFORMANCE MODE GLOBAL GPU & COMPOSITING OPTIMIZATIONS --- */
+.perf-mode,
+.perf-mode * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+/* Environment-based Backdrop-filter & Transparency controls */
+.perf-mode,
+.low-gpu-mode,
+.is-tauri,
+[data-tauri="true"],
+.low-spec-mode {
+  --backdrop-filter-val: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --backdrop-filter-val: none !important;
+    --bg-overlay-surface: var(--bg-sidebar);
+  }
+}
+
+.perf-mode,
+.low-gpu-mode {
+  --bg-overlay-surface: var(--bg-sidebar);
+  --modal-shadow: none;
+}
+
+/* Remove full-page gradients in all themes when performance or low-gpu mode is active */
+.perf-mode body,
+.perf-mode[data-theme] body,
+.perf-mode.theme-neon body,
+.perf-mode.theme-neon,
+.low-gpu-mode body,
+.low-gpu-mode[data-theme] body,
+.low-gpu-mode.theme-neon body,
+.low-gpu-mode.theme-neon {
+  background-image: none !important;
+}
+
+/* Ensure translucent floating bars & cards become solid & crystal clear without blur */
+.perf-mode [class*="backdrop-blur"],
+.perf-mode .backdrop-blur-sm,
+.perf-mode .backdrop-blur-md,
+.perf-mode .backdrop-blur-lg,
+.perf-mode .backdrop-blur-\[1px\],
+.low-gpu-mode [class*="backdrop-blur"],
+.low-gpu-mode .backdrop-blur-sm,
+.low-gpu-mode .backdrop-blur-md,
+.low-gpu-mode .backdrop-blur-lg,
+.low-gpu-mode .backdrop-blur-\[1px\] {
+  background-color: var(--bg-sidebar) !important;
+}
+
+/* --- LOW GPU / MINIMAL COMPOSITING MODE (LINUX WEBKITGTK & ANDROID WEBVIEW) --- */
+.low-gpu-mode,
+.low-gpu-mode * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  will-change: auto !important;
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+.low-gpu-mode [class*="bg-gradient"] {
+  background-image: none !important;
+}
+
+.low-gpu-mode .overlay-surface,
+.low-gpu-mode .bg-overlay-surface {
+  background-color: var(--bg-sidebar) !important;
+}

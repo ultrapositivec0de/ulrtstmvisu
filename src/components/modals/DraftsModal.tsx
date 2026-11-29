@@ -113,8 +113,8 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
             className={cn(
               "text-xs px-3 py-1 rounded-full border transition-all font-semibold cursor-pointer",
               draftFilter === f 
-                ? "bg-[var(--accent-hex)] border-[var(--accent-hex)] text-white shadow-xs" 
-                : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-slate-500 hover:text-[var(--text-main)]"
+                ? "bg-[var(--accent-hex)] border-[var(--accent-hex)] text-[var(--text-on-accent)] shadow-xs" 
+                : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--text-muted)] hover:text-[var(--text-main)]"
             )}
           >
             {t(f as any)}

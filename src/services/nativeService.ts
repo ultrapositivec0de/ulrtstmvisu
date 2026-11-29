@@ -1,4 +1,6 @@
 // src/services/nativeService.ts
+import { saveFileNatively } from '../utils/fileSaver';
+
 export const isTauri = () => typeof window !== 'undefined' && ('__TAURI__' in window || '__TAURI_INTERNALS__' in window);
 export const isNeutralino = () => typeof window !== 'undefined' && 'Neutralino' in window;
 
@@ -114,11 +116,12 @@ export async function initStorageRestore() {
 
 export async function getNeutralinoBackupStats(): Promise<{ path: string; sizeBytes: number } | null> {
   if (!isNeutralino()) return null;
-  const path = await getBackupPath();
+  const path = await withTimeout(getBackupPath(), 1500, null);
   if (!path) return null;
   try {
     const { Neutralino } = window as any;
-    const stats = await Neutralino.filesystem.getStats(path);
+    const stats = await withTimeout<any>(Neutralino.filesystem.getStats(path), 1500, null);
+    if (!stats) return null;
     return { path, sizeBytes: Number(stats?.size || 0) };
   } catch {
     return null;
@@ -142,14 +145,17 @@ function collectBackupDataFromLocalStorage(): Record<string, string> {
 
 export async function syncNeutralinoBackupNow(): Promise<boolean> {
   if (!isNeutralino()) return false;
-  const path = await getBackupPath();
+  const path = await withTimeout(getBackupPath(), 1500, null);
   if (!path) return false;
   try {
     const { Neutralino } = window as any;
     const dataToSave = collectBackupDataFromLocalStorage();
     const jsonStr = JSON.stringify(dataToSave, null, 2);
-    await Neutralino.filesystem.writeFile(path, jsonStr);
-    return true;
+    return await withTimeout(
+      Neutralino.filesystem.writeFile(path, jsonStr).then(() => true),
+      2500,
+      false
+    );
   } catch (err) {
     console.error('[Neutralino Backup] Immediate backup sync failed:', err);
     return false;
@@ -267,7 +273,6 @@ export const NativeService = {
     }
     
     if (isNeutralino()) {
-      const { saveFileNatively } = await import('../utils/fileSaver');
       return saveFileNatively(blob, filename, blob.type || 'application/octet-stream');
     }
 

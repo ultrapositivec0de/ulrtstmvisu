@@ -89,24 +89,24 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 1, y: '100%' }}
           transition={{ type: 'spring', damping: 30, stiffness: 220 }}
-          className="fixed left-0 right-0 z-[65] bg-slate-900 border-t border-slate-800 p-4 flex flex-col gap-3 pointer-events-auto"
+          className="fixed left-0 right-0 z-[65] surface-sidebar border-t border-token p-4 flex flex-col gap-3 pointer-events-auto"
           style={{
             bottom: 'calc(4rem + env(safe-area-inset-bottom, 0px))',
             maxHeight: 'calc(100dvh - 5rem - env(safe-area-inset-top, 0px))',
           }}
         >
           {/* Header & Close */}
-          <div className="flex items-center justify-between pb-1.5 border-b border-slate-800">
+          <div className="flex items-center justify-between pb-1.5 border-b border-token">
             <div className="flex items-center gap-2">
               <Sliders size={16} className="text-cyan-400" />
-              <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+              <span className="text-xs font-bold text-primary uppercase tracking-wider">
                 {t('mobileQuickControls')}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowQuickPanel(false)}
-              className="p-1 text-slate-400 hover:text-slate-100 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1 text-muted-token hover:text-primary rounded-lg hover:surface-card transition-colors cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -114,8 +114,8 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
 
           {/* Account & Signing Mode Selector */}
           {onSelectAccount && (
-            <div className="flex items-center justify-between gap-2 p-2 bg-slate-950/60 rounded-xl border border-slate-800/80">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-2 p-2 bg-[var(--bg-main)]/60 rounded-xl border border-subtle-token">
+              <span className="text-[10px] font-bold text-muted-token uppercase tracking-wider">
                 {t('selectAccount')}
               </span>
               <AccountSelector
@@ -134,13 +134,13 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
 
           {/* Tag Search */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-[10px] font-bold text-muted-token uppercase tracking-wider">
               {t('searchTag')}
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-token"
                   size={15}
                 />
                 <input
@@ -154,7 +154,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                     }
                   }}
                   placeholder={t('tagSearchPlaceholder')}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl py-2 pl-9 pr-3 text-xs text-slate-200 outline-none focus:ring-1 focus:ring-cyan-500"
+                  className="w-full surface-input border rounded-xl py-2 pl-9 pr-3 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (viewMode === 'curation') {
@@ -177,7 +177,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                   }
                   setShowQuickPanel(false);
                 }}
-                className="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer shadow-sm active:scale-95"
+                className="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer shadow-sm active:scale-95"
               >
                 {t('search')}
               </button>
@@ -201,7 +201,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                         "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all shrink-0 border flex items-center gap-1 cursor-pointer",
                         isCoreActive
                           ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm"
-                          : "bg-slate-950 text-amber-300/90 border-amber-500/30 hover:bg-amber-500/15"
+                          : "surface-main text-amber-300/90 border-amber-500/30 hover:bg-amber-500/15"
                       )}
                     >
                       <Layers size={12} />
@@ -224,8 +224,8 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                       className={cn(
                         "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all shrink-0 border cursor-pointer",
                         isActive
-                          ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm"
-                          : "bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200"
+                          ? "bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border-[rgb(var(--accent-color)/0.5)] shadow-sm"
+                          : "surface-main text-muted-token border-token hover:text-primary"
                       )}
                     >
                       #{cleanTag}
@@ -244,8 +244,8 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
               className={cn(
                 'flex items-center justify-between p-2.5 rounded-xl border transition-all text-xs font-bold cursor-pointer',
                 config.autoShowInbox
-                  ? 'bg-cyan-600/20 text-cyan-300 border-cyan-500/40'
-                  : 'bg-slate-950/80 text-slate-400 border-slate-800 hover:bg-slate-800',
+                  ? 'bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border-[rgb(var(--accent-color)/0.4)]'
+                  : 'bg-[var(--bg-main)]/80 text-muted-token border-token hover:surface-card',
               )}
             >
               <div className="flex items-center gap-1.5">
@@ -255,16 +255,16 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                 />
                 <span className="truncate">{t('autoInboxActive')}</span>
               </div>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/60 font-mono shrink-0">
+              <span className="text-[10px] px-1.5 py-0.5 rounded surface-sidebar border border-subtle-token font-mono shrink-0">
                 {config.autoShowInbox ? t('on') : t('off')}
               </span>
             </button>
 
-            <div className="flex items-center justify-between p-1.5 bg-slate-950/80 border border-slate-800 rounded-xl">
+            <div className="flex items-center justify-between p-1.5 bg-[var(--bg-main)]/80 border border-token rounded-xl">
               <button
                 type="button"
                 onClick={handleDecreaseFontSize}
-                className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                className="p-1 text-muted-token hover:text-primary hover:surface-card rounded-lg transition-colors cursor-pointer"
                 title={t('headerFontDecreaseTitle')}
               >
                 <span className="font-bold text-xs">A-</span>
@@ -275,7 +275,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
               <button
                 type="button"
                 onClick={handleIncreaseFontSize}
-                className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                className="p-1 text-muted-token hover:text-primary hover:surface-card rounded-lg transition-colors cursor-pointer"
                 title={t('headerFontIncreaseTitle')}
               >
                 <span className="font-bold text-xs">A+</span>
@@ -295,7 +295,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                 }
                 setShowQuickPanel(false);
               }}
-              className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+              className="flex-1 py-2 surface-card hover:surface-card-hover text-primary border border-token rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
             >
               <RefreshCw
                 size={14}
@@ -315,7 +315,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                     setExpandedPosts(new Set(postList.map((p) => `${p.author}/${p.permlink}`)));
                   }
                 }}
-                className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                className="px-3 py-2 surface-card hover:surface-card-hover text-secondary border border-token rounded-xl text-xs font-bold transition-all cursor-pointer"
               >
                 {expandedPosts.size > 0 ? t('collapseAll') : t('expandAll')}
               </button>

@@ -106,7 +106,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={onUploadMore}
-                  className="px-2 py-0.5 text-[10px] font-bold bg-cyan-600/80 hover:bg-cyan-500 text-white rounded-md flex items-center gap-1 transition-colors"
+                  className="px-2 py-0.5 text-[10px] font-bold bg-cyan-600/80 hover:bg-cyan-500 text-on-accent rounded-md flex items-center gap-1 transition-colors"
                   title={t('miniGalleryUploadMoreTitle')}
                 >
                   <Plus size={12} />
@@ -117,7 +117,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={onClose}
-                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-main)] rounded-md hover:bg-slate-800/40 dark:hover:bg-slate-800 transition-colors"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-main)] rounded-md hover:surface-card transition-colors"
                 title={t('close')}
               >
                 <X size={14} />
@@ -134,7 +134,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                   const { performanceMode, lowGpuMode } = usePerformanceStore.getState();
                   scrollRef.current?.scrollBy({ left: -180, behavior: (performanceMode || lowGpuMode) ? 'auto' : 'smooth' });
                 }}
-                className="p-1 rounded-lg text-[var(--text-muted)] hover:text-cyan-400 hover:bg-slate-800/40 transition-colors shrink-0"
+                className="p-1 rounded-lg text-[var(--text-muted)] hover:text-cyan-400 hover:surface-card transition-colors shrink-0"
                 title={t('moveLeft')}
                 aria-label={t('moveLeft')}
               >
@@ -206,7 +206,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                     "group relative shrink-0 w-14 h-14 rounded-xl overflow-hidden border transition-all active:scale-95 focus:outline-none touch-pan-x",
                     justInsertedUrl === img.url 
                       ? "border-emerald-400 ring-2 ring-emerald-400/50 scale-105" 
-                      : "border-slate-700 hover:border-cyan-400"
+                      : "border-token hover:border-cyan-400"
                   )}
                   title={`${img.name} - ${t('tapToInsert')}`}
                 >
@@ -216,7 +216,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                       <Check size={18} className="stroke-[3]" />
                     </div>
                   ) : (
-                    <div className="absolute bottom-0 inset-x-0 bg-slate-950/75 py-0.5 text-[8px] text-center text-slate-300 font-mono truncate px-0.5">
+                    <div className="absolute bottom-0 inset-x-0 bg-[var(--bg-overlay-surface)] py-0.5 text-[8px] text-center text-secondary font-mono truncate px-0.5">
                       {idx + 1}
                     </div>
                   )}
@@ -232,7 +232,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
                   const { performanceMode, lowGpuMode } = usePerformanceStore.getState();
                   scrollRef.current?.scrollBy({ left: 180, behavior: (performanceMode || lowGpuMode) ? 'auto' : 'smooth' });
                 }}
-                className="p-1 rounded-lg text-[var(--text-muted)] hover:text-cyan-400 hover:bg-slate-800/40 transition-colors shrink-0"
+                className="p-1 rounded-lg text-[var(--text-muted)] hover:text-cyan-400 hover:surface-card transition-colors shrink-0"
                 title={t('moveRight')}
                 aria-label={t('moveRight')}
               >

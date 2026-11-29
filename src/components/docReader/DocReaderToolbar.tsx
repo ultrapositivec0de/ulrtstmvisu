@@ -45,10 +45,10 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
       isSepia
         ? "bg-[#f4ecd8]/90 text-[#433422] border-[#dfd2be]"
         : isLight
-        ? "bg-[#fdfdfd]/90 text-slate-800 border-slate-200"
+        ? "bg-[#fdfdfd]/90 text-neutral-800 border-neutral-200"
         : settings.theme === 'oled'
-        ? "bg-black/90 text-slate-100 border-zinc-800"
-        : "bg-slate-900/90 text-slate-100 border-slate-800"
+        ? "bg-black/90 text-neutral-100 border-zinc-800"
+        : "bg-[var(--bg-sidebar)]/90 text-primary border-token"
     )}>
       {/* Top Scroll Progress Line */}
       {settings.showProgress && (
@@ -72,8 +72,8 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
               isSepia
                 ? "bg-[#ebdeca] border-[#dfd2be] hover:bg-[#e4d5be] text-[#433422]"
                 : isLight
-                ? "bg-slate-100 border-slate-200 hover:bg-slate-200/70 text-slate-700"
-                : "bg-slate-800/80 border-slate-700 hover:bg-slate-700 text-slate-200"
+                ? "bg-neutral-100 border-neutral-200 hover:bg-neutral-200/70 text-neutral-700"
+                : "bg-[var(--bg-card)]/80 border-token hover:surface-card-hover text-primary"
             )}
             title={t('readerChangeSourceTitle')}
           >
@@ -96,13 +96,13 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
                 isSepia
                   ? "hover:bg-[#e6d8be] text-[#6e583c]"
                   : isLight
-                  ? "hover:bg-slate-100 text-slate-600"
-                  : "hover:bg-slate-800 text-slate-300"
+                  ? "hover:bg-neutral-100 text-neutral-600"
+                  : "hover:surface-card text-secondary"
               )}
               title={t('readerTocHeader')}
             >
               <ListTree size={18} />
-              <span className="absolute -top-1 -right-1 px-1.5 py-0.2 bg-cyan-600 text-[10px] font-bold text-white rounded-full">
+              <span className="absolute -top-1 -right-1 px-1.5 py-0.2 bg-cyan-600 text-[10px] font-bold text-on-accent rounded-full">
                 {headingsCount}
               </span>
             </button>
@@ -116,8 +116,8 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-slate-100 text-slate-600"
-                : "hover:bg-slate-800 text-slate-300"
+                ? "hover:bg-neutral-100 text-neutral-600"
+                : "hover:surface-card text-secondary"
             )}
             title={t('readerAppearanceTitle')}
           >
@@ -132,8 +132,8 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-slate-100 text-slate-600"
-                : "hover:bg-slate-800 text-slate-300"
+                ? "hover:bg-neutral-100 text-neutral-600"
+                : "hover:surface-card text-secondary"
             )}
             title={isFullScreen ? t('readerFullscreenExit') : t('readerFullscreenEnter')}
           >
@@ -145,7 +145,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
           {/* Primary Action: Edit Document */}
           <button
             onClick={() => onEditDocument('visual')}
-            className="py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 active:scale-98 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+            className="py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 active:scale-98 text-on-accent rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
             title={t('readerEditDocTitle')}
           >
             <Edit3 size={14} />
@@ -160,8 +160,8 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-slate-100 text-slate-600"
-                : "hover:bg-slate-800 text-slate-300"
+                ? "hover:bg-neutral-100 text-neutral-600"
+                : "hover:surface-card text-secondary"
             )}
             title={t('readerCloseModeTitle')}
           >

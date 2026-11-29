@@ -41,8 +41,8 @@ export const IconButton: React.FC<IconButtonProps> = ({
     }}
     className={cn(
       "p-1.5 rounded-md transition-all duration-200 flex items-center justify-center shrink-0 cursor-pointer",
-      "hover:bg-slate-700/50 active:scale-95",
-      active ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30" : "text-slate-400",
+      "hover:bg-[var(--bg-card)] active:scale-95",
+      active ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30" : "text-[var(--text-muted)] hover:text-[var(--text-main)]",
       className
     )}
   >

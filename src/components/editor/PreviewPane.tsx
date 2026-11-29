@@ -5,7 +5,7 @@ import { useDeviceStore } from '../../store/deviceStore';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { useEditorStore } from '../../store';
 import { useAppUIStore } from '../../stores/useAppUIStore';
-import { hydrateCachedImagesInContainer, restoreCanonicalUrl } from '../../services/imageCacheDb';
+import { hydrateCachedImagesInContainer, resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 
 export interface PreviewPaneProps {
   previewRef?: React.RefObject<any>;
@@ -80,44 +80,44 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     <div 
       ref={previewRef}
       className={cn(
-        "flex-1 flex flex-col min-w-0 bg-slate-900 relative",
+        "flex-1 flex flex-col min-w-0 surface-sidebar relative",
         editorMode === 'reading' 
           ? "hidden" 
           : (isMobileLayout 
               ? (activeMobileTab === 'preview' ? "flex" : "hidden")
               : (livePreview ? "flex" : "hidden")),
-        fullScreen && "bg-slate-950 p-4 lg:p-12 overflow-y-auto fixed inset-0 z-[250]"
+        fullScreen && "surface-main p-4 lg:p-12 overflow-y-auto fixed inset-0 z-[250]"
       )}
     >
       <div className="absolute top-4 right-4 z-10 flex gap-2">
-        <div className="flex p-1 bg-slate-800 rounded-xl border border-slate-700 gap-1 shrink-0">
+        <div className="flex p-1 surface-card rounded-xl border border-token gap-1 shrink-0">
           <button
             onClick={handleToggleLivePreview}
             className={cn(
               "p-1.5 rounded-lg transition-colors",
-              livePreview ? "bg-cyan-600 text-white shadow-none" : "bg-red-950 text-red-400 border border-red-500/30"
+              livePreview ? "bg-cyan-600 text-on-accent shadow-none" : "bg-red-950 text-red-400 border border-red-500/30"
             )}
             title={t('toggleLivePreview')}
           >
             {livePreview ? <Eye size={20} /> : <EyeOff size={20} />}
           </button>
-          <div className="w-px h-4 bg-slate-700 mx-0.5 my-auto" />
+          <div className="w-px h-4 bg-[var(--border-color)] mx-0.5 my-auto" />
           <button
             onClick={() => handleSetSyncScroll(!syncScroll)}
             className={cn(
               "p-1.5 rounded-lg transition-colors",
-              syncScroll ? "bg-cyan-600 text-white shadow-none" : "text-slate-500 hover:text-slate-300"
+              syncScroll ? "bg-cyan-600 text-on-accent shadow-none" : "text-muted-token hover:text-primary"
             )}
             title={t('syncScroll')}
           >
             <MoveVertical size={20} />
           </button>
-          <div className="w-px h-4 bg-slate-700 mx-0.5 my-auto" />
+          <div className="w-px h-4 bg-[var(--border-color)] mx-0.5 my-auto" />
           <button
             onClick={handleToggleFullScreen}
             className={cn(
               "p-1.5 rounded-lg transition-colors",
-              fullScreen ? "bg-amber-600 text-white shadow-none" : "text-slate-500 hover:text-slate-300"
+              fullScreen ? "bg-amber-600 text-white shadow-none" : "text-muted-token hover:text-primary"
             )}
             title={t('fullscreen')}
           >
@@ -132,10 +132,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           const target = e.target as HTMLElement | null;
           if (!target) return;
           const img = target.tagName === 'IMG' ? (target as HTMLImageElement) : target.closest('img');
-          if (img && img.src) {
+          const canonical = img ? resolveCanonicalImgFromElement(img) : '';
+          if (img && canonical) {
             e.preventDefault();
             e.stopPropagation();
-            const canonical = restoreCanonicalUrl(img.getAttribute('data-canonical-src') || img.src);
             useLightboxStore.getState().openLightbox(canonical, img.alt || '');
           }
         }}

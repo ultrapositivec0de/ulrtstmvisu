@@ -11,7 +11,7 @@ import { callWithFallback } from '../../lib/steem';
 import { SteemPost } from '../../types';
 import { getTranslation, type TranslationKey } from '../../locales';
 import { useLightboxStore } from '../../store/lightboxStore';
-import { getCanonicalImageUrl } from '../../utils/postFormatting';
+import { resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 import { ReplyBox } from './ReplyBox';
 
 export interface CommentItemProps {
@@ -107,15 +107,15 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
   return (
     <div
       id={`comment-${localComment.permlink}`}
-      className="pl-4 border-l-2 border-slate-800 space-y-2 relative group transition-colors duration-500 min-w-0 max-w-full overflow-x-hidden"
+      className="pl-4 border-l-2 border-[var(--border-color)] space-y-2 relative group transition-colors duration-500 min-w-0 max-w-full overflow-x-hidden"
       onMouseUp={(e) => onSelection?.(localComment, e)}
     >
       {isDeleting && (
-        <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-10 flex items-center justify-center">
+        <div className="absolute inset-0 bg-[var(--bg-main)]/60 backdrop-blur-sm z-10 flex items-center justify-center">
           <RefreshCw size={24} className="animate-spin text-red-500" />
         </div>
       )}
-      <div className="flex items-center justify-between text-[10px] text-slate-500">
+      <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
         <div className="flex items-center gap-2">
           <span className="font-bold text-cyan-400/80">
             @{localComment.author}
@@ -176,7 +176,7 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
       </div>
 
       {isEditing ? (
-        <div className="mt-2 py-2 p-2 border border-slate-700/50 rounded bg-slate-900/50">
+        <div className="mt-2 py-2 p-2 border border-[var(--border-color)] rounded bg-[var(--bg-card)]/60">
           <ReplyBox
             draftKey={`comment-edit-${localComment.permlink}`}
             value={editBody}
@@ -203,10 +203,11 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             const target = e.target as HTMLElement | null;
             if (!target) return;
             const img = target.tagName === 'IMG' ? (target as HTMLImageElement) : target.closest('img');
-            if (img && img.src) {
+            const canonical = img ? resolveCanonicalImgFromElement(img) : '';
+            if (img && canonical) {
               e.preventDefault();
               e.stopPropagation();
-              useLightboxStore.getState().openLightbox(getCanonicalImageUrl(img.src), img.alt || '');
+              useLightboxStore.getState().openLightbox(canonical, img.alt || '');
             }
           }}
           style={fontSize ? { fontSize: `${Math.max(12, fontSize - 2)}px` } : undefined}

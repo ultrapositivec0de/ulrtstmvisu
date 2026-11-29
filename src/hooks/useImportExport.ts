@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { saveFileNatively } from '../utils/fileSaver';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
+import { transliterateUkrainian } from '../utils/ukrainianTranslit';
 
 export interface UseImportExportOptions {
   t: (key: any) => string;
@@ -15,7 +16,13 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
 
   const handleExportMarkdown = useCallback(async (content: string, title: string) => {
     try {
-      const filename = (title ? title.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'post') + '.md';
+      const slug = title
+        ? transliterateUkrainian(title)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+        : '';
+      const filename = (slug || 'post') + '.md';
       const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
       await saveFileNatively(blob, filename, 'text/markdown');
     } catch (e) {

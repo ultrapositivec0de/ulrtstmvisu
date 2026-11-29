@@ -78,8 +78,7 @@ export const DocReaderContainer: React.FC<DocReaderContainerProps> = ({
   return (
     <div 
       className={cn(
-        "flex-1 flex flex-col h-full w-full overflow-hidden select-text transition-colors duration-200 relative",
-        visualStyle === 'neon' ? "bg-slate-950 text-slate-100" : (isDarkMode ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900")
+        "flex-1 flex flex-col h-full w-full overflow-hidden select-text transition-colors duration-200 relative surface-main text-primary"
       )}
     >
       {/* Scrollable Document Content */}

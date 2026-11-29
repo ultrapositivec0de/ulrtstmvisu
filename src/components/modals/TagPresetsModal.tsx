@@ -91,8 +91,8 @@ export const TagPresetsModal: React.FC<TagPresetsModalProps> = ({
                           className={cn(
                             "text-[10px] px-2 py-0.5 rounded-l-full border-y border-l transition-all font-medium h-6 flex items-center justify-center",
                             pubTags.includes(tag)
-                              ? "bg-cyan-600 border-cyan-500 text-white shadow-xs"
-                              : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-slate-500"
+                              ? "bg-cyan-600 border-cyan-500 text-on-accent shadow-xs"
+                              : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--border-focus)]"
                           )}
                         >
                           #{tag}
@@ -104,10 +104,10 @@ export const TagPresetsModal: React.FC<TagPresetsModalProps> = ({
                             pinTag(tag);
                           }}
                           className={cn(
-                            "px-1.5 rounded-r-full border-y border-r transition-all h-6 flex items-center justify-center hover:text-amber-400 cursor-pointer text-slate-500",
+                            "px-1.5 rounded-r-full border-y border-r transition-all h-6 flex items-center justify-center hover:text-amber-400 cursor-pointer",
                             pubTags.includes(tag)
                               ? "bg-cyan-600 border-cyan-500 text-cyan-200"
-                              : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-slate-500"
+                              : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--border-focus)]"
                           )}
                           title={t('pinTagQuickSelect')}
                         >
@@ -138,8 +138,8 @@ export const TagPresetsModal: React.FC<TagPresetsModalProps> = ({
                   className={cn(
                     "px-3 py-1.5 rounded-l-xl text-xs font-medium border-y border-l transition-all cursor-pointer h-8 flex items-center justify-center",
                     pubTags.includes(tag) 
-                      ? "bg-cyan-600 border-cyan-500 text-white shadow-xs" 
-                      : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-slate-500 hover:text-[var(--text-main)]"
+                      ? "bg-cyan-600 border-cyan-500 text-on-accent shadow-xs" 
+                      : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--border-focus)] hover:text-[var(--text-main)]"
                   )}
                 >
                   #{tag}
@@ -148,10 +148,10 @@ export const TagPresetsModal: React.FC<TagPresetsModalProps> = ({
                   type="button"
                   onClick={() => pinTag(tag)}
                   className={cn(
-                    "px-2 rounded-r-xl border-y border-r transition-all h-8 flex items-center justify-center hover:text-amber-400 cursor-pointer text-slate-500",
+                    "px-2 rounded-r-xl border-y border-r transition-all h-8 flex items-center justify-center hover:text-amber-400 cursor-pointer",
                     pubTags.includes(tag)
                       ? "bg-cyan-600 border-cyan-500 text-cyan-200"
-                      : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-slate-500 text-[var(--text-muted)]"
+                      : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--border-focus)] text-[var(--text-muted)]"
                   )}
                   title={t('pinTagQuickSelect')}
                 >

@@ -83,7 +83,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
         {/* Main Editor Pane Container */}
         <main 
-          className="flex-1 flex flex-col min-w-0 bg-slate-950 relative transition-all"
+          className="flex-1 flex flex-col min-w-0 bg-[var(--bg-main)] relative transition-all"
           style={{
             paddingBottom: (isEditorFullScreen || isFullScreen) ? '0px' : 'var(--app-content-bottom-padding, 0px)'
           }}

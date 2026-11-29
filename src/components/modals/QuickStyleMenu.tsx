@@ -1,18 +1,17 @@
 import React from 'react';
-import { 
-  Palette, 
-  Edit3, 
-  Eye, 
-  Sun, 
-  Moon, 
-  Zap, 
-  Download, 
-  Settings, 
-  Maximize2, 
-  Info 
+import {
+  Palette,
+  Edit3,
+  Eye,
+  Download,
+  Settings,
+  Maximize2,
+  Info,
 } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
+import { ThemeSwatchGrid } from '../theme/ThemeSwatchGrid';
+import { useAccessibilityStore } from '../../store/accessibilityStore';
 
 interface ColorTheme {
   name: string;
@@ -25,6 +24,7 @@ interface FontOption {
   id: string;
   label: string;
   family: string;
+  group?: string;
 }
 
 interface QuickStyleMenuProps {
@@ -62,10 +62,6 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
   fontOptions,
   beautifyEnabled,
   setBeautifyEnabled,
-  isDarkMode,
-  setIsDarkMode,
-  visualStyle,
-  setVisualStyle,
   isPwaInstalled,
   isTauriEnv,
   isNeutralinoEnv,
@@ -74,6 +70,11 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
   setActiveModal,
   t
 }) => {
+  const readingRulerEnabled = useAccessibilityStore((s) => s.readingRulerEnabled);
+  const setReadingRulerEnabled = useAccessibilityStore((s) => s.setReadingRulerEnabled);
+  const a11yFonts = fontOptions.filter((f) => f.group === 'accessibility');
+  const regularFonts = fontOptions.filter((f) => f.group !== 'accessibility');
+
   return (
     <BaseModal
       isOpen={isOpen}
@@ -85,6 +86,13 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
       modalKey="modal-quick-style"
       bodyClassName="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-6 max-h-[80vh]"
     >
+      {/* 11-Theme Swatch Selector */}
+      <ThemeSwatchGrid
+        compact
+        onSelectTheme={(item) => setThemeColor(item.recommendedAccent)}
+        t={t}
+      />
+
       {/* Theme Color Selector */}
       <div className="space-y-2">
         <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest flex items-center gap-2">
@@ -94,14 +102,15 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
           {themes.map(tItem => (
             <button
               key={tItem.name}
+              type="button"
               onClick={() => {
                 setThemeColor(tItem.name);
                 localStorage.setItem('steem_theme_color', tItem.name);
               }}
               className={cn(
                 "h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer",
-                themeColor === tItem.name 
-                  ? "border-cyan-400 scale-105 shadow-md shadow-cyan-900/20 bg-cyan-500/10" 
+                themeColor === tItem.name
+                  ? "border-cyan-400 scale-105 shadow-md shadow-cyan-900/20 bg-cyan-500/10"
                   : "border-[var(--border-color)] opacity-60 hover:opacity-100 bg-[var(--bg-main)]/50"
               )}
               title={tItem.name}
@@ -112,24 +121,56 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
         </div>
       </div>
 
-      {/* Typography Selector */}
-      <div className="space-y-2">
+      {/* Grouped Typography Selector */}
+      <div className="space-y-3">
         <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest flex items-center gap-2">
           <Edit3 size={14} className="text-cyan-400" /> {t('quickStyleTypography')}
         </label>
+
+        {a11yFonts.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
+              {t('fontGroupAccessibility')}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {a11yFonts.map(f => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setEditorFont(f.id);
+                    localStorage.setItem('steem_editor_font', f.id);
+                  }}
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-xl border text-center transition-all flex items-center gap-1.5 cursor-pointer text-xs",
+                    editorFont === f.id
+                      ? "bg-cyan-600 border-cyan-500 text-on-accent shadow-xs"
+                      : "bg-[var(--bg-main)]/60 border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--border-focus)]"
+                  )}
+                  style={{ fontFamily: f.family }}
+                >
+                  <span className="font-bold text-sm">Аа</span>
+                  <span className="text-[10px] font-bold">{f.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-1.5">
-          {fontOptions.map(f => (
+          {regularFonts.map(f => (
             <button
               key={f.id}
+              type="button"
               onClick={() => {
                 setEditorFont(f.id);
                 localStorage.setItem('steem_editor_font', f.id);
               }}
               className={cn(
                 "px-2.5 py-1.5 rounded-xl border text-center transition-all flex items-center gap-1.5 cursor-pointer text-xs",
-                editorFont === f.id 
-                  ? "bg-cyan-600 border-cyan-500 text-white shadow-xs" 
-                  : "bg-[var(--bg-main)]/60 border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-slate-500"
+                editorFont === f.id
+                  ? "bg-cyan-600 border-cyan-500 text-on-accent shadow-xs"
+                  : "bg-[var(--bg-main)]/60 border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--border-focus)]"
               )}
               style={{ fontFamily: f.family }}
             >
@@ -140,64 +181,56 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
         </div>
       </div>
 
-      {/* Beautification Toggle */}
-      <div className="flex items-center justify-between bg-[var(--bg-main)]/50 p-3.5 rounded-xl border border-[var(--border-color)]">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-cyan-500/10 border border-cyan-500/20 rounded-xl flex items-center justify-center text-cyan-400">
-            <Eye size={18} />
+      {/* Beautification + Reading Ruler Toggles */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between bg-[var(--bg-main)]/50 p-3.5 rounded-xl border border-[var(--border-color)]">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-cyan-500/10 border border-cyan-500/20 rounded-xl flex items-center justify-center text-cyan-400">
+              <Eye size={18} />
+            </div>
+            <div>
+              <span className="text-xs sm:text-sm font-bold text-[var(--text-main)] block">{t('quickStyleBeautification')}</span>
+              <span className="text-[10px] text-[var(--text-muted)] font-medium uppercase tracking-wider">{t('quickStyleBeautificationDesc')}</span>
+            </div>
           </div>
-          <div>
-            <span className="text-xs sm:text-sm font-bold text-[var(--text-main)] block">{t('quickStyleBeautification')}</span>
-            <span className="text-[10px] text-[var(--text-muted)] font-medium uppercase tracking-wider">{t('quickStyleBeautificationDesc')}</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !beautifyEnabled;
+              setBeautifyEnabled(next);
+              localStorage.setItem('steem_beautify', next.toString());
+            }}
+            className={cn(
+              "w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-transparent",
+              beautifyEnabled ? "bg-cyan-600 border-cyan-500" : "bg-[var(--bg-card)] border-[var(--border-color)]"
+            )}
+          >
+            <div className={cn(
+              "absolute top-1 w-4 h-4 rounded-full bg-[var(--switch-thumb)] shadow-md transition-all duration-300",
+              beautifyEnabled ? "left-7" : "left-1"
+            )} />
+          </button>
         </div>
-        <button 
-          onClick={() => {
-            const next = !beautifyEnabled;
-            setBeautifyEnabled(next);
-            localStorage.setItem('steem_beautify', next.toString());
-          }}
-          className={cn(
-            "w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-transparent",
-            beautifyEnabled ? "bg-cyan-600 border-cyan-500" : "bg-[var(--bg-card)] border-[var(--border-color)]"
-          )}
-        >
-          <div className={cn(
-            "absolute top-1 w-4 h-4 rounded-full bg-white shadow-md transition-all duration-300",
-            beautifyEnabled ? "left-7" : "left-1"
-          )} />
-        </button>
-      </div>
 
-      {/* Dark/Light & Neon Toggles */}
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <button 
-          onClick={() => {
-            setIsDarkMode(!isDarkMode);
-            localStorage.setItem('steem_dark_mode', (!isDarkMode).toString());
-            setVisualStyle('standard');
-            localStorage.setItem('steem_visual_style', 'standard');
-          }}
-          className="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all bg-[var(--bg-main)]/70 hover:bg-[var(--border-color)] text-[var(--text-main)] border border-[var(--border-color)] cursor-pointer"
-        >
-          {isDarkMode ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} className="text-indigo-400" />} 
-          {isDarkMode ? t('light') : t('dark')}
-        </button>
-        <button 
-          onClick={() => {
-            const next = visualStyle === 'neon' ? 'standard' : 'neon';
-            setVisualStyle(next);
-            localStorage.setItem('steem_visual_style', next);
-          }}
-          className={cn(
-            "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all border cursor-pointer",
-            visualStyle === 'neon' 
-              ? "bg-purple-600/20 text-purple-400 border-purple-500/50 shadow-sm" 
-              : "bg-[var(--bg-main)]/70 hover:bg-[var(--border-color)] text-[var(--text-main)] border-[var(--border-color)]"
-          )}
-        >
-          <Zap size={17} className={visualStyle === 'neon' ? "text-purple-400" : "text-[var(--text-muted)]"} /> {t('neon')}
-        </button>
+        <div className="flex items-center justify-between bg-[var(--bg-main)]/50 p-3.5 rounded-xl border border-[var(--border-color)]">
+          <div>
+            <span className="text-xs sm:text-sm font-bold text-[var(--text-main)] block">{t('a11yReadingRuler')}</span>
+            <span className="text-[10px] text-[var(--text-muted)] font-medium">{t('a11yReadingRulerDesc')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReadingRulerEnabled(!readingRulerEnabled)}
+            className={cn(
+              "w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-transparent shrink-0",
+              readingRulerEnabled ? "bg-cyan-600 border-cyan-500" : "bg-[var(--bg-card)] border-[var(--border-color)]"
+            )}
+          >
+            <div className={cn(
+              "absolute top-1 w-4 h-4 rounded-full bg-[var(--switch-thumb)] shadow-md transition-all duration-300",
+              readingRulerEnabled ? "left-7" : "left-1"
+            )} />
+          </button>
+        </div>
       </div>
 
       {/* Action Buttons */}
@@ -219,7 +252,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
             setSettingsTab('general');
             setActiveModal('settings');
           }}
-          className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
+          className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl text-xs sm:text-sm font-bold text-on-accent flex items-center justify-center gap-2.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
         >
           <Settings size={16} /> {t('advancedSettings')}
         </button>

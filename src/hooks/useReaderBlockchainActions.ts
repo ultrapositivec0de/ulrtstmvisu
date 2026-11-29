@@ -3,8 +3,9 @@ import { Buffer } from 'buffer';
 import { getClient, verifyPostOnChain, probeNodes, getActiveNode } from '../lib/steem';
 import { SecurityService } from '../services/securityService';
 import { AuthType } from '../types';
-import { findWorkingPredictedImageUrl } from '../utils/steemImagePrediction';
+import { findWorkingPredictedImageUrl, ensureCompleteSteemImageUrl, sanitizeImageFilename } from '../utils/steemImagePrediction';
 import { NativeHttpService } from '../services/nativeHttpService';
+import { upsertCachedImage } from '../services/imageCacheDb';
 
 interface UseReaderBlockchainActionsProps {
   authType: AuthType;
@@ -157,8 +158,9 @@ export function useReaderBlockchainActions({
 
     setPubLog({ msg: t('uploadingStatus').replace('{name}', file.name), type: 'loading' });
     try {
-      const sanitizedName = sanitizeFilename(file.name);
-      const safeFile = new File([file], sanitizedName, { type: file.type });
+      const sanitizedName = sanitizeFilename ? sanitizeFilename(file.name) : sanitizeImageFilename(file.name, file.type);
+      const safeNameWithExt = sanitizedName.includes('.') ? sanitizedName : sanitizeImageFilename(file.name, file.type);
+      const safeFile = new File([file], safeNameWithExt, { type: file.type });
       let signature = '';
       if (uploadAuthType === 'VAULT') {
         const arrayBuffer = await safeFile.arrayBuffer();
@@ -212,7 +214,15 @@ export function useReaderBlockchainActions({
       }
 
       if (url) {
-        return url;
+        const completeUrl = await ensureCompleteSteemImageUrl(url, safeFile.name, safeFile.type);
+        upsertCachedImage({
+          url: completeUrl,
+          originalName: file.name || safeFile.name,
+          blob: file,
+          source: 'uploaded',
+          keepLink: true,
+        }).catch(() => {});
+        return completeUrl;
       }
       throw new Error("Image upload could not be verified on server.");
     } finally {

@@ -202,13 +202,13 @@ export const ImageLightboxModal: React.FC = () => {
       >
         {/* Top Control Bar */}
         <div 
-          className="w-full flex items-center justify-between px-3 sm:px-6 py-3 z-10 shrink-0 border-b border-white/10 bg-slate-950/70"
+          className="w-full flex items-center justify-between px-3 sm:px-6 py-3 z-10 shrink-0 border-b border-neutral-800 bg-neutral-950/75"
           style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
         >
           {/* Left info */}
           <div className="flex items-center gap-2 max-w-[55%] min-w-0">
             <span
-              className="text-xs font-semibold text-slate-300 truncate tracking-tight select-text"
+              className="text-xs font-semibold text-neutral-300 truncate tracking-tight select-text"
               title={decodedFilename || imageAlt || canonicalSrc}
             >
               {imageAlt || decodedFilename || 'Image'}
@@ -224,7 +224,7 @@ export const ImageLightboxModal: React.FC = () => {
               type="button"
               onClick={handleZoomIn}
               title={t('lightboxZoomIn')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
             >
               <ZoomIn size={18} />
             </button>
@@ -232,7 +232,7 @@ export const ImageLightboxModal: React.FC = () => {
               type="button"
               onClick={handleZoomOut}
               title={t('lightboxZoomOut')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
             >
               <ZoomOut size={18} />
             </button>
@@ -240,7 +240,7 @@ export const ImageLightboxModal: React.FC = () => {
               type="button"
               onClick={handleResetZoom}
               title={t('lightboxResetZoom')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
             >
               <RotateCcw size={18} />
             </button>
@@ -248,7 +248,7 @@ export const ImageLightboxModal: React.FC = () => {
               type="button"
               onClick={handleCopyLink}
               title={copied ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
             >
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} />}
             </button>
@@ -258,7 +258,7 @@ export const ImageLightboxModal: React.FC = () => {
               target="_blank"
               rel="noreferrer noopener"
               title="Download image"
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
             >
               <Download size={18} />
             </a>
@@ -266,7 +266,7 @@ export const ImageLightboxModal: React.FC = () => {
               type="button"
               onClick={closeLightbox}
               title={t('lightboxClose')}
-              className="p-2 rounded-xl bg-red-600/80 hover:bg-red-500 text-white transition-colors cursor-pointer border border-white/10 active:scale-95 ml-1"
+              className="p-2 rounded-xl bg-red-600/85 hover:bg-red-500 text-white transition-colors cursor-pointer border border-red-500/40 active:scale-95 ml-1"
             >
               <X size={18} />
             </button>
@@ -309,17 +309,17 @@ export const ImageLightboxModal: React.FC = () => {
         {/* Bottom Full Selectable URL & Caption Bar */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full py-2 px-3 sm:px-6 bg-slate-950/85 border-t border-white/10 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300"
+          className="w-full py-2 px-3 sm:px-6 bg-neutral-950/85 border-t border-neutral-800 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-300"
           style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
         >
           {imageAlt && (
-            <div className="text-slate-200 font-medium truncate max-w-full sm:max-w-[30%] select-text">
+            <div className="text-neutral-200 font-medium truncate max-w-full sm:max-w-[30%] select-text">
               {imageAlt}
             </div>
           )}
           <div className="flex items-center gap-2 w-full sm:flex-1 min-w-0 justify-center sm:justify-end">
             <code
-              className="text-[11px] font-mono text-cyan-300/90 bg-slate-900/90 border border-white/10 rounded-lg px-2.5 py-1 break-all select-text max-h-14 overflow-y-auto flex-1 min-w-0"
+              className="text-[11px] font-mono text-cyan-300/90 bg-neutral-900/90 border border-neutral-800 rounded-lg px-2.5 py-1 break-all select-text max-h-24 overflow-y-auto flex-1 min-w-0"
               title={canonicalSrc}
             >
               {canonicalSrc}

@@ -51,7 +51,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   return (
     <nav 
       className={cn(
-        "fixed left-0 right-0 bg-slate-900 border-t border-slate-800 grid grid-cols-5 items-center px-1 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.5)] transition-all duration-200",
+        "fixed left-0 right-0 surface-sidebar border-t border-token grid grid-cols-5 items-center px-1 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.35)] transition-all duration-200",
         (isEditorFullScreen || isFullScreen || isKeyboardOpen) ? "translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
       )}
       style={{
@@ -62,14 +62,14 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
     >
       <button 
         onClick={() => setActiveMobileTab('editor')}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'editor' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-slate-500 hover:text-slate-300 opacity-80 hover:opacity-100")}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'editor' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
         <Edit3 size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
         <span className="text-[9px] font-bold uppercase tracking-tighter">{t('text')}</span>
       </button>
       <button 
         onClick={() => setActiveMobileTab('preview')}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'preview' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-slate-500 hover:text-slate-300 opacity-80 hover:opacity-100")}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'preview' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
         <Eye size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
         <span className="text-[9px] font-bold uppercase tracking-tighter">{t('preview')}</span>
@@ -84,7 +84,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             }
             setActiveModal('publish');
           }}
-          className="w-14 h-14 bg-cyan-600 text-white rounded-full shadow-lg shadow-cyan-900/40 active:scale-95 transition-all flex items-center justify-center border-4 border-slate-900 -mt-10 hover:bg-cyan-500"
+          className="w-14 h-14 bg-cyan-600 text-on-accent rounded-full shadow-lg shadow-cyan-900/40 active:scale-95 transition-all flex items-center justify-center border-4 border-[var(--bg-sidebar)] -mt-10 hover:bg-cyan-500"
         >
           <Rocket size={24} />
         </button>
@@ -95,7 +95,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           setActiveMobileTab('editor');
           setIsSidebarOpen(!isSidebarOpen);
         }}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", isSidebarOpen ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-slate-500 hover:text-slate-300 opacity-80 hover:opacity-100")}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", isSidebarOpen ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
         <ImageIcon size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
         <span className="text-[9px] font-bold uppercase tracking-tighter">{t('gallery')}</span>
@@ -105,7 +105,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           setSettingsTab('general');
           setActiveModal('settings');
         }}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeModal === 'settings' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-slate-500 hover:text-slate-300 opacity-80 hover:opacity-100")}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeModal === 'settings' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
         <Settings size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
         <span className="text-[9px] font-bold uppercase tracking-tighter">{t('settings')}</span>

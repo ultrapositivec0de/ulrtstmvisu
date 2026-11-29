@@ -28,9 +28,9 @@
 
 | № | Файл етапу | Назва етапу | Важливість | Складність | Ресурсна вартість | Залежності | Статус |
 | :-: | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
-| **0** | `STAGE_00_CLEANUP_AND_AGENT_RULES.md` | Очищення залишкових копій у `src/` та аудит базових меж | Критична | Низька | Низька | — | [ ] |
-| **1** | `STAGE_01_MONOLITH_REFACTOR_AND_SEMANTIC_STYLES.md` | Декомпозиція монолітів і перехід на семантичні CSS-токени | Критична | Висока | Висока | Етап 0 | [ ] |
-| **2** | `STAGE_02_COMFORT_THEMES_AND_A11Y_TYPOGRAPHY.md` | 8 комфортних тем + Підплан доступності читання (UA + Latin) | Висока | Низька–Середня | Низька–Середня | Етап 1 | [ ] |
+| **0** | `STAGE_00_CLEANUP_AND_AGENT_RULES.md` | Очищення залишкових копій у `src/` та аудит базових меж | Критична | Низька | Низька | — | [x] |
+| **1** | `STAGE_01_MONOLITH_REFACTOR_AND_SEMANTIC_STYLES.md` | Декомпозиція монолітів і перехід на семантичні CSS-токени | Критична | Висока | Висока | Етап 0 | [x] |
+| **2** | `STAGE_02_COMFORT_THEMES_AND_A11Y_TYPOGRAPHY.md` | 8 комфортних тем + Підплан доступності читання (UA + Latin) | Висока | Низька–Середня | Низька–Середня | Етап 1 | [x] |
 | **3** | `STAGE_03_STEEM_RC_PREFLIGHT_AND_NODE_HEALTH.md` | Статус RPC-нод, RC-оцінка, інспектор поста та YAML | Висока | Середня | Середня | Етап 1 | [ ] |
 | **4** | `STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md` | Планувальник Queue 2.0, Drag&Drop у курсор, 3Speak/YouTube | Висока | Середня | Середня | Етапи 1, 3 | [ ] |
 | **5** | `STAGE_05_OPT_IN_IMAGE_COMPRESSION_AND_CROP.md` | Опціональна компресія зображень (WebP/JPEG/Original, кроп) | Середня–Висока | Середня | Середня | Етап 1 | [ ] |
@@ -45,20 +45,21 @@
 ## 3. Глобальний чекліст прогресу
 
 ### Етап 0 — Очищення та правила архітектури
-- [ ] Доповнено `AGENTS.md` правилами модульності, рекомендованим порогом 350–400 рядків із винятками, семантичних стилів та ізоляції сховищ *(виконано при створенні дорожньої карти)*.
-- [ ] Перевірено відсутність імпортів із 17 архівних файлів (`.bak`, `.step*.bak`, `.backup_pre_refactor`, `src/chunks/*.txt`) та виконано їх безпечне прибирання з `src/`.
-- [ ] Проведено перевірку `npm run lint` та `npm run build` після очищення.
+- [x] Доповнено `AGENTS.md` правилами модульності, рекомендованим порогом 350–400 рядків із винятками, семантичних стилів та ізоляції сховищ *(виконано при створенні дорожньої карти)*.
+- [x] Перевірено відсутність імпортів із 17 архівних файлів (`.bak`, `.step*.bak`, `.backup_pre_refactor`, `src/chunks/*.txt`) та виконано їх безпечне прибирання з `src/`.
+- [x] Проведено перевірку `npm run lint` та `npm run build` після очищення.
 
 ### Етап 1 — Завершення рефакторингу та семантичні стилі
-- [ ] Декомпозовано змішані редакторські хуки (`useEditorFormat`, `useEditorEvents`, `useWysiwygSync`, `useAppWorkspaceSuite`) до орієнтовного порогу ~350–400 рядків (зі збереженням цілісних рушіїв/парсерів за потреби).
-- [ ] Декомпозовано великі модалки та представлення (`SettingsModal`, `PublishModal`, `ReaderSettingsView`, `ReaderFeedView`, `ReaderCurationView`, `Header`, `Sidebar`, `Reader`, `SoundSynthEngine`).
-- [ ] Замінено 1 602 жорстко зашитих палітрових класів та 97 інлайнових стилів у 58 компонентах на семантичні CSS-токени.
-- [ ] Видалено `!important` костилі `.theme-light .bg-slate-*` та `.theme-neon .bg-slate-*` з `src/index.css`.
+- [x] Декомпозовано змішані редакторські хуки (`useEditorFormat`, `useEditorEvents`, `useWysiwygSync`, `useAppWorkspaceSuite`) до орієнтовного порогу ~350–400 рядків (зі збереженням цілісних рушіїв/парсерів за потреби).
+- [x] Декомпозовано великі модалки та представлення (`SettingsModal`, `PublishModal`, `ReaderSettingsView`, `ReaderFeedView`, `ReaderCurationView`, `Header`, `Sidebar`, `Reader`, `SoundSynthEngine`).
+- [x] Замінено 1 602 жорстко зашитих палітрових класів та 97 інлайнових стилів у 58 компонентах на семантичні CSS-токени.
+- [x] Видалено `!important` костилі `.theme-light .bg-slate-*` та `.theme-neon .bg-slate-*` з `src/index.css`.
+- [x] Налаштовано ліниві імпорти / розбиття чанків (> 500 kB) та усунуто `[INEFFECTIVE_DYNAMIC_IMPORT]` для `fileSaver.ts`.
 
 ### Етап 2 — 8 комфортних тем + Доступність читання
-- [ ] Переведено `useThemeAndStyles` на мапу палітр (`themeId` + `accentColor`) замість жорстких `if/else` гілок.
-- [ ] Додано 8 комфортних тем (Warm Paper, Nordic Dusk, Deep AMOLED без суцільно-білих блоків, Forest Moss, Soft Cream, Twilight Indigo, Sandstone Matte, Ocean Slate).
-- [ ] Реалізовано базові та розплановані елементи підплану доступності: добірка безкоштовних українських (кириличних) і латинських читабельних шрифтів (`Inclusion UA`, `e-Ukraine`, `Atkinson Hyperlegible` тощо), регулятори інтервалів та Reading Ruler.
+- [x] Переведено `useThemeAndStyles` на мапу палітр (`themeId` + `accentColor`) замість жорстких `if/else` гілок.
+- [x] Додано 8 комфортних тем (Warm Paper, Nordic Dusk, Deep AMOLED без суцільно-білих блоків, Forest Moss, Soft Cream, Twilight Indigo, Sandstone Matte, Ocean Slate).
+- [x] Реалізовано базові та розплановані елементи підплану доступності: добірка безкоштовних українських (кириличних) і латинських читабельних шрифтів (`Inclusion UA`, `e-Ukraine`, `Atkinson Hyperlegible` тощо), регулятори інтервалів та Reading Ruler.
 
 ### Етап 3 — RC-префлайт, Інспектор поста, YAML та моніторинг нод
 - [ ] Додано індикатор стану активної RPC-ноди (ping/latency, failover-подія, ручний перемикач нод).

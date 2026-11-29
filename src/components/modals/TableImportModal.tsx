@@ -61,7 +61,7 @@ export const TableImportModal: React.FC<TableImportModalProps> = ({
             onClick={() => setTableImportFormat('markdown')}
             className={cn(
               "px-3 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer", 
-              tableImportFormat === 'markdown' ? "bg-cyan-600 text-white shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              tableImportFormat === 'markdown' ? "bg-[rgb(var(--accent-color))] text-[var(--text-on-accent)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             )}
           >
             Markdown
@@ -70,7 +70,7 @@ export const TableImportModal: React.FC<TableImportModalProps> = ({
             onClick={() => setTableImportFormat('html')}
             className={cn(
               "px-3 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer", 
-              tableImportFormat === 'html' ? "bg-cyan-600 text-white shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              tableImportFormat === 'html' ? "bg-[rgb(var(--accent-color))] text-[var(--text-on-accent)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             )}
           >
             HTML

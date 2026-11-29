@@ -345,53 +345,81 @@ export function htmlToMarkdown(html: string): string {
 export function isImageAndProxyUrl(url: string): boolean {
   const cleanUrl = url.trim().toLowerCase();
   // Standard extensions
-  if (/\.(png|jpg|jpeg|gif|webp|svg|bmp|tiff)(\?.*)?$/i.test(cleanUrl)) return true;
+  if (/\.(png|jpg|jpeg|gif|webp|svg|bmp|tiff|avif|heic|heif)(\?.*)?$/i.test(cleanUrl)) return true;
   // Steemit, Ecency, and Hive image proxy domains
-  if (/^https?:\/\/steemitimages\.com\//i.test(cleanUrl)) return true;
+  if (/^https?:\/\/(?:cdn\.)?steemitimages\.com\//i.test(cleanUrl)) return true;
   if (/^https?:\/\/images\.hive\.blog\//i.test(cleanUrl)) return true;
   if (/^https?:\/\/images\.ecency\.com\//i.test(cleanUrl)) return true;
-  // Specific steemitimages upload hash pattern (e.g. https://steemitimages.com/DQm...)
-  if (/^https?:\/\/steemitimages\.com\/[A-Za-z0-9_-]+/i.test(cleanUrl)) return true;
   return false;
+}
+
+function trimTrailingUnbalancedAndPunctuation(rawUrl: string): { url: string; trailing: string } {
+  let url = rawUrl;
+  let trailing = '';
+
+  while (url.length > 0) {
+    const lastChar = url[url.length - 1];
+    if (/[.,;:!?]/.test(lastChar)) {
+      trailing = lastChar + trailing;
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (lastChar === ')') {
+      const openCount = (url.match(/\(/g) || []).length;
+      const closeCount = (url.match(/\)/g) || []).length;
+      if (closeCount > openCount) {
+        trailing = ')' + trailing;
+        url = url.slice(0, -1);
+        continue;
+      }
+    }
+    if ((lastChar === "'" || lastChar === '"') && !url.slice(0, -1).includes(lastChar)) {
+      trailing = lastChar + trailing;
+      url = url.slice(0, -1);
+      continue;
+    }
+    break;
+  }
+
+  return { url, trailing };
 }
 
 export function convertBareImageUrlsToMarkdown(text: string): string {
   if (!text) return '';
-  
-  // Find URL-like matches starting with HTTP or HTTPS
-  const urlRegex = /(?:https?:\/\/)[^\s<>"')]+(?:\([^\s)]+\)|[^\s`!@#$^*()_+={}[\]:;'".,<>?~\\|])*/gi;
-  
-  return text.replace(urlRegex, (match, index) => {
+
+  // Match full HTTP/HTTPS URLs including balanced parens/apostrophes/query params up to whitespace or delimiters
+  const urlRegex = /https?:\/\/[^\s<>"`]+/gi;
+
+  return text.replace(urlRegex, (rawMatch, index) => {
+    const { url: match, trailing } = trimTrailingUnbalancedAndPunctuation(rawMatch);
+    if (!match) return rawMatch;
+
     // Avoid double matching or matching inside Markdown link syntax [alt](url)
     const before = text.substring(Math.max(0, index - 4), index);
-    const after = text.substring(index + match.length, index + match.length + 2);
-    
-    // Avoid HTML attribute values like src="..."
-    const beforeLong = text.substring(Math.max(0, index - 25), index);
+    const afterStart = index + match.length;
+    const after = text.substring(afterStart, afterStart + 2);
+
+    // Avoid HTML attribute values like src="..." or data-canonical-src="..."
+    const beforeLong = text.substring(Math.max(0, index - 30), index);
     if (
-      beforeLong.includes('src="') || 
-      beforeLong.includes("src='") || 
-      beforeLong.includes('href="') || 
+      beforeLong.includes('src="') ||
+      beforeLong.includes("src='") ||
+      beforeLong.includes('href="') ||
       beforeLong.includes("href='") ||
       beforeLong.includes('url(')
     ) {
-      return match;
+      return rawMatch;
     }
-    
-    // Already in standard markdown bracket format (url)
-    if (before.endsWith('](') && after.startsWith(')')) {
-      return match;
-    }
-    
-    // Part of image markdown syntax ![]() or []()
-    if (before.endsWith('![') || before.endsWith('[') || after.startsWith(']')) {
-      return match;
+
+    // Already inside Markdown link/image syntax ](url)
+    if (before.endsWith('](') || before.endsWith('![') || before.endsWith('[') || after.startsWith(']')) {
+      return rawMatch;
     }
 
     if (isImageAndProxyUrl(match)) {
-      return `![image](${match})`;
+      return `![image](${match})${trailing}`;
     }
-    
-    return match;
+
+    return rawMatch;
   });
 }

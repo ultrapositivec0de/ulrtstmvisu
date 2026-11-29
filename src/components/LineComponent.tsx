@@ -19,12 +19,12 @@ export const LineComponent = React.memo(({ index }: LineComponentProps) => {
 
   return (
     <div className="flex group relative">
-      <div className="w-8 text-right pr-2 text-slate-600 text-xs select-none pt-1 opacity-50 group-hover:opacity-100">
+      <div className="w-8 text-right pr-2 text-[var(--text-muted)] text-xs select-none pt-1 opacity-50 group-hover:opacity-100">
         {index + 1}
       </div>
       <input
         type="text"
-        className="flex-1 bg-transparent text-slate-300 outline-none p-1 font-mono text-sm"
+        className="flex-1 bg-transparent text-[var(--text-secondary)] outline-none p-1 font-mono text-sm"
         value={line || ''}
         onChange={handleChange}
         placeholder={index === 0 ? getTranslation(currentLang, 'lineEnterTextPlaceholder') : ""}

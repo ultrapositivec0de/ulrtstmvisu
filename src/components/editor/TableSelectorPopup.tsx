@@ -69,7 +69,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
           transition={{ duration: 0.1, ease: 'easeOut' }}
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute bg-slate-900 border border-slate-700 shadow-2xl p-4 rounded-3xl"
+          className="absolute surface-sidebar border border-token shadow-2xl p-4 rounded-3xl"
           style={{
             left: tableSelectorPos.x,
             top: tableSelectorPos.direction === 'down' ? tableSelectorPos.y : undefined,
@@ -77,17 +77,17 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
           }}
         >
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('tableSelectorInsertTitle')}</h3>
+            <h3 className="text-[10px] font-bold text-muted-token uppercase tracking-widest">{t('tableSelectorInsertTitle')}</h3>
           </div>
           
-          <div className="flex flex-col gap-2 mb-4 border-b border-slate-800 pb-3">
+          <div className="flex flex-col gap-2 mb-4 border-b border-token pb-3">
             <div className="flex justify-center gap-2 mb-2">
               <button 
                 type="button"
                 onClick={(e) => { e.preventDefault(); setTableImportFormat('markdown'); }}
                 className={cn(
                   "px-3 py-1 rounded text-xs font-bold transition-all",
-                  tableImportFormat === 'markdown' ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                  tableImportFormat === 'markdown' ? "bg-cyan-600 text-on-accent" : "surface-card text-muted-token hover:text-primary"
                 )}
               >
                 Markdown
@@ -97,7 +97,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
                 onClick={(e) => { e.preventDefault(); setTableImportFormat('html'); }}
                 className={cn(
                   "px-3 py-1 rounded text-xs font-bold transition-all",
-                  tableImportFormat === 'html' ? "bg-cyan-600 text-white" : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                  tableImportFormat === 'html' ? "bg-cyan-600 text-on-accent" : "surface-card text-muted-token hover:text-primary"
                 )}
               >
                 HTML
@@ -151,7 +151,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
             </div>
           </div>
 
-          <div className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-2 text-center">{t('tableSelectorOrDraw')}</div>
+          <div className="text-[9px] font-bold text-muted-token uppercase tracking-widest mb-2 text-center">{t('tableSelectorOrDraw')}</div>
           <div className="flex flex-col gap-1 items-center">
             {Array.from({ length: 10 }).map((_, rowIndex) => (
               <div key={`matrix-row-${rowIndex}`} className="flex gap-1">
@@ -163,10 +163,10 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
                       onMouseEnter={() => setTableHover({ r: rowIndex, c: colIndex })}
                       onClick={() => handleInsertMatrix(rowIndex, colIndex)}
                       className={cn(
-                        "w-4 h-4 border border-slate-700 rounded-[2px] cursor-pointer transition-all",
+                        "w-4 h-4 border border-token rounded-[2px] cursor-pointer transition-all",
                         isHovered 
                           ? (rowIndex === 0 ? "bg-purple-500/60 border-purple-400" : "bg-cyan-500/50 border-cyan-400") 
-                          : (rowIndex === 0 ? "bg-slate-800/80 border-slate-600 border-b-2 shadow-[0_2px_4px_rgba(0,0,0,0.5)] z-10" : "bg-slate-800 hover:border-slate-500")
+                          : (rowIndex === 0 ? "bg-[var(--bg-card)]/80 border-[var(--text-muted)]/40 border-b-2 shadow-[0_2px_4px_rgba(0,0,0,0.25)] z-10" : "surface-card hover:border-[var(--border-focus)]")
                       )}
                     />
                   );
@@ -183,7 +183,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
             )}
           </div>
           
-          <div className="mt-3 pt-3 border-t border-slate-800 flex gap-2">
+          <div className="mt-3 pt-3 border-t border-token flex gap-2">
             <input 
               type="number" 
               min="0" 
@@ -192,9 +192,9 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
               value={customRows}
               onChange={(e) => setCustomRows(parseInt(e.target.value, 10) || 0)}
               id="customTableRowInput"
-              className="w-16 bg-slate-800 text-white text-[10px] p-1.5 rounded outline-none focus:ring-1 focus:ring-cyan-500 border border-slate-700" 
+              className="w-16 surface-input text-primary text-[10px] p-1.5 rounded outline-none focus:ring-1 focus:ring-cyan-500 border border-token" 
             />
-            <span className="text-slate-500 self-center text-xs">x</span>
+            <span className="text-muted-token self-center text-xs">x</span>
             <input 
               type="number" 
               min="1" 
@@ -203,11 +203,11 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
               value={customCols}
               onChange={(e) => setCustomCols(parseInt(e.target.value, 10) || 1)}
               id="customTableColInput"
-              className="w-16 bg-slate-800 text-white text-[10px] p-1.5 rounded outline-none focus:ring-1 focus:ring-cyan-500 border border-slate-700" 
+              className="w-16 surface-input text-primary text-[10px] p-1.5 rounded outline-none focus:ring-1 focus:ring-cyan-500 border border-token" 
             />
             <button 
               type="button"
-              className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-bold rounded flex items-center justify-center gap-1"
+              className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-[10px] font-bold rounded flex items-center justify-center gap-1"
               onClick={handleInsertCustom}
             >
               <Plus size={10} /> {t('tableSelectorAddBtn')}

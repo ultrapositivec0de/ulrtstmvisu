@@ -37,7 +37,7 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
           <button 
             type="button"
             onClick={() => setShowAccountPrompt(false)}
-            className="w-full py-2.5 sm:py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl shadow-md shadow-cyan-900/30 transition-all active:scale-95 text-xs sm:text-sm uppercase cursor-pointer"
+            className="w-full py-2.5 sm:py-3 bg-[rgb(var(--accent-color))] hover:opacity-90 text-[var(--text-on-accent)] font-bold rounded-xl shadow-md shadow-cyan-900/30 transition-all active:scale-95 text-xs sm:text-sm uppercase cursor-pointer"
           >
             {t('saveAndStart')}
           </button>

@@ -65,16 +65,16 @@ export const DocReaderTOC: React.FC<DocReaderTOCProps> = ({
         isSepia
           ? "bg-[#f4ecd8] text-[#433422] border-[#dfd2be]"
           : isLight
-          ? "bg-[#fdfdfd] text-slate-800 border-slate-200"
+          ? "bg-[#fdfdfd] text-neutral-800 border-neutral-200"
           : theme === 'oled'
-          ? "bg-black text-slate-100 border-zinc-800"
-          : "bg-slate-900 text-slate-100 border-slate-800"
+          ? "bg-black text-neutral-100 border-zinc-800"
+          : "surface-sidebar text-primary border-token"
       )}
     >
         {/* Header */}
         <div className={cn(
           "p-4 border-b flex items-center justify-between",
-          isSepia ? "border-[#dfd2be]" : isLight ? "border-slate-200" : "border-slate-800"
+          isSepia ? "border-[#dfd2be]" : isLight ? "border-neutral-200" : "border-token"
         )}>
           <div className="flex items-center gap-2 font-medium">
             <ListTree size={18} className={isSepia ? "text-[#8c6d37]" : isLight ? "text-cyan-600" : "text-cyan-400"} />
@@ -87,8 +87,8 @@ export const DocReaderTOC: React.FC<DocReaderTOCProps> = ({
               isSepia 
                 ? "hover:bg-[#e6d8be] text-[#6e583c]" 
                 : isLight 
-                ? "hover:bg-slate-100 text-slate-500" 
-                : "hover:bg-slate-800 text-slate-400"
+                ? "hover:bg-neutral-100 text-neutral-500" 
+                : "hover:surface-card text-muted-token"
             )}
             title={t('readerCloseToc')}
           >
@@ -100,15 +100,15 @@ export const DocReaderTOC: React.FC<DocReaderTOCProps> = ({
         {headings.length > 5 && (
           <div className={cn(
             "p-3 border-b",
-            isSepia ? "border-[#dfd2be]" : isLight ? "border-slate-200" : "border-slate-800"
+            isSepia ? "border-[#dfd2be]" : isLight ? "border-neutral-200" : "border-token"
           )}>
             <div className={cn(
               "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm border",
               isSepia
                 ? "bg-[#ebdeca] border-[#dfd2be] text-[#433422]"
                 : isLight
-                ? "bg-slate-50 border-slate-200 text-slate-800"
-                : "bg-slate-950/60 border-slate-800 text-slate-200"
+                ? "bg-neutral-50 border-neutral-200 text-neutral-800"
+                : "bg-[var(--bg-main)]/60 border-token text-primary"
             )}>
               <Search size={15} className="opacity-50 shrink-0" />
               <input
@@ -159,8 +159,8 @@ export const DocReaderTOC: React.FC<DocReaderTOCProps> = ({
                       : isSepia
                       ? "hover:bg-[#ecdfc9] text-[#5c4933]"
                       : isLight
-                      ? "hover:bg-slate-100 text-slate-600"
-                      : "hover:bg-slate-800/70 text-slate-300"
+                      ? "hover:bg-neutral-100 text-neutral-600"
+                      : "hover:bg-[var(--bg-card)]/70 text-secondary"
                   )}
                 >
                   <Hash 

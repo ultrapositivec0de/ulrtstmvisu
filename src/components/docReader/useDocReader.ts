@@ -129,7 +129,7 @@ export function useDocReader({
         const level = mdMatch[1].length;
         const rawText = mdMatch[2].replace(/[#*_`~[\]]/g, '').trim();
         if (rawText) {
-          const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '-').slice(0, 30)}`;
+          const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-щьюяіїєґ0-9]/gi, '-').slice(0, 30)}`;
           items.push({ id, level, text: rawText, index: i });
         }
         continue;
@@ -141,7 +141,7 @@ export function useDocReader({
         const level = parseInt(htmlMatch[1], 10);
         const rawText = htmlMatch[2].replace(/<[^>]+>/g, '').trim();
         if (rawText) {
-          const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '-').slice(0, 30)}`;
+          const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-щьюяіїєґ0-9]/gi, '-').slice(0, 30)}`;
           items.push({ id, level, text: rawText, index: i });
         }
       }

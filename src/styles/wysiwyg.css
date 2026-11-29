@@ -1,0 +1,192 @@
+/* --- WYSIWYG Visual Editor Styles --- */
+.wysiwyg-editor {
+  outline: none;
+  overflow-wrap: break-word;
+}
+
+/* Performance optimization for WYSIWYG editor direct block elements to prevent full document reflow during active typing */
+.wysiwyg-editor > p,
+.wysiwyg-editor > ul,
+.wysiwyg-editor > ol,
+.wysiwyg-editor > h1,
+.wysiwyg-editor > h2,
+.wysiwyg-editor > h3,
+.wysiwyg-editor > h4,
+.wysiwyg-editor > h5,
+.wysiwyg-editor > h6,
+.wysiwyg-editor > blockquote,
+.wysiwyg-editor > pre,
+.wysiwyg-editor > table,
+.wysiwyg-editor > hr,
+.wysiwyg-editor > img,
+.wysiwyg-editor > .table-spacer,
+.wysiwyg-editor > div,
+.wysiwyg-editor > center {
+  contain: layout style;
+}
+
+.wysiwyg-editor sub, .markdown-body sub {
+  vertical-align: sub !important;
+  font-size: 0.75em !important;
+  line-height: 0 !important;
+}
+.wysiwyg-editor table {
+  width: 100%;
+  table-layout: fixed;
+  word-wrap: break-word;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+}
+.wysiwyg-editor th, .wysiwyg-editor td {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 10px;
+  min-width: 80px;
+  min-height: 36px;
+  position: relative;
+  transition: all 0.2s ease;
+}
+.wysiwyg-editor td:focus, .wysiwyg-editor th:focus {
+  outline: 2px solid var(--border-focus, #06b6d4);
+  outline-offset: -2px;
+  background-color: rgba(6, 182, 212, 0.05);
+}
+.wysiwyg-editor th {
+  background-color: var(--bg-card);
+  font-weight: 700;
+  color: var(--accent);
+}
+.wysiwyg-editor img {
+  max-width: 100%;
+  max-height: 300px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  margin: 12px 0;
+  display: inline-block;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease-in-out;
+}
+.wysiwyg-editor img:hover {
+  border-color: var(--border-focus, #06b6d4);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.25);
+  cursor: pointer;
+}
+.wysiwyg-editor .pull-left, .markdown-body .pull-left {
+  float: left;
+  margin-right: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 45%;
+}
+.wysiwyg-editor .pull-right, .markdown-body .pull-right {
+  float: right;
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 45%;
+}
+.wysiwyg-editor .clearfix, .markdown-body .clearfix {
+  clear: both;
+}
+.wysiwyg-editor .text-center {
+  text-align: center;
+}
+.wysiwyg-editor .text-justify {
+  text-align: justify;
+}
+.theme-light .wysiwyg-editor sub {
+  color: #0891b2;
+  background-color: rgba(8, 145, 178, 0.06);
+  border-bottom-color: rgba(8, 145, 178, 0.4);
+}
+.theme-light .wysiwyg-editor sub::before {
+  color: #0e7490;
+}
+.theme-light .wysiwyg-editor th, .theme-light .wysiwyg-editor td {
+  border-color: rgba(148, 163, 184, 0.4);
+}
+.theme-light .wysiwyg-editor th {
+  background-color: rgba(8, 145, 178, 0.04);
+}
+
+.wysiwyg-editor[data-is-empty="true"]::before,
+.wysiwyg-editor:empty::before {
+  content: attr(data-placeholder-title) "\A\A" attr(data-placeholder-body);
+  white-space: pre-wrap;
+  color: var(--text-muted, #64748b);
+  pointer-events: none;
+  font-style: normal;
+  font-size: inherit;
+  line-height: 1.6;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: inherit;
+  user-select: none;
+  z-index: 1;
+}
+
+.theme-light .wysiwyg-editor[data-is-empty="true"]::before,
+.theme-light .wysiwyg-editor:empty::before {
+  color: var(--text-muted);
+}
+
+/* Prominent spacer element to allow focusing and creating new lines around block elements */
+.wysiwyg-editor .table-spacer[data-empty="true"] {
+  min-height: 2.5rem;
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  cursor: text;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+  display: block;
+  position: relative;
+}
+.wysiwyg-editor .table-spacer[data-empty="true"]::before {
+  content: attr(data-placeholder);
+  color: rgba(148, 163, 184, 0.45);
+  font-size: 0.85rem;
+  font-style: italic;
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.wysiwyg-editor .table-spacer[data-empty="true"]:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(6, 182, 212, 0.5);
+}
+.wysiwyg-editor .table-spacer[data-empty="true"]:focus,
+.wysiwyg-editor .table-spacer[data-empty="true"]:focus-within {
+  background-color: rgba(6, 182, 212, 0.12) !important;
+  border-color: rgba(6, 182, 212, 0.8) !important;
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+  outline: none;
+}
+.wysiwyg-editor .table-spacer[data-empty="true"]:focus::before,
+.wysiwyg-editor .table-spacer[data-empty="true"]:focus-within::before {
+  display: none;
+}
+
+.theme-light .wysiwyg-editor .table-spacer[data-empty="true"] {
+  background-color: rgba(0, 0, 0, 0.03);
+  border-color: rgba(15, 23, 42, 0.2);
+}
+.theme-light .wysiwyg-editor .table-spacer[data-empty="true"]::before {
+  color: rgba(15, 23, 42, 0.3);
+}
+.theme-light .wysiwyg-editor .table-spacer[data-empty="true"]:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(8, 145, 178, 0.5);
+}
+.theme-light .wysiwyg-editor .table-spacer[data-empty="true"]:focus,
+.theme-light .wysiwyg-editor .table-spacer[data-empty="true"]:focus-within {
+  background-color: rgba(8, 145, 178, 0.1) !important;
+  border-color: rgba(8, 145, 178, 0.8) !important;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2);
+}

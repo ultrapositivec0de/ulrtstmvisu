@@ -85,10 +85,16 @@ const KNOWN_LINUX_APP_IDS = [
   'org.ultrapositive.steemeditorpro',
   'ultra-steem-editor',
   'Ultra Steem Editor',
+  'js.neutralino.sample',
+  'dev-neu',
+  'neutralino-linux_x64',
+  'neutralino-linux_arm64',
+  'webkitgtk',
 ];
 
 const SAFE_NEUTRALINO_CACHE_DIR_NAMES = new Set([
   'webkitcache',
+  'networkcache',
   'mediacache',
   'cache',
   'code cache',
@@ -96,7 +102,83 @@ const SAFE_NEUTRALINO_CACHE_DIR_NAMES = new Set([
   'dawncache',
   'fscacheddata',
   'scriptcache',
+  'shader_cache',
+  'shadercache',
+  'grshadercache',
+  'cachestorage',
+  'applicationcache',
+  'offlinewebapplicationcache',
+  'blob_storage',
+  'resourceloadstatistics',
+  'blobs',
 ]);
+
+const PROTECTED_NEUTRALINO_DIR_NAMES = new Set([
+  'indexeddb',
+  'localstorage',
+  'local storage',
+  'databases',
+  'cookies',
+  'sessionstorage',
+  'storage',
+  'keyval-store',
+  'preferences',
+]);
+
+const CONTAINER_NEUTRALINO_DIR_NAMES = new Set([
+  'ebwebview',
+  'default',
+  'webkit',
+  'webkitgtk',
+  'webkitwebsitedata',
+  'profiles',
+  'profile',
+  'service worker',
+]);
+
+const IMAGE_HTTP_CACHE_DIR_NAMES = new Set([
+  'webkitcache',
+  'networkcache',
+  'mediacache',
+  'blob_storage',
+  'blobs',
+  'cache',
+]);
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([
+    promise
+      .then((res) => {
+        if (timer !== undefined) clearTimeout(timer);
+        return res;
+      })
+      .catch(() => {
+        if (timer !== undefined) clearTimeout(timer);
+        return fallback;
+      }),
+    timeoutPromise,
+  ]);
+}
+
+function getNeutralinoRuntimeAppIds(): string[] {
+  const ids = new Set<string>(KNOWN_LINUX_APP_IDS);
+  if (typeof window !== 'undefined') {
+    const win = window as any;
+    const nlAppId = typeof win.NL_APPID === 'string' ? win.NL_APPID.trim() : '';
+    if (nlAppId) ids.add(nlAppId);
+
+    const nlArg0 = Array.isArray(win.NL_ARGS) && typeof win.NL_ARGS[0] === 'string' ? win.NL_ARGS[0] : '';
+    if (nlArg0) {
+      const base = nlArg0.split(/[/\\]/).filter(Boolean).pop() || '';
+      if (base) ids.add(base);
+    }
+  }
+  return Array.from(ids);
+}
 
 function utf8ByteLength(raw: string | null | undefined): number {
   if (!raw) return 0;
@@ -122,35 +204,100 @@ function safeJsonCount(raw: string | null | undefined): number {
 async function scanNeutralinoDirStats(
   fsApi: any,
   dirPath: string,
-  depth = 0
+  depth = 0,
+  budget = { statsCalls: 0, maxStatsCalls: 300, deadline: Date.now() + 3000 }
 ): Promise<{ sizeBytes: number; fileCount: number }> {
-  if (depth > 4) return { sizeBytes: 0, fileCount: 0 };
+  if (depth > 4 || Date.now() > budget.deadline) {
+    return { sizeBytes: 0, fileCount: 0 };
+  }
   try {
-    const entries = await fsApi.readDirectory(dirPath);
+    const entries = await withTimeout<any>(fsApi.readDirectory(dirPath), 1500, null);
     if (!Array.isArray(entries)) return { sizeBytes: 0, fileCount: 0 };
+
     let sizeBytes = 0;
     let fileCount = 0;
+    const filePaths: string[] = [];
+    const subDirs: string[] = [];
+
     for (const entry of entries) {
       const name = entry?.entry;
       if (!name || name === '.' || name === '..') continue;
       const fullPath = `${dirPath.replace(/\/+$/, '')}/${name}`;
       if (entry.type === 'FILE') {
-        try {
-          const st = await fsApi.getStats(fullPath);
-          sizeBytes += Number(st?.size || 0);
-          fileCount += 1;
-        } catch {
-          fileCount += 1;
-        }
+        fileCount += 1;
+        filePaths.push(fullPath);
       } else if (entry.type === 'DIRECTORY') {
-        const sub = await scanNeutralinoDirStats(fsApi, fullPath, depth + 1);
-        sizeBytes += sub.sizeBytes;
-        fileCount += sub.fileCount;
+        subDirs.push(fullPath);
       }
     }
+
+    // Batch getStats with bounded concurrency & call cap so large WebKitCache dirs never stall Neutralino IPC
+    const remainingBudget = Math.max(0, budget.maxStatsCalls - budget.statsCalls);
+    const toStat = filePaths.slice(0, remainingBudget);
+    budget.statsCalls += toStat.length;
+
+    const BATCH_SIZE = 12;
+    for (let i = 0; i < toStat.length; i += BATCH_SIZE) {
+      if (Date.now() > budget.deadline) break;
+      const chunk = toStat.slice(i, i + BATCH_SIZE);
+      const statsList = await Promise.all(
+        chunk.map((fp) => withTimeout<any>(fsApi.getStats(fp), 800, null))
+      );
+      for (const st of statsList) {
+        if (st?.size) {
+          sizeBytes += Number(st.size);
+        }
+      }
+    }
+
+    for (const subPath of subDirs) {
+      if (Date.now() > budget.deadline) break;
+      const sub = await scanNeutralinoDirStats(fsApi, subPath, depth + 1, budget);
+      sizeBytes += sub.sizeBytes;
+      fileCount += sub.fileCount;
+    }
+
     return { sizeBytes, fileCount };
   } catch {
     return { sizeBytes: 0, fileCount: 0 };
+  }
+}
+
+async function collectNeutralinoSafeCacheSubdirs(
+  fsApi: any,
+  dirPath: string,
+  depth: number,
+  isCacheRoot: boolean,
+  out: string[],
+  deadline: number
+): Promise<void> {
+  if (depth > 3 || Date.now() > deadline) return;
+  try {
+    const entries = await withTimeout<any>(fsApi.readDirectory(dirPath), 1500, null);
+    if (!Array.isArray(entries)) return;
+
+    for (const entry of entries) {
+      if (Date.now() > deadline) break;
+      const name = entry?.entry;
+      if (!name || name === '.' || name === '..' || entry.type !== 'DIRECTORY') continue;
+      const lower = String(name).toLowerCase();
+      if (PROTECTED_NEUTRALINO_DIR_NAMES.has(lower)) continue;
+
+      const full = `${dirPath.replace(/\/+$/, '')}/${name}`;
+      if (
+        SAFE_NEUTRALINO_CACHE_DIR_NAMES.has(lower) ||
+        (isCacheRoot && (lower === 'webkit' || lower === 'webkitgtk' || lower === 'webkitwebsitedata'))
+      ) {
+        out.push(full);
+        continue;
+      }
+
+      if (depth < 2 && CONTAINER_NEUTRALINO_DIR_NAMES.has(lower)) {
+        await collectNeutralinoSafeCacheSubdirs(fsApi, full, depth + 1, isCacheRoot, out, deadline);
+      }
+    }
+  } catch {
+    // Directory does not exist or inaccessible
   }
 }
 
@@ -160,69 +307,60 @@ async function scanNeutralinoLinuxDirs(): Promise<LinuxCacheDirEntry[]> {
   if (!Neutralino?.os || !Neutralino?.filesystem) return [];
 
   const results: LinuxCacheDirEntry[] = [];
-  let homeDir: string;
-  let xdgCache: string;
-  let xdgData: string;
+  const homeDir = await withTimeout<string>(Neutralino.os.getPath('home'), 1500, '');
+  const xdgCache = await withTimeout<string>(Neutralino.os.getEnv('XDG_CACHE_HOME'), 1500, '');
+  const xdgData = await withTimeout<string>(Neutralino.os.getEnv('XDG_DATA_HOME'), 1500, '');
 
-  try {
-    homeDir = (await Neutralino.os.getPath('home')) || '';
-  } catch {
-    homeDir = '';
-  }
-  try {
-    xdgCache = (await Neutralino.os.getEnv('XDG_CACHE_HOME')) || '';
-  } catch {
-    xdgCache = '';
-  }
-  try {
-    xdgData = (await Neutralino.os.getEnv('XDG_DATA_HOME')) || '';
-  } catch {
-    xdgData = '';
-  }
-
-  const cacheRoot = xdgCache || (homeDir ? `${homeDir}/.cache` : '');
-  const dataRoot = xdgData || (homeDir ? `${homeDir}/.local/share` : '');
+  const cacheRoot = (xdgCache || (homeDir ? `${homeDir}/.cache` : '')).replace(/\/+$/, '');
+  const dataRoot = (xdgData || (homeDir ? `${homeDir}/.local/share` : '')).replace(/\/+$/, '');
+  const seenBases = new Set<string>();
+  const runtimeAppId =
+    typeof (window as any).NL_APPID === 'string' && (window as any).NL_APPID.trim()
+      ? (window as any).NL_APPID.trim()
+      : 'org.ultraeditor.neutralino';
 
   const checkBase = async (id: string, label: string, base: string, isCacheRoot: boolean) => {
-    try {
-      const entries = await Neutralino.filesystem.readDirectory(base);
-      if (!Array.isArray(entries)) return;
-      const cachePaths: string[] = [];
-      let totalBytes = 0;
-      let totalFiles = 0;
+    const cleanBase = base.replace(/\/+$/, '');
+    if (!cleanBase || seenBases.has(cleanBase)) return;
+    seenBases.add(cleanBase);
 
-      for (const entry of entries) {
-        const name = entry?.entry;
-        if (!name || name === '.' || name === '..' || entry.type !== 'DIRECTORY') continue;
-        const lower = String(name).toLowerCase();
-        if (lower === 'indexeddb' || lower === 'localstorage' || lower === 'databases') continue;
-        if (SAFE_NEUTRALINO_CACHE_DIR_NAMES.has(lower) || (isCacheRoot && (lower === 'webkit' || lower === 'webkitgtk'))) {
-          const full = `${base}/${name}`;
-          cachePaths.push(full);
-          const stats = await scanNeutralinoDirStats(Neutralino.filesystem, full);
-          totalBytes += stats.sizeBytes;
-          totalFiles += stats.fileCount;
-        }
-      }
+    const cachePaths: string[] = [];
+    await collectNeutralinoSafeCacheSubdirs(
+      Neutralino.filesystem,
+      cleanBase,
+      0,
+      isCacheRoot,
+      cachePaths,
+      Date.now() + 4000
+    );
 
-      if (cachePaths.length > 0) {
-        results.push({
-          id,
-          label,
-          baseDir: base,
-          cachePaths,
-          sizeBytes: totalBytes,
-          fileCount: totalFiles,
-          isCurrentApp: id === 'org.ultraeditor.neutralino',
-          isProtectedInfo: false,
-        });
-      }
-    } catch {
-      // Directory does not exist
+    if (cachePaths.length === 0) return;
+
+    let totalBytes = 0;
+    let totalFiles = 0;
+    const budget = { statsCalls: 0, maxStatsCalls: 300, deadline: Date.now() + 3500 };
+
+    for (const full of cachePaths) {
+      if (Date.now() > budget.deadline) break;
+      const stats = await scanNeutralinoDirStats(Neutralino.filesystem, full, 0, budget);
+      totalBytes += stats.sizeBytes;
+      totalFiles += stats.fileCount;
     }
+
+    results.push({
+      id,
+      label,
+      baseDir: cleanBase,
+      cachePaths,
+      sizeBytes: totalBytes,
+      fileCount: totalFiles,
+      isCurrentApp: id === 'org.ultraeditor.neutralino' || id === runtimeAppId,
+      isProtectedInfo: false,
+    });
   };
 
-  for (const id of KNOWN_LINUX_APP_IDS) {
+  const appIds = getNeutralinoRuntimeAppIds();
+  for (const id of appIds) {
     if (cacheRoot) {
       await checkBase(id, `~/.cache/${id}`, `${cacheRoot}/${id}`, true);
     }
@@ -248,6 +386,54 @@ async function scanNeutralinoLinuxDirs(): Promise<LinuxCacheDirEntry[]> {
   return results;
 }
 
+async function removeNeutralinoPathBestEffort(
+  fsApi: any,
+  target: string,
+  depth = 0
+): Promise<{ removedAny: boolean; errors: string[] }> {
+  const directOk = await withTimeout(
+    fsApi.remove(target).then(() => true),
+    6000,
+    false
+  );
+  if (directOk) {
+    return { removedAny: true, errors: [] };
+  }
+
+  if (depth >= 4) {
+    return { removedAny: false, errors: [`${target}: remove failed or timed out`] };
+  }
+
+  // Fallback for locked WebKitCache directories: delete unlocked children recursively
+  const entries = await withTimeout<any>(fsApi.readDirectory(target), 1500, null);
+  if (!Array.isArray(entries)) {
+    return { removedAny: false, errors: [] };
+  }
+
+  let removedAny = false;
+  const errors: string[] = [];
+  for (const entry of entries) {
+    const name = entry?.entry;
+    if (!name || name === '.' || name === '..') continue;
+    const childPath = `${target.replace(/\/+$/, '')}/${name}`;
+    if (entry.type === 'DIRECTORY') {
+      const subRes = await removeNeutralinoPathBestEffort(fsApi, childPath, depth + 1);
+      if (subRes.removedAny) removedAny = true;
+      errors.push(...subRes.errors);
+    } else {
+      const fileOk = await withTimeout(
+        fsApi.remove(childPath).then(() => true),
+        2000,
+        false
+      );
+      if (fileOk) removedAny = true;
+    }
+  }
+
+  await withTimeout(fsApi.remove(target).then(() => true), 2000, false);
+  return { removedAny, errors };
+}
+
 export async function scanNativeCacheDirectories(): Promise<{
   platform: 'tauri' | 'neutralino' | 'web';
   dirs: LinuxCacheDirEntry[];
@@ -255,7 +441,11 @@ export async function scanNativeCacheDirectories(): Promise<{
   if (isTauri()) {
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      const dirs = await invoke<LinuxCacheDirEntry[]>('scan_linux_cache_dirs');
+      const dirs = await withTimeout<LinuxCacheDirEntry[]>(
+        invoke<LinuxCacheDirEntry[]>('scan_linux_cache_dirs'),
+        5000,
+        []
+      );
       return { platform: 'tauri', dirs: Array.isArray(dirs) ? dirs : [] };
     } catch (err) {
       console.debug('Tauri scan_linux_cache_dirs unavailable:', err);
@@ -264,7 +454,7 @@ export async function scanNativeCacheDirectories(): Promise<{
   }
 
   if (isNeutralino()) {
-    const dirs = await scanNeutralinoLinuxDirs();
+    const dirs = await withTimeout(scanNeutralinoLinuxDirs(), 7000, []);
     return { platform: 'neutralino', dirs };
   }
 
@@ -276,9 +466,17 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
     try {
       const { invoke } = await import('@tauri-apps/api/core');
       if (targetPaths && targetPaths.length > 0) {
-        return await invoke<ClearNativeResult>('clear_linux_cache_targets', { paths: targetPaths });
+        return await withTimeout<ClearNativeResult>(
+          invoke<ClearNativeResult>('clear_linux_cache_targets', { paths: targetPaths }),
+          8000,
+          { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'] }
+        );
       }
-      return await invoke<ClearNativeResult>('clear_webview_browsing_data');
+      return await withTimeout<ClearNativeResult>(
+        invoke<ClearNativeResult>('clear_webview_browsing_data'),
+        8000,
+        { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'] }
+      );
     } catch (err: any) {
       return {
         removedPaths: [],
@@ -290,7 +488,7 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
 
   if (isNeutralino()) {
     const { Neutralino } = window as any;
-    const dirs = await scanNeutralinoLinuxDirs();
+    const dirs = await withTimeout(scanNeutralinoLinuxDirs(), 6000, []);
     const allowed = new Map<string, number>();
     dirs.forEach((d) => {
       if (!d.isProtectedInfo) {
@@ -309,21 +507,26 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
     const errors: string[] = [];
 
     for (const target of requested) {
+      const approxBytes = allowed.get(target) || 0;
       try {
-        const before = await scanNeutralinoDirStats(Neutralino.filesystem, target);
-        await Neutralino.filesystem.remove(target);
-        removedPaths.push(target);
-        freedBytes += before.sizeBytes;
+        const res = await removeNeutralinoPathBestEffort(Neutralino.filesystem, target);
+        if (res.removedAny) {
+          removedPaths.push(target);
+          freedBytes += approxBytes;
+        }
+        if (res.errors.length > 0) {
+          errors.push(...res.errors);
+        }
       } catch (err: any) {
         errors.push(`${target}: ${err?.message || String(err)}`);
       }
     }
 
-    try {
-      await Neutralino.filesystem.remove('neutralinojs.log');
-    } catch {
-      // ignore if absent
-    }
+    await withTimeout(
+      Neutralino.filesystem.remove('neutralinojs.log').then(() => true),
+      1000,
+      false
+    );
 
     return { removedPaths, freedBytes, errors };
   }
@@ -331,9 +534,32 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
   return { removedPaths: [], freedBytes: 0, errors: [] };
 }
 
+async function clearNativeWebImageHttpCaches(): Promise<number> {
+  if (!isNeutralino() && !isTauri()) return 0;
+  try {
+    const { dirs } = await scanNativeCacheDirectories();
+    const imageCacheTargets = dirs
+      .filter((d) => !d.isProtectedInfo)
+      .flatMap((d) => d.cachePaths)
+      .filter((p) => {
+        const seg = p.split('/').filter(Boolean).pop()?.toLowerCase() || '';
+        return (
+          IMAGE_HTTP_CACHE_DIR_NAMES.has(seg) ||
+          p.toLowerCase().includes('/.cache/')
+        );
+      });
+
+    if (imageCacheTargets.length === 0) return 0;
+    const res = await clearNativeLinuxDirectories(imageCacheTargets);
+    return res.freedBytes;
+  } catch {
+    return 0;
+  }
+}
+
 export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   // 1. Reader Feed Tag Buckets (IndexedDB)
-  const buckets = await getAllTagBuckets();
+  const buckets = await withTimeout(getAllTagBuckets(), 3500, []);
   const feedPostsCount = buckets.reduce((acc, b) => acc + (b.posts?.length || 0), 0);
   const feedBytes = buckets.length > 0 ? utf8ByteLength(JSON.stringify(buckets)) : 0;
 
@@ -349,7 +575,21 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   const pinnedBytes = utf8ByteLength(pinnedRaw);
 
   // 4. Unified Image Cache (IndexedDB)
-  const imgStats = await getImageCacheStats();
+  const imgStats = await withTimeout(
+    getImageCacheStats(),
+    3500,
+    {
+      totalRecords: 0,
+      blobCount: 0,
+      totalBytes: 0,
+      uploadedCount: 0,
+      uploadedBytes: 0,
+      postCacheCount: 0,
+      postCacheBytes: 0,
+      stockCount: 0,
+      stockBytes: 0,
+    }
+  );
 
   // 5. Stock Search + Service Worker CacheStorage
   const stockRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_gallery_cache_results') : null;
@@ -357,11 +597,13 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   const stockBytes = utf8ByteLength(stockRaw);
   if (typeof caches !== 'undefined') {
     try {
-      const cacheNames = await caches.keys();
+      const cacheNames = await withTimeout(caches.keys(), 2000, []);
       for (const name of cacheNames) {
-        const cache = await caches.open(name);
-        const reqs = await cache.keys();
-        stockCount += reqs.length;
+        const cache = await withTimeout<Cache | null>(caches.open(name), 1500, null);
+        if (cache) {
+          const reqs = await withTimeout(cache.keys(), 1500, []);
+          stockCount += reqs.length;
+        }
       }
     } catch {
       // Ignore CacheStorage inspection errors
@@ -410,11 +652,11 @@ export async function clearSelectedCacheCategories(
 
   if (selection.feedCache) {
     try {
-      const buckets = await getAllTagBuckets();
+      const buckets = await withTimeout(getAllTagBuckets(), 3000, []);
       if (buckets.length > 0) {
         freedBytes += utf8ByteLength(JSON.stringify(buckets));
       }
-      await clearReaderTagCache();
+      await withTimeout(clearReaderTagCache(), 4000, undefined);
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem('steem_cached_posts');
       }
@@ -458,10 +700,22 @@ export async function clearSelectedCacheCategories(
 
   if (selection.imageBlobs) {
     try {
-      const res = await clearImageCache({
-        removeLinksToo: Boolean(selection.alsoRemoveImageLinks),
-      });
+      // Reset manually revealed post images in Reader so they do not immediately re-fetch & re-cache blobs
+      useReaderStore.getState().setRevealedImages(new Set());
+
+      const res = await withTimeout(
+        clearImageCache({
+          removeLinksToo: Boolean(selection.alsoRemoveImageLinks),
+        }),
+        6000,
+        { removedBlobs: 0, removedRecords: 0, freedBytes: 0 }
+      );
       freedBytes += res.freedBytes;
+
+      if (!selection.nativeAndLinux) {
+        freedBytes += await clearNativeWebImageHttpCaches();
+      }
+
       if (selection.alsoRemoveImageLinks) {
         if (typeof localStorage !== 'undefined') {
           localStorage.removeItem('steem_uploaded_images_v2');
@@ -485,8 +739,12 @@ export async function clearSelectedCacheCategories(
       }
       if (typeof caches !== 'undefined') {
         try {
-          const cacheKeys = await caches.keys();
-          await Promise.all(cacheKeys.map((k) => caches.delete(k)));
+          const cacheKeys = await withTimeout(caches.keys(), 2500, []);
+          await withTimeout(
+            Promise.all(cacheKeys.map((k) => caches.delete(k))),
+            3000,
+            []
+          );
         } catch {
           // Ignore CacheStorage deletion error
         }
@@ -502,7 +760,11 @@ export async function clearSelectedCacheCategories(
 
   if (selection.nativeAndLinux) {
     try {
-      const nativeRes = await clearNativeLinuxDirectories(selectedNativePaths);
+      const nativeRes = await withTimeout<ClearNativeResult>(
+        clearNativeLinuxDirectories(selectedNativePaths),
+        12000,
+        { removedPaths: [], freedBytes: 0, errors: ['Native cache cleanup timed out'] }
+      );
       freedBytes += nativeRes.freedBytes;
       if (nativeRes.errors.length > 0) {
         errors.push(...nativeRes.errors);

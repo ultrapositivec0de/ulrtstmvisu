@@ -62,9 +62,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
             ? (visualStyle === 'neon' || isDarkMode
                 ? "bg-cyan-950/40 border-cyan-800/60 text-cyan-400"
                 : "bg-cyan-50 border-cyan-200 text-cyan-700")
-            : (visualStyle === 'neon' || isDarkMode
-                ? "bg-slate-950/40 border-slate-800/60 text-slate-400 hover:text-slate-200"
-                : "bg-slate-100/50 border-slate-200 text-slate-600 hover:text-slate-900")
+            : "bg-[var(--bg-card)]/60 border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
         )}
       >
         {/* Instant Toggle Button */}
@@ -97,7 +95,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
               "w-1.5 h-1.5 rounded-full shrink-0 transition-opacity",
               enabled
                 ? "bg-[rgb(var(--accent-color))] opacity-100 animate-pulse"
-                : "bg-slate-500 opacity-30"
+                : "bg-[var(--text-muted)] opacity-30"
             )}
           />
         </button>
@@ -167,12 +165,12 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
                   onClick={toggleEnabled}
                   className={cn(
                     "w-9 h-5 rounded-full relative transition-colors p-0.5",
-                    enabled ? "bg-[rgb(var(--accent-color))]" : "bg-slate-600"
+                    enabled ? "bg-[rgb(var(--accent-color))]" : "bg-[var(--scrollbar-thumb)]"
                   )}
                 >
                   <div
                     className={cn(
-                      "size-4 bg-white rounded-full transition-all shadow-sm",
+                      "size-4 bg-[var(--switch-thumb)] rounded-full transition-all shadow-sm",
                       enabled ? "translate-x-4" : "translate-x-0"
                     )}
                   />

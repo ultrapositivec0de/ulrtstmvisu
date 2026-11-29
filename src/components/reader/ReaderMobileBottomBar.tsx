@@ -52,7 +52,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
   return (
     <nav
       className={cn(
-        "fixed left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 items-center px-1 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.5)] transition-all duration-200",
+        "fixed left-0 right-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-token grid grid-cols-5 items-center px-1 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.35)] transition-all duration-200",
         isKeyboardOpen
           ? "translate-y-full opacity-0 pointer-events-none"
           : "translate-y-0 opacity-100"
@@ -72,7 +72,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           viewMode === 'feed'
             ? "text-cyan-400 font-bold"
-            : "text-slate-400 hover:text-slate-200"
+            : "text-muted-token hover:text-primary"
         )}
         title={t('readerNavFeed')}
       >
@@ -93,7 +93,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           viewMode === 'curation'
             ? "text-purple-400 font-bold"
-            : "text-slate-400 hover:text-slate-200"
+            : "text-muted-token hover:text-primary"
         )}
         title={t('readerNavCuration')}
       >
@@ -114,7 +114,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           showQuickPanel
             ? "text-cyan-400 font-bold"
-            : "text-slate-400 hover:text-slate-200"
+            : "text-muted-token hover:text-primary"
         )}
         title={t('mobileQuickControls')}
       >
@@ -135,7 +135,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           showInbox
             ? "text-cyan-400 font-bold"
-            : "text-slate-400 hover:text-slate-200"
+            : "text-muted-token hover:text-primary"
         )}
         title={t('readerNavInbox')}
       >
@@ -167,7 +167,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           viewMode === 'settings'
             ? "text-cyan-400 font-bold"
-            : "text-slate-400 hover:text-slate-200"
+            : "text-muted-token hover:text-primary"
         )}
         title={t('readerNavSettings')}
       >

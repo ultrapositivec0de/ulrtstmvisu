@@ -130,7 +130,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   "p-3.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer",
                   newTemplateType === 'post'
                     ? "bg-cyan-500/10 border-cyan-500/60 text-cyan-400"
-                    : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-slate-500 text-[var(--text-muted)]"
+                    : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--text-muted)] text-[var(--text-muted)]"
                 )}
               >
                 <div className="flex items-center gap-1.5 font-bold text-xs">
@@ -149,7 +149,7 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
                   "p-3.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer",
                   newTemplateType === 'snippet'
                     ? "bg-amber-500/10 border-amber-500/60 text-amber-400"
-                    : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-slate-500 text-[var(--text-muted)]"
+                    : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--text-muted)] text-[var(--text-muted)]"
                 )}
               >
                 <div className="flex items-center gap-1.5 font-bold text-xs">

@@ -29,10 +29,10 @@ export class ErrorBoundary extends Component<Props, State> {
       const lang = (typeof localStorage !== 'undefined' && localStorage.getItem('steem_language')) || 'uk';
 
       return (
-        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 text-center">
-          <div className="max-w-md w-full p-6 bg-slate-900 border border-red-500/30 rounded-2xl space-y-4 shadow-xl">
-            <h2 className="text-xl font-bold text-red-400">{getTranslation(lang, 'uiErrorTitle')}</h2>
-            <p className="text-xs text-slate-400">
+        <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col items-center justify-center p-6 text-center">
+          <div className="max-w-md w-full p-6 bg-[var(--bg-card)] border border-red-500/30 rounded-2xl space-y-4 shadow-xl">
+            <h2 className="text-xl font-bold text-red-500">{getTranslation(lang, 'uiErrorTitle')}</h2>
+            <p className="text-xs text-[var(--text-muted)]">
               {this.state.error?.message || getTranslation(lang, 'uiErrorUnknown')}
             </p>
             <button

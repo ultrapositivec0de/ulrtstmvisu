@@ -4,7 +4,7 @@ import { convertBareImageUrlsToMarkdown } from '../lib/editorSync';
 
 export const DOM_PURIFY_CONFIG = {
   ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'sup', 'sub', 'center', 'details', 'summary'],
-  ALLOWED_ATTR: ['href', 'src', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open'],
+  ALLOWED_ATTR: ['href', 'src', 'data-canonical-src', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open'],
   ADD_CLASSES: {
     div: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green', 'steem-code-scroll'],
     p: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green'],
@@ -14,6 +14,22 @@ export const DOM_PURIFY_CONFIG = {
     summary: ['steem-code-summary']
   }
 };
+
+export function replaceMarkdownImagesInsideHtmlBlocks(htmlContent: string): string {
+  if (!htmlContent || !htmlContent.includes('![')) return htmlContent;
+  return htmlContent.replace(
+    /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"([^"]*)")?\)/g,
+    (_m, alt, url, title) => {
+      const safeAlt = String(alt || '').replace(/"/g, '&quot;');
+      const safeSrc = String(url || '').replace(/"/g, '&quot;');
+      if (title) {
+        const safeTitle = String(title).replace(/"/g, '&quot;');
+        return `<img src="${safeSrc}" alt="${safeAlt}" title="${safeTitle}">`;
+      }
+      return `<img src="${safeSrc}" alt="${safeAlt}">`;
+    }
+  );
+}
 
 export const getMarked = () => {
   // In modern marked (v4+), we should use marked.use()
@@ -112,17 +128,14 @@ export const getMarked = () => {
         let textWithImageMarkdown = convertBareImageUrlsToMarkdown(normalizedText);
         
         // Preprocess to convert markdown images inside pull-left/pull-right divs or center tags to <img> tags
-        textWithImageMarkdown = textWithImageMarkdown.replace(/(<div[^>]*class="[^"]*pull-(?:left|right)[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/gi, (m, open, htmlContent, close) => {
-          const processedContent = htmlContent.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
-          return open + processedContent + close;
+        textWithImageMarkdown = textWithImageMarkdown.replace(/(<div[^>]*class="[^"]*pull-(?:left|right)[^"]*"[^>]*>)([\s\S]*?)(<\/div>)/gi, (_m, open, htmlContent, close) => {
+          return open + replaceMarkdownImagesInsideHtmlBlocks(htmlContent) + close;
         });
-        textWithImageMarkdown = textWithImageMarkdown.replace(/(<div[^>]*class='[^']*pull-(?:left|right)[^']*'[^>]*>)([\s\S]*?)(<\/div>)/gi, (m, open, htmlContent, close) => {
-          const processedContent = htmlContent.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
-          return open + processedContent + close;
+        textWithImageMarkdown = textWithImageMarkdown.replace(/(<div[^>]*class='[^']*pull-(?:left|right)[^']*'[^>]*>)([\s\S]*?)(<\/div>)/gi, (_m, open, htmlContent, close) => {
+          return open + replaceMarkdownImagesInsideHtmlBlocks(htmlContent) + close;
         });
-        textWithImageMarkdown = textWithImageMarkdown.replace(/(<center[^>]*>)([\s\S]*?)(<\/center>)/gi, (m, open, htmlContent, close) => {
-          const processedContent = htmlContent.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
-          return open + processedContent + close;
+        textWithImageMarkdown = textWithImageMarkdown.replace(/(<center[^>]*>)([\s\S]*?)(<\/center>)/gi, (_m, open, htmlContent, close) => {
+          return open + replaceMarkdownImagesInsideHtmlBlocks(htmlContent) + close;
         });
 
         // marked.parse can be sync or async

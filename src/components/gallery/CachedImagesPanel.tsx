@@ -33,6 +33,20 @@ function formatCompactDate(ts?: number): { short: string; full: string } {
   };
 }
 
+function formatCompactHashWithName(serverHashName: string): string {
+  if (!serverHashName) return '';
+  const slashIdx = serverHashName.indexOf('/');
+  if (slashIdx <= 0) {
+    return serverHashName.length > 18
+      ? `${serverHashName.slice(0, 8)}…${serverHashName.slice(-6)}`
+      : serverHashName;
+  }
+  const hash = serverHashName.slice(0, slashIdx);
+  const fileName = serverHashName.slice(slashIdx + 1);
+  const shortHash = hash.length > 12 ? `${hash.slice(0, 6)}…${hash.slice(-4)}` : hash;
+  return `${shortHash}/${fileName}`;
+}
+
 interface CachedImageCardProps {
   record: CachedImageRecord;
   galleryView: 'grid' | 'list';
@@ -78,7 +92,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
           : 'flex flex-row items-center p-1.5 gap-2',
         isSelected
           ? 'border-cyan-500 ring-1 ring-cyan-500/40'
-          : 'border-[var(--border-color)] hover:border-slate-500'
+          : 'border-[var(--border-color)] hover:border-[var(--border-focus)]'
       )}
     >
       {galleryView === 'list' && (
@@ -92,8 +106,8 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
           className={cn(
             'w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors',
             isSelected
-              ? 'bg-cyan-500 border-cyan-400 text-white'
-              : 'bg-[var(--bg-main)] border-slate-600 text-transparent group-hover:border-cyan-500/60'
+              ? 'bg-cyan-500 border-cyan-400 text-on-accent'
+              : 'bg-[var(--bg-main)] border-token text-transparent group-hover:border-cyan-500/60'
           )}
           aria-pressed={isSelected}
         >
@@ -121,7 +135,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-1 text-slate-500 p-2 text-center">
+          <div className="flex flex-col items-center justify-center gap-1 text-muted-token p-2 text-center">
             <ImageIcon size={18} />
             <span className="text-[8px] truncate max-w-full">{record.serverHashName}</span>
           </div>
@@ -138,8 +152,8 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
             className={cn(
               'absolute top-1.5 left-1.5 z-20 w-5 h-5 rounded-md border flex items-center justify-center transition-all',
               isSelected
-                ? 'bg-cyan-500 border-cyan-300 text-white opacity-100'
-                : 'bg-slate-950/75 border-slate-500/80 text-transparent opacity-80 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400'
+                ? 'bg-cyan-500 border-cyan-300 text-on-accent opacity-100'
+                : 'bg-[var(--bg-overlay-surface)] border-token text-transparent opacity-80 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400'
             )}
             aria-pressed={isSelected}
           >
@@ -156,7 +170,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
                 e.stopPropagation();
                 onInsert(record.canonicalUrl, record.originalName, 'left');
               }}
-              className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-cyan-600 text-slate-100 flex justify-center items-center"
+              className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent text-primary flex justify-center items-center"
               title={t('leftText')}
             >
               <AlignLeft size={13} />
@@ -168,7 +182,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
                 e.stopPropagation();
                 onInsert(record.canonicalUrl, record.originalName, 'plain');
               }}
-              className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-cyan-600 text-slate-100 flex justify-center items-center"
+              className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent text-primary flex justify-center items-center"
               title={t('asIs')}
             >
               <FileText size={13} />
@@ -180,7 +194,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
                 e.stopPropagation();
                 onInsert(record.canonicalUrl, record.originalName, 'right');
               }}
-              className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-cyan-600 text-slate-100 flex justify-center items-center"
+              className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent text-primary flex justify-center items-center"
               title={t('rightText')}
             >
               <AlignRight size={13} />
@@ -189,7 +203,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleCopy}
-              className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-cyan-600 text-slate-100 flex justify-center items-center"
+              className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-cyan-600 hover:text-on-accent text-primary flex justify-center items-center"
               title={copied ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
             >
               {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
@@ -202,7 +216,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
                   e.stopPropagation();
                   onDelete(record.canonicalUrl, 'blob_only');
                 }}
-                className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-amber-600 text-slate-100 flex justify-center items-center"
+                className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-amber-600 hover:text-white text-primary flex justify-center items-center"
                 title={t('cachedPurgeBlobOnly')}
               >
                 <Eraser size={13} />
@@ -215,7 +229,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
                 e.stopPropagation();
                 onDelete(record.canonicalUrl, 'full');
               }}
-              className="p-1 bg-slate-800/85 rounded flex-1 hover:bg-red-600 text-slate-100 flex justify-center items-center"
+              className="p-1 bg-[var(--bg-card)]/90 rounded flex-1 hover:bg-red-600 hover:text-white text-primary flex justify-center items-center"
               title={t('cachedDeleteFull')}
             >
               <Trash2 size={13} />
@@ -237,7 +251,7 @@ const CachedImageCard: React.FC<CachedImageCardProps> = React.memo(({
             </>
           )}
           <span aria-hidden="true">·</span>
-          <span className="truncate" title={record.canonicalUrl}>{record.serverHashName}</span>
+          <span className="truncate" title={record.canonicalUrl}>{formatCompactHashWithName(record.serverHashName)}</span>
         </div>
 
         {galleryView === 'list' && (
@@ -434,7 +448,7 @@ export const CachedImagesPanel: React.FC<CachedImagesPanelProps> = ({
             <button
               type="button"
               onClick={selectedCount === records.length ? onClearSelection : onSelectAll}
-              className="px-2 py-1 rounded border border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-300 whitespace-nowrap shrink-0"
+              className="px-2 py-1 rounded border border-token bg-[var(--bg-card)]/70 hover:surface-card text-secondary whitespace-nowrap shrink-0"
             >
               {selectedCount === records.length ? t('cachedClearSelection') : t('cachedSelectAll')}
             </button>
@@ -476,7 +490,7 @@ export const CachedImagesPanel: React.FC<CachedImagesPanelProps> = ({
       )}
 
       {records.length === 0 ? (
-        <div className="flex flex-col items-center justify-center flex-1 py-10 px-3 text-center text-slate-500 gap-2">
+        <div className="flex flex-col items-center justify-center flex-1 py-10 px-3 text-center text-muted-token gap-2">
           <Database size={22} />
           <p className="text-[11px] leading-relaxed max-w-[220px]">{t('cachedImagesEmpty')}</p>
         </div>

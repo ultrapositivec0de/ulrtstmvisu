@@ -211,7 +211,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               onClick={() => setActiveTab('all')}
               className={`px-2.5 py-1 rounded-lg transition-all ${
                 activeTab === 'all'
-                  ? 'bg-[rgb(var(--accent-color))] text-white font-semibold shadow-sm'
+                  ? 'bg-[rgb(var(--accent-color))] text-on-accent font-semibold shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
@@ -221,7 +221,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               onClick={() => setActiveTab('favorites')}
               className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
                 activeTab === 'favorites'
-                  ? 'bg-[rgb(var(--accent-color))] text-white font-semibold shadow-sm'
+                  ? 'bg-[rgb(var(--accent-color))] text-on-accent font-semibold shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
@@ -232,7 +232,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               onClick={() => setActiveTab('builtin')}
               className={`px-2.5 py-1 rounded-lg transition-all ${
                 activeTab === 'builtin'
-                  ? 'bg-[rgb(var(--accent-color))] text-white font-semibold shadow-sm'
+                  ? 'bg-[rgb(var(--accent-color))] text-on-accent font-semibold shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
@@ -242,7 +242,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               onClick={() => setActiveTab('custom')}
               className={`px-2.5 py-1 rounded-lg transition-all ${
                 activeTab === 'custom'
-                  ? 'bg-[rgb(var(--accent-color))] text-white font-semibold shadow-sm'
+                  ? 'bg-[rgb(var(--accent-color))] text-on-accent font-semibold shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
@@ -366,7 +366,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
                         e.stopPropagation();
                         previewPreset(preset);
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-main)] hover:bg-[rgb(var(--accent-color))] text-[var(--text-main)] hover:text-white border border-[var(--border-color)] transition-all shrink-0 font-semibold"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-main)] hover:bg-[rgb(var(--accent-color))] text-[var(--text-main)] hover:text-on-accent border border-[var(--border-color)] transition-all shrink-0 font-semibold"
                       title={t('audioPreviewSoundTitle')}
                     >
                       <Play className="w-2.5 h-2.5 fill-current" />

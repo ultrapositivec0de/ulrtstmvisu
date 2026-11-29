@@ -3,6 +3,7 @@ import { QueueItem, AuthType } from '../types';
 import { SecurityService } from '../services/securityService';
 import { getClient, verifyPostOnChain } from '../lib/steem';
 import { sanitizeContentImageUrls } from '../services/imageCacheDb';
+import { transliterateUkrainian } from '../utils/ukrainianTranslit';
 
 export const STORAGE_KEY_QUEUE = 'steem_queue_v2';
 
@@ -11,31 +12,9 @@ export const processContentForSteem = (raw: string) => {
 };
 
 export const createPermlinkUA = (title: string): string => {
-  let text = title.toLowerCase().trim();
-  text = text.replace(/зг/g, 'zgh'); // Правило "зг"
-  const specialStart: Record<string, string> = { 'є': 'ye', 'ї': 'yi', 'й': 'y', 'ю': 'yu', 'я': 'ya' };
-  const specialMid: Record<string, string> = { 'є': 'ye', 'ї': 'yi', 'й': 'y', 'ю': 'yu', 'я': 'ya' };
-  const standardMap: Record<string, string> = {
-    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'ж': 'zh',
-    'з': 'z', 'и': 'y', 'і': 'i', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
-    'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
-    'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ь': '', '’': '', "'": '', 'ʼ': ''
-  };
-  const result = text.split(/([\s-]+)/).map(part => {
-    if (/[\s-]+/.test(part)) return part;
-    let word = "";
-    for (let i = 0; i < part.length; i++) {
-      const char = part[i];
-      if (i === 0 && specialStart[char]) word += specialStart[char];
-      else if (i > 0 && specialMid[char]) word += specialMid[char];
-      else if (standardMap[char] !== undefined) word += standardMap[char];
-      else word += char;
-    }
-    return word;
-  }).join('');
-  
-  return result
-    .replace(/[^a-z0-9-]/g, '-')
+  const transliterated = transliterateUkrainian((title || '').trim()).toLowerCase();
+  return transliterated
+    .replace(/[^a-z0-9-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '')
     .substring(0, 150) || 'post-' + Math.random().toString(36).substring(2, 7);

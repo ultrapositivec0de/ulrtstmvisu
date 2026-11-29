@@ -5,12 +5,14 @@ import { useGalleryLayoutMarkup } from './gallery/useGalleryLayoutMarkup';
 import { useImageUploadPipeline, sanitizeFilename } from './gallery/useImageUploadPipeline';
 import {
   CachedImageRecord,
+  extractFilenameFromUrl,
   getAllCachedImages,
   upsertCachedImage,
   removeImageBlobOnly,
   deleteCachedImageFull,
 } from '../services/imageCacheDb';
 import { getCanonicalImageUrl } from '../utils/postFormatting';
+import { isImageAndProxyUrl } from '../lib/editorSync';
 import { CachedImageFilter, CachedImageSortOrder } from '../components/gallery/CachedImagesPanel';
 
 export { sanitizeFilename };
@@ -20,6 +22,43 @@ export type LocalImageSortOrder = 'manual' | 'newest' | 'oldest';
 const STORAGE_KEY_IMAGES = 'steem_uploaded_images_v2';
 const STORAGE_KEY_CACHED_SORT = 'steem_cached_gallery_sort';
 const STORAGE_KEY_LOCAL_SORT = 'steem_local_gallery_sort';
+
+function extractGalleryImageUrls(input: string): string[] {
+  if (!input) return [];
+  const rawTokens = input.match(/https?:\/\/[^\s<>"`]+/gi) || [];
+  const urls: string[] = [];
+
+  for (const raw of rawTokens) {
+    let url = raw;
+    // Strip markdown / bracket wrappers or trailing punctuation while preserving balanced (...) inside filenames
+    while (url.length > 0) {
+      const last = url[url.length - 1];
+      if (/[.,;:!?[\]]/.test(last)) {
+        url = url.slice(0, -1);
+        continue;
+      }
+      if (last === ')') {
+        const openCount = (url.match(/\(/g) || []).length;
+        const closeCount = (url.match(/\)/g) || []).length;
+        if (closeCount > openCount) {
+          url = url.slice(0, -1);
+          continue;
+        }
+      }
+      if ((last === "'" || last === '"') && !url.slice(0, -1).includes(last)) {
+        url = url.slice(0, -1);
+        continue;
+      }
+      break;
+    }
+
+    if (url && isImageAndProxyUrl(url)) {
+      urls.push(url);
+    }
+  }
+
+  return Array.from(new Set(urls));
+}
 
 export interface SteemGalleryConfig {
   t: (key: any) => string;
@@ -121,16 +160,14 @@ export function useSteemGallery(config: SteemGalleryConfig) {
 
   const parseImages = useCallback((input: string) => {
     setSourceInput(input);
-    const urlPattern = /(https?:\/\/[^[\]\s<>"'()]+?\.(?:jpg|jpeg|png|webp|gif|svg))/gi;
-    const matches = input.match(urlPattern) || [];
-    const uniqueUrls = Array.from(new Set(matches));
+    const uniqueUrls = extractGalleryImageUrls(input);
     const now = Date.now();
 
     setImages(prev => {
       const existingUrls = new Set(prev.map(img => img.url));
       const newImages = uniqueUrls.map((url, idx) => ({
         url,
-        name: url.split('/').pop()?.split('?')[0] || 'image',
+        name: extractFilenameFromUrl(url) || url.split('/').pop()?.split('?')[0] || 'image',
         selected: false,
         addedAt: now + idx,
       })).filter(img => !existingUrls.has(img.url));
@@ -354,8 +391,8 @@ export function useSteemGallery(config: SteemGalleryConfig) {
         .map((line) => {
           const trimmed = line.trim();
           if (!trimmed) return '';
-          const urlMatches = trimmed.match(/(https?:\/\/[^[\]\s<>"'()]+?\.(?:jpg|jpeg|png|webp|gif|svg))/gi);
-          if (!urlMatches || urlMatches.length === 0) {
+          const urlMatches = extractGalleryImageUrls(trimmed);
+          if (urlMatches.length === 0) {
             return targetUrls.has(getCanonicalImageUrl(trimmed)) ? '' : line;
           }
           let nextLine = line;

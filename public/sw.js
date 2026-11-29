@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steem-editor-pro-v4.8.16';
+const CACHE_NAME = 'steem-editor-pro-v4.8.17';
 const RELATIVE_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,12 @@ const RELATIVE_ASSETS = [
   './apple-touch-icon.png',
   './icon.png',
   './icon.svg',
-  './lite.html'
+  './lite.html',
+  './fonts/a11y/fonts.css',
+  './fonts/a11y/inclusion-ukr-regular.woff2',
+  './fonts/a11y/e-Ukraine-Regular.otf',
+  './fonts/a11y/e-Ukraine-Medium.otf',
+  './fonts/a11y/e-Ukraine-Bold.otf'
 ];
 
 // On install, pre-cache core shell assets safely using relative resolution
@@ -117,8 +122,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Non-hashed static files (manifest, icons, images): Stale-While-Revalidate
-  const isStaticFile = /\.(png|jpg|jpeg|gif|svg|webp|ico|json)$/i.test(url.pathname);
+  // 4. Non-hashed static files (manifest, icons, fonts, images): Stale-While-Revalidate
+  const isStaticFile = /\.(png|jpg|jpeg|gif|svg|webp|ico|json|woff2|woff|otf|ttf)$/i.test(url.pathname);
   if (isStaticFile) {
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {

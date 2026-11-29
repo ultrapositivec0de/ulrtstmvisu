@@ -37,7 +37,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
         initial={{ opacity: 0, scale: 0.9, y: 50, x: 50 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 50, x: 50 }}
-        className="fixed bottom-16 left-4 right-4 sm:bottom-20 sm:left-auto sm:right-6 z-[250] max-w-sm w-auto sm:w-full bg-slate-900 border-2 border-lime-500 rounded-3xl p-5 overflow-hidden"
+        className="fixed bottom-16 left-4 right-4 sm:bottom-20 sm:left-auto sm:right-6 z-[250] max-w-sm w-auto sm:w-full surface-sidebar border-2 border-lime-500 rounded-3xl p-5 overflow-hidden shadow-2xl"
         style={{
           bottom: 'calc(var(--has-bottom-bar, 0) * 4rem + env(safe-area-inset-bottom, 0px) + 1.25rem)',
         }}
@@ -46,7 +46,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
           <button 
             type="button"
             onClick={() => setShowNotificationPopup(null)} 
-            className="p-1.5 text-slate-500 hover:text-white transition-colors bg-slate-800 rounded-full"
+            className="p-1.5 text-muted-token hover:text-primary transition-colors surface-card rounded-full"
             aria-label={t('closeNotificationAria')}
           >
             <X size={18} />
@@ -58,9 +58,9 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-black text-lime-400 uppercase tracking-widest mb-1">{t('newReplyLabel')}</p>
-            <p className="text-sm font-bold text-white mb-1 truncate">@{showNotificationPopup.author}</p>
+            <p className="text-sm font-bold text-primary mb-1 truncate">@{showNotificationPopup.author}</p>
             <div 
-              className="text-xs text-slate-400 line-clamp-2 italic mb-4 bg-slate-950/50 p-2 rounded-xl border border-white/5"
+              className="text-xs text-muted-token line-clamp-2 italic mb-4 bg-[var(--bg-main)]/50 p-2 rounded-xl border border-subtle-token"
               dangerouslySetInnerHTML={{ __html: showNotificationPopup.body.substring(0, 100) }}
             />
             <div className="flex gap-2">
@@ -84,7 +84,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
               <button 
                 type="button"
                 onClick={() => setShowNotificationPopup(null)}
-                className="px-4 py-2.5 bg-slate-800 text-slate-400 text-xs font-bold rounded-xl hover:bg-slate-700 transition-colors"
+                className="px-4 py-2.5 surface-card text-muted-token text-xs font-bold rounded-xl hover:surface-card-hover transition-colors"
               >
                 {t('dismissBtn')}
               </button>

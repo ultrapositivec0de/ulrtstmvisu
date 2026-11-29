@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Tag } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { formatPostHtml, PostFormatOptions, getCanonicalImageUrl } from '../../utils/postFormatting';
-import { hydrateCachedImagesInContainer, restoreCanonicalUrl } from '../../services/imageCacheDb';
+import { formatPostHtml, PostFormatOptions } from '../../utils/postFormatting';
+import { hydrateCachedImagesInContainer, resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { useEditorStore } from '../../store';
 import { getTranslation, TranslationKey } from '../../locales';
@@ -43,7 +43,7 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
   visualStyle = 'dark',
   fontSize = 16,
   fontWeight = 'normal',
-  lineHeight = 1.6,
+  lineHeight = 'var(--read-line-height, 1.6)',
   maxWidth,
   loadImages = true,
   beautifyEnabled = false,
@@ -65,7 +65,7 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
       loadImages,
       addHeadingIds: mode === 'preview' || mode === 'full',
       truncateLength: mode === 'feed-item' ? 400 : undefined,
-      imageBlockedPlaceholder: `<div class="image-blocked-placeholder py-3 px-4 bg-slate-800/40 border border-slate-700/50 rounded-xl text-center text-xs text-slate-400 italic">${t('imageHiddenBlocked')}</div>`
+      imageBlockedPlaceholder: `<div class="image-blocked-placeholder py-3 px-4 bg-[var(--bg-card)]/40 border border-token rounded-xl text-center text-xs text-muted-token italic">${t('imageHiddenBlocked')}</div>`
     };
 
     formatPostHtml(body, options).then(html => {
@@ -97,9 +97,9 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
       return 'prose prose-invert prose-cyan';
     }
     if (isDarkMode) {
-      return 'prose prose-invert prose-cyan prose-headings:text-slate-100 text-slate-300';
+      return 'prose prose-invert prose-cyan prose-headings:text-[var(--text-main)] text-[var(--text-secondary)]';
     }
-    return 'prose prose-slate prose-headings:text-slate-900 text-slate-800';
+    return 'prose prose-neutral prose-headings:text-[var(--text-main)] text-[var(--text-secondary)]';
   }, [visualStyle, isDarkMode]);
 
   const handleContentClick = useCallback((e: React.MouseEvent) => {
@@ -108,12 +108,10 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
 
     // Lightbox for image clicks
     const img = target.tagName === 'IMG' ? (target as HTMLImageElement) : target.closest('img');
-    if (img && img.src) {
+    if (img && (img.getAttribute('data-canonical-src') || img.getAttribute('src') || img.src)) {
       e.preventDefault();
       e.stopPropagation();
-      const canonical = getCanonicalImageUrl(
-        restoreCanonicalUrl(img.getAttribute('data-canonical-src') || img.src)
-      );
+      const canonical = resolveCanonicalImgFromElement(img);
       if (onImageClick) {
         onImageClick(canonical, img.alt || '');
       } else {
@@ -152,7 +150,7 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
     <article
       className={cn(
         "w-full min-w-0 max-w-full overflow-x-hidden transition-all selection:bg-cyan-500/30",
-        mode === 'preview' && (beautifyEnabled ? "max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12" : "w-full max-w-none px-4 sm:px-8 py-8 sm:py-12"),
+        mode === 'preview' && (beautifyEnabled ? "max-w-[min(100%,var(--read-measure,72ch))] mx-auto px-4 sm:px-8 py-8 sm:py-12" : "w-full max-w-none px-4 sm:px-8 py-8 sm:py-12"),
         mode === 'feed-item' && "px-0 py-1",
         mode === 'full' && "px-4 sm:px-6 py-6",
         className
@@ -166,13 +164,13 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
     >
       {/* Optional Title and Metadata for Preview / Full modes */}
       {(mode === 'preview' || (mode === 'full' && title)) && (
-        <header className="mb-8 pb-6 border-b border-slate-700/40">
+        <header className="mb-8 pb-6 border-b border-subtle-token">
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-3 leading-tight break-words [overflow-wrap:anywhere] hyphens-auto">
             {title || t('readerUntitledDoc')}
           </h1>
 
           {author && (
-            <div className="flex items-center gap-2 mb-3 text-xs text-slate-400 font-medium">
+            <div className="flex items-center gap-2 mb-3 text-xs text-muted-token font-medium">
               <span>@{author}</span>
             </div>
           )}
@@ -185,7 +183,7 @@ export const PostRenderer: React.FC<PostRendererProps> = React.memo(({
                   key={tag}
                   type="button"
                   onClick={() => onTagClick?.(tag)}
-                  className="px-2 py-0.5 rounded-full bg-cyan-950/60 border border-cyan-800/40 text-cyan-300 font-medium hover:bg-cyan-900/60 transition-colors"
+                  className="px-2 py-0.5 rounded-full bg-[rgb(var(--accent-color)/0.12)] border border-[rgb(var(--accent-color)/0.3)] text-cyan-400 font-medium hover:bg-[rgb(var(--accent-color)/0.2)] transition-colors"
                 >
                   #{tag}
                 </button>

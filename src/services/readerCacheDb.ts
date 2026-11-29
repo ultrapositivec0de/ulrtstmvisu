@@ -26,11 +26,43 @@ export function normalizeCacheTagKey(tag: string): string {
   return clean || '__all__';
 }
 
+let activeReaderDb: IDBDatabase | null = null;
+let openReaderDbPromise: Promise<IDBDatabase | null> | null = null;
+
+function closeCacheDb(): void {
+  if (activeReaderDb) {
+    try {
+      activeReaderDb.close();
+    } catch {
+      // ignore close errors
+    }
+    activeReaderDb = null;
+  }
+  openReaderDbPromise = null;
+}
+
 function openCacheDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') {
     return Promise.resolve(null);
   }
-  return new Promise((resolve) => {
+  if (activeReaderDb) {
+    return Promise.resolve(activeReaderDb);
+  }
+  if (openReaderDbPromise) {
+    return openReaderDbPromise;
+  }
+
+  openReaderDbPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (db: IDBDatabase | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!db) openReaderDbPromise = null;
+      resolve(db);
+    };
+    const timer = setTimeout(() => finish(null), 3000);
+
     try {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
@@ -39,13 +71,26 @@ function openCacheDb(): Promise<IDBDatabase | null> {
           db.createObjectStore(STORE_NAME, { keyPath: 'tag' });
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
-      request.onblocked = () => resolve(null);
+      request.onsuccess = () => {
+        const db = request.result;
+        activeReaderDb = db;
+        db.onversionchange = () => closeCacheDb();
+        db.onclose = () => {
+          if (activeReaderDb === db) {
+            activeReaderDb = null;
+            openReaderDbPromise = null;
+          }
+        };
+        finish(db);
+      };
+      request.onerror = () => finish(null);
+      request.onblocked = () => finish(null);
     } catch {
-      resolve(null);
+      finish(null);
     }
   });
+
+  return openReaderDbPromise;
 }
 
 export async function getTagBucket(tag: string): Promise<ReaderTagCacheBucket | null> {
@@ -55,6 +100,15 @@ export async function getTagBucket(tag: string): Promise<ReaderTagCacheBucket | 
   if (!db) return memHit || null;
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: ReaderTagCacheBucket | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(memHit || null), 3000);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -63,14 +117,15 @@ export async function getTagBucket(tag: string): Promise<ReaderTagCacheBucket | 
         const res = req.result as ReaderTagCacheBucket | undefined;
         if (res) {
           memoryFallbackStore.set(key, res);
-          resolve(res);
+          finish(res);
         } else {
-          resolve(memHit || null);
+          finish(memHit || null);
         }
       };
-      req.onerror = () => resolve(memHit || null);
+      req.onerror = () => finish(memHit || null);
+      tx.onabort = () => finish(memHit || null);
     } catch {
-      resolve(memHit || null);
+      finish(memHit || null);
     }
   });
 }
@@ -82,6 +137,15 @@ export async function getAllTagBuckets(): Promise<ReaderTagCacheBucket[]> {
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: ReaderTagCacheBucket[]) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(Array.from(memoryFallbackStore.values())), 3500);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -93,11 +157,12 @@ export async function getAllTagBuckets(): Promise<ReaderTagCacheBucket[]> {
             memoryFallbackStore.set(item.tag, item);
           }
         }
-        resolve(list);
+        finish(list);
       };
-      req.onerror = () => resolve(Array.from(memoryFallbackStore.values()));
+      req.onerror = () => finish(Array.from(memoryFallbackStore.values()));
+      tx.onabort = () => finish(Array.from(memoryFallbackStore.values()));
     } catch {
-      resolve(Array.from(memoryFallbackStore.values()));
+      finish(Array.from(memoryFallbackStore.values()));
     }
   });
 }
@@ -115,15 +180,24 @@ export async function saveTagBucket(bucket: ReaderTagCacheBucket): Promise<void>
   if (!db) return;
 
   await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 3000);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.put(normalizedBucket);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-      tx.onabort = () => resolve();
+      tx.oncomplete = finish;
+      tx.onerror = finish;
+      tx.onabort = finish;
     } catch {
-      resolve();
+      finish();
     }
   });
 }
@@ -135,14 +209,24 @@ export async function deleteTagBucket(tag: string): Promise<void> {
   if (!db) return;
 
   await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 3000);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = finish;
+      tx.onerror = finish;
+      tx.onabort = finish;
     } catch {
-      resolve();
+      finish();
     }
   });
 }
@@ -153,14 +237,24 @@ export async function clearReaderTagCache(): Promise<void> {
   if (!db) return;
 
   await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 3000);
+
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.clear();
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = finish;
+      tx.onerror = finish;
+      tx.onabort = finish;
     } catch {
-      resolve();
+      finish();
     }
   });
 }

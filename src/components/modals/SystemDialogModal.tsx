@@ -105,7 +105,7 @@ export const SystemDialogModal: React.FC<SystemDialogModalProps> = ({
           <button 
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 min-h-[40px] bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-cyan-900/20 uppercase cursor-pointer active:scale-95"
+            className="px-5 py-2 min-h-[40px] bg-[rgb(var(--accent-color))] hover:opacity-90 text-[var(--text-on-accent)] rounded-xl text-xs font-bold transition-all shadow-md shadow-cyan-900/20 uppercase cursor-pointer active:scale-95"
           >
             {systemDialog.type === 'alert' ? 'OK' : t('confirm')}
           </button>
