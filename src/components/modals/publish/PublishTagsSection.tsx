@@ -38,11 +38,11 @@ export const PublishTagsSection: React.FC<PublishTagsSectionProps> = ({
           <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase block">{t('tags')}</label>
           <span className={cn(
             "text-[9px] font-extrabold px-1.5 py-0.5 rounded-full select-none border transition-colors",
-            tagsList.length > 9
+            tagsList.length > 8
               ? "bg-red-500/10 text-red-400 border-red-500/15"
               : "bg-cyan-500/10 text-cyan-400 border-cyan-500/15"
           )}>
-            {tagsList.length}/9
+            {tagsList.length}/8
           </span>
         </div>
         <div className="flex gap-3">
@@ -89,7 +89,7 @@ export const PublishTagsSection: React.FC<PublishTagsSectionProps> = ({
         <div className="flex flex-wrap gap-1.5 mt-2 bg-[var(--bg-main)]/30 p-2 rounded-xl border border-[var(--border-color)]/50">
           {tagsList.map((tag, idx) => {
             const isFirst = idx === 0;
-            const isTooMany = idx >= 9;
+            const isTooMany = idx >= 8;
             return (
               <span
                 key={`curr-tag-chip-${tag}-${idx}`}
@@ -231,10 +231,10 @@ export const PublishTagsSection: React.FC<PublishTagsSectionProps> = ({
         </div>
       )}
 
-      {tagsList.length > 9 && (
+      {tagsList.length > 8 && (
         <p className="text-[10px] font-semibold text-red-400 bg-red-500/5 p-2 rounded-lg border border-red-500/10 mt-2 flex items-center gap-1.5 select-none leading-relaxed">
           <Info size={12} className="shrink-0" />
-          {t('errMaxTagsWarning').replace('{count}', String(tagsList.length))}
+          {t('preflightTagsTooMany').replace('{count}', String(tagsList.length))}
         </p>
       )}
     </div>

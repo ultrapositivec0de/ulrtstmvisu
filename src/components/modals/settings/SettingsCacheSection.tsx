@@ -37,6 +37,12 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
       stat: cacheBreakdown ? `${cacheBreakdown.feedCache.count} · ${formatBytesCompact(cacheBreakdown.feedCache.bytes)}` : '...',
     },
     {
+      key: 'profileCache' as const,
+      label: t('cacheCategoryProfile'),
+      desc: t('cacheCategoryProfileDesc'),
+      stat: cacheBreakdown ? `${cacheBreakdown.profileCache.count} · ${formatBytesCompact(cacheBreakdown.profileCache.bytes)}` : '...',
+    },
+    {
       key: 'curationAndInbox' as const,
       label: t('cacheCategoryCuration'),
       desc: t('cacheCategoryCurationDesc'),
@@ -70,12 +76,34 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
 
   const selectedCount = [
     cacheSelection.feedCache,
+    cacheSelection.profileCache,
     cacheSelection.curationAndInbox,
     cacheSelection.pinnedPosts,
     cacheSelection.imageBlobs,
     cacheSelection.stockAndSw,
     cacheSelection.nativeAndLinux,
   ].filter(Boolean).length;
+
+  const handleClearProfileOnly = async () => {
+    if (isClearingCache) return;
+    setIsClearingCache(true);
+    try {
+      const onlyProfile: CacheClearSelection = {
+        feedCache: false,
+        profileCache: true,
+        curationAndInbox: false,
+        pinnedPosts: false,
+        imageBlobs: false,
+        alsoRemoveImageLinks: false,
+        stockAndSw: false,
+        nativeAndLinux: false,
+      };
+      await handleClearCache(onlyProfile);
+      await refreshCacheStats();
+    } finally {
+      setIsClearingCache(false);
+    }
+  };
 
   return (
     <div className="p-4 bg-[var(--bg-main)]/50 border border-[var(--border-color)] rounded-xl space-y-3">
@@ -107,7 +135,7 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                 <div className="flex items-start gap-2.5 min-w-0">
                   <input
                     type="checkbox"
-                    checked={checked}
+                    checked={Boolean(checked)}
                     onChange={(e) => {
                       const nextChecked = e.target.checked;
                       setCacheSelection((prev) => ({
@@ -129,12 +157,26 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                 </span>
               </label>
 
+              {item.key === 'profileCache' && (
+                <div className="pl-6 flex items-center justify-end">
+                  <button
+                    type="button"
+                    disabled={isClearingCache}
+                    onClick={() => void handleClearProfileOnly()}
+                    className="px-2.5 py-1 rounded-md border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 disabled:opacity-45 text-rose-400 text-[10px] font-semibold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+                  >
+                    {isClearingCache ? <RefreshCw size={10} className="animate-spin" /> : <Trash2 size={10} />}
+                    <span>{t('cacheClearProfileBtn')}</span>
+                  </button>
+                </div>
+              )}
+
               {item.key === 'imageBlobs' && cacheSelection.imageBlobs && (
                 <label className="pl-6 flex items-center justify-between gap-2 cursor-pointer">
                   <div className="flex items-center gap-2 min-w-0">
                     <input
                       type="checkbox"
-                      checked={cacheSelection.alsoRemoveImageLinks}
+                      checked={Boolean(cacheSelection.alsoRemoveImageLinks)}
                       onChange={(e) =>
                         setCacheSelection((prev) => ({
                           ...prev,
@@ -172,6 +214,7 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                   try {
                     const onlyNative: CacheClearSelection = {
                       feedCache: false,
+                      profileCache: false,
                       curationAndInbox: false,
                       pinnedPosts: false,
                       imageBlobs: false,

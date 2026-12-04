@@ -34,3 +34,4 @@ export function getTranslation(lang: string, key: TranslationKey): string {
 }
 
 export * from './types';
+export * from './languageDetection';

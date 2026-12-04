@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { saveFileNatively } from '../utils/fileSaver';
-import { Draft, Language } from '../types';
+import { Draft, Language, Beneficiary } from '../types';
+import { serializeYamlFrontmatter } from '../utils/yamlFrontmatter';
 
 import {
   type CacheClearSelection,
@@ -14,6 +15,8 @@ interface UseAppBackupProps {
   setDrafts: React.Dispatch<React.SetStateAction<Draft[]>>;
   pubTitle: string;
   pubTags: string;
+  beneficiaries?: Beneficiary[];
+  editingPermlink?: string | null;
   exportBackup: (drafts: Draft[], notify: (msg: string, type?: 'success' | 'error' | 'loading') => void) => Promise<void>;
   importBackup: (file: File, notify: any, setDrafts: any) => Promise<any>;
   syncWysiwygToContentIfVisual: () => string;
@@ -24,11 +27,13 @@ interface UseAppBackupProps {
 }
 
 export function useAppBackup({
-  lang,
+  lang: _lang,
   drafts,
   setDrafts,
   pubTitle,
   pubTags,
+  beneficiaries,
+  editingPermlink,
   exportBackup,
   importBackup,
   syncWysiwygToContentIfVisual,
@@ -44,6 +49,7 @@ export function useAppBackup({
     const activeSelection = selection || DEFAULT_CACHE_CLEAR_SELECTION;
     const hasAny =
       activeSelection.feedCache ||
+      activeSelection.profileCache ||
       activeSelection.curationAndInbox ||
       activeSelection.pinnedPosts ||
       activeSelection.imageBlobs ||
@@ -93,13 +99,22 @@ export function useAppBackup({
       derivedTitle = firstLine.replace(/[#*`]/g, '').trim().substring(0, 150);
     }
     
-    let exportContent = processContentForSteem(currentMarkdown);
-    
-    if (pubTags) {
-      exportContent += `\n\n---\n- **Tags**: ${pubTags}\n`;
-    }
+    const parsedTags = (pubTags || '')
+      .split(/[\s,]+/)
+      .map((tag) => tag.trim().replace(/^#/, '').toLowerCase())
+      .filter(Boolean);
 
-    const fileBlob = new Blob([exportContent], {type: 'text/markdown'});
+    const exportContent = serializeYamlFrontmatter(
+      {
+        title: derivedTitle || undefined,
+        tags: parsedTags,
+        permlink: editingPermlink || undefined,
+        beneficiaries,
+      },
+      processContentForSteem(currentMarkdown)
+    );
+
+    const fileBlob = new Blob([exportContent], {type: 'text/markdown;charset=utf-8'});
     
     const safeFilename = (derivedTitle || `steem-post-${Date.now()}`)
       .replace(/[/\\?%*:|"<>]/g, '-')

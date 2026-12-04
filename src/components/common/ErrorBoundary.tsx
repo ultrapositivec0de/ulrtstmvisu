@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { getTranslation } from '../../locales';
+import { getTranslation, readEffectiveStoredLanguage } from '../../locales';
 
 interface Props {
   children: ReactNode;
@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
-      const lang = (typeof localStorage !== 'undefined' && localStorage.getItem('steem_language')) || 'uk';
+      const lang = readEffectiveStoredLanguage();
 
       return (
         <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col items-center justify-center p-6 text-center">

@@ -15,7 +15,6 @@ import {
   KeySoundTriggerOptions,
 } from './types';
 import { loadAudioSettings } from './presets';
-import { useEditorStore } from '../../store';
 import {
   resolveSynthesisMode,
   resolveKeyParams,
@@ -50,25 +49,16 @@ export class SoundSynthEngine {
   private isPreRendering: boolean = false;
 
   private keystrokeTimestamps: number[] = [];
-  private wpmDecayInterval: ReturnType<typeof setInterval> | null = null;
 
-  private constructor() {
-    if (typeof window !== 'undefined') {
-      this.startWpmDecayer();
-    }
-  }
-
-  private startWpmDecayer(): void {
-    if (this.wpmDecayInterval) return;
-    this.wpmDecayInterval = setInterval(() => {
-      this.updateWpm();
-    }, 300);
-  }
+  private constructor() {}
 
   public recordKeystroke(): void {
     const now = performance.now();
+    const cutoff = now - 4000;
     this.keystrokeTimestamps.push(now);
-    this.updateWpm();
+    if (this.keystrokeTimestamps.length > 0 && this.keystrokeTimestamps[0] <= cutoff) {
+      this.keystrokeTimestamps = this.keystrokeTimestamps.filter((t) => t > cutoff);
+    }
   }
 
   public getTypingSpeedFactor(): number {
@@ -87,27 +77,14 @@ export class SoundSynthEngine {
     return 1.0 - ratio * (1.0 - 0.28);
   }
 
-  private updateWpm(): void {
-    const now = performance.now();
-    const windowMs = 4000;
-    this.keystrokeTimestamps = this.keystrokeTimestamps.filter((t) => t > now - windowMs);
-
-    const calculatedWpm = Math.round((this.keystrokeTimestamps.length / 5) * (60000 / windowMs));
-
-    try {
-      const state = useEditorStore.getState();
-      if (state && state.setWpm && state.wpm !== calculatedWpm) {
-        state.setWpm(calculatedWpm);
-      }
-    } catch {
-      // safe fallback
-    }
-  }
-
   public getCurrentWpm(): number {
     const now = performance.now();
     const windowMs = 4000;
-    const active = this.keystrokeTimestamps.filter((t) => t > now - windowMs);
+    const cutoff = now - windowMs;
+    const active = this.keystrokeTimestamps.filter((t) => t > cutoff);
+    if (active.length !== this.keystrokeTimestamps.length) {
+      this.keystrokeTimestamps = active;
+    }
     return Math.round((active.length / 5) * (60000 / windowMs));
   }
 

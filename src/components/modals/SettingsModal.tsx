@@ -15,6 +15,7 @@ import { SettingsAppearanceSection } from './settings/SettingsAppearanceSection'
 import { SettingsEditorControlsSection } from './settings/SettingsEditorControlsSection';
 import { SettingsUiScaleSection } from './settings/SettingsUiScaleSection';
 import { SettingsCacheSection } from './settings/SettingsCacheSection';
+import { SettingsBatchBackupSection } from './settings/SettingsBatchBackupSection';
 import { SettingsGalleryTab, SettingsVaultTab } from './settings/SettingsGalleryAndVaultTabs';
 import { SettingsKeysTab, SettingsPwaTab } from './settings/SettingsKeysAndPwaTabs';
 import { SettingsAboutTab } from './settings/SettingsAboutTab';
@@ -82,6 +83,7 @@ export interface SettingsModalProps {
   initVault: () => void;
   setActiveModal: (modal: any) => void;
   isPwaInstalled: boolean;
+  deferredPrompt?: any;
   handleInstallPwa: () => void;
   setShowPwaInstructionsModal: (val: boolean) => void;
   notify: (msg: string, type?: any) => void;
@@ -92,7 +94,7 @@ export interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
   const {
-    isOpen, onClose, settingsTab, setSettingsTab,
+    isOpen, onClose, settingsTab, setSettingsTab, lang, setLang,
     themeColor, setThemeColor, visualStyle, setVisualStyle, isDarkMode,
     neonTextColored, setNeonTextColored, editorFont, setEditorFont,
     editorFontSize, setEditorFontSize, toolbarIconSize, setToolbarIconSize,
@@ -105,8 +107,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
     appAgent, setAppAgent, imageInsertFormat, setImageInsertFormat,
     unsplashAccessKey, setUnsplashAccessKey, pixabayApiKey, setPixabayApiKey,
     pexelsApiKey, setPexelsApiKey, pexelsSettings, setPexelsSettings,
-    handleClearCache, isUnlocked, vaultAccounts, initVault,
-    isPwaInstalled, handleInstallPwa, setShowPwaInstructionsModal,
+    handleClearCache, isUnlocked, vaultAccounts, initVault, setActiveModal,
+    isPwaInstalled, deferredPrompt, handleInstallPwa, setShowPwaInstructionsModal,
     notify, confirmDialog, promptDialog, t
   } = props;
 
@@ -175,6 +177,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
         {settingsTab === 'general' && (
           <section className="space-y-6">
             <SettingsAppearanceSection
+              lang={lang}
+              setLang={setLang}
               performanceMode={performanceMode}
               setPerformanceMode={setPerformanceMode}
               lowGpuMode={lowGpuMode}
@@ -228,6 +232,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
               handleClearCache={handleClearCache}
               t={t}
             />
+            <SettingsBatchBackupSection
+              notify={notify}
+              t={t}
+            />
           </section>
         )}
 
@@ -248,6 +256,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
             isUnlocked={isUnlocked}
             vaultAccounts={vaultAccounts}
             initVault={initVault}
+            onOpenHiddenWallet={() => setActiveModal('hiddenWallet')}
             notify={notify}
             confirmDialog={confirmDialog}
             promptDialog={promptDialog}
@@ -274,6 +283,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
             setShowAdvancedSettings={setShowAdvancedSettings}
             appAgent={appAgent}
             setAppAgent={setAppAgent}
+            onCloseModal={onClose}
             t={t}
           />
         )}
@@ -281,6 +291,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
         {settingsTab === 'pwa' && (
           <SettingsPwaTab
             isPwaInstalled={isPwaInstalled}
+            deferredPrompt={deferredPrompt}
             handleInstallPwa={handleInstallPwa}
             setShowPwaInstructionsModal={setShowPwaInstructionsModal}
             t={t}

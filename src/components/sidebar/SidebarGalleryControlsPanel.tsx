@@ -23,6 +23,7 @@ import { AccountSelector } from '../common/AccountSelector';
 import { type LocalImageSortOrder } from '../../hooks/useSteemGallery';
 import { TextWrapIcon, ImageCaptionIcon } from './SidebarIcons';
 import { type SidebarGalleryMode } from './SidebarGalleryTabsHeader';
+import { useMediaPreferencesStore } from '../../store/mediaPreferencesStore';
 
 interface SidebarGalleryControlsPanelProps {
   galleryMode: SidebarGalleryMode;
@@ -123,6 +124,11 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
   setLocalSort,
   t
 }) => {
+  const isCompressionEnabled = useMediaPreferencesStore((s) => s.isCompressionEnabled);
+  const toggleCompressionEnabled = useMediaPreferencesStore((s) => s.toggleCompressionEnabled);
+  const isWatermarkEnabled = useMediaPreferencesStore((s) => s.watermark.enabled);
+  const toggleWatermarkEnabled = useMediaPreferencesStore((s) => s.toggleWatermarkEnabled);
+
   const selectedCount =
     galleryMode === 'local'
       ? images.filter(i => i.selected).length
@@ -264,7 +270,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-1.5 shrink-0">
+                <div className="grid grid-cols-2 gap-1.5 mt-1.5 shrink-0">
                   <button
                     title={t('performanceDesc')}
                     onClick={() => {
@@ -298,6 +304,26 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
                   >
                     <span className="text-[9px] font-bold uppercase truncate">{t('exifEnabled')}</span>
                     <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", isExifEnabled ? "bg-[rgb(var(--accent-color))]" : "bg-[var(--border-color)]")} />
+                  </button>
+
+                  <button
+                    type="button"
+                    title={t('imgOptToggleHint')}
+                    onClick={toggleCompressionEnabled}
+                    className={cn("flex justify-between items-center px-1.5 py-1 rounded border cursor-pointer", isCompressionEnabled ? "bg-[rgb(var(--accent-color)/0.14)] border-[rgb(var(--accent-color)/0.45)] text-cyan-400" : "bg-[var(--bg-card)]/30 border-subtle-token text-muted-token")}
+                  >
+                    <span className="text-[9px] font-bold uppercase truncate">{t('imgOptSidebarShortBtn')}</span>
+                    <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", isCompressionEnabled ? "bg-[rgb(var(--accent-color))]" : "bg-[var(--border-color)]")} />
+                  </button>
+
+                  <button
+                    type="button"
+                    title={t('imgWmEnableHint')}
+                    onClick={toggleWatermarkEnabled}
+                    className={cn("col-span-2 flex justify-between items-center px-1.5 py-1 rounded border cursor-pointer", isWatermarkEnabled ? "bg-[rgb(var(--accent-color)/0.14)] border-[rgb(var(--accent-color)/0.45)] text-cyan-400" : "bg-[var(--bg-card)]/30 border-subtle-token text-muted-token")}
+                  >
+                    <span className="text-[9px] font-bold uppercase truncate">{t('imgWmSidebarShortBtn')}</span>
+                    <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", isWatermarkEnabled ? "bg-[rgb(var(--accent-color))]" : "bg-[var(--border-color)]")} />
                   </button>
                 </div>
 
@@ -397,7 +423,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
                     `Search ${galleryMode === 'unsplash' ? 'Unsplash' : 'Pixabay'} (Enter)...`
             }
             className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg py-1 pl-7 pr-2 text-[10px] text-[var(--text-main)] outline-none focus:ring-1 focus:ring-cyan-500"
-            value={gallerySearch}
+            value={gallerySearch ?? ''}
             onChange={e => setGallerySearch(e.target.value)}
             onKeyDown={e => {
               if (e.key === 'Enter' && galleryMode !== 'local' && galleryMode !== 'cached') {
@@ -416,7 +442,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
             <ArrowUpDown size={12} className="text-[var(--text-muted)] shrink-0" />
             <select
               aria-label={t('gallerySortAria')}
-              value={localSort}
+              value={localSort ?? 'manual'}
               onChange={(e) => setLocalSort(e.target.value as LocalImageSortOrder)}
               className="bg-transparent text-[10px] text-[var(--text-main)] outline-none cursor-pointer max-w-[105px]"
             >

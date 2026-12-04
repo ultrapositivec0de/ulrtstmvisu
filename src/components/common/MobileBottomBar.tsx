@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit3, Eye, Rocket, Image as ImageIcon, Settings } from 'lucide-react';
+import { Edit3, BookOpen, Rocket, Image as ImageIcon, Settings } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
 
@@ -11,6 +11,9 @@ export interface MobileBottomBarProps {
   isKeyboardOpen: boolean;
   activeMobileTab: 'editor' | 'preview';
   setActiveMobileTab: (tab: 'editor' | 'preview') => void;
+  editorMode?: 'visual' | 'markdown' | 'reading';
+  onSetEditorMode?: (mode: 'visual' | 'markdown' | 'reading') => void;
+  onExitReadingMode?: () => void;
   visualStyle: string;
   pubTitle: string;
   setPubTitle: (title: string) => void;
@@ -29,6 +32,9 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   isKeyboardOpen,
   activeMobileTab,
   setActiveMobileTab,
+  editorMode = 'visual',
+  onSetEditorMode,
+  onExitReadingMode,
   visualStyle,
   pubTitle,
   setPubTitle,
@@ -48,6 +54,27 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
     return null;
   }
 
+  const isReadingMode = editorMode === 'reading';
+  const isTextActive = activeMobileTab === 'editor' && !isReadingMode;
+
+  const handleTextClick = () => {
+    setActiveMobileTab('editor');
+    if (isReadingMode) {
+      if (onExitReadingMode) {
+        onExitReadingMode();
+      } else {
+        onSetEditorMode?.('visual');
+      }
+    }
+  };
+
+  const handleReadingClick = () => {
+    setActiveMobileTab('editor');
+    if (!isReadingMode) {
+      onSetEditorMode?.('reading');
+    }
+  };
+
   return (
     <nav 
       className={cn(
@@ -61,22 +88,28 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
       }}
     >
       <button 
-        onClick={() => setActiveMobileTab('editor')}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'editor' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
+        type="button"
+        onClick={handleTextClick}
+        aria-pressed={isTextActive}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full min-h-[44px] min-w-[44px] transition-all", isTextActive ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
         <Edit3 size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
-        <span className="text-[9px] font-bold uppercase tracking-tighter">{t('text')}</span>
+        <span className="text-[9px] font-bold uppercase tracking-tighter truncate max-w-full px-0.5">{t('text')}</span>
       </button>
       <button 
-        onClick={() => setActiveMobileTab('preview')}
-        className={cn("flex flex-col items-center justify-center gap-1 h-full transition-all", activeMobileTab === 'preview' ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
+        type="button"
+        onClick={handleReadingClick}
+        aria-pressed={isReadingMode}
+        title={t('modeReadingSwitchTitle')}
+        className={cn("flex flex-col items-center justify-center gap-1 h-full min-h-[44px] min-w-[44px] transition-all", isReadingMode ? "text-cyan-400 bg-cyan-400/5 shadow-[inset_0_2px_0_theme(colors.cyan.400)] neon-tab-glow" : "text-muted-token hover:text-primary opacity-80 hover:opacity-100")}
       >
-        <Eye size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
-        <span className="text-[9px] font-bold uppercase tracking-tighter">{t('preview')}</span>
+        <BookOpen size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
+        <span className="text-[9px] font-bold uppercase tracking-tighter truncate max-w-full px-0.5">{t('modeReading')}</span>
       </button>
       
       <div className="relative flex justify-center items-center">
-        <button 
+        <button
+          data-tour="publish-preflight"
           onClick={() => {
             if (!pubTitle && !useEditorStore.getState().editingPermlink) {
               const firstLine = useEditorStore.getState().content.split('\n')[0].replace(/[#*`]/g, '').trim().substring(0, 100);
@@ -90,7 +123,8 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         </button>
       </div>
 
-      <button 
+      <button
+        data-tour="drafts-media"
         onClick={() => {
           setActiveMobileTab('editor');
           setIsSidebarOpen(!isSidebarOpen);
@@ -100,7 +134,8 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
         <ImageIcon size={18} className={cn(visualStyle === 'neon' && "neon-icon-glow")} />
         <span className="text-[9px] font-bold uppercase tracking-tighter">{t('gallery')}</span>
       </button>
-      <button 
+      <button
+        data-tour="settings-themes"
         onClick={() => {
           setSettingsTab('general');
           setActiveModal('settings');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 
 interface PwaInstructionsModalProps {
@@ -17,6 +17,9 @@ export const PwaInstructionsModal: React.FC<PwaInstructionsModalProps> = ({
   handleInstallPwa,
   t
 }) => {
+  const isEmbeddedIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const standaloneHref = typeof window !== 'undefined' ? window.location.href : './';
+
   return (
     <BaseModal
       isOpen={isOpen}
@@ -41,6 +44,23 @@ export const PwaInstructionsModal: React.FC<PwaInstructionsModalProps> = ({
             <Download size={18} />
             {t('installApp')}
           </button>
+        )}
+
+        {!deferredPrompt && isEmbeddedIframe && (
+          <div className="p-3.5 bg-cyan-500/10 rounded-2xl border border-cyan-500/30 space-y-2.5">
+            <p className="text-[var(--text-main)] leading-relaxed">
+              {t('pwaIframeNotice')}
+            </p>
+            <a
+              href={standaloneHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-cyan-400 hover:text-[var(--text-main)] bg-[var(--bg-main)]/70 border border-[var(--border-color)] hover:border-cyan-500/40 transition-colors flex items-center justify-center gap-2"
+            >
+              <ExternalLink size={14} />
+              <span>{t('pwaOpenStandaloneTabBtn')}</span>
+            </a>
+          </div>
         )}
 
         {/* iOS / Safari */}

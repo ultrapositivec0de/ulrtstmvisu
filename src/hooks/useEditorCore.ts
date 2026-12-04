@@ -102,6 +102,7 @@ export function useEditorCore({
     cursorPositionRef,
     saveCursorPosition,
     handleSetEditorMode,
+    handleExitReadingMode,
   } = modeManager;
 
   // 4. WYSIWYG Bi-directional Sync
@@ -235,6 +236,7 @@ export function useEditorCore({
     editorMode,
     setEditorMode,
     handleSetEditorMode,
+    handleExitReadingMode,
     saveCursorPosition,
     cursorPositionRef,
     savedVisualRangeRef,

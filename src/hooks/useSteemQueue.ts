@@ -1,9 +1,18 @@
-import { useState, useCallback, Dispatch, SetStateAction } from 'react';
-import { QueueItem, AuthType } from '../types';
+import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
+import { QueueItem, AuthType, Beneficiary } from '../types';
 import { SecurityService } from '../services/securityService';
 import { getClient, verifyPostOnChain } from '../lib/steem';
 import { sanitizeContentImageUrls } from '../services/imageCacheDb';
-import { transliterateUkrainian } from '../utils/ukrainianTranslit';
+import {
+  buildQueuePermlink,
+  deleteQueueItemFromDb,
+  loadAndMigrateQueueItems,
+  normalizeQueueItem,
+  parseScheduledTimestamp,
+  putQueueItem,
+  saveAllQueueItems,
+} from '../services/queue/queueDbService';
+import { useQueueScheduler } from './useQueueScheduler';
 
 export const STORAGE_KEY_QUEUE = 'steem_queue_v2';
 
@@ -11,14 +20,17 @@ export const processContentForSteem = (raw: string) => {
   return sanitizeContentImageUrls(raw);
 };
 
-export const createPermlinkUA = (title: string): string => {
-  const transliterated = transliterateUkrainian((title || '').trim()).toLowerCase();
-  return transliterated
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .substring(0, 150) || 'post-' + Math.random().toString(36).substring(2, 7);
-};
+export const createPermlinkUA = (title: string): string => buildQueuePermlink(title);
+
+export interface AddToQueueOverrides {
+  scheduledAt?: number | null;
+  scheduledTime?: string;
+  scheduleReason?: 'manual' | 'rc_recovery';
+  skipCloseModal?: boolean;
+  suppressToast?: boolean;
+  titleOverride?: string;
+  bodyOverride?: string;
+}
 
 export interface SteemQueueConfig {
   appAgent: string;
@@ -26,12 +38,15 @@ export interface SteemQueueConfig {
   promptDialog: (message: string, defaultValue?: string, title?: string, inputType?: 'text' | 'password') => Promise<string | null>;
   notify: (msg: string, type?: 'success' | 'error' | 'loading') => void;
   vaultPin: string;
+  isUnlocked?: boolean;
   initVault: () => Promise<void>;
   setActiveModal: (modal: string | null) => void;
   setPubLog: Dispatch<SetStateAction<{ msg: string; type: 'success' | 'error' | 'loading' | null }>>;
   removeTitleLine: boolean;
   pubTitle: string;
   pubTags: string;
+  rewardType?: 'SP' | '50' | '0';
+  beneficiaries?: Beneficiary[];
   authType: AuthType | 'VAULT';
   username: string;
   selectedVaultUser: string;
@@ -43,55 +58,85 @@ export interface SteemQueueConfig {
 }
 
 export function useSteemQueue(config: SteemQueueConfig) {
-  const [queue, setQueue] = useState<QueueItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_QUEUE);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
+  const [queue, setQueueState] = useState<QueueItem[]>([]);
+  const [isQueueLoaded, setIsQueueLoaded] = useState(false);
   const [scheduledTime, setScheduledTime] = useState('');
+  const [scheduleReason, setScheduleReason] = useState<'manual' | 'rc_recovery'>('manual');
+
+  useEffect(() => {
+    let active = true;
+    loadAndMigrateQueueItems()
+      .then((items) => {
+        if (active) {
+          setQueueState(items);
+          setIsQueueLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) setIsQueueLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const setQueue = useCallback<Dispatch<SetStateAction<QueueItem[]>>>((updater) => {
+    setQueueState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      const normalized = next.map((item) => normalizeQueueItem(item));
+      void saveAllQueueItems(normalized);
+      return normalized;
+    });
+  }, []);
 
   const performBroadcast = useCallback(async (
-    author: string, 
-    title: string, 
-    body: string, 
-    tags: string, 
+    author: string,
+    title: string,
+    body: string,
+    tags: string,
     auth: AuthType,
     rewardType: 'SP' | '50' | '0' = '50',
-    beneficiaries: {account: string, weight: number}[] = [],
+    beneficiaries: { account: string; weight: number }[] = [],
     customPermlink?: string
   ) => {
     const finalBody = processContentForSteem(body);
-    const tagsArray = tags.split(' ').map(t => t.trim()).filter(t => t);
+    const tagsArray = tags.split(' ').map((t) => t.trim()).filter(Boolean);
     const parentPermlink = tagsArray[0] || 'blog';
     const permlink = customPermlink?.trim() || createPermlinkUA(title);
-    
-    const meta = JSON.stringify({ 
-      tags: tagsArray, 
-      app: config.appAgent, 
-      format: 'markdown' 
+
+    const meta = JSON.stringify({
+      tags: tagsArray,
+      app: config.appAgent,
+      format: 'markdown',
     });
 
     const options = {
       allow_curation_rewards: true,
       allow_votes: true,
-      author: author,
-      permlink: permlink,
+      author,
+      permlink,
       max_accepted_payout: rewardType === '0' ? '0.000 SBD' : '1000000.000 SBD',
       percent_steem_dollars: rewardType === 'SP' ? 0 : 10000,
-      extensions: beneficiaries.length > 0 ? [[0, {
-        beneficiaries: beneficiaries.sort((a, b) => a.account.localeCompare(b.account)).map(b => ({
-          account: b.account,
-          weight: Math.floor(b.weight * 100) // Steem weight is in percent * 100
-        }))
-      }]] : []
+      extensions:
+        beneficiaries.length > 0
+          ? [
+              [
+                0,
+                {
+                  beneficiaries: [...beneficiaries]
+                    .sort((a, b) => a.account.localeCompare(b.account))
+                    .map((b) => ({
+                      account: b.account,
+                      weight: Math.floor(b.weight * 100),
+                    })),
+                },
+              ],
+            ]
+          : [],
     };
 
     const client = getClient();
-    if (!client) throw new Error("Steem client failed to initialize.");
+    if (!client) throw new Error('Steem client failed to initialize.');
 
     if (auth === 'KEYCHAIN') {
       return new Promise((resolve, reject) => {
@@ -102,22 +147,32 @@ export function useSteemQueue(config: SteemQueueConfig) {
           if (isPublished) {
             resolve({ success: true, verifiedOnChain: true });
           } else {
-            reject(new Error("Keychain request timed out (60s). Please check Keychain extension."));
+            reject(new Error('Keychain request timed out (60s). Please check Keychain extension.'));
           }
         }, 60000);
         // @ts-ignore
-        window.steem_keychain.requestPost(author, title, finalBody, parentPermlink, '', meta, permlink, JSON.stringify(options), async (res: any) => {
-          clearTimeout(timeoutId);
-          if (res.success) resolve(res);
-          else {
-            const isPublished = await verifyPostOnChain(author, permlink, 2, 1000, finalBody);
-            if (isPublished) {
-              resolve({ success: true, verifiedOnChain: true, message: res.message });
-            } else {
-              reject(new Error(res.message));
+        window.steem_keychain.requestPost(
+          author,
+          title,
+          finalBody,
+          parentPermlink,
+          '',
+          meta,
+          permlink,
+          JSON.stringify(options),
+          async (res: any) => {
+            clearTimeout(timeoutId);
+            if (res.success) resolve(res);
+            else {
+              const isPublished = await verifyPostOnChain(author, permlink, 2, 1000, finalBody);
+              if (isPublished) {
+                resolve({ success: true, verifiedOnChain: true, message: res.message });
+              } else {
+                reject(new Error(res.message));
+              }
             }
           }
-        });
+        );
       });
     } else {
       if (SecurityService.isLocked()) {
@@ -125,12 +180,14 @@ export function useSteemQueue(config: SteemQueueConfig) {
         let pinErrorMsg = '';
         let pinToTry = config.vaultPin;
         while (!unlocked) {
-          const pin = pinToTry || await config.promptDialog(
-            pinErrorMsg ? `${config.t('pinError')} (${pinErrorMsg}). ${config.t('enterPin')}` : config.t('enterPin'),
-            '',
-            undefined,
-            'password'
-          );
+          const pin =
+            pinToTry ||
+            (await config.promptDialog(
+              pinErrorMsg ? `${config.t('pinError')} (${pinErrorMsg}). ${config.t('enterPin')}` : config.t('enterPin'),
+              '',
+              undefined,
+              'password'
+            ));
           pinToTry = '';
           if (!pin) throw new Error(config.t('pinRequired'));
           try {
@@ -150,88 +207,236 @@ export function useSteemQueue(config: SteemQueueConfig) {
         parent_author: '',
         parent_permlink: parentPermlink,
         permlink,
-        json_metadata: meta
+        json_metadata: meta,
       };
       return SecurityService.broadcastPost(client, comment, author, options);
     }
   }, [config]);
 
-  const publishFromQueue = useCallback(async (id: string) => {
-    const item = queue.find(i => i.id === id);
-    if (!item) return;
+  const executePublishQueueItem = useCallback(
+    async (item: QueueItem, options?: { silent?: boolean }) => {
+      const publishingItem: QueueItem = {
+        ...item,
+        status: 'publishing',
+        updatedAt: Date.now(),
+      };
+      setQueueState((prev) => prev.map((i) => (i.id === item.id ? publishingItem : i)));
+      await putQueueItem(publishingItem);
 
-    config.setPubLog({ msg: `${config.t('publishing')} ${item.title}...`, type: 'loading' });
-    
-    try {
-      const author = item.authType === 'VAULT' ? item.selectedVaultUser : item.username;
-      await performBroadcast(author, item.title, item.body, item.tags, item.authType, '50', [], item.editingPermlink || undefined);
-      
-      const updated = queue.map(i => i.id === id ? { ...i, status: 'published' as const } : i);
-      setQueue(updated);
-      localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(updated));
-      config.setPubLog({ msg: config.t('publishedSuccess'), type: 'success' });
-    } catch (err: any) {
-      const updated = queue.map(i => i.id === id ? { ...i, status: 'error' as const, error: err.message } : i);
-      setQueue(updated);
-      localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(updated));
-      config.setPubLog({ msg: `❌ ${config.t('error')}: ${err.message}`, type: 'error' });
-    }
-  }, [queue, performBroadcast, config]);
+      if (!options?.silent) {
+        config.setPubLog({ msg: `${config.t('publishing')} ${item.title}...`, type: 'loading' });
+      }
 
-  const addToQueue = useCallback((currentMarkdown: string) => {
-    const activeUser = config.authType === 'VAULT' ? config.selectedVaultUser : config.username;
-    const hasLockedOriginalTitle = Boolean(
-      config.editingPermlink &&
-      !config.allowTitleChangeInEdit &&
-      config.editingOriginalTitle != null &&
-      config.editingOriginalTitle.trim() !== ''
-    );
-    const effectiveTitle = hasLockedOriginalTitle ? (config.editingOriginalTitle as string) : config.pubTitle;
+      try {
+        const author = item.account || (item.authType === 'VAULT' ? item.selectedVaultUser : item.username);
+        const permlinkToUse = item.editingPermlink || item.permlink || undefined;
+        await performBroadcast(
+          author,
+          item.title,
+          item.body,
+          item.tags,
+          item.authType,
+          item.rewardType || '50',
+          item.beneficiaries || [],
+          permlinkToUse
+        );
 
-    if (!activeUser || !effectiveTitle || !config.pubTags) {
-      config.setPubLog({ msg: config.t('error'), type: 'error' });
-      return;
-    }
-    
-    let actualContent = currentMarkdown;
-    if (config.removeTitleLine && !config.editingPermlink) {
-      const lines = currentMarkdown.split('\n');
-      actualContent = lines.slice(1).join('\n').trim();
-    }
-    const processedContent = processContentForSteem(actualContent);
+        const publishedItem: QueueItem = {
+          ...publishingItem,
+          status: 'published',
+          lastError: undefined,
+          error: undefined,
+          updatedAt: Date.now(),
+        };
+        setQueueState((prev) => prev.map((i) => (i.id === item.id ? publishedItem : i)));
+        await putQueueItem(publishedItem);
 
-    const newItem: QueueItem = {
-      id: Date.now().toString(),
-      title: effectiveTitle,
-      body: processedContent,
-      tags: config.pubTags,
-      authType: config.authType === 'VAULT' ? 'VAULT' : 'KEYCHAIN',
-      username: config.username,
-      selectedVaultUser: config.selectedVaultUser,
-      scheduledTime: scheduledTime,
-      status: 'pending',
-      ...(config.editingPermlink ? { editingPermlink: config.editingPermlink } : {}),
-    };
+        if (options?.silent) {
+          config.notify(`${config.t('queueAutoPublishedNotify')}: ${item.title}`, 'success');
+        } else {
+          config.setPubLog({ msg: config.t('publishedSuccess'), type: 'success' });
+        }
+      } catch (err: any) {
+        const errMsg = err?.message || 'Broadcast failed';
+        const failedItem: QueueItem = {
+          ...publishingItem,
+          status: 'failed',
+          retryCount: (item.retryCount ?? 0) + 1,
+          lastError: errMsg,
+          error: errMsg,
+          updatedAt: Date.now(),
+        };
+        setQueueState((prev) => prev.map((i) => (i.id === item.id ? failedItem : i)));
+        await putQueueItem(failedItem);
 
-    const updated = [...queue, newItem];
-    setQueue(updated);
-    localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(updated));
-    if (config.editingPermlink) {
-      config.setEditingPermlink?.(null);
-      config.onExitEditMode?.();
-      config.notify(config.t('editModeExitedNotify'), 'success');
-    }
-    config.setPubLog({ msg: config.t('published'), type: 'success' });
-    setTimeout(() => config.setActiveModal(null), 1000);
-  }, [queue, scheduledTime, config]);
+        if (options?.silent) {
+          config.notify(`${config.t('queueAutoFailedNotify')}: ${item.title} (${errMsg})`, 'error');
+        } else {
+          config.setPubLog({ msg: `❌ ${config.t('error')}: ${errMsg}`, type: 'error' });
+        }
+      }
+    },
+    [performBroadcast, config]
+  );
+
+  const publishFromQueue = useCallback(
+    async (id: string) => {
+      const item = queue.find((i) => i.id === id);
+      if (!item) return;
+      await executePublishQueueItem(item, { silent: false });
+    },
+    [queue, executePublishQueueItem]
+  );
+
+  const rescheduleQueueItem = useCallback(
+    async (
+      id: string,
+      nextScheduledAt: number | null,
+      reason: 'manual' | 'rc_recovery' = 'manual',
+      note?: string
+    ) => {
+      let updatedTarget: QueueItem | null = null;
+      setQueueState((prev) =>
+        prev.map((item) => {
+          if (item.id !== id) return item;
+          updatedTarget = {
+            ...item,
+            scheduledAt: nextScheduledAt,
+            scheduledTime: nextScheduledAt ? new Date(nextScheduledAt).toISOString() : '',
+            scheduleReason: reason,
+            status: 'pending',
+            lastError: note ?? item.lastError,
+            error: note ?? item.error,
+            updatedAt: Date.now(),
+          };
+          return updatedTarget;
+        })
+      );
+      if (updatedTarget) {
+        await putQueueItem(updatedTarget);
+      }
+    },
+    []
+  );
+
+  const removeFromQueue = useCallback(async (id: string) => {
+    setQueueState((prev) => prev.filter((i) => i.id !== id));
+    await deleteQueueItemFromDb(id);
+  }, []);
+
+  const addToQueue = useCallback(
+    (currentMarkdown: string, overrides?: AddToQueueOverrides) => {
+      const activeUser = config.authType === 'VAULT' ? config.selectedVaultUser : config.username;
+      const hasLockedOriginalTitle = Boolean(
+        config.editingPermlink &&
+          !config.allowTitleChangeInEdit &&
+          config.editingOriginalTitle != null &&
+          config.editingOriginalTitle.trim() !== ''
+      );
+      const effectiveTitle =
+        overrides?.titleOverride ??
+        (hasLockedOriginalTitle ? (config.editingOriginalTitle as string) : config.pubTitle);
+
+      if (!activeUser || !effectiveTitle || !config.pubTags) {
+        config.setPubLog({ msg: config.t('fillRequired'), type: 'error' });
+        return null;
+      }
+
+      let actualContent = overrides?.bodyOverride ?? currentMarkdown;
+      if (!overrides?.bodyOverride && config.removeTitleLine && !config.editingPermlink) {
+        const lines = currentMarkdown.split('\n');
+        actualContent = lines.slice(1).join('\n').trim();
+      }
+      const processedContent = processContentForSteem(actualContent);
+
+      const effectiveScheduledTime = overrides?.scheduledTime ?? scheduledTime;
+      const effectiveScheduledAt =
+        overrides?.scheduledAt !== undefined
+          ? overrides.scheduledAt
+          : parseScheduledTimestamp(effectiveScheduledTime);
+      const effectiveReason = overrides?.scheduleReason ?? scheduleReason;
+      const now = Date.now();
+
+      // Deduplicate identical pending entry if auto-queuing
+      const existingPending = queue.find(
+        (q) =>
+          q.status === 'pending' &&
+          q.title === effectiveTitle &&
+          q.account === activeUser &&
+          q.body === processedContent
+      );
+      if (existingPending && overrides?.scheduleReason === 'rc_recovery') {
+        void rescheduleQueueItem(existingPending.id, effectiveScheduledAt, 'rc_recovery');
+        return existingPending;
+      }
+
+      const newItem = normalizeQueueItem({
+        id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
+        account: activeUser,
+        title: effectiveTitle,
+        body: processedContent,
+        tags: config.pubTags,
+        permlink: buildQueuePermlink(effectiveTitle, config.editingPermlink),
+        beneficiaries: Array.isArray(config.beneficiaries) ? config.beneficiaries : [],
+        rewardType: config.rewardType || '50',
+        authType: config.authType === 'VAULT' ? 'VAULT' : 'KEYCHAIN',
+        username: config.username,
+        selectedVaultUser: config.selectedVaultUser,
+        scheduledAt: effectiveScheduledAt,
+        scheduledTime: effectiveScheduledTime || (effectiveScheduledAt ? new Date(effectiveScheduledAt).toISOString() : ''),
+        scheduleReason: effectiveReason,
+        status: 'pending',
+        retryCount: 0,
+        editingPermlink: config.editingPermlink ?? null,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      setQueueState((prev) => [newItem, ...prev]);
+      void putQueueItem(newItem);
+
+      if (config.editingPermlink) {
+        config.setEditingPermlink?.(null);
+        config.onExitEditMode?.();
+        config.notify(config.t('editModeExitedNotify'), 'success');
+      }
+
+      setScheduleReason('manual');
+      if (!overrides?.suppressToast) {
+        config.setPubLog({ msg: config.t('queueAddedNotify'), type: 'success' });
+      }
+      if (!overrides?.skipCloseModal) {
+        setTimeout(() => config.setActiveModal(null), 1000);
+      }
+      return newItem;
+    },
+    [queue, scheduledTime, scheduleReason, config, rescheduleQueueItem]
+  );
+
+  const { awaitingVaultIds } = useQueueScheduler({
+    queue,
+    isLoaded: isQueueLoaded,
+    isUnlocked: Boolean(config.isUnlocked),
+    publishItem: executePublishQueueItem,
+    rescheduleItem: async (id, nextTime, reason, note) => {
+      await rescheduleQueueItem(id, nextTime, reason, note);
+    },
+    notify: config.notify,
+    t: config.t,
+  });
 
   return {
     queue,
     setQueue,
     scheduledTime,
     setScheduledTime,
+    scheduleReason,
+    setScheduleReason,
+    awaitingVaultIds,
     performBroadcast,
     publishFromQueue,
     addToQueue,
+    removeFromQueue,
+    rescheduleQueueItem,
   };
 }

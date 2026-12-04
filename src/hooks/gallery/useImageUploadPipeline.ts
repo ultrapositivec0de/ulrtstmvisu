@@ -1,18 +1,32 @@
 import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
 import ExifReader from 'exifreader';
-import { Buffer } from 'buffer';
 import { SecurityService } from '../../services/securityService';
-import { NativeHttpService } from '../../services/nativeHttpService';
-import {
-  findWorkingPredictedImageUrl,
-  sanitizeImageFilename,
-  ensureCompleteSteemImageUrl,
-} from '../../utils/steemImagePrediction';
+import { sanitizeImageFilename } from '../../utils/steemImagePrediction';
 import { ImageItem, AuthType } from '../../types';
 import { useDeviceStore } from '../../store/deviceStore';
 import { upsertCachedImage } from '../../services/imageCacheDb';
+import { inspectImageFilesBatch } from '../../services/media/imageFormatGuard';
+import {
+  processImageBatchWithTransforms,
+  type ImageOptimizeTransform,
+} from '../../services/media/imageCompressionService';
+import { resolveUploadImagesFormat } from '../../store/imageFormatGuardStore';
+import { resolveUploadImagesOptimization } from '../../store/imageOptimizerStore';
+import { useMediaPreferencesStore } from '../../store/mediaPreferencesStore';
+import {
+  resolveUploadAuthContext,
+  uploadSingleImageToSteem,
+} from '../../services/media/steemImageUploadService';
 
 export const sanitizeFilename = sanitizeImageFilename;
+
+export interface UploadBatchOptions {
+  insertFirstAtCursor?: boolean;
+  onBatchReady?: (resolvedFiles: File[]) => void;
+  onFileUploaded?: (file: File, finalUrl: string, exifTable: string, index: number) => void;
+  onFileFailed?: (file: File, error: Error, index: number) => void;
+  onBatchCancelled?: () => void;
+}
 
 export interface UseImageUploadPipelineConfig {
   t: (key: any) => string;
@@ -95,38 +109,35 @@ export function useImageUploadPipeline({
       if (focal) table += `| 🔍 | ${focal} |\n`;
 
       return table + '\n';
-    } catch (e) {
-      console.error('Exif error:', e);
+    } catch {
       return '';
     }
   }, [isExifEnabled]);
 
-  const uploadExternalImage = useCallback(async (url: string, fileName: string = 'image.jpg') => {
-    const hasKeychain = typeof window !== 'undefined' && !!(window as any).steem_keychain;
-    const uploadAuthType = imageUploadAccount
-      ? 'VAULT'
-      : (authType === 'VAULT' ? 'VAULT' : (hasKeychain ? 'KEYCHAIN' : 'VAULT'));
-    let activeUser = imageUploadAccount;
-
-    if (!activeUser) {
-      if (uploadAuthType === 'VAULT') {
-        activeUser = selectedVaultUser || (vaultAccounts.length > 0 ? vaultAccounts[0] : '');
-      } else {
-        activeUser = username;
-      }
-    }
+  const ensureAuthAndSigner = useCallback(async (): Promise<{
+    uploadAuthType: 'VAULT' | 'KEYCHAIN';
+    activeUser: string;
+  } | null> => {
+    const context = resolveUploadAuthContext({
+      imageUploadAccount,
+      authType,
+      selectedVaultUser,
+      vaultAccounts,
+      username,
+    });
+    let { activeUser } = context;
+    const { uploadAuthType } = context;
 
     if (!activeUser) {
       if (uploadAuthType === 'VAULT') {
         notify(t('needVaultAccount'), 'error');
         setActiveModal('keys');
-        return;
-      } else {
-        const inputUser = await promptDialog(t('username'));
-        if (!inputUser) return;
-        activeUser = inputUser.replace('@', '').trim();
-        setUsername(activeUser);
+        return null;
       }
+      const inputUser = await promptDialog(t('username'));
+      if (!inputUser) return null;
+      activeUser = inputUser.replace('@', '').trim();
+      setUsername(activeUser);
     }
 
     if (uploadAuthType === 'VAULT' && SecurityService.isLocked()) {
@@ -139,7 +150,7 @@ export function useImageUploadPipeline({
           undefined,
           'password'
         );
-        if (!pass) return;
+        if (!pass) return null;
         try {
           setPubLog({ msg: t('verifyingPinMsg'), type: 'loading' });
           await SecurityService.unlock(pass);
@@ -151,12 +162,17 @@ export function useImageUploadPipeline({
           notify(`❌ ${pinErrorMsg}`, 'error');
         }
       }
-    } else if (uploadAuthType === 'KEYCHAIN') {
-      if (!(window as any).steem_keychain) {
-        notify(t('noKeychain'), 'error');
-        return;
-      }
+    } else if (uploadAuthType === 'KEYCHAIN' && !(window as any).steem_keychain) {
+      notify(t('noKeychain'), 'error');
+      return null;
     }
+
+    return { uploadAuthType, activeUser };
+  }, [imageUploadAccount, authType, selectedVaultUser, vaultAccounts, username, notify, t, setActiveModal, promptDialog, setUsername, setPubLog, initVault]);
+
+  const uploadExternalImage = useCallback(async (url: string, fileName: string = 'image.jpg') => {
+    const authCtx = await ensureAuthAndSigner();
+    if (!authCtx) return;
 
     setIsUploading(true);
     setPubLog({ msg: t('preparingUpload').replace('{name}', fileName), type: 'loading' });
@@ -175,80 +191,57 @@ export function useImageUploadPipeline({
         blob = await res.blob();
       }
 
-      const sanitizedExternalName = sanitizeImageFilename(fileName || 'image', blob.type);
-      const file = new File([blob], sanitizedExternalName, { type: blob.type });
-      const cleanUser = (activeUser || '').replace(/^@+/, '').trim();
-      let signature = '';
-      if (uploadAuthType === 'VAULT') {
-        const arrayBuffer = await blob.arrayBuffer();
-        const fileBuffer = Buffer.from(arrayBuffer);
-        const prefix = Buffer.from("ImageSigningChallenge", 'utf8');
-        const dataToSign = Buffer.concat([prefix, fileBuffer]);
-        signature = await SecurityService.signBuffer(dataToSign, cleanUser);
+      const initialSanitizedName = sanitizeImageFilename(fileName || 'image', blob.type);
+      const rawExternalFile = new File([blob], initialSanitizedName, { type: blob.type });
+      const mediaPrefs = useMediaPreferencesStore.getState();
+      const shouldOptimize = mediaPrefs.isCompressionEnabled || mediaPrefs.watermark.enabled;
+
+      let resolvedExternal: File[] | null;
+      if (shouldOptimize && mediaPrefs.autoApplyWithoutPreview) {
+        const inspections = await inspectImageFilesBatch([rawExternalFile]);
+        const batchTransform: ImageOptimizeTransform = {
+          outputFormat: mediaPrefs.outputFormat,
+          quality: mediaPrefs.quality,
+          maxDimension: mediaPrefs.maxDimension,
+          rotationDeg: 0,
+          cropRect: null,
+          watermark: { ...mediaPrefs.watermark },
+          adaptiveSizeGuard: mediaPrefs.smartAntiBloatCompression,
+        };
+        resolvedExternal = await processImageBatchWithTransforms(inspections, {}, batchTransform);
+      } else if (shouldOptimize) {
+        resolvedExternal = await resolveUploadImagesOptimization([rawExternalFile]);
       } else {
-        signature = await SecurityService.signImageChallengeWithKeychain(file, cleanUser);
+        resolvedExternal = await resolveUploadImagesFormat([rawExternalFile]);
       }
 
-      const formData = new FormData();
-      formData.append("file", file);
-      const uploadUrl = `https://steemitimages.com/${cleanUser}/${signature}`;
-      let finalUrl = '';
-
-      // 1. Try Native HTTP if in Tauri, Neutralino, or Android
-      if (NativeHttpService.isNativeEnvironment()) {
-        const nativeRes = await NativeHttpService.tryUpload(file, uploadUrl, sanitizedExternalName);
-        if (nativeRes.handled && nativeRes.success && nativeRes.url) {
-          finalUrl = nativeRes.url;
-        }
+      if (!resolvedExternal || resolvedExternal.length === 0) {
+        setPubLog({ msg: '', type: null });
+        return;
       }
 
-      // 2. Direct Web fetch (if not already handled natively)
-      if (!finalUrl) {
-        try {
-          const response = await fetch(uploadUrl, { method: "POST", body: formData });
-          if (response.ok) {
-            try {
-              const data = await response.json();
-              finalUrl = data.url || data.link || data.data?.url || '';
-            } catch {
-              // CORS blocked response JSON reading
-            }
-          }
-        } catch {
-          // Direct fetch failed; issue no-cors POST to deliver payload to server
-          try {
-            await fetch(uploadUrl, { method: "POST", body: formData, mode: "no-cors" });
-          } catch {
-            // ignore transport errors
-          }
-        }
-      }
+      const file = resolvedExternal[0];
+      const { finalUrl, sanitizedName } = await uploadSingleImageToSteem({
+        file,
+        activeUser: authCtx.activeUser,
+        uploadAuthType: authCtx.uploadAuthType,
+        index: 0,
+        total: 1,
+        onProgressMsg: (msg, type) => setPubLog({ msg, type }),
+        t,
+      });
 
-      // 3. Deterministic DOM Image probing (exempt from CORS read blocking)
-      if (!finalUrl) {
-        setPubLog({ msg: t('verifyingImage'), type: 'loading' });
-        const predicted = await findWorkingPredictedImageUrl(file, sanitizedExternalName);
-        if (predicted) {
-          finalUrl = predicted;
-        }
-      }
-
-      if (finalUrl) {
-        finalUrl = await ensureCompleteSteemImageUrl(finalUrl, sanitizedExternalName, blob.type);
-        const displayName = fileName && fileName !== 'image.jpg' ? fileName : sanitizedExternalName;
-        await upsertCachedImage({
-          url: finalUrl,
-          originalName: displayName,
-          blob,
-          source: 'uploaded',
-          keepLink: true,
-        });
-        const newImg: ImageItem = { url: finalUrl, name: displayName, selected: false, addedAt: Date.now() };
-        setImages(prev => [newImg, ...prev]);
-        setSourceInput(prev => finalUrl + "\n" + prev);
-      } else {
-        throw new Error('Image upload could not be verified on server');
-      }
+      const displayName = fileName && fileName !== 'image.jpg' ? fileName : sanitizedName;
+      await upsertCachedImage({
+        url: finalUrl,
+        originalName: displayName,
+        blob: file,
+        source: 'uploaded',
+        keepLink: true,
+      });
+      const newImg: ImageItem = { url: finalUrl, name: displayName, selected: false, addedAt: Date.now() };
+      setImages((prev) => [newImg, ...prev]);
+      setSourceInput((prev) => finalUrl + '\n' + prev);
     } catch (err: any) {
       console.error(err);
       setPubLog({ msg: `❌ ${t('error')}: ${err.message}`, type: 'error' });
@@ -256,352 +249,143 @@ export function useImageUploadPipeline({
       setIsUploading(false);
       setTimeout(() => setPubLog({ msg: '', type: null }), 3000);
     }
-  }, [imageUploadAccount, authType, selectedVaultUser, vaultAccounts, username, notify, t, setActiveModal, promptDialog, setUsername, initVault, setPubLog, setImages, setSourceInput]);
+  }, [ensureAuthAndSigner, setPubLog, t, setImages, setSourceInput]);
 
-  const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputEl = e.target;
-    if (isUploading) {
-      if (inputEl) inputEl.value = '';
+  const uploadImageFiles = useCallback(async (
+    rawFiles: File[],
+    options: UploadBatchOptions = {}
+  ) => {
+    if (isUploading || rawFiles.length === 0) return;
+
+    const mediaPrefs = useMediaPreferencesStore.getState();
+    const shouldOptimize = mediaPrefs.isCompressionEnabled || mediaPrefs.watermark.enabled;
+    let resolvedFiles: File[] | null;
+    if (shouldOptimize && mediaPrefs.autoApplyWithoutPreview) {
+      const inspections = await inspectImageFilesBatch(rawFiles);
+      const batchTransform: ImageOptimizeTransform = {
+        outputFormat: mediaPrefs.outputFormat,
+        quality: mediaPrefs.quality,
+        maxDimension: mediaPrefs.maxDimension,
+        rotationDeg: 0,
+        cropRect: null,
+        watermark: { ...mediaPrefs.watermark },
+        adaptiveSizeGuard: mediaPrefs.smartAntiBloatCompression,
+      };
+      resolvedFiles = await processImageBatchWithTransforms(
+        inspections,
+        {},
+        batchTransform,
+        (cur, total, name) => {
+          setPubLog({
+            msg: t('imgOptSilentPreparing')
+              .replace('{current}', String(cur))
+              .replace('{total}', String(total))
+              .replace('{name}', name),
+            type: 'loading',
+          });
+        }
+      );
+    } else if (shouldOptimize) {
+      const inspections = await inspectImageFilesBatch(rawFiles);
+      resolvedFiles = await resolveUploadImagesOptimization(rawFiles, inspections);
+    } else {
+      resolvedFiles = await resolveUploadImagesFormat(rawFiles);
+    }
+    if (!resolvedFiles || resolvedFiles.length === 0) {
+      setPubLog({ msg: '', type: null });
+      options.onBatchCancelled?.();
       return;
     }
 
-    const rawFiles = inputEl?.files;
-    if (!rawFiles || rawFiles.length === 0) {
-      if (inputEl) inputEl.value = '';
+    const authCtx = await ensureAuthAndSigner();
+    if (!authCtx) {
+      options.onBatchCancelled?.();
       return;
     }
-    const files = Array.from(rawFiles);
 
-    const hasKeychain = typeof window !== 'undefined' && !!(window as any).steem_keychain;
-    const uploadAuthType = imageUploadAccount
-      ? 'VAULT'
-      : (authType === 'VAULT' ? 'VAULT' : (hasKeychain ? 'KEYCHAIN' : 'VAULT'));
-    let activeUser = imageUploadAccount;
-
-    if (!activeUser) {
-      if (uploadAuthType === 'VAULT') {
-        activeUser = selectedVaultUser || (vaultAccounts.length > 0 ? vaultAccounts[0] : '');
-      } else {
-        activeUser = username;
-      }
-    }
-
-    if (!activeUser) {
-      if (inputEl) inputEl.value = '';
-      if (uploadAuthType === 'VAULT') {
-        notify(t('needVaultAccount'), 'error');
-        setActiveModal('keys');
-        return;
-      } else {
-        const inputUser = await promptDialog(t('username'));
-        if (!inputUser) return;
-        activeUser = inputUser.replace('@', '').trim();
-        setUsername(activeUser);
-      }
-    }
-
-    if (uploadAuthType === 'VAULT' && SecurityService.isLocked()) {
-      let unlocked = false;
-      let pinErrorMsg = '';
-      while (!unlocked) {
-        const pass = await promptDialog(
-          pinErrorMsg ? `${t('pinError')} (${pinErrorMsg}). ${t('enterPin')}` : t('enterPin'),
-          '',
-          undefined,
-          'password'
-        );
-        if (!pass) {
-          if (inputEl) inputEl.value = '';
-          return;
-        }
-        try {
-          setPubLog({ msg: t('verifyingPinMsg'), type: 'loading' });
-          await SecurityService.unlock(pass);
-          await initVault();
-          unlocked = true;
-          setPubLog({ msg: '', type: null });
-        } catch (e: any) {
-          pinErrorMsg = e.message || 'Incorrect PIN';
-          notify(`❌ ${pinErrorMsg}`, 'error');
-        }
-      }
-    } else if (uploadAuthType === 'KEYCHAIN') {
-      if (!(window as any).steem_keychain) {
-        if (inputEl) inputEl.value = '';
-        notify(t('noKeychain'), 'error');
-        return;
-      }
-    }
-
+    options.onBatchReady?.(resolvedFiles);
     setIsUploading(true);
     let successCount = 0;
 
-    const uploadVaultWithProgress = async (file: File, signature: string, user: string, index: number): Promise<any> => {
-      const uploadUrl = `https://steemitimages.com/${user}/${signature}`;
-
-      // 1. Try Native HTTP if in Tauri, Neutralino, or Android
-      if (NativeHttpService.isNativeEnvironment()) {
-        const nativeRes = await NativeHttpService.tryUpload(file, uploadUrl, file.name);
-        if (nativeRes.handled && nativeRes.success && nativeRes.url) {
-          return { url: nativeRes.url };
-        }
-      }
-
-      // 2. Direct Web XHR with progress
-      return new Promise((resolve, reject) => {
-        let isSettled = false;
-        const safeReject = (err: Error) => {
-          if (!isSettled) {
-            isSettled = true;
-            reject(err);
-          }
-        };
-        const safeResolve = (val: any) => {
-          if (!isSettled) {
-            isSettled = true;
-            resolve(val);
-          }
-        };
-
-        const formData = new FormData();
-        formData.append("file", file);
-        const xhr = new XMLHttpRequest();
-        xhr.open("POST", uploadUrl);
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable) {
-            const percent = Math.round((ev.loaded / ev.total) * 100);
-            setPubLog({
-              msg: t('uploadProgress')
-                .replace('{current}', (index + 1).toString())
-                .replace('{total}', files.length.toString())
-                .replace('{name}', `${file.name} (${percent}%)`),
-              type: 'loading',
-            });
-          }
-        };
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              const parsed = JSON.parse(xhr.responseText);
-              if (parsed.success === false || parsed.error) {
-                const errMsg = parsed.error?.message || parsed.error?.name || parsed.message || (typeof parsed.error === 'string' ? parsed.error : 'Image host rejected signature');
-                safeReject(new Error(`${t('serverError')}: ${errMsg}`));
-                return;
-              }
-              safeResolve(parsed);
-            } catch {
-              safeReject(new Error(`Invalid JSON response: ${xhr.responseText ? xhr.responseText.substring(0, 100) : 'empty'}`));
-            }
-          } else {
-            let errorDetail: string;
-            try {
-              const errParsed = JSON.parse(xhr.responseText);
-              errorDetail = errParsed.error?.message || errParsed.error?.name || errParsed.message || (typeof errParsed.error === 'string' ? errParsed.error : '');
-            } catch {
-              errorDetail = xhr.responseText ? xhr.responseText.substring(0, 100) : '';
-            }
-            safeReject(new Error(`${t('serverError')}: ${xhr.status}${errorDetail ? ` (${errorDetail})` : ''}`));
-          }
-        };
-        xhr.onerror = async () => {
-          // If browser blocked XHR response due to missing CORS headers, attempt no-cors + DOM Image probe
-          try {
-            await fetch(uploadUrl, { method: "POST", body: formData, mode: "no-cors" });
-            const predicted = await findWorkingPredictedImageUrl(file, file.name);
-            if (predicted) {
-              safeResolve({ url: predicted });
-              return;
-            }
-          } catch {
-            // ignore
-          }
-          safeReject(new Error("Network connection error"));
-        };
-        xhr.onabort = () => safeReject(new Error("Upload aborted"));
-        xhr.ontimeout = () => safeReject(new Error("Upload timed out (60s)"));
-        xhr.timeout = 60000;
-        xhr.send(formData);
-      });
-    };
-
     try {
-      const cleanUser = (activeUser || '').replace(/^@+/, '').trim();
-      for (let i = 0; i < files.length; i++) {
-        const originalFile = files[i];
-        const sanitizedName = sanitizeImageFilename(originalFile.name, originalFile.type);
-        const file = new File([originalFile], sanitizedName, { type: originalFile.type });
-
-        if (i > 0) await new Promise(resolve => setTimeout(resolve, 400));
+      for (let i = 0; i < resolvedFiles.length; i++) {
+        const originalFile = resolvedFiles[i];
+        if (i > 0) await new Promise((resolve) => setTimeout(resolve, 400));
 
         try {
           const exifTable = await getExifTableFromBlob(originalFile);
+          const { finalUrl, sanitizedName } = await uploadSingleImageToSteem({
+            file: originalFile,
+            activeUser: authCtx.activeUser,
+            uploadAuthType: authCtx.uploadAuthType,
+            index: i,
+            total: resolvedFiles.length,
+            onProgressMsg: (msg, type) => setPubLog({ msg, type }),
+            t,
+          });
 
-          let signature = '';
-          if (uploadAuthType === 'VAULT') {
-            const arrayBuffer = await file.arrayBuffer();
-            const fileBuffer = Buffer.from(arrayBuffer);
-            const prefix = Buffer.from("ImageSigningChallenge", 'utf8');
-            const dataToSign = Buffer.concat([prefix, fileBuffer]);
+          const displayName = originalFile.name || sanitizedName;
+          await upsertCachedImage({
+            url: finalUrl,
+            originalName: displayName,
+            blob: originalFile,
+            source: 'uploaded',
+            keepLink: true,
+            exif: exifTable || undefined,
+          });
 
-            let attempt = 0;
-            let uploaded = false;
-            let lastErr: any = null;
-            while (attempt < 3 && !uploaded) {
-              attempt++;
-              try {
-                setPubLog({
-                  msg: `[${i + 1}/${files.length}] ` + t('signingImage').replace('{name}', file.name) + (attempt > 1 ? t('signingImageAttempt').replace('{attempt}', attempt.toString()) : ''),
-                  type: 'loading',
-                });
-                signature = await SecurityService.signBuffer(dataToSign, cleanUser);
-                const data = await uploadVaultWithProgress(file, signature, cleanUser, i);
-                const rawUrl = data.url || data.link || data.data?.url;
-                if (rawUrl) {
-                  const url = await ensureCompleteSteemImageUrl(rawUrl, sanitizedName, originalFile.type);
-                  await upsertCachedImage({
-                    url,
-                    originalName: originalFile.name || sanitizedName,
-                    blob: originalFile,
-                    source: 'uploaded',
-                    keepLink: true,
-                    exif: exifTable || undefined,
-                  });
-                  setImages(prev => [
-                    ...prev.slice(0, i),
-                    { url, name: originalFile.name || sanitizedName, selected: false, exif: exifTable, addedAt: Date.now() },
-                    ...prev.slice(i)
-                  ]);
-                  setSourceInput(prev => url + "\n" + prev);
-                  successCount++;
-                  uploaded = true;
-                  if (i === 0) {
-                    insertImage(url, originalFile.name || sanitizedName, 'plain');
-                  }
-                } else {
-                  const errMsg = data.error?.message || data.error?.name || data.message || (typeof data.error === 'string' ? data.error : 'No URL returned from image host');
-                  throw new Error(errMsg);
-                }
-              } catch (err: any) {
-                lastErr = err;
-                console.warn(`Upload attempt ${attempt} failed for ${file.name}:`, err);
-                if (attempt >= 3) throw lastErr;
-                setPubLog({
-                  msg: t('uploadRetryAttempt')
-                    .replace('{attempt}', attempt.toString())
-                    .replace('{error}', err.message || t('error'))
-                    .replace('{seconds}', (attempt * 1.5).toString()),
-                  type: 'loading',
-                });
-                await new Promise(r => setTimeout(r, 1500 * attempt));
-              }
-            }
-          } else {
-            setPubLog({
-              msg: `[${i + 1}/${files.length}] ` + t('uploadProgress').replace('{current}', (i + 1).toString()).replace('{total}', files.length.toString()).replace('{name}', file.name),
-              type: 'loading',
-            });
+          setImages((prev) => [
+            ...prev.slice(0, i),
+            { url: finalUrl, name: displayName, selected: false, exif: exifTable, addedAt: Date.now() },
+            ...prev.slice(i),
+          ]);
+          setSourceInput((prev) => finalUrl + '\n' + prev);
+          successCount++;
 
-            signature = await SecurityService.signImageChallengeWithKeychain(file, cleanUser);
-
-            const formData = new FormData();
-            formData.append("file", file);
-            const uploadEndpoint = `https://steemitimages.com/${cleanUser}/${signature}`;
-            let url = '';
-
-            // 1. Try Native HTTP if in Tauri, Neutralino, or Android
-            if (NativeHttpService.isNativeEnvironment()) {
-              const nativeRes = await NativeHttpService.tryUpload(file, uploadEndpoint, file.name);
-              if (nativeRes.handled && nativeRes.success && nativeRes.url) {
-                url = nativeRes.url;
-              }
-            }
-
-            if (!url) {
-              try {
-                const resp = await fetch(uploadEndpoint, { method: "POST", body: formData });
-                if (resp.ok) {
-                  try {
-                    const data = await resp.json();
-                    url = data.url || data.link || data.data?.url || '';
-                  } catch {
-                    // Browser CORS blocked response JSON reading
-                  }
-                }
-              } catch {
-                // Direct CORS fetch failed; issue no-cors POST so browser transmits file payload to server
-                try {
-                  await fetch(uploadEndpoint, { method: "POST", body: formData, mode: "no-cors" });
-                } catch {
-                  // Ignore no-cors transport errors
-                }
-              }
-            }
-
-            // Probe predicted candidate URLs using non-CORS Image DOM elements
-            if (!url) {
-              setPubLog({
-                msg: `[${i + 1}/${files.length}] ` + t('verifyingImage'),
-                type: 'loading',
-              });
-              const predicted = await findWorkingPredictedImageUrl(file, file.name);
-              if (predicted) {
-                url = predicted;
-              }
-            }
-
-            if (url) {
-              const completeUrl = await ensureCompleteSteemImageUrl(url, sanitizedName, originalFile.type);
-              await upsertCachedImage({
-                url: completeUrl,
-                originalName: originalFile.name || sanitizedName,
-                blob: originalFile,
-                source: 'uploaded',
-                keepLink: true,
-                exif: exifTable || undefined,
-              });
-              setImages(prev => [
-                ...prev.slice(0, i),
-                { url: completeUrl, name: originalFile.name || sanitizedName, selected: false, exif: exifTable, addedAt: Date.now() },
-                ...prev.slice(i)
-              ]);
-              setSourceInput(prev => completeUrl + "\n" + prev);
-              successCount++;
-              if (i === 0) {
-                insertImage(completeUrl, originalFile.name || sanitizedName, 'plain');
-              }
-            } else {
-              throw new Error('Image could not be verified on server');
-            }
+          if (options.onFileUploaded) {
+            options.onFileUploaded(originalFile, finalUrl, exifTable, i);
+          } else if (options.insertFirstAtCursor !== false && i === 0) {
+            insertImage(finalUrl, displayName, 'plain');
           }
         } catch (err: any) {
-          console.error(`Error uploading file ${file.name}:`, err);
+          console.error(`Error uploading file ${originalFile.name}:`, err);
+          options.onFileFailed?.(originalFile, err instanceof Error ? err : new Error(String(err)), i);
           setPubLog({
             msg: t('fileErrorWithIndex')
-              .replace('{index}', (i + 1).toString())
-              .replace('{name}', file.name)
+              .replace('{index}', String(i + 1))
+              .replace('{name}', originalFile.name)
               .replace('{error}', err.message),
             type: 'error',
           });
-          await new Promise(resolve => setTimeout(resolve, 2500));
+          await new Promise((resolve) => setTimeout(resolve, 2500));
         }
       }
     } finally {
-      if (inputEl) inputEl.value = '';
       setIsUploading(false);
       if (successCount > 0) {
         setPubLog({
-          msg: t('uploadComplete').replace('{count}', successCount.toString()).replace('{total}', files.length.toString()),
+          msg: t('uploadComplete')
+            .replace('{count}', String(successCount))
+            .replace('{total}', String(resolvedFiles.length)),
           type: 'success',
         });
         setTimeout(() => setPubLog({ msg: '', type: null }), 3000);
-        if (files.length > 1 && useDeviceStore.getState().isMobileLayout) {
+        if (resolvedFiles.length > 1 && useDeviceStore.getState().isMobileLayout) {
           setIsMiniGalleryOpen(true);
         }
       } else {
         setTimeout(() => setPubLog({ msg: '', type: null }), 3000);
       }
     }
-  }, [isUploading, imageUploadAccount, authType, selectedVaultUser, vaultAccounts, username, notify, t, setActiveModal, promptDialog, setUsername, initVault, setPubLog, getExifTableFromBlob, setImages, setSourceInput, insertImage, setIsMiniGalleryOpen]);
+  }, [isUploading, ensureAuthAndSigner, getExifTableFromBlob, setPubLog, t, setImages, setSourceInput, insertImage, setIsMiniGalleryOpen]);
+
+  const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const rawFiles = inputEl?.files ? Array.from(inputEl.files) : [];
+    if (inputEl) inputEl.value = '';
+    if (rawFiles.length === 0) return;
+    await uploadImageFiles(rawFiles, { insertFirstAtCursor: true });
+  }, [uploadImageFiles]);
 
   return {
     isUploading,
@@ -612,6 +396,7 @@ export function useImageUploadPipeline({
     setIsExifEnabled,
     getExifTableFromBlob,
     uploadExternalImage,
+    uploadImageFiles,
     handleFileUpload,
   };
 }

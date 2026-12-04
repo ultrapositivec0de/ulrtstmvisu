@@ -355,6 +355,7 @@ export function useAppWorkspaceSuite(params: UseAppWorkspaceSuiteParams) {
     editingPermlink,
     setEditingPermlink,
     setEditingOriginalTitle,
+    setBeneficiaries: postSettings?.setBeneficiaries,
     publishingSuite,
     notify,
     t,

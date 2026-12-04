@@ -11,6 +11,7 @@ import { callWithFallback } from '../../lib/steem';
 import { SteemPost } from '../../types';
 import { getTranslation, type TranslationKey } from '../../locales';
 import { useLightboxStore } from '../../store/lightboxStore';
+import { useReaderStore } from '../../store/readerStore';
 import { resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 import { ReplyBox } from './ReplyBox';
 
@@ -117,9 +118,16 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
       )}
       <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-cyan-400/80">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              useReaderStore.getState().openProfile(localComment.author);
+            }}
+            className="font-bold text-cyan-400/80 hover:text-cyan-400 hover:underline cursor-pointer"
+          >
             @{localComment.author}
-          </span>
+          </button>
           <span>
             •{' '}
             {new Date(localComment.created + 'Z').toLocaleTimeString([], {

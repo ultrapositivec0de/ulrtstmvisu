@@ -103,6 +103,7 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
     viewportWidth: initW,
     formFactor,
     isTouchDevice: platformInfo.isTouchDevice,
+    isMobileBrowser: platformInfo.isMobileBrowser,
     layoutPreference: layoutPref,
   });
   const isHeaderCompact = computeHeaderCompactState({
@@ -189,7 +190,10 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
 
       // Virtual keyboard presence detection:
       // Note: We DO NOT check width < 1024! Virtual keyboard can open on ANY screen (Full HD tablets, 1600x720, etc.)
-      const isKeyboardOpen = isInputFocused && (
+      // Also require active focus & visibility so switching browser tabs never leaves isKeyboardOpen stuck true.
+      const hasDocFocus = typeof document.hasFocus !== 'function' || document.hasFocus();
+      const isDocVisible = typeof document.visibilityState !== 'string' || document.visibilityState === 'visible';
+      const isKeyboardOpen = isInputFocused && hasDocFocus && isDocVisible && (
         heightShrinkDiff > 120 ||
         rawOverlayDiff > 120 ||
         visualH < baselineH * 0.85

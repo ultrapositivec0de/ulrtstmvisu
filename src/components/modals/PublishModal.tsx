@@ -8,6 +8,9 @@ import { PublishAccountSelector } from './publish/PublishAccountSelector';
 import { PublishTagsSection } from './publish/PublishTagsSection';
 import { PublishScheduleSection } from './publish/PublishScheduleSection';
 import { PublishBeneficiariesSection } from './publish/PublishBeneficiariesSection';
+import { PublishChecklistCard } from './publish/PublishChecklistCard';
+import { PublishNodeStatusSection } from './publish/PublishNodeStatusSection';
+import { inspectPostPreflight } from '../../services/steem/postInspectorService';
 import {
   PublishTitleField,
   PublishRewardTypeSelector,
@@ -48,6 +51,7 @@ export interface PublishModalProps {
   setShowAdvancedPublish: (val: boolean) => void;
   scheduledTime: string;
   setScheduledTime: (time: string) => void;
+  setScheduleReason?: (reason: 'manual' | 'rc_recovery') => void;
   contentForPublish: string;
   mentions: string[];
   extractMentions: (text: string) => string[];
@@ -83,6 +87,7 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
     rewardType, setRewardType, removeTitleLine, setRemoveTitleLine,
     beneficiaries, setBeneficiaries, benName, setBenName, benWeight, setBenWeight,
     showAdvancedPublish, setShowAdvancedPublish, scheduledTime, setScheduledTime,
+    setScheduleReason,
     contentForPublish, mentions, extractMentions,
     addToQueue, pubLog, handlePublish, setActiveModal,
     tagGroups, notify, promptDialog, quickTags, setQuickTags, pinTag,
@@ -200,6 +205,26 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
     localStorage.setItem('steem_quick_tags_v1', JSON.stringify(updated));
   };
 
+  const activeUser = authType === 'VAULT' ? selectedVaultUser : username;
+  const effectiveTitle = React.useMemo(() => {
+    if (editingPermlink && !allowTitleChangeInEdit && editingOriginalTitle != null) {
+      return editingOriginalTitle;
+    }
+    if (pubTitle?.trim()) return pubTitle;
+    const firstLine = (contentForPublish || '').split('\n')[0] || '';
+    return firstLine.replace(/[#*`]/g, '').trim().substring(0, 100);
+  }, [editingPermlink, allowTitleChangeInEdit, editingOriginalTitle, pubTitle, contentForPublish]);
+
+  const preflight = React.useMemo(
+    () =>
+      inspectPostPreflight({
+        title: effectiveTitle,
+        body: contentForPublish || '',
+        tags: pubTags || '',
+      }),
+    [effectiveTitle, contentForPublish, pubTags]
+  );
+
   return (
     <BaseModal
       isOpen={isOpen}
@@ -224,8 +249,8 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
           ) : (
             <button
               onClick={handlePublish}
-              disabled={pubLog.type === 'loading'}
-              className="btn-primary w-full py-3.5 text-xs sm:text-sm"
+              disabled={pubLog.type === 'loading' || preflight.hasBlockingErrors}
+              className="btn-primary w-full py-3.5 text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {pubLog.type === 'loading' ? (
                 <div className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
@@ -314,9 +339,15 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
               >
                 <PublishScheduleSection
                   scheduledTime={scheduledTime}
-                  setScheduledTime={setScheduledTime}
+                  setScheduledTime={(val) => {
+                    setScheduleReason?.('manual');
+                    setScheduledTime(val);
+                  }}
                   scheduledDiff={scheduledDiff}
-                  handleApplyPreset={handleApplyPreset}
+                  handleApplyPreset={(preset) => {
+                    setScheduleReason?.('manual');
+                    handleApplyPreset(preset);
+                  }}
                   t={t}
                 />
                 <PublishBeneficiariesSection
@@ -337,6 +368,23 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
           </AnimatePresence>
         </div>
       </div>
+
+      <PublishChecklistCard
+        activeUser={activeUser}
+        pubTitle={effectiveTitle}
+        pubTags={pubTags}
+        contentForPublish={contentForPublish}
+        preflight={preflight}
+        onScheduleAtRecovery={(dateTimeLocal) => {
+          setScheduleReason?.('rc_recovery');
+          setScheduledTime(dateTimeLocal);
+          setShowAdvancedPublish(true);
+          notify(t('rcScheduledTimeApplied'), 'success');
+        }}
+        t={t}
+      />
+
+      <PublishNodeStatusSection isOpen={isOpen} t={t} />
 
       <PublishSignatureAndStatus contentForPublish={contentForPublish} pubLog={pubLog} t={t} />
     </BaseModal>

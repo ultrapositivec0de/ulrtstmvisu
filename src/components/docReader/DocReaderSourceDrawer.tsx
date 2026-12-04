@@ -138,7 +138,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
             )}
             <button
               onClick={() => {
-                onEditDocument('visual');
+                onEditDocument();
                 onClose();
               }}
               className="mt-1 w-full py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 text-on-accent rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors shadow-sm"

@@ -11,7 +11,8 @@ import {
   FileText,
   LayoutGrid,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Video
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { getFloatingWidgetStyles } from '../../lib/viewportLayout';
@@ -155,7 +156,8 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
     'Templates': { id: 'Templates', title: t('templates'), label: <FileText size={20} />, action: () => setActiveModal('templates') },
     'Mentions': { id: 'Mentions', title: t('mentions'), label: 'Mentions', action: () => insertAtCursor('@') },
     'Img': { id: 'Img', title: t('insertLocalImage'), label: <ImageIcon size={20} />, action: () => (document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement | null)?.click() },
-    'Gallery': { id: 'Gallery', title: t('miniGallery'), label: 'Gallery', action: () => { setSettingsTab('gallery'); setActiveModal('settings'); } }
+    'Gallery': { id: 'Gallery', title: t('miniGallery'), label: 'Gallery', action: () => { setSettingsTab('gallery'); setActiveModal('settings'); } },
+    'Video': { id: 'Video', title: t('videoEmbedTitle'), label: <Video size={20} />, action: () => setActiveModal('videoEmbed') }
   };
 
   const TOOLS_MAP: Record<string, ToolItem> = (props.toolsMap || fallbackToolsMap) as Record<string, ToolItem>;

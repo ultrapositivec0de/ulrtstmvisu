@@ -242,7 +242,7 @@ export function useDocReader({
   }, []);
 
   // 7. Load into editor and switch to edit mode
-  const handleEditCurrentSource = useCallback((targetMode: 'visual' | 'markdown' = 'visual') => {
+  const handleEditCurrentSource = useCallback((targetMode?: 'visual' | 'markdown') => {
     if (source.type !== 'current' && onLoadIntoEditor) {
       onLoadIntoEditor(source.title, source.tags || '', source.content);
     }

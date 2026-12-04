@@ -3,6 +3,7 @@ import { RefreshCw, Zap } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { ReaderConfig, SteemPost } from '../../types';
 import { ReaderCurationSettingsPanel } from './curation/ReaderCurationSettingsPanel';
+import { ReaderCurationFiltersAndMuteBar } from './curation/ReaderCurationFiltersAndMuteBar';
 import { ReaderCurationActionBar } from './curation/ReaderCurationActionBar';
 import { ReaderCurationPostCard } from './curation/ReaderCurationPostCard';
 
@@ -59,10 +60,13 @@ export interface ReaderCurationViewProps {
     editPermlink?: string,
   ) => Promise<void>;
   onUploadImage?: (file: File) => Promise<string>;
+  mutedUsers?: string[];
+  onRefilterAll?: (nextConfig: ReaderConfig) => void;
   t: (key: any) => string;
 }
 
 export const ReaderCurationView: React.FC<ReaderCurationViewProps> = React.memo(({
+  currentUser,
   isCurationSettingsOpen,
   setIsCurationSettingsOpen,
   curationTagInput,
@@ -102,6 +106,8 @@ export const ReaderCurationView: React.FC<ReaderCurationViewProps> = React.memo(
   revealedImages,
   setRevealedImages,
   voteWeight,
+  mutedUsers = [],
+  onRefilterAll,
   t,
 }) => {
   return (
@@ -129,7 +135,18 @@ export const ReaderCurationView: React.FC<ReaderCurationViewProps> = React.memo(
         t={t}
       />
 
+      <ReaderCurationFiltersAndMuteBar
+        currentUser={currentUser}
+        config={config}
+        setConfig={setConfig}
+        mutedUsers={mutedUsers}
+        onRefilterAll={onRefilterAll}
+        t={t}
+      />
+
       <ReaderCurationActionBar
+        currentUser={currentUser}
+        voteWeight={voteWeight}
         curationError={curationError}
         curationPosts={curationPosts}
         curationColumns={curationColumns}
@@ -181,6 +198,7 @@ export const ReaderCurationView: React.FC<ReaderCurationViewProps> = React.memo(
           return (
             <ReaderCurationPostCard
               key={postKey}
+              currentUser={currentUser}
               post={post}
               isSelected={selectedForVote.has(post.permlink)}
               isExpanded={expandedPosts.has(postKey)}

@@ -8,6 +8,7 @@ const KNOWN_APP_IDENTIFIERS: &[&str] = &[
     "com.ultraeditor.desktop",
     "org.ultraeditor.neutralino",
     "org.ultrapositive.steemeditorpro",
+    "ultraeditor",
     "ultra-steem-editor",
     "Ultra Steem Editor",
 ];

@@ -5,6 +5,9 @@ import { cn } from '../../lib/utils';
 import { COMMUNITIES, COMMON_TAGS } from '../../data/communities';
 
 import { useModalStore } from '../../stores/useModalStore';
+import { useAppUIStore } from '../../stores/useAppUIStore';
+import { useDeviceStore } from '../../store/deviceStore';
+import { useOnboardingStore } from '../../store/onboardingStore';
 
 const UnlockPinModal = React.lazy(() => import('./UnlockPinModal').then(m => ({ default: m.UnlockPinModal })));
 const KeysModal = React.lazy(() => import('./KeysModal').then(m => ({ default: m.KeysModal })));
@@ -19,8 +22,10 @@ const AboutModal = React.lazy(() => import('./AboutModal').then(m => ({ default:
 const TagGroupsModal = React.lazy(() => import('./TagGroupsModal').then(m => ({ default: m.TagGroupsModal })));
 const QueueModal = React.lazy(() => import('./QueueModal').then(m => ({ default: m.QueueModal })));
 const TableImportModal = React.lazy(() => import('./TableImportModal').then(m => ({ default: m.TableImportModal })));
+const VideoEmbedModal = React.lazy(() => import('../editor/VideoEmbedModal').then(m => ({ default: m.VideoEmbedModal })));
 const SettingsModal = React.lazy(() => import('./SettingsModal').then(m => ({ default: m.SettingsModal })));
 const PwaInstructionsModal = React.lazy(() => import('./PwaInstructionsModal').then(m => ({ default: m.PwaInstructionsModal })));
+const HiddenWalletModal = React.lazy(() => import('../wallet/HiddenWalletModal').then(m => ({ default: m.HiddenWalletModal })));
 
 export interface AppModalsProps {
   activeModal: string | null;
@@ -74,6 +79,7 @@ export interface AppModalsProps {
   setShowAdvancedPublish: (s: boolean) => void;
   scheduledTime: string;
   setScheduledTime: (t: string) => void;
+  setScheduleReason?: (reason: 'manual' | 'rc_recovery') => void;
   contentForPublish: string;
   mentions: any[];
   extractMentions: (text: string) => string[];
@@ -144,6 +150,9 @@ export interface AppModalsProps {
   queue: any[];
   setQueue: (q: any) => void;
   publishFromQueue: (item: any) => void;
+  removeFromQueue?: (id: string) => Promise<void> | void;
+  rescheduleQueueItem?: (id: string, nextScheduledAt: number | null, reason?: 'manual' | 'rc_recovery') => Promise<void> | void;
+  awaitingVaultIds?: string[];
   tableImportText: string;
   setTableImportText: (t: string) => void;
   tableImportFormat: any;
@@ -206,6 +215,7 @@ export interface AppModalsProps {
   setIsPubTitleManuallyEdited?: (v: boolean) => void;
   allowTitleChangeInEdit?: boolean;
   setAllowTitleChangeInEdit?: (v: boolean) => void;
+  suppressFloatingBanners?: boolean;
 
   t: (key: any) => string;
 }
@@ -213,6 +223,11 @@ export interface AppModalsProps {
 export const AppModals: React.FC<AppModalsProps> = (props) => {
   const storeIsSMenuOpen = useModalStore(s => s.isSMenuOpen);
   const storeSetIsSMenuOpen = useModalStore(s => s.setIsSMenuOpen);
+  const modalParams = useModalStore(s => s.modalParams);
+  const isSidebarOpen = useAppUIStore(s => s.isSidebarOpen);
+  const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
+  const isKeyboardOpen = useDeviceStore(s => s.isKeyboardOpen);
+  const isInteractiveGuideEnabled = useOnboardingStore(s => s.isInteractiveGuideEnabled);
 
   const {
     activeModal,
@@ -263,6 +278,7 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
     setShowAdvancedPublish,
     scheduledTime,
     setScheduledTime,
+    setScheduleReason,
     contentForPublish,
     mentions,
     extractMentions,
@@ -321,6 +337,9 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
     queue,
     setQueue,
     publishFromQueue,
+    removeFromQueue,
+    rescheduleQueueItem,
+    awaitingVaultIds,
     tableImportText,
     setTableImportText,
     tableImportFormat,
@@ -379,8 +398,21 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
     setIsPubTitleManuallyEdited,
     allowTitleChangeInEdit,
     setAllowTitleChangeInEdit,
+    suppressFloatingBanners = false,
     t
   } = props;
+
+  const [isPwaDwellReady, setIsPwaDwellReady] = React.useState(false);
+
+  React.useEffect(() => {
+    if (suppressFloatingBanners || !showPwaBanner || isPwaInstalled) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setIsPwaDwellReady(true);
+    }, 6500);
+    return () => clearTimeout(timer);
+  }, [suppressFloatingBanners, showPwaBanner, isPwaInstalled]);
 
   const lastActiveModalRef = React.useRef<string | null>(null);
   React.useEffect(() => {
@@ -489,6 +521,7 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           setShowAdvancedPublish={setShowAdvancedPublish}
           scheduledTime={scheduledTime}
           setScheduledTime={setScheduledTime}
+          setScheduleReason={setScheduleReason}
           contentForPublish={contentForPublish}
           mentions={mentions}
           extractMentions={extractMentions}
@@ -690,8 +723,11 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           queue={queue}
           setQueue={setQueue}
           publishFromQueue={publishFromQueue}
+          removeFromQueue={removeFromQueue}
+          rescheduleQueueItem={rescheduleQueueItem}
+          awaitingVaultIds={awaitingVaultIds}
+          onUnlockVault={() => setActiveModal('unlock-pin')}
           confirmDialog={confirmDialog}
-          storageKey="steem_queue_v2"
           t={t}
         />
           )}
@@ -708,6 +744,17 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           processTableImport={processTableImport}
           t={t}
         />
+          )}
+
+          {activeModal === 'videoEmbed' && (
+            <VideoEmbedModal
+              key="modal-video-embed"
+              isOpen={true}
+              onClose={() => setActiveModal(null)}
+              insertAtCursor={insertAtCursor}
+              notify={notify}
+              t={t}
+            />
           )}
 
           {activeModal === 'settings' && (
@@ -775,6 +822,7 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           initVault={initVault}
           setActiveModal={setActiveModal}
           isPwaInstalled={isPwaInstalled}
+          deferredPrompt={deferredPrompt}
           handleInstallPwa={handleInstallPwa}
           setShowPwaInstructionsModal={setShowPwaInstructionsModal}
           notify={notify}
@@ -783,22 +831,47 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           t={t}
         />
           )}
+
+          {activeModal === 'hiddenWallet' && (
+            <HiddenWalletModal
+              key="modal-hidden-wallet"
+              isOpen={true}
+              onClose={() => setActiveModal(null)}
+              currentKeychainUser={authType === 'KEYCHAIN' ? username : ''}
+              keychainAccounts={keychainAccounts}
+              initialTargetAccount={modalParams?.targetAccount}
+              notify={notify}
+              confirmDialog={confirmDialog}
+              t={t}
+            />
+          )}
         </AnimatePresence>
       </React.Suspense>
 
-      {/* Floating PWA Promotion Banner */}
+      {/* Floating PWA Promotion Banner (non-intrusive, top-safe on mobile so it never collides with TamedWidget/MobileBottomBar) */}
       <AnimatePresence>
-        {showPwaBanner && !isPwaInstalled && !isTauriEnv() && !isNeutralinoEnv() && !isEditorFullScreen && !isFullScreen && (
+        {showPwaBanner &&
+          isPwaDwellReady &&
+          !suppressFloatingBanners &&
+          !activeModal &&
+          !isKeyboardOpen &&
+          !isInteractiveGuideEnabled &&
+          !(isMobileLayout && isSidebarOpen) &&
+          !isPwaInstalled &&
+          !isTauriEnv() &&
+          !isNeutralinoEnv() &&
+          !isEditorFullScreen &&
+          !isFullScreen && (
           <motion.div
             key="pwa-floating-banner"
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-[calc(5rem)] lg:bottom-6 left-4 right-4 lg:left-auto lg:right-6 z-[65] max-w-sm"
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-[calc(var(--header-height,3.5rem)+env(safe-area-inset-top,0px)+0.5rem)] bottom-auto left-3 right-3 mx-auto lg:top-auto lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 z-[165] max-w-sm"
           >
-            <div className="p-4 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-950/30 flex flex-col gap-3">
+            <div className="p-3.5 bg-[var(--modal-bg)]/95 backdrop-blur-md border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-950/30 flex flex-col gap-2.5">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-black text-lg shrink-0 shadow-md shadow-cyan-500/20">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-[var(--text-on-accent)] font-black text-base shrink-0 shadow-md shadow-cyan-500/20">
                   S
                 </div>
                 <div className="flex-1 min-w-0">
@@ -806,30 +879,34 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
                   <p className="text-[11px] text-muted-token mt-0.5 leading-snug">{t('pwaBannerDesc')}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowPwaBanner(false);
                     try { localStorage.setItem('steem_pwa_banner_dismissed', 'true'); } catch { /* ignore storage error */ }
                   }}
-                  className="text-muted-token hover:text-primary p-1 -mr-1 -mt-1 transition-colors"
+                  className="text-muted-token hover:text-primary p-1 -mr-1 -mt-1 transition-colors cursor-pointer"
                   title={t('pwaBannerDismiss')}
+                  aria-label={t('pwaBannerDismiss')}
                 >
                   <X size={16} />
                 </button>
               </div>
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2 pt-0.5">
                 <button
+                  type="button"
                   onClick={handleInstallPwa}
-                  className="flex-1 py-2 px-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-md shadow-cyan-500/20 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-[var(--text-on-accent)] text-xs font-black uppercase tracking-wider rounded-xl shadow-md shadow-cyan-500/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Download size={14} />
                   {t('pwaBannerInstall')}
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowPwaBanner(false);
                     try { localStorage.setItem('steem_pwa_banner_dismissed', 'true'); } catch { /* ignore storage error */ }
                   }}
-                  className="py-2 px-3 bg-[var(--bg-card)]/80 hover:surface-card text-secondary text-xs font-bold rounded-xl transition-colors"
+                  className="py-2 px-3 bg-[var(--bg-card)]/80 hover:surface-card text-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   {t('pwaBannerDismiss')}
                 </button>

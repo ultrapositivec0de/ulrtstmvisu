@@ -191,6 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
       {isSidebarOpen && (
         <motion.aside
           key="sidebar-motion-aside"
+          data-tour="drafts-media"
           {...getSidebarMotionConfig()}
           className={cn(
             "border-r border-token surface-sidebar flex flex-col h-full transition-all duration-300 overflow-visible",

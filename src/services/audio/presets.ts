@@ -68,6 +68,11 @@ export function loadAudioSettings(): AudioTypingSettings {
     return {
       ...DEFAULT_AUDIO_SETTINGS,
       ...parsed,
+      enabled: Boolean(parsed.enabled),
+      volume: Number.isFinite(Number(parsed.volume)) ? Math.min(1, Math.max(0.05, Number(parsed.volume))) : DEFAULT_AUDIO_SETTINGS.volume,
+      playOnVirtualKeys: typeof parsed.playOnVirtualKeys === 'boolean' ? parsed.playOnVirtualKeys : DEFAULT_AUDIO_SETTINGS.playOnVirtualKeys,
+      speedScalingEnabled: typeof parsed.speedScalingEnabled === 'boolean' ? parsed.speedScalingEnabled : DEFAULT_AUDIO_SETTINGS.speedScalingEnabled,
+      favoritePresetIds: Array.isArray(parsed.favoritePresetIds) ? parsed.favoritePresetIds : DEFAULT_AUDIO_SETTINGS.favoritePresetIds,
       // Ensure customPresets is always an array
       customPresets: Array.isArray(parsed.customPresets) ? parsed.customPresets : []
     };

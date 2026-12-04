@@ -8,6 +8,8 @@ import { EditorScreen, type EditorScreenProps } from './EditorScreen';
 import { ReaderScreen, type ReaderScreenProps } from './ReaderScreen';
 import { AppModalsHost, type AppModalsHostProps } from '../modals/AppModalsHost';
 import { ReadingRulerOverlay } from '../accessibility/ReadingRulerOverlay';
+import { OnboardingTourOverlay } from '../onboarding/OnboardingTourOverlay';
+import { InteractiveGuideOverlay } from '../onboarding/InteractiveGuideOverlay';
 
 export interface AppWorkspaceHostProps {
   // Theme & Root layout
@@ -88,6 +90,15 @@ export const AppWorkspaceHost: React.FC<AppWorkspaceHostProps> = ({
 
         {/* Global Modals, Dialogs and Popups Host */}
         <AppModalsHost {...modalsHostProps} />
+
+        {/* Opt-in Real-Time Interactive Guide across all screens and modals */}
+        <InteractiveGuideOverlay
+          isAccountPromptOpen={Boolean(modalsHostProps.showAccountPrompt)}
+          t={headerProps.t as any}
+        />
+
+        {/* Optional Step-by-Step Spotlight Tour */}
+        <OnboardingTourOverlay t={headerProps.t as any} />
       </div>
     </MotionConfig>
   );

@@ -1,59 +1,107 @@
 import * as dsteem from '@blazeapps/dsteem';
+import {
+  STEEM_NODES_LIST,
+  useNodeHealthStore,
+} from '../store/nodeHealthStore';
 
-export const STEEM_NODES = [
-  'https://api.steemit.com',
-  'https://api.justyy.com',
-  'https://api.steemyy.com'
-];
+export const STEEM_NODES: string[] = [...STEEM_NODES_LIST];
 
-let activeNode = STEEM_NODES[0];
 let lastProbe = 0;
 
-export const getActiveNode = () => activeNode;
-export const setActiveNode = (node: string) => {
+export const getActiveNode = () => useNodeHealthStore.getState().activeNode;
+
+export const setActiveNode = (node: string, persist = false) => {
   if (STEEM_NODES.includes(node)) {
-    activeNode = node;
+    useNodeHealthStore.getState().setActiveNodeState(node, persist);
   }
 };
 
 /**
- * Побудова послідовної перевірки нод. Повертає першу робочу ноду.
+ * Probes all configured Steem RPC nodes concurrently, updates latency telemetry
+ * in nodeHealthStore, and returns the selected working node.
  */
 export const probeNodes = async (force = false) => {
   const now = Date.now();
-  if (!force && now - lastProbe < 300000) return activeNode; // Перевірка кожні 5 хв
+  const store = useNodeHealthStore.getState();
+  if (!force && now - lastProbe < 300000) return store.activeNode;
 
-  for (const node of STEEM_NODES) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
-      
-      const res = await fetch(node, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'condenser_api.get_dynamic_global_properties',
-          params: [],
-          id: 1
-        }),
-        signal: controller.signal
-      });
-      
-      clearTimeout(timeoutId);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.result && data.result.head_block_number) {
-          activeNode = node;
-          lastProbe = now;
-          return node;
+  store.setIsProbing(true);
+  const previousActive = store.activeNode;
+
+  try {
+    const results = await Promise.all(
+      STEEM_NODES.map(async (node) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort('timeout'), 3500);
+        const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+        try {
+          const res = await fetch(node, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              method: 'condenser_api.get_dynamic_global_properties',
+              params: [],
+              id: 1,
+            }),
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            const reason = `HTTP ${res.status}`;
+            useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);
+            return { node, ok: false, latencyMs: Infinity, reason };
+          }
+
+          const data = await res.json();
+          if (data.result && data.result.head_block_number) {
+            const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
+            const latencyMs = Math.max(1, Math.round(end - start));
+            useNodeHealthStore.getState().recordNodeMetric(node, latencyMs, true);
+            return { node, ok: true, latencyMs, reason: '' };
+          }
+
+          const reason = 'Invalid RPC response';
+          useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);
+          return { node, ok: false, latencyMs: Infinity, reason };
+        } catch (e: any) {
+          clearTimeout(timeoutId);
+          const reason = controller.signal.aborted
+            ? 'Timeout (3.5s)'
+            : (e?.message || 'Network error');
+          useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);
+          console.warn(`Node ${node} probe failed:`, e);
+          return { node, ok: false, latencyMs: Infinity, reason };
         }
+      })
+    );
+
+    lastProbe = now;
+    const healthy = results
+      .filter((r) => r.ok)
+      .sort((a, b) => a.latencyMs - b.latencyMs);
+
+    if (healthy.length > 0) {
+      const prevResult = results.find((r) => r.node === previousActive);
+      if (!prevResult?.ok) {
+        const best = healthy[0];
+        useNodeHealthStore.getState().recordFailover(
+          previousActive,
+          best.node,
+          prevResult?.reason || 'Node unreachable',
+          'probeNodes'
+        );
+      } else if (!force) {
+        useNodeHealthStore.getState().setActiveNodeState(previousActive, false);
       }
-    } catch (e) {
-      console.warn(`Node ${node} probe failed:`, e);
     }
+  } finally {
+    useNodeHealthStore.getState().markProbeCompleted();
   }
-  return activeNode;
+
+  return useNodeHealthStore.getState().activeNode;
 };
 
 export const getClient = (nodeOverride?: string) => {
@@ -79,9 +127,9 @@ export const getClient = (nodeOverride?: string) => {
  * Якщо передано expectedBodySnippet, перевіряється, чи містить тіло допису на блокчейні нові дані.
  */
 export const verifyPostOnChain = async (
-  author: string, 
-  permlink: string, 
-  retries = 3, 
+  author: string,
+  permlink: string,
+  retries = 3,
   delayMs = 1200,
   expectedBodySnippet?: string | null
 ): Promise<boolean> => {
@@ -127,8 +175,10 @@ export const broadcastWithFallback = async (ops: any[], privateKey: any, timeout
   const bodySnippet = commentOp ? commentOp[1]?.body : null;
 
   let lastError: any = null;
+  let failoverReason = '';
 
   for (const node of nodesToTry) {
+    const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
     try {
       const client = getClient(node);
       if (!client) continue;
@@ -143,11 +193,27 @@ export const broadcastWithFallback = async (ops: any[], privateKey: any, timeout
       const broadcastPromise = client.broadcast.sendOperations(ops, privateKey);
       const res = await Promise.race([broadcastPromise, timeoutPromise]);
       if (timer) clearTimeout(timer);
-      activeNode = node; // Update active node to the working one
+
+      const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      useNodeHealthStore.getState().recordNodeMetric(node, Math.max(1, Math.round(end - start)), true);
+
+      if (node !== current) {
+        useNodeHealthStore.getState().recordFailover(
+          current,
+          node,
+          failoverReason || 'Broadcast fallback',
+          'broadcast'
+        );
+      } else {
+        setActiveNode(node);
+      }
       return res;
     } catch (err: any) {
       lastError = err;
       const msg = err?.message || '';
+      if (!failoverReason && node === current) {
+        failoverReason = msg || 'Broadcast error';
+      }
 
       // Check if post was actually created or edited on blockchain despite node error or timeout
       if (author && permlink) {
@@ -155,7 +221,7 @@ export const broadcastWithFallback = async (ops: any[], privateKey: any, timeout
         const verified = await verifyPostOnChain(author, permlink, 2, 1000, bodySnippet);
         if (verified) {
           console.log(`[Steem Broadcast] Post/edit @${author}/${permlink} verified on blockchain despite RPC node timeout!`);
-          activeNode = node;
+          setActiveNode(node);
           return { success: true, verifiedOnChain: true, author, permlink };
         }
       }
@@ -172,6 +238,8 @@ export const broadcastWithFallback = async (ops: any[], privateKey: any, timeout
       ) {
         throw err;
       }
+
+      useNodeHealthStore.getState().recordNodeMetric(node, null, false, msg);
       console.warn(`Broadcast failed or timed out on node ${node}: ${msg}. Attempting next node...`);
     }
   }
@@ -218,57 +286,79 @@ export const callWithFallback = async (
     : baseNodes;
 
   const querySingleNode = async (node: string, signal: AbortSignal) => {
-    const response = await fetch(node, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        method,
-        params,
-        id: Date.now()
-      }),
-      signal
-    });
+    const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    try {
+      const response = await fetch(node, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          method,
+          params,
+          id: Date.now()
+        }),
+        signal
+      });
 
-    if (response.status === 429) {
-      throw new Error(`Node ${node} rate limited (429)`);
-    }
+      if (response.status === 429) {
+        throw new Error(`Node ${node} rate limited (429)`);
+      }
 
-    if (!response.ok) {
-      throw new Error(`Node ${node} HTTP error: ${response.status}`);
-    }
+      if (!response.ok) {
+        throw new Error(`Node ${node} HTTP error: ${response.status}`);
+      }
 
-    const data = await response.json();
-    if (data.error) {
-      const msg = data.error.message || "";
-      // Only data-level errors (like 'No such account' or 'Post not found') are fatal to the operation
-      const isFatal = msg.includes('No such') || msg.includes('not found') || msg.includes('Account name already exists');
-      const err: any = new Error(msg || "Steem RPC error");
-      err.isFatal = isFatal;
-      err.steemError = data.error;
+      const data = await response.json();
+      if (data.error) {
+        const msg = data.error.message || "";
+        // Only data-level errors (like 'No such account' or 'Post not found') are fatal to the operation
+        const isFatal = msg.includes('No such') || msg.includes('not found') || msg.includes('Account name already exists');
+        const err: any = new Error(msg || "Steem RPC error");
+        err.isFatal = isFatal;
+        err.steemError = data.error;
+        throw err;
+      }
+
+      const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      useNodeHealthStore.getState().recordNodeMetric(node, Math.max(1, Math.round(end - start)), true);
+      return data.result;
+    } catch (err: any) {
+      if (signal.aborted && (signal as any).reason === 'race-winner') {
+        throw err;
+      }
+      if (!err?.isFatal) {
+        const reason = signal.aborted ? 'Timeout' : (err?.message || 'RPC error');
+        useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);
+      }
       throw err;
     }
-
-    setActiveNode(node);
-    return data.result;
   };
 
   if (options?.preferActiveNode) {
     const errors: any[] = [];
+    let activeFailureReason = '';
     for (const node of orderedNodes) {
       const controller = new AbortController();
       const timer = setTimeout(() => {
         if (!controller.signal.aborted) {
-          controller.abort();
+          controller.abort('timeout');
         }
       }, timeoutMs);
       try {
         const result = await querySingleNode(node, controller.signal);
         clearTimeout(timer);
+        if (node !== current && activeFailureReason) {
+          useNodeHealthStore.getState().recordFailover(current, node, activeFailureReason, method);
+        } else {
+          setActiveNode(node);
+        }
         return result;
       } catch (err: any) {
         clearTimeout(timer);
         if (err?.isFatal) throw err;
+        if (node === current) {
+          activeFailureReason = controller.signal.aborted ? 'Timeout' : (err?.message || 'RPC error');
+        }
         errors.push(err);
         console.warn(`[Steem RPC] Sequential attempt failed on ${node} (${method}):`, err?.message || err);
       }
@@ -283,22 +373,37 @@ export const callWithFallback = async (
     const overallTimeoutId = setTimeout(() => {
       controllers.forEach(c => {
         if (!c.signal.aborted) {
-          c.abort();
+          c.abort('timeout');
         }
       });
     }, timeoutMs);
 
+    let activeFailureReason: string | null = null;
+
     try {
       const nodePromises = nodes.map(async (node, index) => {
         const controller = controllers[index];
-        const result = await querySingleNode(node, controller.signal);
-        // Abort all competing requests immediately upon first successful result
-        controllers.forEach((c, idx) => {
-          if (idx !== index && !c.signal.aborted) {
-            c.abort();
+        try {
+          const result = await querySingleNode(node, controller.signal);
+          // Abort all competing requests immediately upon first successful result
+          controllers.forEach((c, idx) => {
+            if (idx !== index && !c.signal.aborted) {
+              c.abort('race-winner');
+            }
+          });
+
+          if (node !== current && activeFailureReason && !isBridgeMethod) {
+            useNodeHealthStore.getState().recordFailover(current, node, activeFailureReason, method);
+          } else if (!isBridgeMethod) {
+            setActiveNode(node);
           }
-        });
-        return result;
+          return result;
+        } catch (err: any) {
+          if (node === current && !err?.isFatal && (controller.signal as any).reason !== 'race-winner') {
+            activeFailureReason = controller.signal.aborted ? 'Timeout' : (err?.message || 'RPC error');
+          }
+          throw err;
+        }
       });
 
       return await Promise.any(nodePromises);

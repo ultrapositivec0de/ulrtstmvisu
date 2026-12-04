@@ -1,7 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Ultra Steem Editor",
-  "version": "4.8.17",
+  "mainBinaryName": "ultraeditor",
+  "version": "4.8.18",
   "identifier": "com.ultraeditor.desktop",
   "bundle": {
     "active": true,
@@ -13,7 +14,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "YourCompany"
+    "publisher": "UltraEditor",
+    "android": {
+      "minSdkVersion": 24
+    }
   },
   "build": {
     "beforeDevCommand": "npm run dev",

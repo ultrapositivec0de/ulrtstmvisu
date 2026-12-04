@@ -78,6 +78,7 @@ export interface HeaderProps {
   setEditingOriginalTitle?: (t: string | null) => void;
   setIsPubTitleManuallyEdited?: (v: boolean) => void;
   setAllowTitleChangeInEdit?: (v: boolean) => void;
+  setBeneficiaries?: (b: any[]) => void;
   notify?: (msg: string, type?: any) => void;
   t: (key: any) => string;
 }
@@ -149,6 +150,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
     setEditingOriginalTitle,
     setIsPubTitleManuallyEdited,
     setAllowTitleChangeInEdit,
+    setBeneficiaries,
     notify,
     t
   } = props;
@@ -203,12 +205,12 @@ export const Header: React.FC<HeaderProps> = (props) => {
   return (
     <header
       id="main-header"
-      className="border-b border-token surface-sidebar flex items-center justify-between px-2 sm:px-4 z-[200] relative shrink-0 transition-[min-height] duration-150 gap-1 sm:gap-2"
+      className="border-b border-token surface-sidebar flex items-center justify-between px-1.5 sm:px-4 z-[200] relative shrink-0 transition-[min-height] duration-150 gap-1 sm:gap-2"
       style={{
         paddingTop: 'env(safe-area-inset-top, 0px)',
         minHeight: 'calc(var(--header-height, 3.5rem) + env(safe-area-inset-top, 0px))',
-        paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
-        paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))'
+        paddingLeft: 'max(0.375rem, env(safe-area-inset-left, 0px))',
+        paddingRight: 'max(0.375rem, env(safe-area-inset-right, 0px))'
       }}
     >
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -219,17 +221,17 @@ export const Header: React.FC<HeaderProps> = (props) => {
               setIsSMenuOpen?.(true);
               storeSetIsSMenuOpen(true);
             }}
-            className="w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center text-on-accent font-black shrink-0 shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 transition-all text-base sm:text-xl"
+            className="w-7 h-7 min-[400px]:w-8 min-[400px]:h-8 sm:w-9 sm:h-9 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center text-on-accent font-black shrink-0 shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 transition-all text-sm min-[400px]:text-base sm:text-xl"
           >
             <span className={cn("logo-s", visualStyle === 'neon' && "neon-icon-glow")}>S</span>
           </button>
           <div className="flex flex-col">
-            <span className={cn("font-black text-xs sm:text-lg hidden sm:inline-block tracking-tighter leading-none shrink-0 italic", visualStyle === 'neon' && "neon-icon-glow")}>Steem<span className="text-cyan-400">Editor</span></span>
-            <span className="text-[7px] sm:text-[9px] font-bold text-muted-token tracking-widest uppercase hidden sm:block">Professional Pro</span>
+            <span className={cn("font-black text-xs sm:text-base xl:text-lg hidden lg:inline-block tracking-tighter leading-none shrink-0 italic", visualStyle === 'neon' && "neon-icon-glow")}>Steem<span className="text-cyan-400">Editor</span></span>
+            <span className="text-[7px] sm:text-[9px] font-bold text-muted-token tracking-widest uppercase hidden 2xl:block">Professional Pro</span>
           </div>
         </div>
 
-        <div className="h-6 w-px bg-[var(--border-color)] mx-0.5 sm:mx-1 hidden md:block shrink-0" />
+        <div className="h-6 w-px bg-[var(--border-color)] mx-0.5 hidden xl:block shrink-0" />
 
         {/* View Toggler */}
         <div className="flex surface-card p-0.5 rounded-lg border border-token shrink-0">
@@ -237,27 +239,28 @@ export const Header: React.FC<HeaderProps> = (props) => {
             id="view-toggle-editor"
             onClick={() => setActiveView('editor')}
             className={cn(
-              "px-2 sm:px-3 py-1 text-[10px] font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5",
+              "px-1.5 min-[400px]:px-2 sm:px-3 py-1 text-[10px] font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5",
               activeView === 'editor' ? "bg-cyan-600 text-on-accent shadow-none neon-tab-glow" : "text-muted-token hover:text-primary"
             )}
             title={t('editor')}
           >
-            <Edit3 className={cn("shrink-0", visualStyle === 'neon' && "neon-icon-glow")} style={{ width: 'var(--header-icon-size, 16px)', height: 'var(--header-icon-size, 16px)' }} />
+            <Edit3 className={cn("shrink-0", visualStyle === 'neon' && "neon-icon-glow")} style={{ width: 'var(--header-icon-size, 18px)', height: 'var(--header-icon-size, 18px)' }} />
             <span className="hidden sm:inline">{t('editor')}</span>
           </button>
           <button
             id="view-toggle-reader"
+            data-tour="reader-profile"
             onClick={() => {
               setActiveView('reader');
               markAllAsRead();
             }}
             className={cn(
-              "px-2 sm:px-3 py-1 text-[10px] font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5 relative",
+              "px-1.5 min-[400px]:px-2 sm:px-3 py-1 text-[10px] font-bold rounded transition-colors flex items-center gap-1 sm:gap-1.5 relative",
               activeView === 'reader' ? "bg-cyan-600 text-on-accent shadow-none neon-tab-glow" : "text-muted-token hover:text-primary"
             )}
             title={t('reader')}
           >
-            <Globe className={cn("shrink-0", visualStyle === 'neon' && "neon-icon-glow")} style={{ width: 'var(--header-icon-size, 16px)', height: 'var(--header-icon-size, 16px)' }} />
+            <Globe className={cn("shrink-0", visualStyle === 'neon' && "neon-icon-glow")} style={{ width: 'var(--header-icon-size, 18px)', height: 'var(--header-icon-size, 18px)' }} />
             <span className="hidden sm:inline">{t('reader')}</span>
           </button>
         </div>
@@ -287,9 +290,9 @@ export const Header: React.FC<HeaderProps> = (props) => {
         />
       )}
 
-      <div className="h-6 w-px bg-[var(--border-color)] mx-2 hidden md:block shrink-0" />
+      <div className="h-6 w-px bg-[var(--border-color)] mx-1 hidden xl:block shrink-0" />
 
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+      <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 ml-auto">
         <HeaderNotificationsPopover
           notifEnabled={notifEnabled}
           setNotifEnabled={setNotifEnabled}
@@ -349,6 +352,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
           setEditingOriginalTitle={setEditingOriginalTitle}
           setIsPubTitleManuallyEdited={setIsPubTitleManuallyEdited}
           setAllowTitleChangeInEdit={setAllowTitleChangeInEdit}
+          setBeneficiaries={setBeneficiaries}
           notify={notify}
           t={t}
         />

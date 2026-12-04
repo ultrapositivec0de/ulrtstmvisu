@@ -3,7 +3,20 @@ import { Language } from './types';
 import { Buffer } from 'buffer';
 import { useEditorStore } from './store';
 
-import { translations, AVAILABLE_LANGUAGES, getTranslation, type TranslationKey } from './locales';
+import {
+  translations,
+  AVAILABLE_LANGUAGES,
+  getTranslation,
+  resolveInitialLanguage,
+  saveLanguagePreference,
+  detectDeviceLanguage,
+  syncDocumentLanguage,
+  LANG_STORAGE_KEY,
+  LANG_LEGACY_STORAGE_KEY,
+  LANG_MODE_STORAGE_KEY,
+  type LanguagePreferenceMode,
+  type TranslationKey,
+} from './locales';
 import { getMarked } from './utils/markdownParser';
 import { saveFileNatively } from './utils/fileSaver';
 
@@ -30,6 +43,7 @@ import { useAppWorkspaceSuite } from './hooks/useAppWorkspaceSuite';
 // Components
 import { useTypingSound } from './services/audio/useTypingSound';
 import { AppWorkspaceHost } from './components/screens';
+import { useNodeHealthStore, formatNodeLabel } from './store/nodeHealthStore';
 
 // Global environment setups
 if (typeof window !== 'undefined') {
@@ -50,20 +64,53 @@ function App() {
     setShowAccountPrompt,
   } = auth;
 
-  // 2. Localization
-  const [lang, setLang] = useState<Language>(() => {
-    const saved = localStorage.getItem('steem_lang') || localStorage.getItem('steem_language');
-    if (saved && (translations[saved] || AVAILABLE_LANGUAGES.some(l => l.code === saved))) return saved;
-    const browserLang = navigator?.language?.slice(0, 2);
-    if (browserLang && (translations[browserLang] || AVAILABLE_LANGUAGES.some(l => l.code === browserLang))) return browserLang;
-    return 'uk';
-  });
+  // 2. Localization (auto-detects device/browser preferences with manual override)
+  const supportedLangCodes = React.useMemo(
+    () => AVAILABLE_LANGUAGES.map((item) => item.code),
+    [],
+  );
+  const initialLangResolution = React.useMemo(
+    () => resolveInitialLanguage(supportedLangCodes),
+    [supportedLangCodes],
+  );
+  const [lang, setLangState] = useState<Language>(initialLangResolution.lang);
+  const [langMode, setLangMode] = useState<LanguagePreferenceMode>(initialLangResolution.mode);
+
+  const setLang = useCallback(
+    (nextSelection: Language) => {
+      const resolved = saveLanguagePreference(nextSelection, supportedLangCodes);
+      setLangState(resolved.lang);
+      setLangMode(resolved.mode);
+      useEditorStore.getState().setCurrentLang(resolved.lang);
+      useEditorStore.getState().setLangMode(resolved.mode);
+    },
+    [supportedLangCodes],
+  );
 
   useEffect(() => {
     useEditorStore.getState().setCurrentLang(lang);
-    localStorage.setItem('steem_language', lang);
-    localStorage.setItem('steem_lang', lang);
-  }, [lang]);
+    useEditorStore.getState().setLangMode(langMode);
+    syncDocumentLanguage(lang);
+    try {
+      localStorage.setItem(LANG_MODE_STORAGE_KEY, langMode);
+      localStorage.setItem(LANG_LEGACY_STORAGE_KEY, lang);
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // ignore storage errors
+    }
+  }, [lang, langMode]);
+
+  useEffect(() => {
+    if (langMode !== 'auto' || typeof window === 'undefined') return;
+    const handleBrowserLangChange = () => {
+      const detected = detectDeviceLanguage(undefined, supportedLangCodes);
+      setLangState(detected.lang);
+    };
+    window.addEventListener('languagechange', handleBrowserLangChange);
+    return () => {
+      window.removeEventListener('languagechange', handleBrowserLangChange);
+    };
+  }, [langMode, supportedLangCodes]);
 
   const t = useCallback((key: TranslationKey) => getTranslation(lang, key), [lang]);
 
@@ -79,6 +126,20 @@ function App() {
     autoInbox,
     handleSetAutoInbox,
   } = useAppNotifications({ t });
+
+  const latestToastFailover = useNodeHealthStore((s) => s.latestToastFailover);
+  const clearToastFailover = useNodeHealthStore((s) => s.clearToastFailover);
+
+  useEffect(() => {
+    if (!latestToastFailover) return;
+    notify(
+      t('rpcFailoverToast')
+        .replace('{from}', formatNodeLabel(latestToastFailover.fromNode))
+        .replace('{to}', formatNodeLabel(latestToastFailover.toNode)),
+      'error'
+    );
+    clearToastFailover(latestToastFailover.id);
+  }, [latestToastFailover, clearToastFailover, notify, t]);
 
   // 4. System Dialogs (Confirm & Prompt)
   const { systemDialog, setSystemDialog, confirmDialog, promptDialog } = useDialogs({ t });

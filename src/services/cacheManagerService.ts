@@ -1,6 +1,13 @@
 import { clearReaderTagCache, getAllTagBuckets } from './readerCacheDb';
+import { getAllProfileCacheEntries } from './profileCacheDb';
 import { clearImageCache, getImageCacheStats } from './imageCacheDb';
 import { useReaderStore, STORAGE_KEY_PINNED_POSTS } from '../store/readerStore';
+import {
+  useReaderProfileStore,
+  STORAGE_KEY_PROFILE_TARGET,
+  STORAGE_KEY_PROFILE_ACTIVE_TAB,
+  STORAGE_KEY_PROFILE_FOLLOW_SUBTAB,
+} from '../store/readerProfileStore';
 import {
   getNeutralinoBackupStats,
   isNeutralino,
@@ -17,6 +24,7 @@ export function formatBytesCompact(bytes: number): string {
 
 export interface CacheClearSelection {
   feedCache: boolean;
+  profileCache: boolean;
   curationAndInbox: boolean;
   pinnedPosts: boolean;
   imageBlobs: boolean;
@@ -27,6 +35,7 @@ export interface CacheClearSelection {
 
 export const DEFAULT_CACHE_CLEAR_SELECTION: CacheClearSelection = {
   feedCache: true,
+  profileCache: true,
   curationAndInbox: true,
   pinnedPosts: false,
   imageBlobs: false,
@@ -59,6 +68,7 @@ export interface CacheCategoryStat {
 
 export interface CacheBreakdown {
   feedCache: CacheCategoryStat;
+  profileCache: CacheCategoryStat;
   curationAndInbox: CacheCategoryStat;
   pinnedPosts: CacheCategoryStat;
   imageBlobs: CacheCategoryStat & {
@@ -83,6 +93,7 @@ const KNOWN_LINUX_APP_IDS = [
   'org.ultraeditor.neutralino',
   'com.ultraeditor.desktop',
   'org.ultrapositive.steemeditorpro',
+  'ultraeditor',
   'ultra-steem-editor',
   'Ultra Steem Editor',
   'js.neutralino.sample',
@@ -563,6 +574,19 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   const feedPostsCount = buckets.reduce((acc, b) => acc + (b.posts?.length || 0), 0);
   const feedBytes = buckets.length > 0 ? utf8ByteLength(JSON.stringify(buckets)) : 0;
 
+  // 1b. Profile Cache (IndexedDB + target metadata)
+  const profileEntries = await withTimeout(getAllProfileCacheEntries(), 3500, []);
+  const profileMetaBytes =
+    typeof localStorage !== 'undefined'
+      ? utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_TARGET)) +
+        utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_ACTIVE_TAB)) +
+        utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_FOLLOW_SUBTAB))
+      : 0;
+  const profileBytes =
+    (profileEntries.length > 0 ? utf8ByteLength(JSON.stringify(profileEntries)) : 0) +
+    profileMetaBytes;
+  const profileCount = profileEntries.length;
+
   // 2. Curation & Inbox filter cache
   const curationRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_cached_curation_posts') : null;
   const hiddenRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_hidden_replies') : null;
@@ -623,6 +647,7 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
 
   return {
     feedCache: { bytes: feedBytes, count: feedPostsCount },
+    profileCache: { bytes: profileBytes, count: profileCount },
     curationAndInbox: { bytes: curationBytes, count: curationCount },
     pinnedPosts: { bytes: pinnedBytes, count: pinnedCount },
     imageBlobs: {
@@ -666,6 +691,23 @@ export async function clearSelectedCacheCategories(
       clearedCategories.push('feedCache');
     } catch (e: any) {
       errors.push(`feedCache: ${e?.message || String(e)}`);
+    }
+  }
+
+  if (selection.profileCache) {
+    try {
+      const profileEntries = await withTimeout(getAllProfileCacheEntries(), 3000, []);
+      if (profileEntries.length > 0) {
+        freedBytes += utf8ByteLength(JSON.stringify(profileEntries));
+      }
+      if (typeof localStorage !== 'undefined') {
+        freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_TARGET));
+      }
+      await withTimeout(useReaderProfileStore.getState().clearAllProfileCache(), 4000, undefined);
+      useReaderStore.getState().setProfileTargetUser(null);
+      clearedCategories.push('profileCache');
+    } catch (e: any) {
+      errors.push(`profileCache: ${e?.message || String(e)}`);
     }
   }
 

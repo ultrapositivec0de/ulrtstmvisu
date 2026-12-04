@@ -47,6 +47,13 @@ export function useEditorModeManager({
     return saved === 'visual' || saved === 'markdown' || saved === 'reading' ? saved : 'visual';
   });
 
+  const lastEditModeRef = useRef<'visual' | 'markdown'>((() => {
+    const saved = localStorage.getItem('steem_editor_mode');
+    if (saved === 'visual' || saved === 'markdown') return saved;
+    const savedLast = localStorage.getItem('steem_editor_last_edit_mode');
+    return savedLast === 'markdown' ? 'markdown' : 'visual';
+  })());
+
   const cursorPositionRef = useRef<{ start: number; end: number } | null>(null);
   const isTransitioningModeRef = useRef<boolean>(false);
   const hasRestoredInitialCursorRef = useRef(false);
@@ -400,6 +407,14 @@ export function useEditorModeManager({
     });
 
     if (mode === 'reading') {
+      if (editorMode === 'visual' || editorMode === 'markdown') {
+        lastEditModeRef.current = editorMode;
+        try {
+          localStorage.setItem('steem_editor_last_edit_mode', editorMode);
+        } catch {
+          /* ignore storage error */
+        }
+      }
       // Sync latest content before entering reading mode
       if (editorMode === 'visual') {
         saveVisualSelection();
@@ -429,12 +444,19 @@ export function useEditorModeManager({
       return;
     }
 
+    lastEditModeRef.current = mode;
+    try {
+      localStorage.setItem('steem_editor_last_edit_mode', mode);
+    } catch {
+      /* ignore storage error */
+    }
+
     if (mode === 'visual') {
       let start = 0;
       let end = 0;
       let val = useEditorStore.getState().content;
 
-      if (editorRef.current) {
+      if (editorMode === 'markdown' && editorRef.current) {
         val = editorRef.current.value;
         start = editorRef.current.selectionStart ?? 0;
         end = editorRef.current.selectionEnd ?? start;
@@ -481,20 +503,24 @@ export function useEditorModeManager({
         }
       }, 50);
     } else {
-      saveVisualSelection();
-      isSyncingRef.current = true;
-      const syncResult = syncCursorVisualToMarkdown();
+      if (editorMode === 'visual') {
+        saveVisualSelection();
+        isSyncingRef.current = true;
+        const syncResult = syncCursorVisualToMarkdown();
 
-      // Always synchronize when switching from visual to markdown code
-      if (syncResult && syncResult.md) {
-        if (syncResult.md !== useEditorStore.getState().content) {
-          setContent(syncResult.md);
+        // Always synchronize when switching from visual to markdown code
+        if (syncResult && syncResult.md) {
+          if (syncResult.md !== useEditorStore.getState().content) {
+            setContent(syncResult.md);
+          }
+        } else if (wysiwygRef.current) {
+          const md = htmlToMarkdown(wysiwygRef.current.innerHTML);
+          if (md !== useEditorStore.getState().content) {
+            setContent(md);
+          }
         }
-      } else if (wysiwygRef.current) {
-        const md = htmlToMarkdown(wysiwygRef.current.innerHTML);
-        if (md !== useEditorStore.getState().content) {
-          setContent(md);
-        }
+      } else {
+        isSyncingRef.current = true;
       }
       localStorage.removeItem('steem_editor_scroll');
       setEditorMode('markdown');
@@ -586,6 +612,10 @@ export function useEditorModeManager({
     isSyncingRef
   ]);
 
+  const handleExitReadingMode = useCallback(() => {
+    handleSetEditorMode(lastEditModeRef.current);
+  }, [handleSetEditorMode]);
+
   return {
     editorMode,
     setEditorMode,
@@ -594,5 +624,6 @@ export function useEditorModeManager({
     saveCursorPosition,
     restoreMarkdownCursorAndScroll,
     handleSetEditorMode,
+    handleExitReadingMode,
   };
 }

@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from 'react';
-import { probeNodes } from '../lib/steem';
 import { marked } from 'marked';
 import { useEditorStore } from '../store';
 import { useModalStore } from '../stores/useModalStore';
@@ -201,6 +200,7 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     setActiveModal,
     activeModal,
     setPubLog,
+    isUnlocked,
   });
 
   const {
@@ -254,6 +254,8 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     setDrafts,
     pubTitle,
     pubTags,
+    beneficiaries: postSettings.beneficiaries,
+    editingPermlink,
     exportBackup: params.exportBackup,
     importBackup: params.importBackup,
     syncWysiwygToContentIfVisual,
@@ -325,9 +327,8 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     hasLoadedRef.current = true;
   }, [setContent, STORAGE_KEY_AUTOSAVE, hasLoadedRef]);
 
-  // 8. Initial Steem Node probing & marked parser config
+  // 8. Marked parser config (RPC probing runs on-demand when opening PublishModal)
   useEffect(() => {
-    probeNodes();
     if (marked && (marked as any).use) {
       (marked as any).use({ breaks: true, gfm: true });
     }

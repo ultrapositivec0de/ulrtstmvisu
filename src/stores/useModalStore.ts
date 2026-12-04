@@ -13,9 +13,11 @@ export type ModalType =
   | 'tagGroups'
   | 'queue'
   | 'tableImport'
+  | 'videoEmbed'
   | 'settings'
   | 'audioPresets'
   | 'accountPrompt'
+  | 'hiddenWallet'
   | string;
 
 export interface ModalStoreState {

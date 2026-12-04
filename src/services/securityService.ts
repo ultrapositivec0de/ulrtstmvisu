@@ -350,6 +350,38 @@ export class SecurityService {
     }
   }
 
+  static async broadcastClaimRewardBalance(
+    account: string,
+    rewardSteem: string,
+    rewardSbd: string,
+    rewardVests: string,
+  ): Promise<any> {
+    if (this.isLocked()) throw new Error('Vault is locked. Enter PIN.');
+
+    const cleanUser = (account || '').replace(/^@+/, '').trim();
+    const accounts = await this.getAccounts();
+    const acc = accounts.find((a) => (a.username || '').replace(/^@+/, '').trim() === cleanUser);
+    if (!acc) throw new Error(`Account @${cleanUser} not found`);
+
+    const wif = await this.decryptData(acc.ciphertext, acc.iv);
+
+    try {
+      const privateKey = getDSteem().PrivateKey.fromString(wif);
+      const op = [
+        'claim_reward_balance',
+        {
+          account: cleanUser,
+          reward_steem: rewardSteem,
+          reward_sbd: rewardSbd,
+          reward_vests: rewardVests,
+        },
+      ];
+      return await broadcastWithFallback([op], privateKey);
+    } catch (e: any) {
+      throw new Error('Claim rewards error: ' + (e?.message || String(e)), { cause: e });
+    }
+  }
+
   static async signBuffer(buffer: Buffer | Uint8Array, username: string): Promise<string> {
     if (this.isLocked()) throw new Error('Vault is locked');
     

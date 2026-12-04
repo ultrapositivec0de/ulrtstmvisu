@@ -1,5 +1,4 @@
 import React from 'react';
-import { AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { SteemPost, AuthType } from '../types';
 import { type TranslationKey } from '../locales';
@@ -11,6 +10,7 @@ import { ReaderQuickPanel } from './reader/ReaderQuickPanel';
 import { ReaderSettingsView } from './reader/ReaderSettingsView';
 import { ReaderFeedView } from './reader/ReaderFeedView';
 import { ReaderCurationView } from './reader/ReaderCurationView';
+import { ReaderProfileView } from './reader/profile/ReaderProfileView';
 import { useReaderOrchestration } from '../hooks/reader/useReaderOrchestration';
 
 export interface ReaderProps {
@@ -31,6 +31,8 @@ export interface ReaderProps {
   onUploadImage?: (file: File) => Promise<string>;
   onDeleteComment?: (author: string, permlink: string) => Promise<void>;
   onMuteUser?: (author: string, mute?: boolean) => Promise<void>;
+  onFollowUser?: (author: string, follow?: boolean) => Promise<void>;
+  onClaimRewards?: (rewardSteem: string, rewardSbd: string, rewardVests: string) => Promise<void>;
   mutedUsers?: string[];
   targetReaderPost?: {
     author: string;
@@ -61,6 +63,8 @@ export default function Reader({
   onDeleteComment,
   onUploadImage,
   onMuteUser,
+  onFollowUser,
+  onClaimRewards,
   mutedUsers = [],
   targetReaderPost,
   rawInboxData,
@@ -219,8 +223,7 @@ export default function Reader({
         }}
       >
         <div className="max-w-6xl mx-auto w-full space-y-4">
-          <AnimatePresence>
-            {viewMode === 'feed' ? (
+          {viewMode === 'feed' ? (
               <ReaderFeedView
                 posts={feedHook.displayedPosts}
                 loading={feedHook.loading}
@@ -318,6 +321,46 @@ export default function Reader({
                 setSearchTag={feedHook.setSearchTag}
                 handleLocalComment={handleLocalComment}
                 onUploadImage={onUploadImage}
+                mutedUsers={mutedUsersRef.current}
+                onRefilterAll={(nextCfg) => {
+                  feedHook.refilterExistingFeed(nextCfg, mutedUsersRef.current);
+                  curationHook.refilterCurationPosts(nextCfg, mutedUsersRef.current);
+                }}
+                t={t}
+              />
+            ) : viewMode === 'profile' ? (
+              <ReaderProfileView
+                currentUser={currentUser}
+                authType={authType}
+                config={config}
+                setConfig={setConfig}
+                postComments={feedHook.postComments}
+                respondedReplies={respondedReplies}
+                revealedImages={revealedImages}
+                setRevealedImages={setRevealedImages}
+                voteWeight={voteWeight}
+                expandedPosts={feedHook.expandedPosts}
+                togglePost={feedHook.togglePost}
+                commentingPost={feedHook.commentingPost}
+                setCommentingPost={feedHook.setCommentingPost}
+                commentBody={feedHook.commentBody}
+                setCommentBody={feedHook.setCommentBody}
+                loadingComments={feedHook.loadingComments}
+                currentFontSize={currentFontSize}
+                mutedUsers={mutedUsersRef.current}
+                handleMouseUp={interactionHook.handleMouseUp}
+                handleLocalVote={handleLocalVote}
+                handleLocalComment={handleLocalComment}
+                handleEdit={handleEdit}
+                fetchComments={feedHook.fetchComments}
+                renderContent={renderContent}
+                onDeleteComment={onDeleteComment}
+                onUploadImage={onUploadImage}
+                onMuteUser={onMuteUser}
+                onFollowUser={onFollowUser}
+                onClaimRewards={onClaimRewards}
+                onOpenVaultManager={onOpenVaultManager}
+                setSearchTag={feedHook.setSearchTag}
                 t={t}
               />
             ) : viewMode === 'settings' ? (
@@ -344,7 +387,6 @@ export default function Reader({
                 t={t}
               />
             ) : null}
-          </AnimatePresence>
         </div>
       </div>
 
@@ -405,6 +447,7 @@ export default function Reader({
       <ReaderMobileBottomBar
         viewMode={viewMode}
         onSelectViewMode={(mode) => setViewMode(mode)}
+        currentUser={currentUser}
         showInbox={inboxHook.showInbox}
         onToggleInbox={() => inboxHook.setShowInbox(!inboxHook.showInbox)}
         inboxCount={inboxHook.inbox.length}

@@ -10,6 +10,8 @@ import { TableFloatingActionMenu } from './TableFloatingActionMenu';
 import { MiniGalleryStrip } from './MiniGalleryStrip';
 import { WysiwygCanvas } from './WysiwygCanvas';
 import { EditorPaneProps, getEditorBottomSpacingClass } from './editorPaneTypes';
+import { useEditorDropUpload } from '../../hooks/editor/events/useEditorDropUpload';
+import { UploadCloud } from 'lucide-react';
 
 export type { EditorPaneProps };
 
@@ -21,6 +23,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   scrollCaretIntoView,
   typingSound,
   onOpenAudioPresetsModal,
+  uploadImageFiles,
   editorPaneRef,
   editorRef,
   wysiwygRef,
@@ -78,6 +81,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   drafts,
   saveDraft,
   handleSetEditorMode,
+  handleExitReadingMode,
   toggleEditorFullScreen,
   setOnDemandSyncEnabled,
   notify,
@@ -166,9 +170,29 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const effectiveActiveFormats = activeFormats ?? storeActiveFormats;
   const bottomSpacingClass = getEditorBottomSpacingClass(isKeyboardOpen, widgetPos, isEditorFullScreen, isFullScreen);
 
+  const {
+    isDragOverEditor,
+    handleDragEnter,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useEditorDropUpload({
+    editorMode,
+    editorRef,
+    wysiwygRef,
+    uploadImageFiles,
+    updateContentFromWysiwyg,
+    notify,
+    t,
+  });
+
   return (
     <div
       ref={editorPaneRef}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
       style={isEditorFullScreen ? {
         height: vvHeight ? `${vvHeight}px` : '100dvh',
         paddingTop: 'env(safe-area-inset-top, 0px)',
@@ -178,10 +202,17 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       } : {}}
       className={cn(
         "flex-1 flex flex-col min-w-0 border-r border-[var(--border-color)] transition-all relative",
-        (isMobileLayout && activeMobileTab !== 'editor') ? "hidden" : "flex",
+        (isMobileLayout && activeMobileTab !== 'editor' && editorMode !== 'reading') ? "hidden" : "flex",
         isEditorFullScreen && "bg-[var(--bg-main)] p-0 fixed inset-0 z-[250]"
       )}
     >
+      {isDragOverEditor && editorMode !== 'reading' && (
+        <div className="pointer-events-none absolute inset-3 z-[220] rounded-2xl border-2 border-dashed border-[var(--accent)] bg-[var(--modal-bg)]/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-center p-6">
+          <UploadCloud size={32} className="text-[var(--accent)]" />
+          <p className="text-sm font-bold text-[var(--text-main)]">{t('dropImageOverlayTitle')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('dropImageOverlayHint')}</p>
+        </div>
+      )}
       <MobileStatsBar visualStyle={visualStyle} isDarkMode={isDarkMode} t={t} />
 
       <EditorTopBar
@@ -282,10 +313,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               if (setPubTitle) setPubTitle(newTitle);
               if (setPubTags) setPubTags(newTags);
               useEditorStore.getState().setContent(newContent);
-              handleSetEditorMode('visual');
+              if (handleExitReadingMode) handleExitReadingMode();
+              else handleSetEditorMode('visual');
             }}
-            onSwitchToEditMode={(mode = 'visual') => handleSetEditorMode(mode)}
-            onExitReadingMode={() => handleSetEditorMode('visual')}
+            onSwitchToEditMode={(mode) => {
+              if (mode) handleSetEditorMode(mode);
+              else if (handleExitReadingMode) handleExitReadingMode();
+              else handleSetEditorMode('visual');
+            }}
+            onExitReadingMode={() => {
+              if (handleExitReadingMode) handleExitReadingMode();
+              else handleSetEditorMode('visual');
+            }}
             isTOCOpen={isTOCOpen}
             setIsTOCOpen={setIsTOCOpen}
             isSourceDrawerOpen={isSourceDrawerOpen}

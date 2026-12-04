@@ -190,10 +190,19 @@ export function usePwaAndNotifications({
   }, [currentUser, notifEnabled, mutedUsers]);
 
   // --- PWA States & Logic ---
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(() => {
+    if (typeof window !== 'undefined') {
+      return (window as any).__steemDeferredInstallPrompt || null;
+    }
+    return null;
+  });
   const [isPwaInstalled, setIsPwaInstalled] = useState(() => {
     if (typeof window !== 'undefined') {
-      return window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+        (navigator as any).standalone === true
+      );
     }
     return false;
   });
@@ -207,14 +216,29 @@ export function usePwaAndNotifications({
   const [showPwaInstructionsModal, setShowPwaInstructionsModal] = useState(false);
 
   useEffect(() => {
+    const standaloneMedia = window.matchMedia('(display-mode: standalone)');
+    const wcoMedia = window.matchMedia('(display-mode: window-controls-overlay)');
+
     // Check standalone mode dynamically
     const checkStandalone = () => {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+      const isStandalone =
+        standaloneMedia.matches ||
+        wcoMedia.matches ||
+        (navigator as any).standalone === true;
       if (isStandalone) {
         setIsPwaInstalled(true);
+        setShowPwaBanner(false);
       }
     };
     checkStandalone();
+
+    standaloneMedia.addEventListener?.('change', checkStandalone);
+    wcoMedia.addEventListener?.('change', checkStandalone);
+
+    // Sync any prompt captured before React mounted
+    if ((window as any).__steemDeferredInstallPrompt) {
+      setDeferredPrompt((window as any).__steemDeferredInstallPrompt);
+    }
 
     // Register Service Worker
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
@@ -228,16 +252,25 @@ export function usePwaAndNotifications({
           console.log('PWA Service Worker registered successfully:', reg.scope);
         })
         .catch((err) => {
-          console.error('PWA Service Worker registration failed:', err);
+          console.warn('PWA Service Worker registration skipped/unavailable:', err);
         });
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      (window as any).__steemDeferredInstallPrompt = e;
       setDeferredPrompt(e);
     };
 
+    const handleEarlyPromptReady = (e: Event) => {
+      const detail = (e as CustomEvent).detail || (window as any).__steemDeferredInstallPrompt;
+      if (detail) {
+        setDeferredPrompt(detail);
+      }
+    };
+
     const handleAppInstalled = () => {
+      (window as any).__steemDeferredInstallPrompt = null;
       setIsPwaInstalled(true);
       setDeferredPrompt(null);
       setShowPwaBanner(false);
@@ -245,29 +278,45 @@ export function usePwaAndNotifications({
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('steem_pwa_prompt_ready', handleEarlyPromptReady);
     window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('steem_pwa_app_installed', handleAppInstalled);
 
     return () => {
+      standaloneMedia.removeEventListener?.('change', checkStandalone);
+      wcoMedia.removeEventListener?.('change', checkStandalone);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('steem_pwa_prompt_ready', handleEarlyPromptReady);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener('steem_pwa_app_installed', handleAppInstalled);
     };
   }, [t, notify]);
 
   const handleInstallPwa = useCallback(async () => {
-    if (deferredPrompt) {
+    const promptEvent = deferredPrompt || (typeof window !== 'undefined' ? (window as any).__steemDeferredInstallPrompt : null);
+
+    if (promptEvent && typeof promptEvent.prompt === 'function') {
       try {
-        await deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
+        await promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
         console.log(`PWA installation user outcome: ${outcome}`);
+        // A BeforeInstallPromptEvent can only be consumed once per spec, even if dismissed
+        setDeferredPrompt(null);
+        if (typeof window !== 'undefined') {
+          (window as any).__steemDeferredInstallPrompt = null;
+        }
         if (outcome === 'accepted') {
           setIsPwaInstalled(true);
-          setDeferredPrompt(null);
           setShowPwaBanner(false);
           notify(t('pwaInstalled'), 'success');
         }
         return;
       } catch (err) {
-        console.error('Failed to trigger PWA installation:', err);
+        console.warn('Failed to trigger native PWA prompt, falling back to manual guide:', err);
+        setDeferredPrompt(null);
+        if (typeof window !== 'undefined') {
+          (window as any).__steemDeferredInstallPrompt = null;
+        }
       }
     }
 

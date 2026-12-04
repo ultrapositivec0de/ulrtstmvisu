@@ -20,10 +20,26 @@ export interface ReaderTagCacheBucket {
 }
 
 const memoryFallbackStore = new Map<string, ReaderTagCacheBucket>();
+let hasHydratedTagBuckets = false;
+let activeGetAllBucketsPromise: Promise<ReaderTagCacheBucket[]> | null = null;
 
 export function normalizeCacheTagKey(tag: string): string {
   const clean = (tag || '').trim().replace(/^[#@]+/, '').toLowerCase();
   return clean || '__all__';
+}
+
+export function hasTagCacheHydrated(): boolean {
+  return hasHydratedTagBuckets;
+}
+
+export function getTagBucketsSnapshotMap(): Record<string, ReaderTagCacheBucket> {
+  const map: Record<string, ReaderTagCacheBucket> = {};
+  for (const [key, bucket] of memoryFallbackStore.entries()) {
+    if (key && bucket) {
+      map[key] = bucket;
+    }
+  }
+  return map;
 }
 
 let activeReaderDb: IDBDatabase | null = null;
@@ -131,40 +147,56 @@ export async function getTagBucket(tag: string): Promise<ReaderTagCacheBucket | 
 }
 
 export async function getAllTagBuckets(): Promise<ReaderTagCacheBucket[]> {
-  const db = await openCacheDb();
-  if (!db) {
-    return Array.from(memoryFallbackStore.values());
+  if (activeGetAllBucketsPromise) {
+    return activeGetAllBucketsPromise;
   }
 
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (val: ReaderTagCacheBucket[]) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(val);
-    };
-    const timer = setTimeout(() => finish(Array.from(memoryFallbackStore.values())), 3500);
-
-    try {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        const list = Array.isArray(req.result) ? (req.result as ReaderTagCacheBucket[]) : [];
-        for (const item of list) {
-          if (item && item.tag) {
-            memoryFallbackStore.set(item.tag, item);
-          }
-        }
-        finish(list);
-      };
-      req.onerror = () => finish(Array.from(memoryFallbackStore.values()));
-      tx.onabort = () => finish(Array.from(memoryFallbackStore.values()));
-    } catch {
-      finish(Array.from(memoryFallbackStore.values()));
+  activeGetAllBucketsPromise = (async () => {
+    const db = await openCacheDb();
+    if (!db) {
+      hasHydratedTagBuckets = true;
+      return Array.from(memoryFallbackStore.values());
     }
+
+    return new Promise<ReaderTagCacheBucket[]>((resolve) => {
+      let settled = false;
+      const finish = (val: ReaderTagCacheBucket[]) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        hasHydratedTagBuckets = true;
+        resolve(val);
+      };
+      const timer = setTimeout(() => finish(Array.from(memoryFallbackStore.values())), 3500);
+
+      try {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const list = Array.isArray(req.result) ? (req.result as ReaderTagCacheBucket[]) : [];
+          for (const item of list) {
+            if (item && item.tag) {
+              memoryFallbackStore.set(item.tag, item);
+            }
+          }
+          finish(list);
+        };
+        req.onerror = () => finish(Array.from(memoryFallbackStore.values()));
+        tx.onabort = () => finish(Array.from(memoryFallbackStore.values()));
+      } catch {
+        finish(Array.from(memoryFallbackStore.values()));
+      }
+    });
+  })().finally(() => {
+    activeGetAllBucketsPromise = null;
   });
+
+  return activeGetAllBucketsPromise;
+}
+
+export function preloadReaderTagCache(): Promise<ReaderTagCacheBucket[]> {
+  return getAllTagBuckets();
 }
 
 export async function saveTagBucket(bucket: ReaderTagCacheBucket): Promise<void> {

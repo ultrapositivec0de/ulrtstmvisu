@@ -18,7 +18,9 @@ export interface EditorScreenProps {
   isFullScreen: boolean;
   visualStyle: 'default' | 'neon' | 'glass' | 'standard';
   isDarkMode: boolean;
-  editorMode: string;
+  editorMode: 'visual' | 'markdown' | 'reading';
+  onSetEditorMode?: (mode: 'visual' | 'markdown' | 'reading') => void;
+  onExitReadingMode?: () => void;
   previewRef: React.RefObject<HTMLDivElement | null>;
   previewPaneRef: React.RefObject<HTMLDivElement | null>;
   activeMobileTab: 'editor' | 'preview';
@@ -52,6 +54,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   visualStyle,
   isDarkMode,
   editorMode,
+  onSetEditorMode,
+  onExitReadingMode,
   previewRef,
   previewPaneRef,
   activeMobileTab,
@@ -129,6 +133,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           isKeyboardOpen={isKeyboardOpen}
           activeMobileTab={activeMobileTab}
           setActiveMobileTab={setActiveMobileTab}
+          editorMode={editorMode}
+          onSetEditorMode={onSetEditorMode}
+          onExitReadingMode={onExitReadingMode}
           visualStyle={visualStyle as any}
           pubTitle={pubTitle}
           setPubTitle={setPubTitle}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Key, CheckCircle } from 'lucide-react';
+import { Download, Key, CheckCircle, ExternalLink, Sparkles } from 'lucide-react';
 import { SecurityService } from '../../../services/securityService';
 
 export interface SettingsKeysTabProps {
@@ -86,6 +86,7 @@ export const SettingsKeysTab: React.FC<SettingsKeysTabProps> = ({
 
 export interface SettingsPwaTabProps {
   isPwaInstalled: boolean;
+  deferredPrompt?: any;
   handleInstallPwa: () => void;
   setShowPwaInstructionsModal: (val: boolean) => void;
   t: (key: any) => string;
@@ -93,14 +94,18 @@ export interface SettingsPwaTabProps {
 
 export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
   isPwaInstalled,
+  deferredPrompt,
   handleInstallPwa,
   setShowPwaInstructionsModal,
   t,
 }) => {
+  const isEmbeddedIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const standaloneHref = typeof window !== 'undefined' ? window.location.href : './';
+
   return (
     <section className="space-y-6">
       <div className="p-6 bg-[var(--bg-main)]/50 border border-[var(--border-color)] rounded-2xl text-center space-y-4">
-        <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl mx-auto flex items-center justify-center text-white font-black text-2xl shadow-md shadow-cyan-500/20">S</div>
+        <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl mx-auto flex items-center justify-center text-[var(--text-on-accent)] font-black text-2xl shadow-md shadow-cyan-500/20">S</div>
         <div>
           <h3 className="text-xl font-black tracking-tight text-[var(--text-main)]">{t('pwaSupport')}</h3>
           <p className="text-[10px] text-[var(--text-muted)] uppercase font-black tracking-[0.2em] pt-1">{t('pwaPlatformSupport')}</p>
@@ -109,6 +114,30 @@ export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
         <p className="text-xs text-[var(--text-muted)] leading-relaxed text-left bg-[var(--bg-card)] p-4 rounded-xl border border-[var(--border-color)]">
           {t('pwaInstallDesc')}
         </p>
+
+        {!isPwaInstalled && deferredPrompt && (
+          <div className="py-2 px-3 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-400 font-bold text-xs flex items-center justify-center gap-1.5">
+            <Sparkles size={14} />
+            <span>{t('pwaReadyNativeBadge')}</span>
+          </div>
+        )}
+
+        {!isPwaInstalled && !deferredPrompt && isEmbeddedIframe && (
+          <div className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-2.5">
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+              {t('pwaIframeNotice')}
+            </p>
+            <a
+              href={standaloneHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-cyan-400 hover:text-[var(--text-main)] bg-[var(--bg-main)]/60 border border-[var(--border-color)] hover:border-cyan-500/40 transition-colors flex items-center justify-center gap-2"
+            >
+              <ExternalLink size={14} />
+              <span>{t('pwaOpenStandaloneTabBtn')}</span>
+            </a>
+          </div>
+        )}
 
         <div className="pt-2">
           {isPwaInstalled ? (
@@ -120,7 +149,7 @@ export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
             <div className="space-y-3">
               <button
                 onClick={handleInstallPwa}
-                className="w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-cyan-500/20 active:scale-95 cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-[var(--text-on-accent)] shadow-cyan-500/20 active:scale-95 cursor-pointer"
               >
                 <Download size={16} />
                 {t('installApp')}

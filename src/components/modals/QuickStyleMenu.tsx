@@ -241,7 +241,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
               onClose();
               handleInstallPwa();
             }}
-            className="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
+            className="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 rounded-xl text-xs sm:text-sm font-bold text-[var(--text-on-accent)] flex items-center justify-center gap-2.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
           >
             <Download size={16} /> {t('installApp')}
           </button>
@@ -260,7 +260,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2.5 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
+          className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 rounded-xl text-xs sm:text-sm font-bold text-[var(--text-on-accent)] flex items-center justify-center gap-2.5 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
         >
           <Maximize2 size={16} /> {t('fullPreviewTesting')}
         </a>

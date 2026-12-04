@@ -1,5 +1,7 @@
 import React from 'react';
+import { Compass } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { useOnboardingStore } from '../../../store/onboardingStore';
 
 export interface SettingsEditorControlsSectionProps {
   widgetPos: 'floating' | 'bottom' | 'hidden' | 'left' | 'right';
@@ -28,6 +30,9 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
   setWysiwygSpacing,
   t,
 }) => {
+  const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
+  const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
+
   return (
     <div className="space-y-4 pt-4 border-t border-[var(--border-color)]">
       {/* Widget Mode Selector */}
@@ -75,6 +80,35 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
           <div className={cn(
             "absolute top-0.5 w-3.5 h-3.5 rounded-full bg-[var(--switch-thumb)] transition-all shadow-xs",
             syncScrollEnabled ? "left-4.5" : "left-0.5"
+          )} />
+        </button>
+      </div>
+
+      {/* Dedicated Opt-In Interactive Live Guide Switch */}
+      <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)]/50">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+            <Compass size={14} className="text-[var(--accent)] shrink-0" />
+            <span className="truncate">{t('onboardingLiveGuideTitle')}</span>
+          </p>
+          <p className="text-[10px] text-[var(--text-muted)] leading-snug mt-0.5">
+            {t('onboardingLiveGuideDesc')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}
+          aria-pressed={isInteractiveGuideEnabled}
+          className={cn(
+            "w-10 h-5 rounded-full transition-all relative cursor-pointer border shrink-0",
+            isInteractiveGuideEnabled
+              ? "bg-cyan-600 border-cyan-500"
+              : "bg-[var(--bg-card)] border-[var(--border-color)]"
+          )}
+        >
+          <div className={cn(
+            "absolute top-0.5 w-3.5 h-3.5 rounded-full bg-[var(--switch-thumb)] transition-all shadow-xs",
+            isInteractiveGuideEnabled ? "left-5" : "left-0.5"
           )} />
         </button>
       </div>

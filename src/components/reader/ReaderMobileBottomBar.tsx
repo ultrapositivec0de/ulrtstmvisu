@@ -1,12 +1,14 @@
 import React from 'react';
-import { Layout, Briefcase, Inbox, RefreshCw, Sliders, Settings } from 'lucide-react';
+import { Layout, Briefcase, Inbox, Sliders, Settings, User } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useDeviceStore } from '../../store/deviceStore';
+import { useReaderStore } from '../../store/readerStore';
 import { type TranslationKey } from '../../locales';
 
 export interface ReaderMobileBottomBarProps {
-  viewMode: 'feed' | 'curation' | 'settings';
-  onSelectViewMode: (mode: 'feed' | 'curation' | 'settings') => void;
+  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
+  onSelectViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
+  currentUser?: string | null;
   showInbox: boolean;
   onToggleInbox: () => void;
   inboxCount?: number;
@@ -22,6 +24,7 @@ export interface ReaderMobileBottomBarProps {
 export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
   viewMode,
   onSelectViewMode,
+  currentUser,
   showInbox,
   onToggleInbox,
   inboxCount = 0,
@@ -52,7 +55,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
   return (
     <nav
       className={cn(
-        "fixed left-0 right-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-token grid grid-cols-5 items-center px-1 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.35)] transition-all duration-200",
+        "fixed left-0 right-0 bg-[var(--bg-sidebar)]/95 backdrop-blur-md border-t border-token grid grid-cols-6 items-center px-0.5 z-[70] shadow-[0_-4px_20px_rgba(0,0,0,0.35)] transition-all duration-200",
         isKeyboardOpen
           ? "translate-y-full opacity-0 pointer-events-none"
           : "translate-y-0 opacity-100"
@@ -103,6 +106,27 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
         </span>
         {viewMode === 'curation' && (
           <span className="absolute bottom-0 w-6 h-0.5 bg-purple-400 rounded-full" />
+        )}
+      </button>
+
+      {/* 2.5 Profile Tab */}
+      <button
+        type="button"
+        onClick={() => useReaderStore.getState().openProfile(currentUser || null)}
+        className={cn(
+          "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
+          viewMode === 'profile'
+            ? "text-emerald-400 font-bold"
+            : "text-muted-token hover:text-primary"
+        )}
+        title={t('readerNavProfile')}
+      >
+        <User size={20} className={cn("transition-transform", viewMode === 'profile' && "scale-110 text-emerald-400")} />
+        <span className="text-[10px] mt-0.5 tracking-tight font-medium truncate max-w-full px-0.5">
+          {t('readerNavProfileShort')}
+        </span>
+        {viewMode === 'profile' && (
+          <span className="absolute bottom-0 w-6 h-0.5 bg-emerald-400 rounded-full" />
         )}
       </button>
 

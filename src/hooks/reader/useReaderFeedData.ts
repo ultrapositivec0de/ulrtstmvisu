@@ -6,6 +6,8 @@ import {
   ReaderTagCacheCursor,
   normalizeCacheTagKey,
   getAllTagBuckets,
+  getTagBucketsSnapshotMap,
+  hasTagCacheHydrated,
   saveTagBucket,
   clearReaderTagCache,
 } from "../../services/readerCacheDb";
@@ -23,18 +25,25 @@ export interface FetchProgressState {
   total: number;
 }
 
-export function parseTagsInput(raw: string): string[] {
-  return Array.from(
-    new Set(
-      (raw || "")
-        .split(/[\s,#]+/)
-        .map((s) => s.trim().replace(/^[#@]+/, "").toLowerCase())
-        .filter(Boolean),
-    ),
-  );
+interface CachedPostParseMeta {
+  rawMeta: SteemPost["json_metadata"];
+  rawCreated: string;
+  tags: string[];
+  createdMs: number;
 }
 
-export function getPostNormalizedTags(post: SteemPost): string[] {
+const postParseMetaCache = new WeakMap<SteemPost, CachedPostParseMeta>();
+
+function getPostParseMeta(post: SteemPost): CachedPostParseMeta {
+  const existing = postParseMetaCache.get(post);
+  if (
+    existing &&
+    existing.rawMeta === post.json_metadata &&
+    existing.rawCreated === post.created
+  ) {
+    return existing;
+  }
+
   const tags = new Set<string>();
   if (post.category) {
     tags.add(String(post.category).trim().toLowerCase());
@@ -59,7 +68,31 @@ export function getPostNormalizedTags(post: SteemPost): string[] {
       // Ignore malformed json_metadata
     }
   }
-  return Array.from(tags);
+
+  const createdMs = new Date(post.created + "Z").getTime();
+  const computed: CachedPostParseMeta = {
+    rawMeta: post.json_metadata,
+    rawCreated: post.created,
+    tags: Array.from(tags),
+    createdMs: Number.isFinite(createdMs) ? createdMs : 0,
+  };
+  postParseMetaCache.set(post, computed);
+  return computed;
+}
+
+export function parseTagsInput(raw: string): string[] {
+  return Array.from(
+    new Set(
+      (raw || "")
+        .split(/[\s,#]+/)
+        .map((s) => s.trim().replace(/^[#@]+/, "").toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+}
+
+export function getPostNormalizedTags(post: SteemPost): string[] {
+  return getPostParseMeta(post).tags;
 }
 
 export function postMatchesTag(post: SteemPost, queryTag: string): boolean {
@@ -87,8 +120,8 @@ export function filterPostsForTag(
   }
 
   let filtered = Array.from(uniqueMap.values()).filter((post) => {
-    const createdMs = new Date(post.created + "Z").getTime();
-    if (Number.isFinite(createdMs) && createdMs < limitTime) return false;
+    const createdMs = getPostParseMeta(post).createdMs;
+    if (createdMs > 0 && createdMs < limitTime) return false;
     if (normalizedKey !== "__all__" && !postMatchesTag(post, normalizedKey)) return false;
     if (currentConfig.blackList.includes(post.author)) return false;
     if (currentConfig.excludeMuted && mutedUsers.includes(post.author)) return false;
@@ -99,7 +132,7 @@ export function filterPostsForTag(
   });
 
   filtered.sort(
-    (a, b) => new Date(b.created + "Z").getTime() - new Date(a.created + "Z").getTime(),
+    (a, b) => getPostParseMeta(b).createdMs - getPostParseMeta(a).createdMs,
   );
 
   const userCounts: Record<string, number> = {};
@@ -111,6 +144,72 @@ export function filterPostsForTag(
   return filtered;
 }
 
+function hydrateActivePostsFromMap(
+  map: Record<string, ReaderTagCacheBucket>,
+  config: ReaderConfig,
+  mutedUsers: string[],
+): {
+  posts: SteemPost[];
+  activeKeys: string[];
+  hasInitiated: boolean;
+  hasMore: boolean;
+} {
+  const initialTags = parseTagsInput((config.tags || []).join(" "));
+  if (initialTags.length === 0) {
+    return { posts: [], activeKeys: [], hasInitiated: false, hasMore: false };
+  }
+
+  const seen = new Set<string>();
+  const hydrated: SteemPost[] = [];
+  let matchedAny = false;
+  const activeKeys: string[] = [];
+
+  for (const t of initialTags) {
+    const key = normalizeCacheTagKey(t);
+    activeKeys.push(key);
+    const bucket = map[key];
+    if (bucket && bucket.posts.length > 0) {
+      matchedAny = true;
+      const filtered = filterPostsForTag(bucket.posts, key, config, mutedUsers);
+      for (const post of filtered) {
+        const pKey = `${post.author}/${post.permlink}`;
+        if (!seen.has(pKey)) {
+          seen.add(pKey);
+          hydrated.push(post);
+        }
+      }
+    }
+  }
+
+  if (!matchedAny) {
+    return { posts: [], activeKeys: [], hasInitiated: false, hasMore: false };
+  }
+
+  const hasMore = activeKeys.some((k) => !map[k]?.cursor?.exhausted);
+  return {
+    posts: hydrated,
+    activeKeys,
+    hasInitiated: true,
+    hasMore,
+  };
+}
+
+function bucketMapsMatch(
+  a: Record<string, ReaderTagCacheBucket>,
+  b: Record<string, ReaderTagCacheBucket>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const k of keysA) {
+    if (!b[k]) return false;
+    if (a[k].fetchedAt !== b[k].fetchedAt || a[k].posts.length !== b[k].posts.length) {
+      return false;
+    }
+  }
+  return true;
+}
+
 const SESSION_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 export function useReaderFeedData({
@@ -119,10 +218,24 @@ export function useReaderFeedData({
   mutedUsers,
   setShowQuickPanel,
 }: UseReaderFeedDataProps) {
-  const [posts, setPosts] = useState<SteemPost[]>([]);
+  const initialCacheRef = useRef<{
+    map: Record<string, ReaderTagCacheBucket>;
+    hydrated: ReturnType<typeof hydrateActivePostsFromMap>;
+  } | null>(null);
+  if (!initialCacheRef.current) {
+    const map = getTagBucketsSnapshotMap();
+    initialCacheRef.current = {
+      map,
+      hydrated: hydrateActivePostsFromMap(map, config, mutedUsers),
+    };
+  }
+
+  const [posts, setPosts] = useState<SteemPost[]>(() => initialCacheRef.current!.hydrated.posts);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMoreFeed, setHasMoreFeed] = useState(false);
+  const [hasMoreFeed, setHasMoreFeed] = useState<boolean>(
+    () => initialCacheRef.current!.hydrated.hasMore,
+  );
   const [fetchProgress, setFetchProgress] = useState<FetchProgressState | null>(null);
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
   const [postComments, setPostComments] = useState<Record<string, SteemPost[]>>({});
@@ -130,13 +243,17 @@ export function useReaderFeedData({
   const [searchTag, setSearchTag] = useState(() => config.tags.join(" "));
   const [commentingPost, setCommentingPost] = useState<SteemPost | null>(null);
   const [commentBody, setCommentBody] = useState("");
-  const [hasInitiatedFeed, setHasInitiatedFeed] = useState(false);
+  const [hasInitiatedFeed, setHasInitiatedFeed] = useState<boolean>(
+    () => initialCacheRef.current!.hydrated.hasInitiated,
+  );
 
-  const [cachedTagBuckets, setCachedTagBuckets] = useState<Record<string, ReaderTagCacheBucket>>({});
+  const [cachedTagBuckets, setCachedTagBuckets] = useState<Record<string, ReaderTagCacheBucket>>(
+    () => initialCacheRef.current!.map,
+  );
   const [selectedCacheTags, setSelectedCacheTags] = useState<string[]>([]);
 
-  const tagBucketsRef = useRef<Record<string, ReaderTagCacheBucket>>({});
-  const activeTagsRef = useRef<string[]>([]);
+  const tagBucketsRef = useRef<Record<string, ReaderTagCacheBucket>>(initialCacheRef.current.map);
+  const activeTagsRef = useRef<string[]>(initialCacheRef.current.hydrated.activeKeys);
   const fetchRequestIdRef = useRef(0);
 
   // Hydrate isolated IndexedDB session cache on mount and clean up legacy localStorage payload
@@ -150,51 +267,30 @@ export function useReaderFeedData({
     }
 
     let cancelled = false;
-    getAllTagBuckets().then((buckets) => {
-      if (cancelled || buckets.length === 0) return;
-      const map: Record<string, ReaderTagCacheBucket> = {};
-      for (const b of buckets) {
-        if (b && b.tag) {
-          map[b.tag] = b;
-        }
-      }
-      tagBucketsRef.current = map;
-      setCachedTagBuckets(map);
-
-      // Rehydrate active feed silently if current config.tags matches cached buckets
-      const initialTags = parseTagsInput((config.tags || []).join(" "));
-      if (initialTags.length > 0) {
-        const seen = new Set<string>();
-        const hydrated: SteemPost[] = [];
-        let matchedAny = false;
-        const activeKeys: string[] = [];
-
-        for (const t of initialTags) {
-          const key = normalizeCacheTagKey(t);
-          activeKeys.push(key);
-          const bucket = map[key];
-          if (bucket && bucket.posts.length > 0) {
-            matchedAny = true;
-            const filtered = filterPostsForTag(bucket.posts, key, config, mutedUsers);
-            for (const post of filtered) {
-              const pKey = `${post.author}/${post.permlink}`;
-              if (!seen.has(pKey)) {
-                seen.add(pKey);
-                hydrated.push(post);
-              }
-            }
+    if (!hasTagCacheHydrated() || Object.keys(tagBucketsRef.current).length === 0) {
+      getAllTagBuckets().then((buckets) => {
+        if (cancelled || buckets.length === 0) return;
+        const map: Record<string, ReaderTagCacheBucket> = {};
+        for (const b of buckets) {
+          if (b && b.tag) {
+            map[b.tag] = b;
           }
         }
-
-        if (matchedAny) {
-          activeTagsRef.current = activeKeys;
-          setPosts(hydrated);
-          setHasInitiatedFeed(true);
-          const anyMore = activeKeys.some((k) => !map[k]?.cursor?.exhausted);
-          setHasMoreFeed(anyMore);
+        if (bucketMapsMatch(tagBucketsRef.current, map)) {
+          return;
         }
-      }
-    });
+        tagBucketsRef.current = map;
+        setCachedTagBuckets(map);
+
+        const hydrated = hydrateActivePostsFromMap(map, config, mutedUsers);
+        if (hydrated.hasInitiated) {
+          activeTagsRef.current = hydrated.activeKeys;
+          setPosts(hydrated.posts);
+          setHasInitiatedFeed(true);
+          setHasMoreFeed(hydrated.hasMore);
+        }
+      });
+    }
 
     const handleExternalFeedCacheCleared = () => {
       fetchRequestIdRef.current++;

@@ -2,8 +2,12 @@ import { useState, useCallback } from 'react';
 import { Draft, AuthType } from '../types';
 import { TranslationKey } from '../locales';
 import { SecurityService } from '../services/securityService';
-import { getClient } from '../lib/steem';
 import { sanitizeImageFilename } from '../utils/steemImagePrediction';
+import {
+  estimateAccountRcPreflight,
+  formatRecoveryDuration,
+} from '../services/steem/rcService';
+import { inspectPostPreflight } from '../services/steem/postInspectorService';
 
 export interface UsePublishingManagerOptions {
   syncWysiwygToContentIfVisual: () => string;
@@ -42,7 +46,18 @@ export interface UsePublishingManagerOptions {
     customPermlink?: string
   ) => Promise<any>;
   processContentForSteem: (content: string) => string;
-  addToQueue: (content: string) => void;
+  addToQueue: (
+    content: string,
+    overrides?: {
+      scheduledAt?: number | null;
+      scheduledTime?: string;
+      scheduleReason?: 'manual' | 'rc_recovery';
+      skipCloseModal?: boolean;
+      suppressToast?: boolean;
+      titleOverride?: string;
+      bodyOverride?: string;
+    }
+  ) => any;
   saveDraftHook: (content: string, status: 'working' | 'ready', notify: any, t: any) => void;
   setActiveModal: (modal: string | null) => void;
   setPubLog: (log: { msg: string; type: 'success' | 'error' | 'loading' | null }) => void;
@@ -195,6 +210,80 @@ export function usePublishingManager(options: UsePublishingManagerOptions) {
       return;
     }
 
+    // Preflight Inspector Gate (blocks invalid tags, empty body, or broken link syntax)
+    const preflight = inspectPostPreflight({
+      title: finalTitle,
+      body: processedContent,
+      tags: pubTags,
+    });
+    if (preflight.hasBlockingErrors) {
+      if (!preflight.tagValidation.valid) {
+        const badTags = Array.from(new Set([...preflight.tagValidation.invalidTags, ...preflight.tagValidation.uppercaseTags]));
+        const errMsg = preflight.tagValidation.tooManyTags
+          ? t('preflightTagsTooMany').replace('{count}', String(preflight.tagValidation.tags.length))
+          : preflight.tagValidation.missingTags
+            ? t('preflightTagsMissing')
+            : t('preflightTagsInvalid').replace('{tags}', badTags.join(', '));
+        setPubLog({ msg: errMsg, type: 'error' });
+        return;
+      }
+      if (preflight.invalidLinks.length > 0) {
+        setPubLog({
+          msg: t('preflightInvalidLinks').replace('{count}', String(preflight.invalidLinks.length)),
+          type: 'error',
+        });
+        return;
+      }
+      setPubLog({ msg: t('fillRequired'), type: 'error' });
+      return;
+    }
+
+    // Resource Credits Preflight Check
+    const rcEstimate = await estimateAccountRcPreflight({
+      account: activeUser,
+      body: processedContent,
+      title: finalTitle,
+      tags: pubTags,
+      kind: 'post',
+    });
+    if (rcEstimate && !rcEstimate.hasEnoughRc) {
+      const waitText = formatRecoveryDuration(rcEstimate.secondsToRecover, {
+        d: t('scheduleDaysShort'),
+        h: t('scheduleHoursShort'),
+        m: t('scheduleMinsShort'),
+      });
+      if (!rcEstimate.exceedsMaxRc && rcEstimate.secondsToRecover > 0) {
+        const scheduledAt = Date.now() + rcEstimate.secondsToRecover * 1000;
+        addToQueue(currentMarkdown, {
+          scheduledAt,
+          scheduledTime: rcEstimate.recoveryDateTimeLocal,
+          scheduleReason: 'rc_recovery',
+          skipCloseModal: true,
+          suppressToast: true,
+          titleOverride: finalTitle,
+          bodyOverride: processedContent,
+        });
+        const msg = t('rcAutoQueuedNotify').replace('{time}', waitText);
+        setPubLog({ msg, type: 'success' });
+        notify(msg, 'success');
+        setTimeout(() => {
+          setActiveModal(null);
+          setPubLog({ msg: '', type: null });
+        }, 1800);
+        return;
+      }
+      setPubLog({
+        msg: rcEstimate.exceedsMaxRc
+          ? t('rcExceedsMaxCap')
+          : t('rcRecoveryHint')
+              .replace('{current}', rcEstimate.currentRcPct.toFixed(1))
+              .replace('{cost}', rcEstimate.estimatedCostPct.toFixed(1))
+              .replace('{time}', waitText),
+        type: 'error',
+      });
+      return;
+    }
+
     // Pre-validate and unlock vault prior to setting loading state to avoid stuck spinners
     if (authType === 'VAULT' && SecurityService.isLocked()) {
       let pin = vaultPin?.trim() || '';
@@ -262,6 +351,7 @@ export function usePublishingManager(options: UsePublishingManagerOptions) {
     vaultPin,
     initVault,
     promptDialog,
+    addToQueue,
   ]);
 
   const handleAddToQueue = useCallback(() => {

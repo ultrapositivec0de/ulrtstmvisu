@@ -134,10 +134,11 @@ export const PublishAccountSelector: React.FC<PublishAccountSelectorProps> = ({
                 )}
               </div>
               {!isUnlocked && (
-                <div className="space-y-2">
+                <div key="pub-vault-unlock" className="space-y-2">
                   <input
+                    key="pub-vault-pin-input"
                     type="password"
-                    value={vaultPin}
+                    value={vaultPin ?? ''}
                     onChange={e => setVaultPin(e.target.value)}
                     className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
                     placeholder={t('enterPinPlaceholder')}
@@ -159,9 +160,9 @@ export const PublishAccountSelector: React.FC<PublishAccountSelectorProps> = ({
                 </div>
               )}
               {isUnlocked && (
-                <div className="space-y-2">
+                <div key="pub-vault-select" className="space-y-2">
                   <select
-                    value={selectedVaultUser}
+                    value={selectedVaultUser ?? ''}
                     onChange={e => {
                       setSelectedVaultUser(e.target.value);
                       setUsername(e.target.value);

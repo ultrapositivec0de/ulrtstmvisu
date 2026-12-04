@@ -13,6 +13,8 @@ import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { ReaderConfig, AuthType } from '../../../types';
 import { AccountSelector } from '../../common/AccountSelector';
+import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
+import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
 
 interface ReaderTopHeaderControlsRowProps {
   searchTag: string;
@@ -66,6 +68,9 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
   const [isAddingTag, setIsAddingTag] = useState(false);
   const [newTagInput, setNewTagInput] = useState('');
   const [isEditingTags, setIsEditingTags] = useState(false);
+
+  const effectiveAccount = authType === 'VAULT' ? (selectedVaultUser || currentUser) : currentUser;
+  const voteEstimate = useUpvoteEstimate(effectiveAccount, voteWeight);
 
   const handleAddNewTag = () => {
     const parsed = Array.from(
@@ -318,8 +323,15 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
             </button>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1 surface-card rounded-lg border border-token h-[34px]">
-            <ThumbsUp size={18} className="text-cyan-400" />
+          <div
+            className="flex items-center gap-2 px-3 py-1 surface-card rounded-lg border border-token h-[34px]"
+            title={
+              voteEstimate
+                ? `${t('voteEstimateLabel')}: ${formatUsdVoteValue(voteEstimate.usdValue)} (${formatSteemVoteValue(voteEstimate.steemValue)} STEEM) • VP ${voteEstimate.votingPowerPct.toFixed(1)}% • ${voteEstimate.effectiveSp.toFixed(0)} SP`
+                : t('voteEstimateLabel')
+            }
+          >
+            <ThumbsUp size={18} className="text-cyan-400 shrink-0" />
             <input
               type="range"
               min="100"
@@ -329,9 +341,15 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
               onChange={(e) => setVoteWeight(parseInt(e.target.value))}
               className="w-16 h-1 accent-cyan-500"
             />
-            <span className="text-[10px] font-mono text-cyan-400 w-6">
+            <span className="text-[10px] font-mono text-cyan-400 min-w-[2rem] text-right tabular-nums">
               {(voteWeight / 100).toFixed(0)}%
             </span>
+            {voteEstimate && (
+              <span className="text-[10px] font-mono text-emerald-400 border-l border-token pl-2 whitespace-nowrap tabular-nums">
+                {formatUsdVoteValue(voteEstimate.usdValue)}
+                <span className="hidden lg:inline opacity-75"> · {formatSteemVoteValue(voteEstimate.steemValue)} S</span>
+              </span>
+            )}
           </div>
         </div>
       </div>

@@ -198,7 +198,7 @@ export const SidebarMediaResultsList: React.FC<SidebarMediaResultsListProps> = (
           <textarea
             className="w-full h-16 surface-input border rounded-lg p-1.5 text-[9px] focus:ring-1 focus:ring-cyan-500 outline-none resize-none custom-scrollbar"
             placeholder={t('pasteUrl')}
-            value={sourceInput}
+            value={sourceInput ?? ''}
             onChange={e => parseImages(e.target.value)}
           />
         </div>

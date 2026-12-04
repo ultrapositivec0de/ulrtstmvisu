@@ -50,6 +50,7 @@ export interface WorkspaceHeaderBuilderInput {
   editingPermlink: string | null;
   setEditingPermlink?: (p: string | null) => void;
   setEditingOriginalTitle?: (t: string | null) => void;
+  setBeneficiaries?: (b: any[]) => void;
   publishingSuite?: any;
   notify: any;
   t: (key: any) => string;
@@ -117,6 +118,7 @@ export function buildWorkspaceHeaderProps(input: WorkspaceHeaderBuilderInput): H
     setEditingOriginalTitle: input.setEditingOriginalTitle,
     setIsPubTitleManuallyEdited: publishingSuite?.setIsPubTitleManuallyEdited,
     setAllowTitleChangeInEdit: publishingSuite?.setAllowTitleChangeInEdit,
+    setBeneficiaries: input.setBeneficiaries,
     notify: input.notify,
     t: input.t,
   };
@@ -200,6 +202,8 @@ export function buildWorkspaceScreenBundles(input: WorkspaceViewBundlesInput): {
     onUserUpdate: (u) => auth.setUsername(u),
     currentUser: input.currentUser,
     onMuteUser: readerBlockchainActions.handleMuteUser,
+    onFollowUser: readerBlockchainActions.handleFollowUser,
+    onClaimRewards: readerBlockchainActions.handleClaimRewards,
     mutedUsers: pwa.mutedUsers || [],
     targetReaderPost: input.targetReaderPost,
     rawInboxData: pwa.rawNotifications,
@@ -227,6 +231,8 @@ export function buildWorkspaceScreenBundles(input: WorkspaceViewBundlesInput): {
     visualStyle: input.visualStyle,
     isDarkMode: input.isDarkMode,
     editorMode: input.editorMode,
+    onSetEditorMode: editorCore.handleSetEditorMode,
+    onExitReadingMode: editorCore.handleExitReadingMode,
     previewRef: input.previewRef,
     previewPaneRef: input.previewPaneRef,
     activeMobileTab: input.activeMobileTab,

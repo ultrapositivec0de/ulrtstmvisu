@@ -75,7 +75,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
   return (
     <div className="flex items-center justify-between px-4 py-2 border-b border-token surface-sidebar shrink-0 select-none relative transition-colors">
       <div className="flex items-center gap-2">
-        <div className="flex p-0.5 rounded-lg border border-token surface-main shrink-0 shadow-inner transition-colors">
+        <div data-tour="editor-modes" className="flex p-0.5 rounded-lg border border-token surface-main shrink-0 shadow-inner transition-colors">
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleSetEditorMode('visual')}

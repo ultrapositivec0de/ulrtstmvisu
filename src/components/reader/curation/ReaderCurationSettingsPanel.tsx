@@ -177,7 +177,7 @@ export const ReaderCurationSettingsPanel: React.FC<ReaderCurationSettingsPanelPr
                     </span>
                     <input
                       type="checkbox"
-                      checked={config.strictTagMode}
+                      checked={Boolean(config.strictTagMode)}
                       onChange={(e) =>
                         setConfig((c) => ({
                           ...c,
@@ -304,7 +304,7 @@ export const ReaderCurationSettingsPanel: React.FC<ReaderCurationSettingsPanelPr
                         type="number"
                         min="1"
                         max="365"
-                        value={curationDays}
+                        value={Number.isFinite(curationDays) ? curationDays : 7}
                         onChange={(e) =>
                           setCurationDays(
                             Math.max(1, Math.min(365, Number(e.target.value) || 1)),
@@ -335,7 +335,7 @@ export const ReaderCurationSettingsPanel: React.FC<ReaderCurationSettingsPanelPr
                     </span>
                     <input
                       type="checkbox"
-                      checked={autoCommentEnabled}
+                      checked={Boolean(autoCommentEnabled)}
                       onChange={(e) => setAutoCommentEnabled(e.target.checked)}
                       className="accent-purple-500 ml-1"
                     />

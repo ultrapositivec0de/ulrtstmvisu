@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v4.8.18",
+    date: "2026-12-04",
+    changes: [
+      "Unified fixed Android package ID (com.ultraeditor.desktop) and ultraeditor internal naming, upgraded Tauri npm packages & Rust crates to 2.13.0 (plugins 2.4-2.9), restored header/settings language switcher with device auto-detection, and tightened wallet Keychain consent and system passcode gate."
+    ]
+  },
+  {
     version: "v4.8.17",
     date: "2026-11-29",
     changes: [

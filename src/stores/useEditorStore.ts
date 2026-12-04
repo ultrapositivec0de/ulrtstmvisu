@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
+import {
+  resolveInitialLanguage,
+  type LanguagePreferenceMode,
+} from '../locales/languageDetection';
 
 export interface EditorStats {
   words: number;
@@ -42,6 +46,8 @@ export interface EditorState {
   
   currentLang: string;
   setCurrentLang: (lang: string) => void;
+  langMode: LanguagePreferenceMode;
+  setLangMode: (mode: LanguagePreferenceMode) => void;
 
   // View & formatting preferences
   isLivePreviewEnabled: boolean;
@@ -82,13 +88,8 @@ const getInitialContent = () => {
   }
 };
 
-const getInitialLang = () => {
-  try {
-    return localStorage.getItem('steem_language') || 'uk';
-  } catch {
-    return 'uk';
-  }
-};
+const getInitialLang = () => resolveInitialLanguage().lang;
+const getInitialLangMode = (): LanguagePreferenceMode => resolveInitialLanguage().mode;
 
 const getInitialLivePreview = () => {
   if (typeof localStorage === 'undefined') return true;
@@ -128,6 +129,8 @@ export const useEditorStore = create<EditorState>()(
     setWpm: (wpm) => set({ wpm }),
     currentLang: getInitialLang(),
     setCurrentLang: (currentLang) => set({ currentLang }),
+    langMode: getInitialLangMode(),
+    setLangMode: (langMode) => set({ langMode }),
 
     isLivePreviewEnabled: getInitialLivePreview(),
     setIsLivePreviewEnabled: (action) =>

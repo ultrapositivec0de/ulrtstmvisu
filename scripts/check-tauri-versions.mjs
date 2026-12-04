@@ -81,7 +81,7 @@ function fetchJson(url) {
       url,
       {
         headers: {
-          'User-Agent': 'ultra-steem-editor-tauri-preflight/1.0',
+          'User-Agent': 'ultraeditor-tauri-preflight/1.0',
           Accept: 'application/json',
         },
         timeout: 12000,
@@ -152,12 +152,19 @@ async function main() {
   const cargoText = fs.readFileSync(path.join(rootDir, 'src-tauri', 'Cargo.toml'), 'utf8');
   const cargoDeps = parseCargoTauriDeps(cargoText);
 
-  // 1. Check app version alignment across package.json, tauri.conf.json, Cargo.toml
+  // 1. Check app version & fixed identifier alignment across package.json, tauri.conf.json, Cargo.toml
   if (pkg.version !== tauriConf.version) {
     errors.push(`App version mismatch: package.json (${pkg.version}) !== src-tauri/tauri.conf.json (${tauriConf.version})`);
   }
   if (pkg.version !== cargoDeps.__packageVersion) {
     errors.push(`App version mismatch: package.json (${pkg.version}) !== src-tauri/Cargo.toml (${cargoDeps.__packageVersion})`);
+  }
+  if (
+    !tauriConf.identifier ||
+    !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$/i.test(tauriConf.identifier) ||
+    tauriConf.identifier === 'com.tauri.dev'
+  ) {
+    errors.push(`Invalid or unfixed Tauri identifier in src-tauri/tauri.conf.json: ${tauriConf.identifier}`);
   }
 
   // 2. Check NPM <-> Cargo Tauri alignment

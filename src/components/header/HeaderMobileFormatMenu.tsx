@@ -23,7 +23,8 @@ import {
   List as ListIcon,
   ListOrdered,
   Image as ImageIcon,
-  Images
+  Images,
+  Video
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { IconButton } from '../common/IconButton';
@@ -57,6 +58,7 @@ export const HeaderMobileFormatMenu: React.FC<HeaderMobileFormatMenuProps> = ({
     <div className={cn("relative mobile-tools-container shrink-0", !isHeaderCompact ? "hidden" : "flex")}>
       <button
         id="mobile-format-tools-btn"
+        data-tour="format-toolbar"
         onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {
           e.stopPropagation();
@@ -69,11 +71,11 @@ export const HeaderMobileFormatMenu: React.FC<HeaderMobileFormatMenuProps> = ({
             setShowLangMenu(false);
           }
         }}
-        className="flex shrink-0 items-center justify-center bg-[var(--bg-card)]/40 px-2 sm:px-2.5 py-1 rounded-xl border border-subtle-token text-secondary hover:text-primary hover:bg-[var(--bg-card-hover)]/50 transition-all gap-1 h-8 sm:h-9"
+        className="flex shrink-0 items-center justify-center bg-[var(--bg-card)]/40 px-1.5 min-[400px]:px-2 sm:px-2.5 py-1 rounded-xl border border-subtle-token text-secondary hover:text-primary hover:bg-[var(--bg-card-hover)]/50 transition-all gap-1 h-8 sm:h-9"
         title={t('formatting')}
       >
         <Type className="shrink-0" style={{ width: 'var(--header-icon-size, 16px)', height: 'var(--header-icon-size, 16px)' }} />
-        <ChevronDown size={12} className={cn("transition-transform duration-200 shrink-0 opacity-70", showMobileToolsOpen && "rotate-180")} />
+        <ChevronDown size={12} className={cn("hidden min-[400px]:inline transition-transform duration-200 shrink-0 opacity-70", showMobileToolsOpen && "rotate-180")} />
       </button>
 
       {/* Tools Dropdown */}
@@ -136,6 +138,7 @@ export const HeaderMobileFormatMenu: React.FC<HeaderMobileFormatMenuProps> = ({
           <div className="flex items-center gap-1">
             <IconButton id="mobile-tool-Img" data-tool="Img" icon={ImageIcon} onClick={() => { TOOLS_MAP['Img']?.action(); setShowMobileToolsOpen(false); }} title={t('insertLocalImage')} ariaLabel={t('insertLocalImage')} className="shrink-0 size-8" />
             <IconButton id="mobile-tool-Gallery" data-tool="Gallery" icon={Images} onClick={() => { TOOLS_MAP['Gallery']?.action(); setShowMobileToolsOpen(false); }} title={t('miniGallery')} ariaLabel={t('miniGallery')} className="shrink-0 size-8" />
+            <IconButton id="mobile-tool-Video" data-tool="Video" icon={Video} onClick={() => { TOOLS_MAP['Video']?.action(); setShowMobileToolsOpen(false); }} title={t('videoEmbedTitle')} ariaLabel={t('videoEmbedTitle')} className="shrink-0 size-8" />
             <button id="mobile-tool-Caption" data-tool="Caption" type="button" onMouseDown={(e) => e.preventDefault()} onPointerDown={(e) => e.preventDefault()} onClick={() => { TOOLS_MAP['Caption']?.action(); setShowMobileToolsOpen(false); }} title={t('captionShort')} aria-label={t('captionShort')} className="size-8 flex items-center justify-center hover:surface-card-hover rounded-lg text-[9px] font-bold text-muted-token shrink-0 uppercase tracking-tighter">Cap</button>
           </div>
         </div>

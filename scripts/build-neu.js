@@ -151,13 +151,19 @@ try {
 
 // 11. Tag and version release zip files
 const pkgPath = path.join(rootDir, 'package.json');
-const pkgVersion = fs.existsSync(pkgPath) ? JSON.parse(fs.readFileSync(pkgPath, 'utf8')).version : '1.0.0';
+const pkgData = fs.existsSync(pkgPath) ? JSON.parse(fs.readFileSync(pkgPath, 'utf8')) : {};
+const pkgVersion = pkgData.version || '1.0.0';
+const pkgName = (pkgData.name || 'ultraeditor').replace(/[^a-zA-Z0-9._-]+/g, '-');
+const neuConfData = fs.existsSync(path.join(neuBuildDir, 'neutralino.config.json'))
+  ? JSON.parse(fs.readFileSync(path.join(neuBuildDir, 'neutralino.config.json'), 'utf8'))
+  : {};
+const binaryName = neuConfData?.cli?.binaryName || pkgName;
 
-const defaultZip = path.join(distOutDir, 'ultra-steem-editor-release.zip');
-const versionedZip = path.join(distOutDir, `ultra-steem-editor-v${pkgVersion}-neutralino.zip`);
-const versionedReleaseZip = path.join(distOutDir, `ultra-steem-editor-v${pkgVersion}-neutralino-release.zip`);
+const defaultZip = path.join(distOutDir, `${binaryName}-release.zip`);
+const versionedZip = path.join(distOutDir, `${pkgName}-v${pkgVersion}-neutralino.zip`);
+const versionedReleaseZip = path.join(distOutDir, `${pkgName}-v${pkgVersion}-neutralino-release.zip`);
 
-const builtAppFolder = path.join(distOutDir, 'ultra-steem-editor');
+const builtAppFolder = path.join(distOutDir, binaryName);
 
 if (fs.existsSync(defaultZip)) {
   fs.copyFileSync(defaultZip, versionedZip);
@@ -170,7 +176,7 @@ if (fs.existsSync(defaultZip)) {
   fs.copyFileSync(defaultZip, versionedReleaseZip);
   console.log(`🏷️ [Neutralino Build] Created versioned release artifact: ${path.basename(versionedZip)}`);
 } else {
-  console.error('❌ [Neutralino Build] Neutralino build failed to generate output in neutralino-build/dist/ultra-steem-editor!');
+  console.error(`❌ [Neutralino Build] Neutralino build failed to generate output in neutralino-build/dist/${binaryName}!`);
   process.exit(1);
 }
 

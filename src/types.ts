@@ -52,6 +52,11 @@ export interface ReaderConfig {
   loadFeedWithoutTag?: boolean;
   rpcTimeoutSec?: number;
   rpcBatchSize?: number;
+  curationLanguages?: string[];
+  curationCommunityTag?: string;
+  priorityAuthors?: string[];
+  onlyPriorityAuthors?: boolean;
+  autoLoadProfileOnTab?: boolean;
 }
 
 export interface SteemNotification {
@@ -99,14 +104,24 @@ export interface VaultAccount {
 
 export interface QueueItem {
   id: string;
+  account?: string;
   title: string;
   body: string;
   tags: string;
+  permlink?: string;
+  beneficiaries?: Beneficiary[];
+  rewardType?: 'SP' | '50' | '0';
   authType: AuthType;
   username: string;
   selectedVaultUser: string;
+  scheduledAt?: number | null;
   scheduledTime?: string;
-  status: 'pending' | 'published' | 'error';
+  scheduleReason?: 'manual' | 'rc_recovery';
+  status: 'pending' | 'publishing' | 'published' | 'failed' | 'error';
+  retryCount?: number;
+  lastError?: string;
   error?: string;
   editingPermlink?: string | null;
+  createdAt?: number;
+  updatedAt?: number;
 }

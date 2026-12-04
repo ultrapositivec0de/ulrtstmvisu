@@ -18,6 +18,18 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 import './index.css';
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    (window as any).__steemDeferredInstallPrompt = e;
+    window.dispatchEvent(new CustomEvent('steem_pwa_prompt_ready', { detail: e }));
+  });
+  window.addEventListener('appinstalled', () => {
+    (window as any).__steemDeferredInstallPrompt = null;
+    window.dispatchEvent(new Event('steem_pwa_app_installed'));
+  });
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>

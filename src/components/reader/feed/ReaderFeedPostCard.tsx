@@ -23,6 +23,8 @@ import { ReaderConfig, SteemPost } from '../../../types';
 import { PostRenderer } from '../PostRenderer';
 import { CommentItem } from '../CommentItem';
 import { ReaderFeedInlineReply } from './ReaderFeedInlineReply';
+import { useReaderStore } from '../../../store/readerStore';
+import { cleanSteemUsername } from '../../../services/steem/profileService';
 
 interface ReaderFeedPostCardProps {
   post: SteemPost;
@@ -65,6 +67,7 @@ interface ReaderFeedPostCardProps {
   renderContent: (body: string, permlink?: string) => string;
   onDeleteComment?: (author: string, permlink: string) => Promise<void>;
   onUploadImage?: (file: File) => Promise<string>;
+  onAuthorClick?: (username: string) => void;
   t: (key: any) => string;
 }
 
@@ -104,13 +107,19 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
   renderContent,
   onDeleteComment,
   onUploadImage,
+  onAuthorClick,
   t,
 }) => {
   const postKey = `${post.author}/${post.permlink}`;
-  const isOwn = currentUser === post.author;
-  const hasVoted = (post.active_votes || []).some((v) => v.voter === currentUser);
+  const cleanCurrent = cleanSteemUsername(currentUser || '');
+  const isOwn = Boolean(cleanCurrent && cleanCurrent === cleanSteemUsername(post.author));
+  const hasVoted = Boolean(
+    cleanCurrent &&
+      (post.active_votes || []).some((v) => cleanSteemUsername(v.voter || '') === cleanCurrent),
+  );
   const hasCommented =
-    (post.children > 0 && postComments[post.permlink]?.some((c) => c.author === currentUser)) ||
+    (post.children > 0 &&
+      postComments[post.permlink]?.some((c) => cleanSteemUsername(c.author || '') === cleanCurrent)) ||
     respondedReplies[post.permlink];
 
   return (
@@ -131,7 +140,18 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
       >
         <div className="flex-1 min-w-0 pr-8 sm:pr-0 w-full">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
-            <span className="text-cyan-400 font-medium text-xs sm:text-sm">@{post.author}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onAuthorClick) onAuthorClick(post.author);
+                else useReaderStore.getState().openProfile(post.author);
+              }}
+              className="text-cyan-400 hover:underline font-medium text-xs sm:text-sm cursor-pointer"
+              title={t('profileOpenAuthorTitle')}
+            >
+              @{post.author}
+            </button>
             <span className="text-muted-token text-[10px] sm:text-xs">
               • {new Date(post.created + 'Z').toLocaleDateString()}
             </span>
@@ -146,7 +166,21 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
             {hasVoted && <ThumbsUp size={14} className="text-cyan-400 fill-cyan-400/20" />}
             {hasCommented && <MessageSquare size={14} className="text-green-400 fill-green-400/20" />}
 
-            <div className="flex items-center gap-1 ml-1 sm:ml-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-1 ml-1 sm:ml-2 opacity-100 sm:opacity-75 group-hover:opacity-100 transition-opacity">
+              {isOwn && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(post);
+                  }}
+                  className="p-1 hover:surface-card-hover text-muted-token hover:text-yellow-400 rounded transition-colors cursor-pointer"
+                  title={t('edit')}
+                  aria-label={t('edit')}
+                >
+                  <Edit size={14} />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={(e) => {
@@ -278,7 +312,11 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
                 maxWidth={`${config.contentWidth}px`}
                 className="w-full min-w-0 max-w-full flex justify-center"
                 onTagClick={(tag) => setSearchTag(tag)}
-                onAuthorClick={(username) => setSearchTag(`@${username}`)}
+                onAuthorClick={(username) =>
+                  onAuthorClick
+                    ? onAuthorClick(username)
+                    : useReaderStore.getState().openProfile(username)
+                }
               />
             </div>
 
@@ -393,7 +431,10 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
               {isOwn && (
                 <button
                   type="button"
-                  onClick={() => handleEdit(post)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(post);
+                  }}
                   className="flex items-center gap-1.5 px-3 py-1.5 hover:surface-card rounded-lg text-muted-token hover:text-yellow-400 transition-all border border-transparent hover:border-yellow-500/20 cursor-pointer"
                 >
                   <Edit size={18} />

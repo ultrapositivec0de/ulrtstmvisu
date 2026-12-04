@@ -94,6 +94,35 @@ export function useVisualViewport(): VisualViewportState {
       }
     };
 
+    const pendingTimers: ReturnType<typeof setTimeout>[] = [];
+    let pendingRaf: number | null = null;
+
+    const scheduleTimer = (fn: () => void, delayMs: number) => {
+      const id = setTimeout(fn, delayMs);
+      pendingTimers.push(id);
+    };
+
+    const onFocusOut = () => {
+      scheduleTimer(handleMetricsUpdate, 50);
+      scheduleTimer(handleMetricsUpdate, 200);
+    };
+
+    const onResumeSync = () => {
+      handleMetricsUpdate();
+      if (pendingRaf !== null) cancelAnimationFrame(pendingRaf);
+      pendingRaf = requestAnimationFrame(() => {
+        pendingRaf = null;
+        handleMetricsUpdate();
+      });
+      scheduleTimer(handleMetricsUpdate, 150);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        onResumeSync();
+      }
+    };
+
     const vv = window.visualViewport;
     if (vv) {
       vv.addEventListener('resize', handleMetricsUpdate);
@@ -104,10 +133,10 @@ export function useVisualViewport(): VisualViewportState {
     window.addEventListener('resize', handleMetricsUpdate);
     window.addEventListener('orientationchange', handleMetricsUpdate);
     window.addEventListener('focusin', handleMetricsUpdate);
-    window.addEventListener('focusout', () => {
-      setTimeout(handleMetricsUpdate, 50);
-      setTimeout(handleMetricsUpdate, 200);
-    });
+    window.addEventListener('focusout', onFocusOut);
+    window.addEventListener('focus', onResumeSync);
+    window.addEventListener('pageshow', onResumeSync);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       if (vv) {
@@ -118,6 +147,12 @@ export function useVisualViewport(): VisualViewportState {
       window.removeEventListener('resize', handleMetricsUpdate);
       window.removeEventListener('orientationchange', handleMetricsUpdate);
       window.removeEventListener('focusin', handleMetricsUpdate);
+      window.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener('focus', onResumeSync);
+      window.removeEventListener('pageshow', onResumeSync);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (pendingRaf !== null) cancelAnimationFrame(pendingRaf);
+      pendingTimers.forEach((id) => clearTimeout(id));
       if (resetScrollTimerRef.current) clearTimeout(resetScrollTimerRef.current);
     };
   }, [store.updateMetrics]);

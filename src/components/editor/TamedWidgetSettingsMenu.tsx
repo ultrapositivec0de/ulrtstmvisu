@@ -187,7 +187,7 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
                   <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md">{Math.round(widgetOpacity * 100)}%</span>
                 </div>
                 <input
-                  type="range" min="0.1" max="1" step="0.05" value={widgetOpacity}
+                  type="range" min="0.1" max="1" step="0.05" value={Number.isFinite(widgetOpacity) ? widgetOpacity : 1}
                   onChange={(e) => {
                     const val = parseFloat(e.target.value);
                     setWidgetOpacity?.(val);

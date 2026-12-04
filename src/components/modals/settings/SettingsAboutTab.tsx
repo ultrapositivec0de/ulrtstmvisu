@@ -1,15 +1,27 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Copy, ChevronDown, Terminal, Sparkles, User, Bot, Code, RotateCcw } from 'lucide-react';
+import { Copy, ChevronDown, Terminal, Sparkles, User, Bot, Code, RotateCcw, RefreshCw, ExternalLink, CheckCircle2, AlertTriangle, Compass } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { APP_CHANGELOG, getChangelogText } from '../../../data/changelog';
 import { DEFAULT_APP_AGENT } from '../../../hooks/usePostSettings';
+import { useOnboardingStore } from '../../../store/onboardingStore';
+import {
+  checkForAppUpdates,
+  DEFAULT_GITHUB_UPDATE_REPO,
+  getConfiguredUpdateRepo,
+  getCurrentAppVersion,
+  getLastCachedUpdateCheck,
+  getRuntimePlatformLabel,
+  setConfiguredUpdateRepo,
+  type UpdateCheckResult,
+} from '../../../services/updateCheckService';
 
 export interface SettingsAboutTabProps {
   showAdvancedSettings: boolean;
   setShowAdvancedSettings: (val: boolean) => void;
   appAgent: string;
   setAppAgent: (val: string) => void;
+  onCloseModal?: () => void;
   t: (key: any) => string;
 }
 
@@ -18,8 +30,36 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
   setShowAdvancedSettings,
   appAgent,
   setAppAgent,
+  onCloseModal,
   t,
 }) => {
+  const currentVersion = getCurrentAppVersion();
+  const runtimePlatform = getRuntimePlatformLabel();
+  const [updateRepo, setUpdateRepo] = useState<string>(() => getConfiguredUpdateRepo());
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() => getLastCachedUpdateCheck());
+  const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
+  const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
+  const startTour = useOnboardingStore((s) => s.startTour);
+
+  const handleRestartTour = () => {
+    onCloseModal?.();
+    setTimeout(() => {
+      startTour();
+    }, 150);
+  };
+
+  const handleCheckUpdates = async () => {
+    if (isCheckingUpdate) return;
+    setIsCheckingUpdate(true);
+    try {
+      const res = await checkForAppUpdates(updateRepo);
+      setUpdateResult(res);
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+  };
+
   return (
     <section className="space-y-6">
       <div className="p-6 bg-[var(--bg-main)]/50 border border-[var(--border-color)] rounded-2xl text-center space-y-4">
@@ -27,13 +67,119 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
         <div>
           <h3 className="text-xl font-black tracking-tight text-[var(--text-main)]">SteemEditor <span className="text-cyan-400">Pro</span></h3>
           <p className="text-[10px] text-[var(--text-muted)] uppercase font-black tracking-[0.2em] pt-1">
-            Version {(APP_CHANGELOG[0]?.version || 'v4.8.11').replace(/^v/, '')} &quot;Quantum&quot;
+            {t('aboutVersionLabel')} {currentVersion} &quot;Quantum&quot; · {runtimePlatform.toUpperCase()}
           </p>
         </div>
-        <label className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em] px-1 pt-4 block border-t border-[var(--border-color)]">Changelog &amp; Updates</label>
+
+        {/* Non-intrusive opt-in App Update Check */}
+        <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold text-[var(--text-main)]">{t('updateCheckerTitle')}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t('updateCheckerDesc')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCheckUpdates}
+              disabled={isCheckingUpdate}
+              className="px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw size={12} className={isCheckingUpdate ? 'animate-spin' : ''} />
+              {isCheckingUpdate ? t('updateCheckingBtn') : t('updateCheckNowBtn')}
+            </button>
+          </div>
+
+          {updateResult && (
+            <div
+              className={cn(
+                'p-2.5 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2',
+                updateResult.status === 'update-available'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : updateResult.status === 'error'
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                  : 'bg-[var(--bg-main)]/70 border-[var(--border-color)] text-[var(--text-main)]'
+              )}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {updateResult.status === 'update-available' ? (
+                  <Sparkles size={14} className="shrink-0" />
+                ) : updateResult.status === 'error' ? (
+                  <AlertTriangle size={14} className="shrink-0" />
+                ) : (
+                  <CheckCircle2 size={14} className="shrink-0 text-cyan-400" />
+                )}
+                <span className="truncate">
+                  {updateResult.status === 'update-available'
+                    ? t('updateAvailableStatus').replace('{version}', `v${updateResult.latestVersion || ''}`)
+                    : updateResult.status === 'error'
+                    ? `${t('updateCheckFailedStatus')}: ${updateResult.errorMessage || ''}`
+                    : t('updateUpToDateStatus').replace('{version}', `v${updateResult.currentVersion}`)}
+                </span>
+              </div>
+              {updateResult.releaseUrl && (
+                <a
+                  href={updateResult.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400 hover:text-cyan-300 underline-offset-2 hover:underline shrink-0"
+                >
+                  {t('updateViewReleaseLink')}
+                  <ExternalLink size={11} />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Interactive Guided Tour, Live Guide & Editor Hints */}
+        <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+                <Compass size={14} className="text-cyan-400" />
+                {t('onboardingSettingsTitle')}
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t('onboardingSettingsDesc')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRestartTour}
+              className="px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-cyan-600 hover:bg-cyan-500 text-on-accent transition-colors cursor-pointer"
+            >
+              {t('onboardingRestartTourBtn')}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border-color)]/60">
+            <div>
+              <p className="text-xs font-semibold text-[var(--text-main)]">{t('onboardingLiveGuideTitle')}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t('onboardingLiveGuideDesc')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}
+              aria-pressed={isInteractiveGuideEnabled}
+              className={cn(
+                'w-10 h-5 rounded-full transition-all relative shrink-0 cursor-pointer border',
+                isInteractiveGuideEnabled
+                  ? 'bg-cyan-600 border-cyan-500'
+                  : 'bg-[var(--bg-main)] border-[var(--border-color)]'
+              )}
+            >
+              <div
+                className={cn(
+                  'absolute top-0.5 w-3.5 h-3.5 rounded-full bg-[var(--switch-thumb)] transition-all shadow-xs',
+                  isInteractiveGuideEnabled ? 'left-5' : 'left-0.5'
+                )}
+              />
+            </button>
+          </div>
+        </div>
+
+        <label className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em] px-1 pt-2 block border-t border-[var(--border-color)]">Changelog &amp; Updates</label>
         <div className="mt-2 p-3 bg-[var(--bg-card)] border border-cyan-500/20 rounded-xl text-left">
           <p className="text-xs text-[var(--text-main)] font-medium">
-            New in {APP_CHANGELOG[0]?.version || 'v4.8.11'}: {APP_CHANGELOG[0]?.changes[0] || ''}
+            New in {APP_CHANGELOG[0]?.version || `v${currentVersion}`}: {APP_CHANGELOG[0]?.changes[0] || ''}
           </p>
         </div>
 
@@ -191,6 +337,37 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
                   }}
                   className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-2.5 text-xs text-[var(--text-main)] outline-none focus:ring-1 focus:ring-cyan-500 font-mono"
                   placeholder={t('appAgentPlaceholder')}
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase block">{t('updateRepoSlugLabel')}</label>
+                  {updateRepo !== DEFAULT_GITHUB_UPDATE_REPO && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const normalized = setConfiguredUpdateRepo(DEFAULT_GITHUB_UPDATE_REPO);
+                        setUpdateRepo(normalized);
+                      }}
+                      className="text-[9px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-mono transition-colors cursor-pointer"
+                    >
+                      <RotateCcw size={10} /> {DEFAULT_GITHUB_UPDATE_REPO}
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={updateRepo}
+                  onChange={(e) => {
+                    setUpdateRepo(e.target.value);
+                  }}
+                  onBlur={() => {
+                    const normalized = setConfiguredUpdateRepo(updateRepo);
+                    setUpdateRepo(normalized);
+                  }}
+                  className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-2.5 text-xs text-[var(--text-main)] outline-none focus:ring-1 focus:ring-cyan-500 font-mono"
+                  placeholder={DEFAULT_GITHUB_UPDATE_REPO}
                 />
               </div>
             </motion.div>

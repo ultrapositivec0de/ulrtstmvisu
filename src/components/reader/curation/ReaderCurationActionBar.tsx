@@ -7,8 +7,12 @@ import {
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { SteemPost } from '../../../types';
+import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
+import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
 
 interface ReaderCurationActionBarProps {
+  currentUser?: string | null;
+  voteWeight?: number;
   curationError: string | null;
   curationPosts: SteemPost[];
   curationColumns: number;
@@ -22,6 +26,8 @@ interface ReaderCurationActionBarProps {
 }
 
 export const ReaderCurationActionBar: React.FC<ReaderCurationActionBarProps> = ({
+  currentUser,
+  voteWeight = 10000,
   curationError,
   curationPosts,
   curationColumns,
@@ -33,6 +39,7 @@ export const ReaderCurationActionBar: React.FC<ReaderCurationActionBarProps> = (
   processBatchVotes,
   t,
 }) => {
+  const voteEstimate = useUpvoteEstimate(currentUser, voteWeight);
   return (
     <>
       {curationError && (
@@ -117,6 +124,15 @@ export const ReaderCurationActionBar: React.FC<ReaderCurationActionBarProps> = (
             <span className="text-[10px] text-muted-token font-mono ml-2 border-l border-token pl-3">
               {selectedForVote.size} / {curationPosts.length} {t('selected')}
             </span>
+
+            {voteEstimate && (
+              <span
+                className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-lg border border-token bg-[var(--bg-card)]/60 text-emerald-400"
+                title={`${t('voteEstimateLabel')}: ${formatUsdVoteValue(voteEstimate.usdValue)} (${formatSteemVoteValue(voteEstimate.steemValue)} STEEM) • ${voteEstimate.effectiveSp.toFixed(0)} SP`}
+              >
+                {t('curationVpLabel')} {voteEstimate.votingPowerPct.toFixed(0)}% · {formatUsdVoteValue(voteEstimate.usdValue)}
+              </span>
+            )}
           </div>
 
           {batchVotingStatus.active ? (

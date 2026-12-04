@@ -15,22 +15,22 @@
 
 ## Покроковий план дій
 
-- [ ] **Крок 3.1 — Живий статус RPC-нод та ручний вибір у UI (`src/store/nodeHealthStore.ts` + `NodeStatusBadge.tsx`)**:
+- [x] **Крок 3.1 — Живий статус RPC-нод та ручний вибір у UI (`src/store/nodeHealthStore.ts` + `NodeStatusBadge.tsx`)**:
   - Розширити `src/lib/steem.ts` для публікації подій: активна нода, затримка в `ms`, список останніх failover-перемикань.
   - Додати компактний індикатор пінгу у статусному рядку/хедері з випадаючим списком доступних нод (`STEEM_NODES`), ручним перемиканням та кнопкою повторного зондування (`probeNodes`).
   - Відображати інформативні тости при автоматичному failover (напр. «Таймаут ноди — перемкнено на резервну»).
-- [ ] **Крок 3.2 — Оцінювач Resource Credits (`src/services/steem/rcService.ts`)**:
+- [x] **Крок 3.2 — Оцінювач Resource Credits (`src/services/steem/rcService.ts`)**:
   - Запит `rc_api.find_rc_accounts` перед відкриттям/підтвердженням публікації або коментаря.
   - Розрахунок поточного % RC, орієнтовної витрати RC на транзакцію `comment` (із урахуванням розміру тіла) та часу відновлення до потрібного порогу (формула лінійного відновлення 20% на 24 год).
   - При нестачі RC: замість криптичної помилки блокчейну показувати чітке попередження з таймером відновлення та прямою кнопкою **«Запланувати публікацію на час відновлення RC»** (інтеграція з Етапом 4).
-- [ ] **Крок 3.3 — Інспектор поста (`src/services/steem/postInspectorService.ts` + `PublishChecklistCard.tsx`)**:
+- [x] **Крок 3.3 — Інспектор поста (`src/services/steem/postInspectorService.ts` + `PublishChecklistCard.tsx`)**:
   - **Broken Links & Images Probe**: перевірка URL зображень (через DOM `Image` без блокування CORS) та валідності синтаксису зовнішніх HTTPS-посилань перед публікацією.
   - **Tag Validator**: перевірка першого (категорійного) тегу, заборона великих літер і недопустимих символів (`^[a-z0-9-]+$`), обмеження 1–8 тегів, попередження про дублікати.
   - **Empty Content / Cover Guard**: перевірка непорожнього заголовка/тіла та попередження при відсутності жодної обкладинки/зображення.
-- [ ] **Крок 3.4 — Калькулятор вартості апвоуту (`src/services/steem/voteCalculatorService.ts`)**:
+- [x] **Крок 3.4 — Калькулятор вартості апвоуту (`src/services/steem/voteCalculatorService.ts`)**:
   - Кешоване завантаження `get_reward_fund("post")`, `get_current_median_history_price()`, `get_dynamic_global_properties()` та параметрів акаунту (`vesting_shares`, `received_vesting_shares`, `delegated_vesting_shares`, `voting_manabar`).
   - Вивід приблизної вартості голосу в `$` та `STEEM` при зміні слайдера ваги голосування (1%–100%) в інтерфейсі Reader та кураторської панелі.
-- [ ] **Крок 3.5 — Імпорт та експорт YAML Frontmatter (`src/utils/yamlFrontmatter.ts`)**:
+- [x] **Крок 3.5 — Імпорт та експорт YAML Frontmatter (`src/utils/yamlFrontmatter.ts`)**:
   - Парсер і серіалізатор блоку `--- ... ---` на початку `.md` файлів (`title`, `tags`, `permlink`, `beneficiaries`, `canonical`, `image`).
   - Інтеграція з діями відкриття/експорту `.md` файлів для сумісності з Obsidian, Logseq та іншими Markdown-редакторами.
 

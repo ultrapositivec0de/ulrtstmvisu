@@ -6,6 +6,11 @@ import { AuthType } from '../types';
 import { findWorkingPredictedImageUrl, ensureCompleteSteemImageUrl, sanitizeImageFilename } from '../utils/steemImagePrediction';
 import { NativeHttpService } from '../services/nativeHttpService';
 import { upsertCachedImage } from '../services/imageCacheDb';
+import {
+  estimateAccountRcPreflight,
+  formatRecoveryDuration,
+} from '../services/steem/rcService';
+import { resolveUploadImagesFormat } from '../store/imageFormatGuardStore';
 
 interface UseReaderBlockchainActionsProps {
   authType: AuthType;
@@ -135,7 +140,13 @@ export function useReaderBlockchainActions({
     }
   };
 
-  const handleUploadImageForReader = async (file: File): Promise<string> => {
+  const handleUploadImageForReader = async (inputFile: File): Promise<string> => {
+    const resolvedFiles = await resolveUploadImagesFormat([inputFile]);
+    if (!resolvedFiles || resolvedFiles.length === 0) {
+      throw new Error(t('cancel'));
+    }
+    const file = resolvedFiles[0];
+
     const hasKeychain = typeof window !== 'undefined' && !!(window as any).steem_keychain;
     const uploadAuthType = imageUploadAccount ? 'VAULT' : (hasKeychain ? 'KEYCHAIN' : 'VAULT');
     let activeUser = imageUploadAccount || username || selectedVaultUser || (vaultAccounts.length > 0 ? vaultAccounts[0] : '');
@@ -238,6 +249,27 @@ export function useReaderBlockchainActions({
     if (!activeUser) {
       notify(t('noAccount'), 'error');
       throw new Error(t('noAccount'));
+    }
+
+    const rcCheck = await estimateAccountRcPreflight({
+      account: activeUser,
+      body,
+      kind: 'comment',
+    });
+    if (rcCheck && !rcCheck.hasEnoughRc) {
+      const waitText = formatRecoveryDuration(rcCheck.secondsToRecover, {
+        d: t('scheduleDaysShort'),
+        h: t('scheduleHoursShort'),
+        m: t('scheduleMinsShort'),
+      });
+      const rcErrMsg = rcCheck.exceedsMaxRc
+        ? t('rcExceedsMaxCap')
+        : t('rcRecoveryHint')
+            .replace('{current}', rcCheck.currentRcPct.toFixed(1))
+            .replace('{cost}', rcCheck.estimatedCostPct.toFixed(1))
+            .replace('{time}', waitText);
+      notify(rcErrMsg, 'error');
+      throw new Error(rcErrMsg);
     }
 
     if (effectiveAuth === 'VAULT' && SecurityService.isLocked()) {
@@ -421,11 +453,121 @@ export function useReaderBlockchainActions({
     }
   };
 
+  const handleFollowUser = async (targetUser: string, follow: boolean = true) => {
+    const activeUser = authType === 'VAULT' ? (selectedVaultUser || username) : (username || selectedVaultUser);
+    if (!activeUser) {
+      notify(t('noAccount'), 'error');
+      throw new Error(t('noAccount'));
+    }
+    const cleanTarget = (targetUser || '').trim().replace(/^@+/, '').toLowerCase();
+    if (!cleanTarget) return;
+
+    try {
+      await ensureVaultUnlocked();
+      const client = getClient();
+      if (!client) throw new Error('Steem client failed to initialize.');
+
+      const json = JSON.stringify([
+        'follow',
+        { follower: activeUser, following: cleanTarget, what: follow ? ['blog'] : [] },
+      ]);
+
+      if (authType === 'KEYCHAIN') {
+        if (!(window as any).steem_keychain) {
+          throw new Error('Steem Keychain extension not found! Please install it.');
+        }
+        await new Promise((resolve, reject) => {
+          (window as any).steem_keychain.requestCustomJson(
+            activeUser,
+            'follow',
+            'Posting',
+            json,
+            follow ? `Follow @${cleanTarget}` : `Unfollow @${cleanTarget}`,
+            (res: any) => {
+              if (res?.success) resolve(res);
+              else reject(new Error(res?.message || 'Keychain request failed'));
+            },
+          );
+        });
+      } else {
+        await SecurityService.broadcastCustomJson(
+          client,
+          {
+            required_auths: [],
+            required_posting_auths: [activeUser],
+            id: 'follow',
+            json,
+          },
+          activeUser,
+        );
+      }
+
+      notify(
+        follow
+          ? t('profileFollowedSuccess').replace('{user}', cleanTarget)
+          : t('profileUnfollowedSuccess').replace('{user}', cleanTarget),
+        'success',
+      );
+    } catch (err: any) {
+      notify(err?.message || String(err), 'error');
+      throw err;
+    }
+  };
+
+  const handleClaimRewards = async (
+    rewardSteem: string,
+    rewardSbd: string,
+    rewardVests: string,
+  ) => {
+    const activeUser = authType === 'VAULT' ? (selectedVaultUser || username) : (username || selectedVaultUser);
+    if (!activeUser) {
+      notify(t('noAccount'), 'error');
+      throw new Error(t('noAccount'));
+    }
+
+    try {
+      await ensureVaultUnlocked();
+      if (authType === 'KEYCHAIN') {
+        if (!(window as any).steem_keychain) {
+          throw new Error('Steem Keychain extension not found! Please install it.');
+        }
+        const op = [
+          'claim_reward_balance',
+          {
+            account: activeUser,
+            reward_steem: rewardSteem,
+            reward_sbd: rewardSbd,
+            reward_vests: rewardVests,
+          },
+        ];
+        await new Promise((resolve, reject) => {
+          (window as any).steem_keychain.requestBroadcast(activeUser, [op], 'Posting', (res: any) => {
+            if (res?.success) resolve(res);
+            else reject(new Error(res?.message || 'Keychain claim rewards failed'));
+          });
+        });
+      } else {
+        await SecurityService.broadcastClaimRewardBalance(
+          activeUser,
+          rewardSteem,
+          rewardSbd,
+          rewardVests,
+        );
+      }
+      notify(t('profileClaimSuccess'), 'success');
+    } catch (err: any) {
+      notify(err?.message || String(err), 'error');
+      throw err;
+    }
+  };
+
   return {
     handleDeleteComment,
     handleUploadImageForReader,
     handleReaderComment,
     handleMuteUser,
     handleReaderVote,
+    handleFollowUser,
+    handleClaimRewards,
   };
 }

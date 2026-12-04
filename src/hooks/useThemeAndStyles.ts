@@ -151,10 +151,15 @@ export function useThemeAndStyles() {
   const [editorFont, setEditorFont] = useState<string>(
     () => localStorage.getItem('steem_editor_font') || 'sans',
   );
-  const [editorFontSize, setEditorFontSize] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_editor_font_size');
-    return saved ? parseInt(saved, 10) : 16;
-  });
+  const parseSafeInt = (raw: string | null, fallback: number): number => {
+    if (!raw) return fallback;
+    const parsed = parseInt(raw, 10);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+
+  const [editorFontSize, setEditorFontSize] = useState<number>(() =>
+    parseSafeInt(localStorage.getItem('steem_editor_font_size'), 16)
+  );
 
   const [uiScalePreset, setUiScalePreset] = useState<UiScalePreset>(() => {
     const saved = localStorage.getItem('steem_ui_scale_preset') as UiScalePreset | null;
@@ -163,13 +168,12 @@ export function useThemeAndStyles() {
   });
 
   const [headerIconSize, setHeaderIconSize] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_ui_header_icon_size');
-    if (saved) return parseInt(saved, 10);
     const preset =
       (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
-    return preset in UI_SCALE_PRESETS
+    const fallback = preset in UI_SCALE_PRESETS
       ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerIconSize
       : 18;
+    return parseSafeInt(localStorage.getItem('steem_ui_header_icon_size'), fallback);
   });
 
   const [headerHeightAuto, setHeaderHeightAuto] = useState<boolean>(() => {
@@ -178,29 +182,26 @@ export function useThemeAndStyles() {
   });
 
   const [headerHeight, setHeaderHeight] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_ui_header_height');
-    if (saved) return parseInt(saved, 10);
     const preset =
       (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
-    return preset in UI_SCALE_PRESETS
+    const fallback = preset in UI_SCALE_PRESETS
       ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].headerHeight
       : 56;
+    return parseSafeInt(localStorage.getItem('steem_ui_header_height'), fallback);
   });
 
   const [galleryIconSize, setGalleryIconSize] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_ui_gallery_icon_size');
-    if (saved) return parseInt(saved, 10);
     const preset =
       (localStorage.getItem('steem_ui_scale_preset') as UiScalePreset) || resolvePresetFallback();
-    return preset in UI_SCALE_PRESETS
+    const fallback = preset in UI_SCALE_PRESETS
       ? UI_SCALE_PRESETS[preset as keyof typeof UI_SCALE_PRESETS].galleryIconSize
       : 16;
+    return parseSafeInt(localStorage.getItem('steem_ui_gallery_icon_size'), fallback);
   });
 
-  const [toolbarIconSize, setToolbarIconSize] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_toolbar_icon_size');
-    return saved ? parseInt(saved, 10) : 20;
-  });
+  const [toolbarIconSize, setToolbarIconSize] = useState<number>(() =>
+    parseSafeInt(localStorage.getItem('steem_toolbar_icon_size'), 20)
+  );
 
   const applyUiScalePreset = (preset: UiScalePreset) => {
     setUiScalePreset(preset);
@@ -214,10 +215,9 @@ export function useThemeAndStyles() {
     }
   };
 
-  const [wysiwygSpacing, setWysiwygSpacing] = useState<number>(() => {
-    const saved = localStorage.getItem('steem_wysiwyg_spacing');
-    return saved ? parseInt(saved, 10) : 6;
-  });
+  const [wysiwygSpacing, setWysiwygSpacing] = useState<number>(() =>
+    parseSafeInt(localStorage.getItem('steem_wysiwyg_spacing'), 6)
+  );
   const [isSpacingMenuOpen, setIsSpacingMenuOpen] = useState(false);
 
   const setIsDarkMode = useCallback(

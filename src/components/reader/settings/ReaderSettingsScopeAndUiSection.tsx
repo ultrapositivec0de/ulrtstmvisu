@@ -64,7 +64,7 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
                 type="range"
                 min="1"
                 max="20"
-                value={config.limitPerUser}
+                value={config.limitPerUser ?? 5}
                 onChange={(e) =>
                   setConfig((c) => ({
                     ...c,
@@ -74,7 +74,7 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
                 className="flex-1 accent-cyan-500"
               />
               <span className="text-sm font-mono tabular-nums text-cyan-400 w-8 text-right">
-                {config.limitPerUser}
+                {config.limitPerUser ?? 5}
               </span>
             </div>
           </div>
@@ -88,7 +88,7 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
                 type="range"
                 min="1"
                 max="180"
-                value={config.daysLimit}
+                value={config.daysLimit ?? 7}
                 onChange={(e) =>
                   setConfig((c) => ({
                     ...c,
@@ -154,7 +154,7 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
               min="400"
               max="1400"
               step="50"
-              value={config.contentWidth}
+              value={config.contentWidth ?? 800}
               onChange={(e) =>
                 setConfig((c) => ({
                   ...c,
@@ -222,6 +222,35 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
               />
             </button>
           </div>
+        </div>
+
+        <div className="flex items-center gap-4 p-4 bg-[var(--bg-card)]/50 rounded-xl border border-subtle-token">
+          <div className="flex-1">
+            <h4 className="font-bold">{t('autoLoadProfileOnTab')}</h4>
+            <p className="text-xs text-muted-token">
+              {t('autoLoadProfileOnTabDesc')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setConfig((c) => ({
+                ...c,
+                autoLoadProfileOnTab: c.autoLoadProfileOnTab === false,
+              }))
+            }
+            className={cn(
+              'w-12 h-7 rounded-full transition-all relative shrink-0 cursor-pointer',
+              config.autoLoadProfileOnTab !== false ? 'bg-cyan-500' : 'surface-card-hover',
+            )}
+          >
+            <div
+              className={cn(
+                'absolute top-1 left-1 bg-[var(--switch-thumb)] size-5 rounded-full transition-all shadow',
+                config.autoLoadProfileOnTab !== false && 'translate-x-5',
+              )}
+            />
+          </button>
         </div>
 
         <ReadabilityControls compact t={t} />
@@ -312,7 +341,7 @@ export const ReaderSettingsScopeAndUiSection: React.FC<ReaderSettingsScopeAndUiS
             <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-token" size={14} />
             <input
               type="text"
-              value={newFavTag}
+              value={newFavTag ?? ''}
               onChange={(e) => setNewFavTag(e.target.value)}
               placeholder={t('addTag')}
               className="w-full min-h-[44px] sm:min-h-[38px] surface-input border rounded-lg pl-8 pr-3 py-1.5 text-xs placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-focus)]"

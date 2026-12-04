@@ -25,7 +25,6 @@ export const ReadingTimeBadge: React.FC<{ splitWords?: number; t: (key: any) => 
 export const MobileStatsBar: React.FC<StatusBarProps> = ({ t }) => {
   const stats = useEditorStore(state => state.stats);
   const cleanStats = useEditorStore(state => state.cleanStats);
-  const wpm = useEditorStore(state => state.wpm);
   const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
 
   // Show top stats bar whenever mobile layout is active (including portrait with keyboard open, landscape, and fullscreen)
@@ -34,20 +33,12 @@ export const MobileStatsBar: React.FC<StatusBarProps> = ({ t }) => {
   }
 
   return (
-    <div className="flex items-center justify-between px-4 py-2 border-b text-[10px] font-medium uppercase tracking-widest shrink-0 transition-colors select-none bg-[var(--bg-sidebar)] border-[var(--border-color)] text-[var(--text-muted)]">
-      <div className="flex gap-x-4 gap-y-1 items-center flex-wrap">
-        <span className="tabular-nums">{t('wordsLabel')}: {stats?.words || 0}</span>
-        <span className="text-cyan-500 tabular-nums">{t('cleanWordsLabel')}: {cleanStats?.words || 0}</span>
-        <span className="tabular-nums">{t('charsLabel')}: {stats?.chars || 0}</span>
+    <div className="flex h-8 min-h-[2rem] items-center justify-between px-4 border-b text-[10px] font-medium uppercase tracking-widest shrink-0 transition-colors select-none bg-[var(--bg-sidebar)] border-[var(--border-color)] text-[var(--text-muted)] overflow-x-auto no-scrollbar">
+      <div className="flex gap-x-4 items-center flex-nowrap whitespace-nowrap">
+        <span className="tabular-nums shrink-0">{t('wordsLabel')}: {stats?.words || 0}</span>
+        <span className="text-cyan-500 tabular-nums shrink-0">{t('cleanWordsLabel')}: {cleanStats?.words || 0}</span>
+        <span className="tabular-nums shrink-0">{t('charsLabel')}: {stats?.chars || 0}</span>
         <ReadingTimeBadge splitWords={300} t={t} />
-        {wpm > 0 && (
-          <span 
-            className="font-bold animate-pulse tabular-nums shrink-0"
-            style={{ color: 'var(--accent-hex)' }}
-          >
-            WPM: {wpm}
-          </span>
-        )}
       </div>
     </div>
   );
@@ -60,7 +51,6 @@ export const DesktopStatsFooter: React.FC<StatusBarProps> = ({
 }) => {
   const stats = useEditorStore(state => state.stats);
   const cleanStats = useEditorStore(state => state.cleanStats);
-  const wpm = useEditorStore(state => state.wpm);
   const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
 
   // In mobile layout, stats are always rendered at the top of EditorPane via MobileStatsBar
@@ -83,18 +73,6 @@ export const DesktopStatsFooter: React.FC<StatusBarProps> = ({
         <span className="text-cyan-500 shrink-0 tabular-nums">{t('cleanWordsLabel')}: {cleanStats?.words || 0}</span>
         <span className="shrink-0 tabular-nums">{t('charsLabel')}: {stats?.chars || 0}</span>
         <ReadingTimeBadge splitWords={300} t={t} />
-        {wpm > 0 && (
-          <span 
-            className="font-bold animate-pulse flex items-center gap-1 shrink-0 tabular-nums"
-            style={{ color: 'var(--accent-hex)' }}
-          >
-            <span 
-              className="w-1.5 h-1.5 rounded-full animate-ping"
-              style={{ backgroundColor: 'var(--accent-hex)' }}
-            />
-            WPM: {wpm}
-          </span>
-        )}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <div className="w-2 h-2 rounded-full bg-emerald-500" />

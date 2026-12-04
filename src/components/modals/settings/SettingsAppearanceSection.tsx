@@ -1,11 +1,15 @@
 import React from 'react';
-import { Zap, Type, Sliders } from 'lucide-react';
+import { Zap, Type, Sliders, Languages, Check } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { FONT_OPTIONS } from '../../../hooks/useThemeAndStyles';
 import { ThemeSwatchGrid } from '../../theme/ThemeSwatchGrid';
 import { ReadabilityControls } from '../../accessibility/ReadabilityControls';
+import { AVAILABLE_LANGUAGES, detectDeviceLanguage } from '../../../locales';
+import { useEditorStore } from '../../../store';
 
 export interface SettingsAppearanceSectionProps {
+  lang?: string;
+  setLang?: (lang: string) => void;
   performanceMode: boolean;
   setPerformanceMode: (val: boolean) => void;
   lowGpuMode: boolean;
@@ -26,6 +30,8 @@ const STANDARD_QUICK_FONTS = FONT_OPTIONS.filter((f) => f.group !== 'accessibili
 const A11Y_FONTS = FONT_OPTIONS.filter((f) => f.group === 'accessibility');
 
 export const SettingsAppearanceSection: React.FC<SettingsAppearanceSectionProps> = ({
+  lang,
+  setLang,
   performanceMode,
   setPerformanceMode,
   lowGpuMode,
@@ -39,8 +45,93 @@ export const SettingsAppearanceSection: React.FC<SettingsAppearanceSectionProps>
   setThemeColor,
   t,
 }) => {
+  const storeLang = useEditorStore((s) => s.currentLang);
+  const langMode = useEditorStore((s) => s.langMode);
+  const activeLang = lang || storeLang;
+  const detectedInfo = detectDeviceLanguage(
+    undefined,
+    AVAILABLE_LANGUAGES.map((l) => l.code),
+  );
+
   return (
     <>
+      {/* Interface Language & Device Auto-Detection */}
+      {setLang && (
+        <div className="space-y-3 p-4 bg-[var(--bg-main)]/50 border border-[var(--border-color)] rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 bg-[rgb(var(--accent-color)/0.12)] text-[var(--accent)] rounded-lg shrink-0">
+                <Languages size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--text-main)] truncate">{t('language')}</p>
+                <p className="text-[10px] text-[var(--text-muted)] leading-snug mt-0.5">
+                  {t('languageAutoDesc')}
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)] shrink-0">
+              {langMode === 'auto'
+                ? `${t('languageDetectedLabel')}: ${detectedInfo.lang.toUpperCase()}`
+                : `${t('languageManualLabel')}: ${activeLang.toUpperCase()}`}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLang('auto')}
+            className={cn(
+              "w-full px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2",
+              langMode === 'auto'
+                ? "bg-[rgb(var(--accent-color)/0.14)] border-[var(--accent)] text-[var(--text-main)]"
+                : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            )}
+          >
+            <span className="text-xs font-bold flex items-center gap-2">
+              <Languages size={14} className="text-[var(--accent)] shrink-0" />
+              <span>{t('languageAutoOption')}</span>
+            </span>
+            <span className="text-[11px] font-mono uppercase opacity-80 flex items-center gap-1.5 shrink-0">
+              <span>{detectedInfo.matchedTag || detectedInfo.lang}</span>
+              {langMode === 'auto' && <Check size={14} className="text-[var(--accent)]" />}
+            </span>
+          </button>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {AVAILABLE_LANGUAGES.map((item) => {
+              const isManualSelected = langMode === 'manual' && activeLang === item.code;
+              const isAutoMatched = langMode === 'auto' && activeLang === item.code;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  className={cn(
+                    "px-2.5 py-2 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-1.5",
+                    isManualSelected
+                      ? "bg-[rgb(var(--accent-color)/0.16)] border-[var(--accent)] text-[var(--text-main)]"
+                      : isAutoMatched
+                        ? "bg-[rgb(var(--accent-color)/0.07)] border-[rgb(var(--accent-color)/0.4)] text-[var(--text-main)]"
+                        : "bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  )}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold flex items-center gap-1">
+                      {item.flag && <span>{item.flag}</span>}
+                      <span>{item.label}</span>
+                    </div>
+                    <div className="text-[10px] opacity-75 truncate">{item.nativeName}</div>
+                  </div>
+                  {(isManualSelected || isAutoMatched) && (
+                    <Check size={13} className="text-[var(--accent)] shrink-0" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Performance Mode */}
       <div className="flex items-center justify-between p-4 bg-[var(--bg-main)]/50 border border-[var(--border-color)] rounded-2xl">
         <div className="flex items-center gap-3">

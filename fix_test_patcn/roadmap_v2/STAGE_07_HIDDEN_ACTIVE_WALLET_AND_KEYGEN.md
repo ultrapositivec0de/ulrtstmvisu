@@ -31,26 +31,26 @@
 
 ## Покроковий план дій
 
-- [ ] **Крок 7.1 — Ізольований сервіс шифрування (`src/services/security/activeVaultService.ts`)**:
+- [x] **Крок 7.1 — Ізольований сервіс шифрування (`src/services/security/activeVaultService.ts`)**:
   - Реалізація Web Crypto `PBKDF2 (600 000 ітерацій, SHA-256)` + `AES-GCM 256` окремо для кожного запису `ActiveAccountRecord`.
   - Методи: `addActiveAccount(username, activeWif, accountPin)`, `unlockActiveAccount(username, accountPin)`, `lockActiveAccount(username)`, `lockAllActiveAccounts()`, `removeActiveAccount(username)`.
   - Валідація перед збереженням: перевірка через `condenser_api.get_accounts`, що введений WIF справді відповідає публічному `active` ключу вказаного `@username` (захист від помилкового введення Owner чи Posting ключа замість Active).
-- [ ] **Крок 7.2 — Інтерфейс прихованого входу та дисклеймер (`src/components/wallet/HiddenWalletGate.tsx`)**:
+- [x] **Крок 7.2 — Інтерфейс прихованого входу та дисклеймер (`src/components/wallet/HiddenWalletGate.tsx`)**:
   - Вікно підтвердження ризиків і дисклеймера (збереження прапорця ознайомлення).
   - Список збережених фінансових акаунтів із окремим індикатором блокування (`Locked` / `Unlocked`) і запитом індивідуального PIN для кожного акаунту при виборі або перед підписом транзакції.
-- [ ] **Крок 7.3 — Перекази, Power Up / Power Down та Делегування (`src/components/wallet/ops/`)**:
+- [x] **Крок 7.3 — Перекази, Power Up / Power Down та Делегування (`src/components/wallet/ops/`)**:
   - **Переказ (`transfer`)**: вибір валюти (`STEEM` / `SBD`), отримувач з автоперевіркою існування акаунту на блокчейні, сума, поле `memo`, перевірка доступного балансу.
   - **Power Up (`transfer_to_vesting`)**: переведення ліквідного `STEEM` у `Steem Power` (собі або іншому акаунту).
   - **Power Down (`withdraw_vesting`)**: запуск виведення `SP` (конвертація суми SP у `VESTS` за поточним курсом `total_vesting_fund_steem / total_vesting_shares`) та кнопка скасування активного Power Down (`0.000000 VESTS`).
   - **Делегування (`delegate_vesting_shares`)**: видача делегації іншому акаунту, перегляд списку поточних вихідних делегацій (`get_vesting_delegations`) і зменшення/зняття делегації в один клік.
-- [ ] **Крок 7.4 — Внутрішня біржа Steem DEX (`src/components/wallet/dex/SteemDexPanel.tsx`)**:
+- [x] **Крок 7.4 — Внутрішня біржа Steem DEX (`src/components/wallet/dex/SteemDexPanel.tsx`)**:
   - Читання стакану ордерів (`get_order_book`), курсу (`get_ticker`) та відкритих ордерів користувача (`get_open_orders`).
   - Створення лімітного ордера (`limit_order_create`: купівля/продаж `STEEM <-> SBD` з параметром `fill_or_kill` та часом життя ордера) і скасування активного ордера (`limit_order_cancel`).
-- [ ] **Крок 7.5 — Токени створення акаунтів (ACT) та створення нового Steem-акаунту (`src/components/wallet/accounts/`)**:
+- [x] **Крок 7.5 — Токени створення акаунтів (ACT) та створення нового Steem-акаунту (`src/components/wallet/accounts/`)**:
   - Відображення поточного балансу `pending_claimed_accounts` акаунту.
   - Випуск токена без витрати STEEM через RC (`claim_account` з перевіркою наявного RC).
   - Форма створення нового акаунту двома шляхами: через наявний ACT (`create_claimed_account`) або за стандартну комісію STEEM (`account_create`), з перевіркою доступності нового імені `lookup_accounts`.
-- [ ] **Крок 7.6 — Опціональний локальний генератор ключів нового акаунту (`src/services/steem/accountKeygenService.ts`)**:
+- [x] **Крок 7.6 — Опціональний локальний генератор ключів нового акаунту (`src/services/steem/accountKeygenService.ts`)**:
   - Окремий опціональний режим у формі створення акаунту: **«Згенерувати ключі локально»** або **«Вставити готові публічні ключі вручну»**.
   - При виборі локальної генерації: генерується стійка криптографічна фраза/seed через `crypto.getRandomValues` і виводяться 4 окремі пари ключів (`Owner`, `Active`, `Posting`, `Memo`) за допомогою `@blazeapps/dsteem`.
   - Обов’язковий крок збереження резервної копії (завантаження `.txt`/`.json` файлу або копіювання + чекбокс підтвердження користувача, що приватні ключі збережено надійно).

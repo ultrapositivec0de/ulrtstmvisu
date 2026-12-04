@@ -11,7 +11,8 @@ import {
   FileText,
   AtSign,
   Image as ImageIcon,
-  Images
+  Images,
+  Video
 } from 'lucide-react';
 import { useEditorStore } from '../../store';
 
@@ -161,6 +162,14 @@ export function createToolsMap({
       label: <Images size={20} />,
       action: () => {
         setIsMiniGalleryOpen(prev => !prev);
+      }
+    },
+    'Video': {
+      id: 'Video',
+      title: t('videoEmbedTitle'),
+      label: <Video size={20} />,
+      action: () => {
+        setActiveModal('videoEmbed');
       }
     }
   };

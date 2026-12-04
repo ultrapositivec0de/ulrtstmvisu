@@ -182,12 +182,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             </div>
 
             <div className="pt-2">
-              <button 
-                onClick={() => window.open('https://github.com/ultrapositivecode/steem-editor-pro-react', '_blank')}
+              <a
+                href="https://github.com/ultrapositivecode/steem-editor-pro-react"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full py-3 surface-card hover:surface-card-hover text-primary rounded-2xl font-bold transition-all flex items-center justify-center gap-2 border border-subtle-token group"
               >
                  GitHub <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </button>
+              </a>
             </div>
           </div>
           

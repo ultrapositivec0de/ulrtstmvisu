@@ -16,19 +16,27 @@ jobs:
           fetch-depth: 0
           persist-credentials: false # <--- ЦЕ КЛЮЧОВИЙ РЯДОК, ЯКИЙ ВИПРАВЛЯЄ ПОМИЛКУ 403!
 
-      # 2. Пушимо за допомогою вашого токена
+      # 2. Пушимо за допомогою вашого токена (репозиторій та гілка беруться з vars/secrets або fallback)
       - name: Push to Public Org Repo
         env:
           PUBLIC_TOKEN: ${{ secrets.PUBLIC_ORG_TOKEN }}
+          PUBLIC_REPO_VAR: ${{ vars.PUBLIC_SYNC_REPO }}
+          PUBLIC_REPO_SECRET: ${{ secrets.PUBLIC_SYNC_REPO }}
+          PUBLIC_BRANCH_VAR: ${{ vars.PUBLIC_SYNC_BRANCH }}
         run: |
+          TARGET_REPO="${PUBLIC_REPO_VAR:-${PUBLIC_REPO_SECRET:-ultrapositivec0de/ulrtstmvisu}}"
+          TARGET_REPO="${TARGET_REPO#https://github.com/}"
+          TARGET_REPO="${TARGET_REPO%.git}"
+          TARGET_BRANCH="${PUBLIC_BRANCH_VAR:-main}"
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
+
           # Про всяк випадок очищаємо будь-які залишки авторизації
           git config --unset-all http.https://github.com/.extraheader || true
-          
+
           # Додаємо публічний репозиторій
-          git remote add public-org https://x-access-token:${PUBLIC_TOKEN}@github.com/ultrapositivec0de/ulrtstmvisu.git
-          
-          # Пушимо гілку main (або master, якщо у вас master: git push public-org HEAD:main --force)
-          git push public-org HEAD:main --force
+          git remote add public-org "https://x-access-token:${PUBLIC_TOKEN}@github.com/${TARGET_REPO}.git"
+
+          # Пушимо цільову гілку
+          git push public-org "HEAD:${TARGET_BRANCH}" --force

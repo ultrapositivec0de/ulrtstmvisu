@@ -50,9 +50,10 @@ export const PublishTitleField: React.FC<PublishTitleFieldProps> = ({
         placeholder={t('title')}
       />
       {editingPermlink ? (
-        <label className="flex items-center gap-2 mt-2 min-h-[40px] cursor-pointer group">
+        <label key="pub-edit-title-label" className="flex items-center gap-2 mt-2 min-h-[40px] cursor-pointer group">
           <div className="relative flex items-center justify-center">
             <input
+              key="pub-edit-title-checkbox"
               type="checkbox"
               checked={Boolean(allowTitleChangeInEdit)}
               onChange={(e) => {
@@ -71,11 +72,12 @@ export const PublishTitleField: React.FC<PublishTitleFieldProps> = ({
           <span className="text-xs text-[var(--text-muted)] group-hover:text-[var(--text-main)] leading-snug">{t('editModeAllowTitleChange')}</span>
         </label>
       ) : (
-        <label className="flex items-center gap-2 mt-2 cursor-pointer group">
+        <label key="pub-remove-title-label" className="flex items-center gap-2 mt-2 cursor-pointer group">
           <div className="relative flex items-center justify-center">
             <input
+              key="pub-remove-title-checkbox"
               type="checkbox"
-              checked={removeTitleLine}
+              checked={Boolean(removeTitleLine)}
               onChange={(e) => {
                 setRemoveTitleLine(e.target.checked);
                 localStorage.setItem('steem_remove_title_line', e.target.checked.toString());

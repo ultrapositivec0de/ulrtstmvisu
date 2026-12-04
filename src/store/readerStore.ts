@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import { ReaderConfig, SteemPost } from '../types';
+import { useReaderProfileStore } from './readerProfileStore';
 
 export const STORAGE_KEY_READER_CONFIG = 'steem_reader_config_v1';
 export const STORAGE_KEY_RESPONDED = 'steem_responded_v1';
 export const STORAGE_KEY_PINNED_POSTS = 'steem_pinned_posts_v1';
+export const STORAGE_KEY_READER_VIEW_MODE = 'steem_reader_view_mode_v1';
 
 export const DEFAULT_READER_CONFIG: ReaderConfig = {
   whiteList: [],
@@ -25,6 +27,11 @@ export const DEFAULT_READER_CONFIG: ReaderConfig = {
   loadFeedWithoutTag: false,
   rpcTimeoutSec: 30,
   rpcBatchSize: 25,
+  curationLanguages: [],
+  curationCommunityTag: '',
+  priorityAuthors: [],
+  onlyPriorityAuthors: false,
+  autoLoadProfileOnTab: true,
 };
 
 export function loadInitialReaderConfig(): ReaderConfig {
@@ -45,8 +52,17 @@ export function loadInitialReaderConfig(): ReaderConfig {
         ...DEFAULT_READER_CONFIG,
         ...parsed,
         autoShowInbox: parsed.autoShowInbox !== undefined ? Boolean(parsed.autoShowInbox) : false,
+        strictTagMode: typeof parsed.strictTagMode === 'boolean' ? parsed.strictTagMode : false,
+        limitPerUser: Number.isFinite(Number(parsed.limitPerUser)) ? Number(parsed.limitPerUser) : DEFAULT_READER_CONFIG.limitPerUser,
+        daysLimit: Number.isFinite(Number(parsed.daysLimit)) ? Number(parsed.daysLimit) : DEFAULT_READER_CONFIG.daysLimit,
+        contentWidth: Number.isFinite(Number(parsed.contentWidth)) ? Number(parsed.contentWidth) : DEFAULT_READER_CONFIG.contentWidth,
         tags: cleanedTags || [],
         favoriteTags: cleanedFavs,
+        curationLanguages: Array.isArray(parsed.curationLanguages) ? parsed.curationLanguages : [],
+        curationCommunityTag: typeof parsed.curationCommunityTag === 'string' ? parsed.curationCommunityTag : '',
+        priorityAuthors: Array.isArray(parsed.priorityAuthors) ? parsed.priorityAuthors : [],
+        onlyPriorityAuthors: Boolean(parsed.onlyPriorityAuthors),
+        autoLoadProfileOnTab: parsed.autoLoadProfileOnTab !== undefined ? Boolean(parsed.autoLoadProfileOnTab) : true,
       };
     } catch {
       return DEFAULT_READER_CONFIG;
@@ -85,6 +101,15 @@ function safeSetItem(key: string, value: string) {
   }
 }
 
+function loadInitialViewMode(): 'feed' | 'curation' | 'profile' | 'settings' {
+  if (typeof localStorage === 'undefined') return 'feed';
+  const saved = localStorage.getItem(STORAGE_KEY_READER_VIEW_MODE);
+  if (saved === 'feed' || saved === 'curation' || saved === 'profile' || saved === 'settings') {
+    return saved;
+  }
+  return 'feed';
+}
+
 export interface ReaderStoreState {
   // Config & Preferences
   config: ReaderConfig;
@@ -92,8 +117,11 @@ export interface ReaderStoreState {
   setConfig: (configOrFn: ReaderConfig | ((prev: ReaderConfig) => ReaderConfig)) => void;
 
   // View Navigation & Panels
-  viewMode: 'feed' | 'curation' | 'settings';
-  setViewMode: (mode: 'feed' | 'curation' | 'settings') => void;
+  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
+  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
+  profileTargetUser: string | null;
+  setProfileTargetUser: (username: string | null) => void;
+  openProfile: (username?: string | null) => void;
   isReaderHeaderOpen: boolean;
   setIsReaderHeaderOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   showQuickPanel: boolean;
@@ -162,15 +190,37 @@ export const useReaderStore = create<ReaderStoreState>((set) => ({
     });
   },
 
-  viewMode: 'feed',
+  viewMode: loadInitialViewMode(),
   setViewMode: (mode) => {
+    safeSetItem(STORAGE_KEY_READER_VIEW_MODE, mode);
     set({
       viewMode: mode,
       isReaderHeaderOpen: mode !== 'curation',
     });
   },
+  profileTargetUser: useReaderProfileStore.getState().targetUsername,
+  setProfileTargetUser: (username) => {
+    const clean = (username || '').trim().replace(/^@+/, '').toLowerCase() || null;
+    useReaderProfileStore.getState().setTargetUsername(clean);
+    set({ profileTargetUser: clean });
+  },
+  openProfile: (username) => {
+    const clean = (username || '').trim().replace(/^@+/, '').toLowerCase();
+    const resolved =
+      clean ||
+      useReaderStore.getState().profileTargetUser ||
+      useReaderProfileStore.getState().targetUsername ||
+      null;
+    useReaderProfileStore.getState().setTargetUsername(resolved);
+    safeSetItem(STORAGE_KEY_READER_VIEW_MODE, 'profile');
+    set({
+      profileTargetUser: resolved,
+      viewMode: 'profile',
+      isReaderHeaderOpen: true,
+    });
+  },
 
-  isReaderHeaderOpen: true,
+  isReaderHeaderOpen: loadInitialViewMode() !== 'curation',
   setIsReaderHeaderOpen: (openOrFn) => {
     set((state) => ({
       isReaderHeaderOpen: typeof openOrFn === 'function' ? openOrFn(state.isReaderHeaderOpen) : openOrFn,

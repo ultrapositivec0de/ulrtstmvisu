@@ -1,7 +1,8 @@
 import React from 'react';
-import { AtSign } from 'lucide-react';
+import { AtSign, Compass } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
+import { useOnboardingStore } from '../../store/onboardingStore';
 
 export interface AccountPromptModalProps {
   showAccountPrompt: boolean;
@@ -22,6 +23,9 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
   setAutoInbox,
   t,
 }) => {
+  const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
+  const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
+
   return (
     <BaseModal
       isOpen={showAccountPrompt}
@@ -31,6 +35,7 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
       icon={AtSign}
       title={t('welcomeTitle')}
       modalKey="modal-account-prompt"
+      backdropClassName="bg-transparent"
       className="max-w-sm"
       footer={
         <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)]/60 flex flex-col gap-2">
@@ -52,7 +57,7 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
       }
     >
       <div className="p-5 sm:p-6 text-center space-y-4">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 rounded-2xl flex items-center justify-center mx-auto">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-cyan-500/10 border border-cyan-500/20 text-[var(--accent)] rounded-2xl flex items-center justify-center mx-auto">
           <AtSign size={32} className="sm:size-[36px]" />
         </div>
 
@@ -60,7 +65,7 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
           {t('welcomeDesc')}
         </p>
         
-        <div className="text-left space-y-1.5 pt-2">
+        <div className="text-left space-y-1.5 pt-1">
           <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest block">
             {t('usernameNoAt')}
           </label>
@@ -74,21 +79,51 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
             autoFocus
           />
         </div>
+
         {setAutoInbox && (
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-[var(--text-muted)] font-medium">{t('welcomeAutoInboxLabel')}</span>
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs text-[var(--text-muted)] font-medium text-left">{t('welcomeAutoInboxLabel')}</span>
             <button
               type="button"
               onClick={() => setAutoInbox(!autoInbox)}
+              aria-pressed={autoInbox}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-bold transition-all border",
-                autoInbox ? "bg-cyan-600/20 text-cyan-300 border-cyan-500/40" : "bg-[var(--bg-main)] text-[var(--text-muted)] border-[var(--border-color)]"
+                "px-3 py-1 rounded-lg text-xs font-bold transition-all border shrink-0 cursor-pointer",
+                autoInbox
+                  ? "bg-[rgb(var(--accent-color)/0.16)] text-[var(--accent)] border-[var(--accent)]"
+                  : "bg-[var(--bg-main)] text-[var(--text-muted)] border-[var(--border-color)]"
               )}
             >
               {autoInbox ? t('on') : t('off')}
             </button>
           </div>
         )}
+
+        {/* Opt-in Interactive Live Onboarding Proposal */}
+        <div className="p-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]/70 text-left space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5 min-w-0">
+              <Compass size={14} className="text-[var(--accent)] shrink-0" />
+              <span className="truncate">{t('welcomeOnboardingTitle')}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}
+              aria-pressed={isInteractiveGuideEnabled}
+              className={cn(
+                "px-3 py-1 rounded-lg text-xs font-bold transition-all border shrink-0 cursor-pointer",
+                isInteractiveGuideEnabled
+                  ? "bg-[rgb(var(--accent-color)/0.16)] text-[var(--accent)] border-[var(--accent)]"
+                  : "bg-[var(--bg-main)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-main)]"
+              )}
+            >
+              {isInteractiveGuideEnabled ? t('on') : t('off')}
+            </button>
+          </div>
+          <p className="text-[11px] text-[var(--text-muted)] leading-snug">
+            {t('welcomeOnboardingDesc')}
+          </p>
+        </div>
       </div>
     </BaseModal>
   );

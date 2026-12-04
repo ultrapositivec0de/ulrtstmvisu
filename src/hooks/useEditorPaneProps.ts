@@ -250,6 +250,7 @@ export function buildEditorPaneProps(input: BuildEditorPanePropsInput | Composit
       drafts,
       saveDraft,
       handleSetEditorMode: modeManager.handleSetEditorMode,
+      handleExitReadingMode: modeManager.handleExitReadingMode,
       toggleEditorFullScreen,
       setOnDemandSyncEnabled,
       notify,
@@ -308,6 +309,7 @@ export function buildEditorPaneProps(input: BuildEditorPanePropsInput | Composit
       importTable: tableOps.importTable,
       TOOLS_MAP,
       scrollCaretIntoView: editorEvents.scrollCaretIntoView,
+      uploadImageFiles: gallery.uploadImageFiles,
     } as EditorPaneProps;
   }
   return input;

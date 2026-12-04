@@ -145,7 +145,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
             <label className="flex items-center gap-2 cursor-pointer text-xs text-[var(--text-main)] select-none">
               <input
                 type="checkbox"
-                checked={settings.playOnVirtualKeys}
+                checked={Boolean(settings.playOnVirtualKeys)}
                 onChange={(e) =>
                   updateSettings((prev) => ({ ...prev, playOnVirtualKeys: e.target.checked }))
                 }
@@ -180,7 +180,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               min="0.05"
               max="1"
               step="0.05"
-              value={volume}
+              value={Number.isFinite(volume) ? volume : 0.5}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
               disabled={!settings.enabled}
               className="w-24 sm:w-28 accent-[rgb(var(--accent-color))] cursor-pointer disabled:opacity-40"

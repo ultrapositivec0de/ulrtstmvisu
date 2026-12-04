@@ -12,8 +12,12 @@ import { ReaderConfig, SteemPost } from '../../../types';
 import { getWordCounts } from '../../../utils/postFormatting';
 import { resolveCanonicalImgFromElement } from '../../../services/imageCacheDb';
 import { useLightboxStore } from '../../../store/lightboxStore';
+import { useReaderStore } from '../../../store/readerStore';
+import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
+import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
 
 interface ReaderCurationPostCardProps {
+  currentUser?: string | null;
   post: SteemPost;
   isSelected: boolean;
   isExpanded: boolean;
@@ -32,6 +36,7 @@ interface ReaderCurationPostCardProps {
 }
 
 export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
+  currentUser,
   post,
   isSelected,
   isExpanded,
@@ -50,6 +55,7 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
 }) => {
   const postKey = `${post.author}/${post.permlink}`;
   const counts = getWordCounts(post.body);
+  const voteEstimate = useUpvoteEstimate(currentUser, weight);
 
   const toggleSelection = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -86,9 +92,17 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
             {isSelected && <Zap size={18} fill="currentColor" />}
           </div>
           <div>
-            <span className="text-purple-400 font-bold block leading-none">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                useReaderStore.getState().openProfile(post.author);
+              }}
+              className="pointer-events-auto text-purple-400 hover:underline font-bold block leading-none text-left cursor-pointer"
+              title={t('profileOpenAuthorTitle')}
+            >
               @{post.author}
-            </span>
+            </button>
             <span className="text-[10px] text-muted-token">
               {new Date(post.created + 'Z').toLocaleTimeString([], {
                 hour: '2-digit',
@@ -231,11 +245,21 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
             />
           </div>
         )}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold text-muted-token uppercase">{t('weight')}</span>
-          <span className="text-xs font-mono font-bold text-green-400">
-            {(weight / 100).toFixed(0)}%
-          </span>
+          <div className="flex items-center gap-2 font-mono tabular-nums">
+            {voteEstimate && (
+              <span
+                className="text-[11px] font-bold text-emerald-400"
+                title={`${t('voteEstimateLabel')}: ${formatUsdVoteValue(voteEstimate.usdValue)} (${formatSteemVoteValue(voteEstimate.steemValue)} STEEM)`}
+              >
+                {formatUsdVoteValue(voteEstimate.usdValue)} · {formatSteemVoteValue(voteEstimate.steemValue)} S
+              </span>
+            )}
+            <span className="text-xs font-bold text-green-400">
+              {(weight / 100).toFixed(0)}%
+            </span>
+          </div>
         </div>
         <input
           type="range"

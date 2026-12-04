@@ -9,10 +9,12 @@ import {
   Hash,
   BellRing,
   Inbox,
+  User,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { SteemPost, ReaderConfig, AuthType } from '../../types';
+import { useReaderStore } from '../../store/readerStore';
 import { ReaderTopHeaderControlsRow } from './header/ReaderTopHeaderControlsRow';
 
 export interface ReaderTopHeaderProps {
@@ -35,8 +37,8 @@ export interface ReaderTopHeaderProps {
   handleIncreaseFontSize: () => void;
   voteWeight: number;
   setVoteWeight: (w: number) => void;
-  viewMode: 'feed' | 'curation' | 'settings';
-  setViewMode: (mode: 'feed' | 'curation' | 'settings') => void;
+  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
+  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
   posts: SteemPost[];
   curationPosts: any[];
   setExpandedPosts: (posts: Set<string>) => void;
@@ -161,6 +163,20 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             <Briefcase size={17} className={cn(viewMode === 'curation' ? 'text-purple-400' : 'text-muted-token')} />
             <span className="hidden lg:inline">{t('curationDashboard')}</span>
             <span className="inline lg:hidden text-[11px] sm:text-xs">{t('curation')}</span>
+          </button>
+          <button
+            onClick={() => {
+              useReaderStore.getState().openProfile(currentUser || null);
+            }}
+            className={cn(
+              'px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0 whitespace-nowrap',
+              viewMode === 'profile'
+                ? 'border-emerald-500/60 text-emerald-400 bg-emerald-500/15 shadow-sm'
+                : 'border-token bg-[var(--bg-card)]/40 text-secondary hover:text-primary hover:surface-card'
+            )}
+          >
+            <User size={17} className={cn(viewMode === 'profile' ? 'text-emerald-400' : 'text-muted-token')} />
+            <span className="text-[11px] sm:text-xs">{t('readerNavProfile')}</span>
           </button>
           <button
             onClick={() => {

@@ -217,7 +217,20 @@ if (fs.existsSync(swPath)) {
   updatedFiles.push('public/sw.js');
 }
 
-// 11. Update package-lock.json if available
+// 10b. Update src/services/updateCheckService.ts fallback version
+const updateCheckPath = path.join(rootDir, 'src', 'services', 'updateCheckService.ts');
+if (fs.existsSync(updateCheckPath)) {
+  let updateCheck = fs.readFileSync(updateCheckPath, 'utf8');
+  const oldVerEsc = oldVersion.replace(/\./g, '\\.');
+  updateCheck = updateCheck.replace(
+    new RegExp(`'${oldVerEsc}'`, 'g'),
+    `'${newVersion}'`
+  );
+  fs.writeFileSync(updateCheckPath, updateCheck, 'utf8');
+  updatedFiles.push('src/services/updateCheckService.ts');
+}
+
+// 11. Update package-lock.json and bun.lock if available
 try {
   execSync('npm install --package-lock-only --legacy-peer-deps', { cwd: rootDir, stdio: 'ignore' });
   updatedFiles.push('package-lock.json');
@@ -225,6 +238,16 @@ try {
   console.warn('⚠️ Could not sync package-lock.json automatically.');
 }
 
+if (fs.existsSync(path.join(rootDir, 'bun.lock'))) {
+  try {
+    execSync('bun install --lockfile-only', { cwd: rootDir, stdio: 'ignore' });
+    updatedFiles.push('bun.lock');
+  } catch (err) {
+    console.warn('⚠️ Could not sync bun.lock automatically.');
+  }
+}
+
 console.log('\n✅ Version update completed successfully!');
 console.log('📁 Updated files:');
 updatedFiles.forEach(f => console.log(`   - ${f}`));
+

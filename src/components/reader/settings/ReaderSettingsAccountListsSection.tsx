@@ -14,6 +14,7 @@ import { cn } from '../../../lib/utils';
 import { ReaderConfig } from '../../../types';
 import { callWithFallback } from '../../../lib/steem';
 import { saveFileNatively } from '../../../utils/fileSaver';
+import { buildMuteListJsonPayload, parseMuteListJson } from '../../../utils/reader/postFilters';
 
 interface UserFilterListColumnProps {
   variant: 'whitelist' | 'blacklist';
@@ -70,9 +71,16 @@ const UserFilterListColumn: React.FC<UserFilterListColumnProps> = ({
                 const reader = new FileReader();
                 reader.onload = (event) => {
                   try {
-                    const parsed = JSON.parse(event.target?.result as string);
-                    if (Array.isArray(parsed)) {
-                      onImport(parsed);
+                    const parsedUsers = isWhite
+                      ? (() => {
+                          const parsed = JSON.parse(event.target?.result as string);
+                          return Array.isArray(parsed)
+                            ? parsed.map((u: any) => String(u || '').trim().replace(/^@+/, '').toLowerCase()).filter(Boolean)
+                            : [];
+                        })()
+                      : parseMuteListJson(event.target?.result as string);
+                    if (parsedUsers.length > 0) {
+                      onImport(parsedUsers);
                     }
                   } catch (err) {
                     console.error(`Failed to parse ${variant} JSON`, err);
@@ -86,7 +94,10 @@ const UserFilterListColumn: React.FC<UserFilterListColumnProps> = ({
           <button
             type="button"
             onClick={async () => {
-              const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+              const payload = isWhite
+                ? JSON.stringify(list, null, 2)
+                : buildMuteListJsonPayload(list);
+              const blob = new Blob([payload], { type: 'application/json' });
               await saveFileNatively(
                 blob,
                 `${variant}_export_${new Date().toISOString().split('T')[0]}.json`,
@@ -166,6 +177,7 @@ interface ReaderSettingsAccountListsSectionProps {
   fetchedMutedUsers: string[];
   setFetchedMutedUsers: React.Dispatch<React.SetStateAction<string[]>>;
   onMuteUser?: (username: string, mute: boolean) => Promise<void>;
+  onRefilterAll?: (nextConfig: ReaderConfig) => void;
   t: (key: any) => string;
 }
 
@@ -180,6 +192,7 @@ export const ReaderSettingsAccountListsSection: React.FC<ReaderSettingsAccountLi
   fetchedMutedUsers,
   setFetchedMutedUsers,
   onMuteUser,
+  onRefilterAll,
   t,
 }) => {
   return (
@@ -374,24 +387,36 @@ export const ReaderSettingsAccountListsSection: React.FC<ReaderSettingsAccountLi
           variant="blacklist"
           list={config.blackList}
           onImport={(parsed) =>
-            setConfig((c) => ({
-              ...c,
-              blackList: Array.from(new Set([...c.blackList, ...parsed])),
-              whiteList: c.whiteList.filter((u) => !parsed.includes(u)),
-            }))
+            setConfig((c) => {
+              const next = {
+                ...c,
+                blackList: Array.from(new Set([...c.blackList, ...parsed])),
+                whiteList: c.whiteList.filter((u) => !parsed.includes(u)),
+              };
+              onRefilterAll?.(next);
+              return next;
+            })
           }
           onAddItems={(items) =>
-            setConfig((c) => ({
-              ...c,
-              blackList: Array.from(new Set([...c.blackList, ...items])),
-              whiteList: c.whiteList.filter((u) => !items.includes(u)),
-            }))
+            setConfig((c) => {
+              const next = {
+                ...c,
+                blackList: Array.from(new Set([...c.blackList, ...items])),
+                whiteList: c.whiteList.filter((u) => !items.includes(u)),
+              };
+              onRefilterAll?.(next);
+              return next;
+            })
           }
           onRemoveItem={(username) =>
-            setConfig((c) => ({
-              ...c,
-              blackList: c.blackList.filter((u) => u !== username),
-            }))
+            setConfig((c) => {
+              const next = {
+                ...c,
+                blackList: c.blackList.filter((u) => u !== username),
+              };
+              onRefilterAll?.(next);
+              return next;
+            })
           }
           t={t}
         />

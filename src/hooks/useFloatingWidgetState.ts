@@ -28,7 +28,9 @@ export function useFloatingWidgetState({
   const [widgetOpacity, setWidgetOpacity] = useState(() => {
     if (typeof localStorage === 'undefined') return 1.0;
     const saved = localStorage.getItem('widget_opacity');
-    return saved !== null ? Number(saved) : 1.0;
+    if (saved === null) return 1.0;
+    const num = Number(saved);
+    return Number.isFinite(num) ? Math.min(1, Math.max(0.1, num)) : 1.0;
   });
 
   const [widgetNoBorder, setWidgetNoBorder] = useState(() => {

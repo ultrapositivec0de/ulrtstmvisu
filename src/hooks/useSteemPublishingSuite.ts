@@ -31,6 +31,7 @@ export interface UseSteemPublishingSuiteProps {
   setActiveModal: (val: string | null) => void;
   activeModal: string | null;
   setPubLog: (log: any) => void;
+  isUnlocked?: boolean;
 }
 
 function extractFirstLineTitle(rawContent: string): string {
@@ -62,6 +63,7 @@ export function useSteemPublishingSuite({
   setActiveModal,
   activeModal,
   setPubLog,
+  isUnlocked = false,
 }: UseSteemPublishingSuiteProps) {
   const [isPubTitleManuallyEdited, setIsPubTitleManuallyEdited] = useState(false);
   const [allowTitleChangeInEdit, setAllowTitleChangeInEdit] = useState(false);
@@ -123,19 +125,22 @@ export function useSteemPublishingSuite({
     return unsubscribe;
   }, [editingPermlink, isPubTitleManuallyEdited, setPubTitle]);
 
-  // 3. Publishing Queue
+  // 3. Publishing Queue (Queue 2.0)
   const publishingQueue = useSteemQueue({
     appAgent,
     t,
     promptDialog,
     notify,
     vaultPin,
+    isUnlocked,
     initVault,
     setActiveModal,
     setPubLog,
     removeTitleLine,
     pubTitle,
     pubTags,
+    rewardType,
+    beneficiaries,
     authType,
     username,
     selectedVaultUser,
@@ -155,9 +160,14 @@ export function useSteemPublishingSuite({
     setQueue,
     scheduledTime,
     setScheduledTime,
+    scheduleReason,
+    setScheduleReason,
+    awaitingVaultIds,
     performBroadcast,
     publishFromQueue,
     addToQueue,
+    removeFromQueue,
+    rescheduleQueueItem,
   } = publishingQueue;
 
   // 4. Publishing Manager
@@ -240,9 +250,14 @@ export function useSteemPublishingSuite({
     setQueue,
     scheduledTime,
     setScheduledTime,
+    scheduleReason,
+    setScheduleReason,
+    awaitingVaultIds,
     performBroadcast,
     publishFromQueue,
     addToQueue,
+    removeFromQueue,
+    rescheduleQueueItem,
 
     // Publishing helpers
     extractMentions,

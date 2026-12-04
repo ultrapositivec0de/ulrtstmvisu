@@ -15,16 +15,16 @@
 
 ## Покроковий план дій
 
-- [ ] **Крок 4.1 — Планувальник Queue 2.0 (`src/services/queue/queueDbService.ts` + `useQueueScheduler.ts`)**:
+- [x] **Крок 4.1 — Планувальник Queue 2.0 (`src/services/queue/queueDbService.ts` + `useQueueScheduler.ts`)**:
   - Міграція поточних елементів `useSteemQueue` із `localStorage` до структурованого сховища IndexedDB (`steem_publish_queue_v2`).
   - Схема запису черги: `id`, `account`, `title`, `body`, `tags`, `permlink`, `beneficiaries`, `scheduledAt` (timestamp UTC), `scheduleReason` (`'manual' | 'rc_recovery'`), `status` (`'pending' | 'publishing' | 'published' | 'failed'`), `retryCount`, `lastError`.
   - Фоновий планувальник (перевірка кожні 30 секунд під час відкритої сесії): якщо Vault розблокований (або доступний Keychain), автоматична перевірка RC і публікація допису при настанні `scheduledAt` із фіксацією результату та тостом.
   - Інтерфейс керування чергою: календар/дата-час, перенесення, миттєва публікація, статус очікування розблокування Vault (якщо сейф заблоковано на момент запуску таймера).
-- [ ] **Крок 4.2 — Повноцінний Drag-and-Drop медіа у позицію курсора (`src/hooks/editor/events/useEditorDropUpload.ts`)**:
+- [x] **Крок 4.2 — Повноцінний Drag-and-Drop медіа у позицію курсора (`src/hooks/editor/events/useEditorDropUpload.ts`)**:
   - Перехоплення `dragover` / `drop` подій у CodeMirror/`textarea` та WYSIWYG-режимі з визначенням точної позиції каретки (`caretRangeFromPoint` / `selectionStart`).
   - Вставка тимчасового маркера завантаження (наприклад `![Uploading photo_name...]()`) саме в місце скидання файлу.
-  - Запуск існуючого пайплайну завантаження на `steemitimages.com` (+ опціональна оптимізація з Етапу 5 та збереження до `steem_image_cache_v1`) із безшовною автозаміною плейсхолдера на фінальний Markdown/HTML URL без зміщення решти тексту.
-- [ ] **Крок 4.3 — Помічник вставки відео 3Speak та YouTube (`src/components/editor/VideoEmbedModal.tsx` + `src/utils/videoEmbedParser.ts`)**:
+  - Запуск існуючого пайплайну завантаження на `steemitimages.com` (із префлайт-перевіркою підтримуваних сервером розширень, пакетною конвертацією/стисненням з Етапу 5 та збереженням до `steem_image_cache_v1`) із безшовною автозаміною плейсхолдера на фінальний Markdown/HTML URL без зміщення решти тексту.
+- [x] **Крок 4.3 — Помічник вставки відео 3Speak та YouTube (`src/components/editor/VideoEmbedModal.tsx` + `src/utils/videoEmbedParser.ts`)**:
   - Розпізнавання URL YouTube (`watch?v=`, `youtu.be/`, `shorts/`) та 3Speak (`3speak.tv/watch?v=...`).
   - **Опціональний перемикач «Автоматично підвантажувати прев'ю-зображення у допис»** (може бути увімкнений або вимкнений за вибором користувача):
     - **Коли прев'ю УВІМКНЕНО**: формується клікабельна обкладинка-прев'ю або стандартне посилання/iframe-сумісна розмітка Steem із прев'ю-картинкою.

@@ -258,8 +258,8 @@ export function computeBottomBarVisibility(options: {
   // 3. Virtual keyboard open -> hide bottom bar
   if (isKeyboardOpen) return false;
 
-  // 4. Landscape orientation or low height (< 520px) -> hide bottom bar to preserve height
-  if (screenOrientation === 'landscape' || viewportHeight < 520) return false;
+  // 4. Landscape orientation or very low height (< 420px) -> hide bottom bar to preserve height
+  if (screenOrientation === 'landscape' || viewportHeight < 420) return false;
 
   // 5. Desktop browser without touch (e.g. mouse/keyboard on PC/Mac) narrowed to 1/3 screen:
   // No mobile bottom bar needed for comfortable desktop typing
@@ -286,5 +286,5 @@ export function computeHeaderCompactState(options: {
   isMobileLayout: boolean;
   viewportWidth: number;
 }): boolean {
-  return options.isMobileLayout || options.viewportWidth < 1080;
+  return options.isMobileLayout || options.viewportWidth < 1200;
 }

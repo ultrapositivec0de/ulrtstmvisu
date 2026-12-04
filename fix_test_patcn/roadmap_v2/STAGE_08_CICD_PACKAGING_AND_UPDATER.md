@@ -21,15 +21,15 @@
 
 ## Покроковий план дій
 
-- [ ] **Крок 8.1 — Аудит та усунення дублювань у `.github/workflows/`**:
+- [x] **Крок 8.1 — Аудит та усунення дублювань у `.github/workflows/`**:
   - Звірити версії екшенів (`checkout`, `setup-node`, `rust-toolchain`, `tauri-action`), узгодити однаковий запуск `npm run check:tauri`, `npm run lint`, `npm run build` в усіх релізних пайплайнах.
   - Перевірити тригери (`workflow_dispatch` vs `push` тегів `v*`), щоб уникнути випадкових конфліктних чернеток релізів.
-- [ ] **Крок 8.2 — Механізм автооновлення десктопних версій (Tauri Auto-Updater)**:
+- [x] **Крок 8.2 — Механізм автооновлення десктопних версій (Tauri Auto-Updater)**:
   - Перевірити наявність і конфігурацію `tauri-plugin-updater` у `src-tauri/` та генерацію підписаного маніфесту `latest.json` у релізному workflow (`TAURI_SIGNING_PRIVATE_KEY`).
   - Додати легкий неінтрузивний сервіс перевірки оновлень у налаштуваннях/статусі («Доступна нова версія X.Y.Z — оновити / переглянути реліз»), із fallback-перевіркою GitHub Releases API для Neutralino/Web збірок.
-- [ ] **Крок 8.3 — Паритет Linux XDG (Tauri `.deb`/`.rpm`/`.AppImage` та Neutralino)**:
+- [x] **Крок 8.3 — Паритет Linux XDG (Tauri `.deb`/`.rpm`/`.AppImage` та Neutralino)**:
   - Протестувати консистентність ідентифікатора `org.ultraeditor.neutralino` / `com.ultrasteemeditor.app`, іконки `.desktop` та коректне очищення локальних директорій кешу через Cache Manager.
-- [ ] **Крок 8.4 — Android APK та Trusted Web Activity (TWA) конфігурація**:
+- [x] **Крок 8.4 — Android APK та Trusted Web Activity (TWA) конфігурація**:
   - Перевірити налаштування `src-tauri` Android білду (`split-per-abi`, мінімальні дозволи маніфесту на базі SAF без `EXTERNAL_STORAGE`/`READ_MEDIA_*`, підпис релізних збірок через secrets замість вимушеного debug-ключа за наявності keystore).
   - Додати/перевірити TWA-сумісний `manifest.webmanifest` та шаблони `assetlinks.json` для можливості встановлення Web PWA як повноцінного Android-додатка.
 

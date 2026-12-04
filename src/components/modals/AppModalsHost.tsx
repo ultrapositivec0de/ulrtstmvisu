@@ -10,9 +10,14 @@ import { NotificationToast } from '../common/NotificationToast';
 import { TableSelectorPopup } from '../editor/TableSelectorPopup';
 import { SystemDialogModal } from './SystemDialogModal';
 import { ImageLightboxModal } from '../common/ImageLightboxModal';
+import { ImageFormatGuardModal } from '../gallery/ImageFormatGuardModal';
+import { useImageOptimizerStore } from '../../store/imageOptimizerStore';
 
 const LazyAudioPresetsModal = React.lazy(() =>
   import('./AudioPresetsModal').then((m) => ({ default: m.AudioPresetsModal }))
+);
+const LazyImageOptimizerModal = React.lazy(() =>
+  import('../gallery/ImageOptimizerModal').then((m) => ({ default: m.ImageOptimizerModal }))
 );
 
 export interface AppModalsHostProps {
@@ -103,10 +108,12 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
   setSystemDialog,
   t,
 }) => {
+  const isOptimizerOpen = useImageOptimizerStore((s) => s.isOpen);
+
   return (
     <>
       {/* Primary Application Modals Suite */}
-      <AppModals {...modalsProps} />
+      <AppModals {...modalsProps} suppressFloatingBanners={showAccountPrompt} />
 
       {/* Account Prompt Modal */}
       <AccountPromptModal
@@ -222,6 +229,16 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
 
       {/* Global Image Lightbox Modal */}
       <ImageLightboxModal />
+
+      {/* Pre-Upload Server Image Format Guard Modal */}
+      <ImageFormatGuardModal />
+
+      {/* Opt-In Image Compression & Crop Modal */}
+      {isOptimizerOpen && (
+        <React.Suspense fallback={null}>
+          <LazyImageOptimizerModal />
+        </React.Suspense>
+      )}
     </>
   );
 };

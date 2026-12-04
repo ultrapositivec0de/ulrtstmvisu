@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 export interface IconButtonProps {
   id?: string;
   'data-tool'?: string;
+  'data-tour'?: string;
   ariaLabel?: string;
   icon: any;
   onClick: (e?: React.MouseEvent | any) => void;
@@ -17,6 +18,7 @@ export interface IconButtonProps {
 export const IconButton: React.FC<IconButtonProps> = ({
   id,
   'data-tool': dataTool,
+  'data-tour': dataTour,
   ariaLabel,
   icon: Icon,
   onClick,
@@ -29,6 +31,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   <button
     id={id}
     data-tool={dataTool}
+    data-tour={dataTour}
     type="button"
     onClick={onClick}
     onMouseDown={(e) => e.preventDefault()}

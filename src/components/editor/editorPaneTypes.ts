@@ -68,6 +68,7 @@ export interface EditorPaneProps {
 
   // setters / handlers
   handleSetEditorMode: (mode: 'visual' | 'markdown' | 'reading') => void;
+  handleExitReadingMode?: () => void;
   toggleEditorFullScreen: () => void;
   setOnDemandSyncEnabled: (val: boolean) => void;
   notify: (msg: string, type?: any) => void;
@@ -130,6 +131,7 @@ export interface EditorPaneProps {
   scrollCaretIntoView?: (block?: ScrollLogicalPosition) => void;
   typingSound?: ReturnType<typeof useTypingSound>;
   onOpenAudioPresetsModal?: () => void;
+  uploadImageFiles?: (rawFiles: File[], options?: any) => Promise<void>;
 }
 
 export const getEditorBottomSpacingClass = (

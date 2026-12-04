@@ -89,8 +89,32 @@ jobs:
       - name: "Install Frontend Dependencies"
         run: npm install --legacy-peer-deps
 
+      - name: "Get package metadata"
+        id: package-meta
+        shell: bash
+        run: |
+          PKG_NAME=$(node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); const t=fs.existsSync('src-tauri/tauri.conf.json')?JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json','utf8')):{}; console.log((t.mainBinaryName||p.name||'app').replace(/[^a-zA-Z0-9._-]+/g,'-'))")
+          DISPLAY_NAME=$(node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); const t=fs.existsSync('src-tauri/tauri.conf.json')?JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json','utf8')):{}; console.log(t.productName||p.name||'Release')")
+          echo "pkg_name=$PKG_NAME" >> $GITHUB_OUTPUT
+          echo "display_name=$DISPLAY_NAME" >> $GITHUB_OUTPUT
+
       - name: "Regenerate Icons"
-        run: npx tauri icon app-icon.png
+        shell: bash
+        run: |
+          ICON_PATH="app-icon.png"
+          if [ -f "src-tauri/app-icon.png" ]; then
+            ICON_PATH="src-tauri/app-icon.png"
+          elif [ -f "app-icon.png" ]; then
+            ICON_PATH="app-icon.png"
+          elif [ -f "src-tauri/icons/icon.png" ]; then
+            ICON_PATH="src-tauri/icons/icon.png"
+          fi
+          if [ -f "$ICON_PATH" ]; then
+            echo "Generating icons from $ICON_PATH..."
+            npx tauri icon "$ICON_PATH"
+          else
+            echo "Skipping icon regeneration: no source icon found."
+          fi
 
       - name: "Build Frontend & Compile desktop binaries with Tauri Action"
         uses: tauri-apps/tauri-action@v1
@@ -114,7 +138,7 @@ jobs:
           # Windows binaries can be signed directly using tauri CLI configurations
         with:
           tagName: v__VERSION__ # Auto replaced with package version by Tauri Action
-          releaseName: "Release v__VERSION__"
+          releaseName: "${{ steps.package-meta.outputs.display_name }} v__VERSION__"
           releaseBody: "Automated desktop build for Windows and Linux.\n\n### Signatures and Hashes\nVerify your binary download signatures with Tauri native tools."
           releaseDraft: true
           prerelease: false
@@ -161,6 +185,23 @@ jobs:
       - name: "Initialize Tauri Android Project"
         run: npx tauri android init
 
+      - name: "Enforce Fixed Android Package ID"
+        shell: python
+        run: |
+          import json, os, re
+          with open("src-tauri/tauri.conf.json", "r") as f:
+              expected_id = json.load(f)["identifier"]
+          gradle_path = "src-tauri/gen/android/app/build.gradle.kts"
+          if not os.path.exists(gradle_path):
+              raise SystemExit("Error: build.gradle.kts not found!")
+          with open(gradle_path, "r") as f:
+              gradle = f.read()
+          gradle = re.sub(r'namespace\s*=\s*"[^"]+"', f'namespace = "{expected_id}"', gradle)
+          gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{expected_id}"', gradle)
+          with open(gradle_path, "w") as f:
+              f.write(gradle)
+          print(f"Verified fixed Android package ID: {expected_id}")
+
       - name: "Regenerate Icons"
         run: |
           ICON_PATH="app-icon.png"
@@ -181,8 +222,11 @@ jobs:
           # File export/import (.md, .zip, .json) uses Android SAF; broad storage permissions are excluded.
           # ------------------------------------------------------------------------------------
 
-          # 1. READ permissions from metadata.json (handling multi-line)
-          RAW_PERMS=$(cat metadata.json | tr -d '\n' | grep -oP '(?<="requestFramePermissions":\[).*?(?=\])' | tr -d '" ' | tr ',' ' ')
+          # 1. READ permissions from metadata.json if present (handling multi-line)
+          RAW_PERMS=""
+          if [ -f "metadata.json" ]; then
+            RAW_PERMS=$(cat metadata.json | tr -d '\n' | grep -oP '(?<="requestFramePermissions":\[).*?(?=\])' | tr -d '" ' | tr ',' ' ' || true)
+          fi
           
           # 2. Add strict defaults & exclude broad external storage permissions (SAF handles files)
           PERMISSIONS="INTERNET"
@@ -239,20 +283,34 @@ jobs:
       - name: "Build Android APK & AAB"
         run: npx tauri android build --apk --split-per-abi
 
-      - name: "Get package version"
+      - name: "Get package metadata"
         id: package-version
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          PKG_NAME=$(node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); const t=fs.existsSync('src-tauri/tauri.conf.json')?JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json','utf8')):{}; console.log((t.mainBinaryName||p.name||'app').replace(/[^a-zA-Z0-9._-]+/g,'-'))")
+          DISPLAY_NAME=$(node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); const t=fs.existsSync('src-tauri/tauri.conf.json')?JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json','utf8')):{}; console.log(t.productName||p.name||'Release')")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "pkg_name=$PKG_NAME" >> $GITHUB_OUTPUT
+          echo "display_name=$DISPLAY_NAME" >> $GITHUB_OUTPUT
 
-      - name: "Add version to Android APK filenames"
+      - name: "Add app name & version to Android APK filenames"
         run: |
           VERSION="${{ steps.package-version.outputs.version }}"
+          PKG_NAME="${{ steps.package-version.outputs.pkg_name }}"
           while IFS= read -r -d '' apk; do
             dir=$(dirname "$apk")
             base=$(basename "$apk" .apk)
+            if [[ "$base" == app-* ]]; then
+              base="${PKG_NAME}-${base#app-}"
+            elif [[ "$base" != "${PKG_NAME}-"* ]]; then
+              base="${PKG_NAME}-${base}"
+            fi
             if [[ "$base" != *"-v${VERSION}" ]]; then
-              mv "$apk" "${dir}/${base}-v${VERSION}.apk"
+              base="${base}-v${VERSION}"
+            fi
+            target="${dir}/${base}.apk"
+            if [[ "$apk" != "$target" ]]; then
+              mv "$apk" "$target"
             fi
           done < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name "*.apk" -print0)
 
@@ -260,7 +318,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v${{ steps.package-version.outputs.version }}"
-          name: "Release v${{ steps.package-version.outputs.version }}"
+          name: "${{ steps.package-version.outputs.display_name }} v${{ steps.package-version.outputs.version }}"
           draft: true
           files: |
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk

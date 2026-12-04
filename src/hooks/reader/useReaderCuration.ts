@@ -1,7 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { SteemPost, ReaderConfig } from "../../types";
 import { callWithFallback } from "../../lib/steem";
 import { type TranslationKey } from "../../locales";
+import {
+  postMatchesLanguageFilter,
+  postMatchesCommunityFilter,
+  applyPriorityAuthorsOrder,
+} from "../../utils/reader/postFilters";
 
 interface UseReaderCurationProps {
   currentUser?: string | null;
@@ -87,53 +92,87 @@ export function useReaderCuration({
     };
   }, []);
 
-  const applyCurationFilters = (
-    rawList: SteemPost[],
-    targetConfig: ReaderConfig,
-    targetMuted: string[],
-  ) => {
-    const now = Date.now();
-    const maxAgeMs = curationDays * 24 * 60 * 60 * 1000;
+  const applyCurationFilters = useCallback(
+    (
+      rawList: SteemPost[],
+      targetConfig: ReaderConfig,
+      targetMuted: string[],
+    ) => {
+      const now = Date.now();
+      const maxAgeMs = curationDays * 24 * 60 * 60 * 1000;
 
-    let filtered = rawList.filter((p) => {
-      const age = now - new Date(p.created + "Z").getTime();
-      const hasVoted = p.active_votes?.some((v) => v.voter === currentUser);
-      const isCommMuted = (p as any).stats?.gray === true;
-      const isMuted = targetConfig.excludeMuted && targetMuted.includes(p.author);
+      let filtered = rawList.filter((p) => {
+        const age = now - new Date(p.created + "Z").getTime();
+        const hasVoted = p.active_votes?.some((v) => v.voter === currentUser);
+        const isCommMuted = (p as any).stats?.gray === true;
+        const isMuted = targetConfig.excludeMuted && targetMuted.includes(p.author);
 
-      return age < maxAgeMs && !hasVoted && !isCommMuted && !isMuted;
-    });
-
-    filtered = filtered.filter((post) => !targetConfig.blackList.includes(post.author));
-
-    if (targetConfig.onlyWhitelist) {
-      filtered = filtered.filter((p) => targetConfig.whiteList.includes(p.author));
-    }
-
-    if (targetConfig.strictTagMode && targetConfig.tags.length > 0) {
-      filtered = filtered.filter((p) => {
-        try {
-          const meta = JSON.parse(p.json_metadata || "{}");
-          const pTags = Array.isArray(meta.tags) ? meta.tags : [];
-          return targetConfig.tags.every((tTag) => pTags.includes(tTag));
-        } catch {
-          return false;
-        }
+        return age < maxAgeMs && !hasVoted && !isCommMuted && !isMuted;
       });
+
+      filtered = filtered.filter((post) => !targetConfig.blackList.includes(post.author));
+
+      if (targetConfig.onlyWhitelist) {
+        filtered = filtered.filter((p) => targetConfig.whiteList.includes(p.author));
+      }
+
+      if (targetConfig.strictTagMode && targetConfig.tags.length > 0) {
+        filtered = filtered.filter((p) => {
+          try {
+            const meta = JSON.parse(p.json_metadata || "{}");
+            const pTags = Array.isArray(meta.tags) ? meta.tags : [];
+            return targetConfig.tags.every((tTag) => pTags.includes(tTag));
+          } catch {
+            return false;
+          }
+        });
+      }
+
+      if (targetConfig.curationLanguages && targetConfig.curationLanguages.length > 0) {
+        filtered = filtered.filter((p) =>
+          postMatchesLanguageFilter(p, targetConfig.curationLanguages),
+        );
+      }
+
+      if (targetConfig.curationCommunityTag && targetConfig.curationCommunityTag.trim()) {
+        filtered = filtered.filter((p) =>
+          postMatchesCommunityFilter(p, targetConfig.curationCommunityTag),
+        );
+      }
+
+      if (curationSort === "length") {
+        filtered.sort((a, b) => b.body.length - a.body.length);
+      } else {
+        filtered.sort(
+          (a, b) => new Date(b.created + "Z").getTime() - new Date(a.created + "Z").getTime(),
+        );
+      }
+
+      filtered = applyPriorityAuthorsOrder(filtered, targetConfig);
+
+      return filtered;
+    },
+    [curationDays, currentUser, curationSort],
+  );
+
+  const curationPostsRef = useRef<SteemPost[]>(curationPosts);
+  curationPostsRef.current = curationPosts;
+
+  const refilterCurationPosts = useCallback(
+    (nextConfig: ReaderConfig, nextMuted: string[] = mutedUsers) => {
+      const source = curationRawPool.length > 0 ? curationRawPool : curationPostsRef.current;
+      if (source.length === 0) return;
+      setCurationPosts(applyCurationFilters(source, nextConfig, nextMuted));
+    },
+    [curationRawPool, mutedUsers, applyCurationFilters],
+  );
+
+  // Immediately refilter curation stream when filter controls or mute/blacklist change
+  useEffect(() => {
+    if (curationRawPool.length > 0) {
+      setCurationPosts(applyCurationFilters(curationRawPool, config, mutedUsers));
     }
-
-    if (curationSort === "length") {
-      filtered.sort((a, b) => b.body.length - a.body.length);
-    }
-
-    return filtered;
-  };
-
-  const refilterCurationPosts = (nextConfig: ReaderConfig, nextMuted: string[] = mutedUsers) => {
-    const source = curationRawPool.length > 0 ? curationRawPool : curationPosts;
-    if (source.length === 0) return;
-    setCurationPosts(applyCurationFilters(source, nextConfig, nextMuted));
-  };
+  }, [curationRawPool, config, mutedUsers, applyCurationFilters]);
 
   const fetchCurationFeed = async (overrideTag?: string | React.MouseEvent) => {
     const tagToUse = (typeof overrideTag === "string" ? overrideTag : curationTag) || "";

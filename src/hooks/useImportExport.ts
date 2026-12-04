@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 import { saveFileNatively } from '../utils/fileSaver';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 import { transliterateUkrainian } from '../utils/ukrainianTranslit';
+import { parseMarkdownDocument, serializeYamlFrontmatter } from '../utils/yamlFrontmatter';
+import { type Beneficiary } from '../types';
 
 export interface UseImportExportOptions {
   t: (key: any) => string;
@@ -14,7 +16,13 @@ export interface UseImportExportOptions {
 export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSystemDialog }: UseImportExportOptions) {
   const [isImporting, setIsImporting] = useState(false);
 
-  const handleExportMarkdown = useCallback(async (content: string, title: string) => {
+  const handleExportMarkdown = useCallback(async (
+    content: string,
+    title: string,
+    tags?: string,
+    permlink?: string | null,
+    beneficiaries?: Beneficiary[]
+  ) => {
     try {
       const slug = title
         ? transliterateUkrainian(title)
@@ -23,7 +31,20 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
             .replace(/^-+|-+$/g, '')
         : '';
       const filename = (slug || 'post') + '.md';
-      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const parsedTags = (tags || '')
+        .split(/[\s,]+/)
+        .map((tag) => tag.trim().replace(/^#/, '').toLowerCase())
+        .filter(Boolean);
+      const serialized = serializeYamlFrontmatter(
+        {
+          title: title || undefined,
+          tags: parsedTags,
+          permlink: permlink || undefined,
+          beneficiaries,
+        },
+        content
+      );
+      const blob = new Blob([serialized], { type: 'text/markdown;charset=utf-8' });
       await saveFileNatively(blob, filename, 'text/markdown');
     } catch (e) {
       console.error('Export markdown failed:', e);
@@ -47,13 +68,17 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
     reader.onload = (event) => {
       const text = event.target?.result as string;
       if (text !== undefined) {
-        setContent(text);
-        setPubTitle(file.name.replace(/\.[^/.]+$/, ''));
+        const parsed = parseMarkdownDocument(text);
+        setContent(parsed.body);
+        setPubTitle(parsed.meta.title || file.name.replace(/\.[^/.]+$/, ''));
+        if (parsed.meta.tags && parsed.meta.tags.length > 0) {
+          setPubTags(parsed.meta.tags.join(' '));
+        }
       }
     };
     reader.readAsText(file);
     e.target.value = '';
-  }, [setContent, setPubTitle]);
+  }, [setContent, setPubTitle, setPubTags]);
 
   const exportBackup = useCallback(async (drafts: any[], notify: any) => {
     try {
@@ -65,14 +90,22 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
       const zipData: Record<string, Uint8Array> = {};
       drafts.forEach((d: any) => {
         const safeTitle = (d.title || `draft-${d.id}`).replace(/[/\\?%*:|"<>]/g, '-');
-        
-        let content = d.body || "";
-        
-        if (d.tags || d.category) {
-          content += `\n\n---\n- **Tags**: ${d.tags || ""}\n- **Category**: ${d.category || ""}\n`;
-        }
-        
-        if (!content.endsWith("\n")) content += "\n";
+        const rawTags = [d.category, d.tags]
+          .filter(Boolean)
+          .join(' ')
+          .split(/[\s,]+/)
+          .map((tag: string) => tag.trim().replace(/^#/, '').toLowerCase())
+          .filter(Boolean);
+
+        const content = serializeYamlFrontmatter(
+          {
+            title: d.title || undefined,
+            tags: Array.from(new Set(rawTags)),
+            permlink: d.editingPermlink || undefined,
+          },
+          d.body || ''
+        );
+
         zipData[`${safeTitle}.md`] = strToU8(content);
       });
       
@@ -109,14 +142,18 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
           const mdFiles = files.filter(f => f.endsWith('.md') && !f.startsWith('__MACOSX'));
           
           for (const filename of mdFiles) {
-            const content = strFromU8(unzipped[filename]);
-            const title = filename.split('/').pop()?.replace('.md', '') || 'Imported Draft';
+            const rawContent = strFromU8(unzipped[filename]);
+            const parsed = parseMarkdownDocument(rawContent);
+            const fallbackTitle = filename.split('/').pop()?.replace('.md', '') || 'Imported Draft';
+            const parsedTags = parsed.meta.tags || [];
             importedDrafts.push({
               id: (Date.now() + Math.random()).toString(),
-              title: title,
-              body: content,
-              tags: '',
-              category: '',
+              title: parsed.meta.title || fallbackTitle,
+              body: parsed.body,
+              tags: parsedTags.join(' '),
+              category: parsedTags[0] || '',
+              editingPermlink: parsed.meta.permlink || undefined,
+              date: new Date().toLocaleDateString(),
               updatedAt: Date.now(),
               status: 'working'
             });

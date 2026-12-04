@@ -563,6 +563,7 @@ export function useSteemGallery(config: SteemGalleryConfig) {
     setIsExifEnabled: uploadPipeline.setIsExifEnabled,
     getExifTableFromBlob: uploadPipeline.getExifTableFromBlob,
     uploadExternalImage: uploadPipeline.uploadExternalImage,
+    uploadImageFiles: uploadPipeline.uploadImageFiles,
     handleFileUpload: uploadPipeline.handleFileUpload,
   };
 }

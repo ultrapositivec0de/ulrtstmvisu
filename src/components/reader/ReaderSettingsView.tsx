@@ -18,7 +18,7 @@ export interface ReaderSettingsViewProps {
   fetchedMutedUsers: string[];
   setFetchedMutedUsers: React.Dispatch<React.SetStateAction<string[]>>;
   onMuteUser?: (username: string, mute: boolean) => Promise<void>;
-  setViewMode: (mode: 'feed' | 'curation' | 'settings') => void;
+  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
   searchTag: string;
   setSearchTag: (tag: string) => void;
   hasInitiatedFeed: boolean;
@@ -191,6 +191,10 @@ export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(
           fetchedMutedUsers={fetchedMutedUsers}
           setFetchedMutedUsers={setFetchedMutedUsers}
           onMuteUser={onMuteUser}
+          onRefilterAll={(nextCfg) => {
+            refilterExistingFeed(nextCfg);
+            refilterCurationPosts(nextCfg);
+          }}
           t={t}
         />
       </div>

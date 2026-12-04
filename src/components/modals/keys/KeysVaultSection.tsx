@@ -65,12 +65,13 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
       </div>
 
       {!isVaultInitialized ? (
-        <div className="space-y-4 p-4 bg-[var(--bg-main)]/50 border border-cyan-500/30 rounded-xl">
+        <div key="vault-setup-box" className="space-y-4 p-4 bg-[var(--bg-main)]/50 border border-cyan-500/30 rounded-xl">
           <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">{t('pinSetup')}</h3>
           <p className="text-xs text-[var(--text-muted)]">{t('pinSetupDesc')}</p>
           <input
+            key="vault-setup-pin-input"
             type="password"
-            value={vaultSetupPin}
+            value={vaultSetupPin ?? ''}
             onChange={e => setVaultSetupPin(e.target.value)}
             className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
             placeholder={t('enterNewPin')}
@@ -92,13 +93,14 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div key="vault-active-box" className="space-y-4">
           {!isUnlocked ? (
-            <div className="space-y-4 p-4 bg-[var(--bg-main)]/50 border border-amber-500/30 rounded-xl">
+            <div key="vault-unlock-box" className="space-y-4 p-4 bg-[var(--bg-main)]/50 border border-amber-500/30 rounded-xl">
               <h3 className="text-xs font-bold text-amber-400 uppercase tracking-widest">{t('vaultLocked')}</h3>
               <input
+                key="vault-unlock-pin-input"
                 type="password"
-                value={vaultPin}
+                value={vaultPin ?? ''}
                 onChange={e => setVaultPin(e.target.value)}
                 className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-amber-500 text-[var(--text-main)]"
                 placeholder={t('enterPinPlaceholder')}
@@ -119,7 +121,7 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div key="vault-unlocked-box" className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest ml-1">
                   {t('yourAccounts')} ({allVaultAccounts.length})
@@ -154,14 +156,14 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                       <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">{t('newAccount')}</p>
                       <input
                         type="text"
-                        value={newVaultUser}
+                        value={newVaultUser ?? ''}
                         onChange={e => setNewVaultUser(e.target.value)}
                         className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
                         placeholder={t('usernameNoAt')}
                       />
                       <input
                         type="password"
-                        value={newVaultWif}
+                        value={newVaultWif ?? ''}
                         onChange={e => setNewVaultWif(e.target.value)}
                         className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
                         placeholder={t('postingKeyPlaceholder')}

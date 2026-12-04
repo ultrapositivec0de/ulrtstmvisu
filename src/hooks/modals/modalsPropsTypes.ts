@@ -63,7 +63,11 @@ export interface CompositeModalsPropsInput {
     setQueue: (q: any) => void;
     scheduledTime: string;
     setScheduledTime: (t: string) => void;
+    setScheduleReason?: (reason: 'manual' | 'rc_recovery') => void;
+    awaitingVaultIds?: string[];
     publishFromQueue: (item: any) => void;
+    removeFromQueue?: (id: string) => Promise<void> | void;
+    rescheduleQueueItem?: (id: string, nextScheduledAt: number | null, reason?: 'manual' | 'rc_recovery') => Promise<void> | void;
     addToQueue?: (currentMarkdown?: any) => void;
   };
   publishingManager?: {

@@ -15,11 +15,11 @@
 
 ## Покроковий план дій
 
-- [ ] **Крок 6.1 — Сервіс даних профілю (`src/services/steem/profileService.ts`)**:
+- [x] **Крок 6.1 — Сервіс даних профілю (`src/services/steem/profileService.ts`)**:
   - Завантаження повного профілю через `condenser_api.get_accounts`, `condenser_api.get_follow_count`, `follow_api.get_followers` / `get_following` та `rc_api.find_rc_accounts`.
   - Парсинг `posting_json_metadata` / `json_metadata` (аватар, обкладинка, опис, локація, вебсайт) із безпечною санітизацією URL.
   - Конвертація `reputation` у звичний числовий бал (напр. `64.3`), розрахунок власної/делегованої/отриманої Steem Power (`vestsToSp`), поточного Voting Power (%) та Resource Credits (%).
-- [ ] **Крок 6.2 — Інтерфейс профілю в Reader (`src/components/reader/profile/`)**:
+- [x] **Крок 6.2 — Інтерфейс профілю в Reader (`src/components/reader/profile/`)**:
   - Перемикач у `ReaderTopHeader` / бічній навігації: **«Мій профіль»** (плюс відкриття профілю будь-якого автора за кліком на `@username` у стрічці).
   - Картка шапки профілю: банер, аватар, репутація, лічильники підписників/підписок, шкали `VP`, `RC`, `Effective SP`.
   - Вкладки всередині профілю:
@@ -27,10 +27,10 @@
     2. **Дописи (`get_discussions_by_author_before_date`)** — лише авторські статті.
     3. **Коментарі та відповіді**.
     4. **Підписники / Підписки** (пагінований список із кнопкою швидкого переходу або підписки/відписки).
-- [ ] **Крок 6.3 — Кнопка `Claim Rewards` через Posting Key**:
+- [x] **Крок 6.3 — Кнопка `Claim Rewards` через Posting Key**:
   - Автоматичне виявлення ненульових накопичених винагород (`reward_steem_balance`, `reward_sbd_balance`, `reward_vesting_steem`).
   - Відображення компактної плашки у профілі з кнопкою **«Забрати винагороду»**, що формує транзакцію `claim_reward_balance` і підписує її звичайним Posting Key через `SecurityService` або Keychain (без доступу до Active-сховища).
-- [ ] **Крок 6.4 — Фільтрація стрічки курації та Mute Lists (`src/components/reader/curation/`)**:
+- [x] **Крок 6.4 — Фільтрація стрічки курації та Mute Lists (`src/components/reader/curation/`)**:
   - Фільтри стрічки за мовою, тегом/спільнотою (`hive-*`) та пріоритетним списком авторів.
   - Керування списком ігнору (Mute List) з можливістю **імпорту/експорту JSON** для обміну між пристроями або всередині кураторської спільноти.
 

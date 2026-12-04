@@ -1,5 +1,6 @@
 import React, { useCallback, useRef } from 'react';
 import { ReaderConfig, SteemPost } from '../../types';
+import { useReaderProfileStore } from '../../store/readerProfileStore';
 
 export interface ReaderInboxSliceRef {
   inbox: SteemPost[];
@@ -75,6 +76,7 @@ export function useReaderActions({
     inboxHookRef.current?.setInbox((prev) => applyOptimisticVoteToPosts(prev, author, permlink, weight, currentUser));
     setPostComments((prev) => applyOptimisticVoteToComments(prev, author, permlink, weight, currentUser));
     curationHookRef.current?.setCurationPosts((prev) => applyOptimisticVoteToPosts(prev, author, permlink, weight, currentUser));
+    useReaderProfileStore.getState().applyOptimisticVote(author, permlink, weight, currentUser);
 
     try {
       await onVote(author, permlink, weight);
