@@ -3,8 +3,8 @@ import DOMPurify from 'dompurify';
 import { convertBareImageUrlsToMarkdown } from '../lib/editorSync';
 
 export const DOM_PURIFY_CONFIG = {
-  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'sup', 'sub', 'center', 'details', 'summary'],
-  ALLOWED_ATTR: ['href', 'src', 'data-canonical-src', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open'],
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'sup', 'sub', 'center', 'details', 'summary'],
+  ALLOWED_ATTR: ['href', 'src', 'data-canonical-src', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open', 'type', 'checked', 'disabled'],
   ADD_CLASSES: {
     div: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green', 'steem-code-scroll'],
     p: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green'],
@@ -14,6 +14,83 @@ export const DOM_PURIFY_CONFIG = {
     summary: ['steem-code-summary']
   }
 };
+
+function sanitizeTaskListCheckboxesOnly(html: string): string {
+  if (!html || !html.toLowerCase().includes('<input')) return html;
+  if (typeof DOMParser === 'undefined') {
+    return html.replace(/<input\b[^>]*>/gi, (tag) => (/type\s*=\s*["']?checkbox["']?/i.test(tag) ? tag : ''));
+  }
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  doc.body.querySelectorAll('input').forEach((inputEl) => {
+    const type = (inputEl.getAttribute('type') || '').toLowerCase();
+    const inListItem = Boolean(inputEl.closest('li'));
+    if (type !== 'checkbox' || !inListItem) {
+      inputEl.remove();
+    }
+  });
+  return doc.body.innerHTML;
+}
+
+function preventAccidentalSetextHr(text: string): string {
+  const lines = text.split('\n');
+  const out: string[] = [];
+  let inFence = false;
+  let fenceChar = '';
+  let inFrontmatter = lines.length > 1 && lines[0].trim() === '---';
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    if (inFrontmatter) {
+      out.push(line);
+      if (i > 0 && line.trim() === '---') {
+        inFrontmatter = false;
+      }
+      continue;
+    }
+
+    const fenceMatch = line.match(/^\s*(```+|~~~+)/);
+    if (fenceMatch) {
+      const ch = fenceMatch[1][0];
+      if (!inFence) {
+        inFence = true;
+        fenceChar = ch;
+      } else if (ch === fenceChar) {
+        inFence = false;
+        fenceChar = '';
+      }
+      out.push(line);
+      continue;
+    }
+
+    if (!inFence && i > 0) {
+      const quoteMatch = line.match(/^(\s*(?:>\s*)*)/);
+      const qPrefix = quoteMatch ? quoteMatch[1] : '';
+      const content = line.slice(qPrefix.length);
+      const isDashHr = /^ {0,3}-{3,}\s*$/.test(content);
+
+      if (isDashHr) {
+        const prevLine = out[out.length - 1] ?? '';
+        const prevQuoteMatch = prevLine.match(/^(\s*(?:>\s*)*)/);
+        const prevQPrefix = prevQuoteMatch ? prevQuoteMatch[1] : '';
+        const prevContent = prevLine.slice(prevQPrefix.length);
+        const prevIsBlank = prevContent.trim() === '';
+        const prevIsFence = /^\s*(```+|~~~+)/.test(prevContent);
+        const prevIsHr = /^ {0,3}(-{3,}|_{3,}|\*{3,})\s*$/.test(prevContent);
+        const prevIsHeading = /^\s*#{1,6}\s+/.test(prevContent);
+        const prevIsTable = prevContent.includes('|');
+
+        if (!prevIsBlank && !prevIsFence && !prevIsHr && !prevIsHeading && !prevIsTable) {
+          out.push(qPrefix ? qPrefix.trimEnd() : '');
+        }
+      }
+    }
+
+    out.push(line);
+  }
+
+  return out.join('\n');
+}
 
 export function replaceMarkdownImagesInsideHtmlBlocks(htmlContent: string): string {
   if (!htmlContent || !htmlContent.includes('![')) return htmlContent;
@@ -96,32 +173,32 @@ export const getMarked = () => {
           
           strictTableLines.push(line);
         }
-        normalizedText = strictTableLines.join('\n');
+        normalizedText = preventAccidentalSetextHr(strictTableLines.join('\n'));
 
-        // Preserve consecutive blank lines (3 or more newlines) outside of code blocks
+        // Preserve consecutive blank lines (3 or more newlines) outside of code blocks (single source of truth)
         normalizedText = normalizedText.replace(/(```[\s\S]*?```|`[^`\n]*`)|(\n{3,})/g, (match, code, newlines) => {
           if (code) return code;
           const count = newlines.length - 2;
-          return '\n\n' + Array(count).fill('<br>').join('') + '\n\n';
+          return '\n\n' + Array(count).fill('<p class="editor-blank-line"><br></p>').join('\n\n') + '\n\n';
         });
 
         // Prevent distinct list blocks separated by blank lines from merging into a single list in a single O(n) pass
         normalizedText = normalizedText.replace(
-          /(```[\s\S]*?```|`[^`\n]*`)|((?:^|\n)[\t ]*(?:[-*+]|\d+\.)[^\n]+)(?=\n\s*\n[\t ]*(?:[-*+]|\d+\.)[^\n]+)/g,
+          /(```[\s\S]*?```|`[^`\n]*`)|((?:^|\n)[\t ]*(?:[-*+]|\d+\.)[^\n]+)(?=\n[ \t]*\n[\t ]*(?:[-*+]|\d+\.)[^\n]+)/g,
           (match, code, item1) => {
             if (code) return code;
-            return `${item1}\n\n<br>`;
+            return `${item1}\n\n<div data-block-sep="true"></div>`;
           }
         );
 
         // Prevent distinct tables separated by blank lines from sticking together in a single O(n) pass
         normalizedText = normalizedText.replace(
-          /(```[\s\S]*?```|`[^`\n]*`)|((?:(?:>\s*)*)\|[^\n]+\|)(?=\n(?:\s*(?:>\s*)*\n)+(?:(?:>\s*)*)\|[^\n]+\|)/g,
+          /(```[\s\S]*?```|`[^`\n]*`)|((?:(?:>\s*)*)\|[^\n]+\|)(?=\n(?:[ \t]*(?:>\s*)*\n)+(?:(?:>\s*)*)\|[^\n]+\|)/g,
           (match, code, row1) => {
             if (code) return code;
             const qMatch = row1.match(/^(\s*(?:>\s*)+)/);
             const prefix = qMatch ? qMatch[1] : '';
-            return `${row1}\n${prefix}\n${prefix}<br>`;
+            return `${row1}\n${prefix}\n${prefix}<div data-block-sep="true"></div>`;
           }
         );
 
@@ -159,10 +236,11 @@ export const getMarked = () => {
             ? DOMPurify 
             : (typeof (DOMPurify as any) === 'function' ? (DOMPurify as any)(typeof window !== 'undefined' ? window : undefined) : DOMPurify);
           if (purify && typeof purify.sanitize === 'function') {
-            return purify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown as string;
+            const sanitized = purify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown as string;
+            return sanitizeTaskListCheckboxesOnly(sanitized);
           }
         }
-        return html;
+        return sanitizeTaskListCheckboxesOnly(html);
       } catch (e) {
         console.error('Markdown parse error:', e);
         return text;

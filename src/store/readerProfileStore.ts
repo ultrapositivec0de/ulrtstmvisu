@@ -103,30 +103,23 @@ function loadInitialFollowSubTab(): FollowSubTab {
   return 'followers';
 }
 
-function applyOptimisticVoteToList(
+function patchListByPostKey(
   posts: SteemPost[],
   author: string,
   permlink: string,
-  weight: number,
-  voter: string,
+  updater: (post: SteemPost) => SteemPost,
 ): { list: SteemPost[]; changed: boolean } {
   let changed = false;
   const cleanAuthor = cleanSteemUsername(author);
-  const cleanVoter = cleanSteemUsername(voter);
   const next = posts.map((post) => {
     if (
       cleanSteemUsername(post.author) === cleanAuthor &&
       post.permlink === permlink
     ) {
-      const hasVoted = (post.active_votes || []).some(
-        (v) => cleanSteemUsername(v.voter || '') === cleanVoter,
-      );
-      if (!hasVoted) {
+      const updated = updater(post);
+      if (updated !== post) {
         changed = true;
-        return {
-          ...post,
-          active_votes: [...(post.active_votes || []), { voter: cleanVoter, weight }],
-        };
+        return updated;
       }
     }
     return post;
@@ -159,6 +152,11 @@ export interface ReaderProfileStoreState {
     weight: number,
     voter?: string | null,
   ) => void;
+  patchPost: (
+    author: string,
+    permlink: string,
+    updater: (post: SteemPost) => SteemPost,
+  ) => string[];
 }
 
 let activeHydrationPromise: Promise<void> | null = null;
@@ -305,40 +303,21 @@ export const useReaderProfileStore = create<ReaderProfileStoreState>((set, get) 
     }
   },
 
-  applyOptimisticVote: (author, permlink, weight, voter) => {
-    if (!voter) return;
+  patchPost: (author, permlink, updater) => {
     const dirtyEntries: Array<[string, ProfileUserCacheEntry]> = [];
+    let anyChanged = false;
 
     set((state) => {
       const userKeys = Object.keys(state.cacheByUser);
       if (userKeys.length === 0) return state;
 
-      let anyChanged = false;
       const nextCache = { ...state.cacheByUser };
 
       for (const userKey of userKeys) {
         const entry = state.cacheByUser[userKey];
-        const blogRes = applyOptimisticVoteToList(
-          entry.blogPosts,
-          author,
-          permlink,
-          weight,
-          voter,
-        );
-        const postsRes = applyOptimisticVoteToList(
-          entry.authorPosts,
-          author,
-          permlink,
-          weight,
-          voter,
-        );
-        const commentsRes = applyOptimisticVoteToList(
-          entry.comments,
-          author,
-          permlink,
-          weight,
-          voter,
-        );
+        const blogRes = patchListByPostKey(entry.blogPosts, author, permlink, updater);
+        const postsRes = patchListByPostKey(entry.authorPosts, author, permlink, updater);
+        const commentsRes = patchListByPostKey(entry.comments, author, permlink, updater);
 
         if (blogRes.changed || postsRes.changed || commentsRes.changed) {
           anyChanged = true;
@@ -359,6 +338,23 @@ export const useReaderProfileStore = create<ReaderProfileStoreState>((set, get) 
     for (const [key, entry] of dirtyEntries) {
       void saveProfileCacheEntry(key, entry);
     }
+    return dirtyEntries.map(([key]) => key);
+  },
+
+  applyOptimisticVote: (author, permlink, weight, voter) => {
+    if (!voter) return;
+    const cleanVoter = cleanSteemUsername(voter);
+    if (!cleanVoter) return;
+    get().patchPost(author, permlink, (post) => {
+      const hasVoted = (post.active_votes || []).some(
+        (v) => cleanSteemUsername(v.voter || '') === cleanVoter,
+      );
+      if (hasVoted) return post;
+      return {
+        ...post,
+        active_votes: [...(post.active_votes || []), { voter: cleanVoter, weight }],
+      };
+    });
   },
 }));
 

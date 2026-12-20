@@ -49,6 +49,12 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
       stat: cacheBreakdown ? `${cacheBreakdown.curationAndInbox.count} · ${formatBytesCompact(cacheBreakdown.curationAndInbox.bytes)}` : '...',
     },
     {
+      key: 'tempServiceData' as const,
+      label: t('cacheCategoryTempService'),
+      desc: t('cacheCategoryTempServiceDesc'),
+      stat: cacheBreakdown ? `${cacheBreakdown.tempServiceData.count} · ${formatBytesCompact(cacheBreakdown.tempServiceData.bytes)}` : '...',
+    },
+    {
       key: 'pinnedPosts' as const,
       label: t('cacheCategoryPinned'),
       desc: t('cacheCategoryPinnedDesc'),
@@ -67,6 +73,14 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
       stat: cacheBreakdown ? `${cacheBreakdown.stockAndSw.count} · ${formatBytesCompact(cacheBreakdown.stockAndSw.bytes)}` : '...',
     },
     {
+      key: 'galleryReservedImages' as const,
+      label: t('cacheCategoryGalleryReserved'),
+      desc: t('cacheCategoryGalleryReservedDesc'),
+      stat: cacheBreakdown
+        ? `${cacheBreakdown.galleryReservedImages.blobCount} · ${formatBytesCompact(cacheBreakdown.galleryReservedImages.bytes)}`
+        : '...',
+    },
+    {
       key: 'nativeAndLinux' as const,
       label: t('cacheCategoryNativeLinux'),
       desc: t('cacheCategoryNativeLinuxDesc'),
@@ -78,9 +92,11 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
     cacheSelection.feedCache,
     cacheSelection.profileCache,
     cacheSelection.curationAndInbox,
+    cacheSelection.tempServiceData,
     cacheSelection.pinnedPosts,
     cacheSelection.imageBlobs,
     cacheSelection.stockAndSw,
+    cacheSelection.galleryReservedImages,
     cacheSelection.nativeAndLinux,
   ].filter(Boolean).length;
 
@@ -92,10 +108,12 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
         feedCache: false,
         profileCache: true,
         curationAndInbox: false,
+        tempServiceData: false,
         pinnedPosts: false,
         imageBlobs: false,
-        alsoRemoveImageLinks: false,
         stockAndSw: false,
+        galleryReservedImages: false,
+        alsoRemoveGalleryLinks: false,
         nativeAndLinux: false,
       };
       await handleClearCache(onlyProfile);
@@ -141,14 +159,19 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                       setCacheSelection((prev) => ({
                         ...prev,
                         [item.key]: nextChecked,
-                        alsoRemoveImageLinks:
-                          item.key === 'imageBlobs' && !nextChecked ? false : prev.alsoRemoveImageLinks,
+                        alsoRemoveGalleryLinks:
+                          item.key === 'galleryReservedImages' && !nextChecked
+                            ? false
+                            : prev.alsoRemoveGalleryLinks,
                       }));
                     }}
                     className="mt-0.5 accent-cyan-500 shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-[var(--text-main)] leading-snug">{item.label}</div>
+                    <div className="text-[11px] font-semibold text-[var(--text-main)] leading-snug flex items-center gap-1.5">
+                      {item.key === 'galleryReservedImages' && <Shield size={11} className="text-emerald-400 shrink-0" />}
+                      <span>{item.label}</span>
+                    </div>
                     <div className="text-[10px] text-[var(--text-muted)] leading-snug">{item.desc}</div>
                   </div>
                 </div>
@@ -171,24 +194,24 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                 </div>
               )}
 
-              {item.key === 'imageBlobs' && cacheSelection.imageBlobs && (
+              {item.key === 'galleryReservedImages' && cacheSelection.galleryReservedImages && (
                 <label className="pl-6 flex items-center justify-between gap-2 cursor-pointer">
                   <div className="flex items-center gap-2 min-w-0">
                     <input
                       type="checkbox"
-                      checked={Boolean(cacheSelection.alsoRemoveImageLinks)}
+                      checked={Boolean(cacheSelection.alsoRemoveGalleryLinks)}
                       onChange={(e) =>
                         setCacheSelection((prev) => ({
                           ...prev,
-                          alsoRemoveImageLinks: e.target.checked,
+                          alsoRemoveGalleryLinks: e.target.checked,
                         }))
                       }
                       className="accent-rose-500 shrink-0"
                     />
-                    <span className="text-[10px] text-rose-400 leading-tight">{t('cacheAlsoRemoveLinks')}</span>
+                    <span className="text-[10px] text-rose-400 leading-tight">{t('cacheAlsoRemoveGalleryLinks')}</span>
                   </div>
                   <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)] whitespace-nowrap shrink-0">
-                    {cacheBreakdown?.imageBlobs.uploadedLinksCount ?? 0}
+                    {cacheBreakdown?.galleryReservedImages.uploadedLinksCount ?? 0}
                   </span>
                 </label>
               )}
@@ -216,10 +239,12 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
                       feedCache: false,
                       profileCache: false,
                       curationAndInbox: false,
+                      tempServiceData: false,
                       pinnedPosts: false,
                       imageBlobs: false,
-                      alsoRemoveImageLinks: false,
                       stockAndSw: false,
+                      galleryReservedImages: false,
+                      alsoRemoveGalleryLinks: false,
                       nativeAndLinux: true,
                     };
                     const targets = cacheBreakdown.nativeAndLinux.dirs
@@ -242,22 +267,37 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
           {cacheBreakdown.nativeAndLinux.dirs.length === 0 ? (
             <p className="text-[10px] text-[var(--text-muted)]">{t('linuxDirsNone')}</p>
           ) : (
-            <div className="space-y-1 max-h-28 overflow-y-auto custom-scrollbar pr-1">
+            <div className="space-y-1 max-h-36 overflow-y-auto custom-scrollbar pr-1">
               {cacheBreakdown.nativeAndLinux.dirs.map((dir) => (
-                <div
-                  key={dir.baseDir}
-                  className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums"
-                >
-                  <div className="flex items-center gap-1.5 min-w-0 text-[var(--text-main)]">
-                    {dir.isProtectedInfo && <Shield size={10} className="text-emerald-400 shrink-0" />}
-                    <span className="truncate" title={dir.baseDir}>
-                      {dir.label}
-                      {dir.isCurrentApp ? ` · ${t('linuxDirActiveTag')}` : ''}
+                <div key={dir.baseDir} className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums">
+                    <div className="flex items-center gap-1.5 min-w-0 text-[var(--text-main)]">
+                      {dir.isProtectedInfo && <Shield size={10} className="text-emerald-400 shrink-0" />}
+                      <span className="truncate" title={dir.baseDir}>
+                        {dir.label}
+                        {dir.isCurrentApp ? ` · ${t('linuxDirActiveTag')}` : ''}
+                        {dir.isDuplicateOrOrphan ? ` · ${t('linuxDirOrphanTag')}` : ''}
+                      </span>
+                    </div>
+                    <span className="text-[var(--text-muted)] whitespace-nowrap shrink-0">
+                      {formatBytesCompact(dir.sizeBytes)}
                     </span>
                   </div>
-                  <span className="text-[var(--text-muted)] whitespace-nowrap shrink-0">
-                    {formatBytesCompact(dir.sizeBytes)}
-                  </span>
+                  {dir.cachePathSizes && dir.cachePathSizes.length > 0 && (
+                    <div className="pl-3 space-y-0.5">
+                      {dir.cachePathSizes.map((sub) => (
+                        <div
+                          key={sub.path}
+                          className="flex items-center justify-between gap-2 text-[9px] font-mono text-[var(--text-muted)]"
+                        >
+                          <span className="truncate" title={sub.path}>
+                            {sub.path}
+                          </span>
+                          <span className="whitespace-nowrap shrink-0">{formatBytesCompact(sub.sizeBytes)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -139,6 +139,7 @@ export function useReaderOrchestration({
     curationHookRef,
     onVote,
     onComment,
+    t,
   });
 
   const curationHook = useReaderCuration({

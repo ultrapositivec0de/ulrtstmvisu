@@ -81,6 +81,7 @@ export interface SteemPost {
   created: string;
   active_votes: any[];
   children: number;
+  pending_payout_value?: string;
   reblogged_by?: string[];
   parent_author: string;
   parent_permlink: string;

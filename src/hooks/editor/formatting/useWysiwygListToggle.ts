@@ -242,7 +242,27 @@ export function useWysiwygListToggle({
       for (let i = 0; i < lines.length; i++) {
         for (const node of lines[i]) {
           if (node === range.startContainer || node.contains(range.startContainer)) {
-            caretLineIndex = i;
+            const isBr = node.nodeType === Node.ELEMENT_NODE && (node as HTMLElement).tagName.toLowerCase() === 'br';
+            if (isBr && node === range.startContainer) {
+              const lineHasContent = lines[i].some((n) => {
+                if (n.nodeType === Node.TEXT_NODE) {
+                  return (n.nodeValue || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0]/g, '').length > 0;
+                }
+                if (n.nodeType === Node.ELEMENT_NODE) {
+                  const el = n as HTMLElement;
+                  if (el.tagName.toLowerCase() === 'br') return false;
+                  return (
+                    (el.textContent || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0]/g, '').length > 0 ||
+                    el.matches('img, iframe, video, table, input') ||
+                    !!el.querySelector('img, iframe, video, table, input')
+                  );
+                }
+                return false;
+              });
+              caretLineIndex = lineHasContent && i + 1 < lines.length ? i + 1 : i;
+            } else {
+              caretLineIndex = i;
+            }
             break;
           }
         }
@@ -250,10 +270,11 @@ export function useWysiwygListToggle({
       }
 
       if (caretLineIndex === -1 && range.startContainer === block) {
+        // Use strict '<' so an offset immediately after a <br> maps to the NEXT visual line
         let count = 0;
         for (let i = 0; i < lines.length; i++) {
           count += lines[i].length;
-          if (range.startOffset <= count) {
+          if (range.startOffset < count) {
             caretLineIndex = i;
             break;
           }

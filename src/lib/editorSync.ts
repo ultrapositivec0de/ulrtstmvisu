@@ -55,7 +55,69 @@ export function htmlToMarkdown(html: string): string {
   };
   mergeAdjacentPhishy(body);
 
-  const convertNode = (node: Node, insideList = false, insideTable = false): string => {
+  const convertList = (
+    listEl: HTMLElement,
+    ordered: boolean,
+    depth: number,
+    insideTable: boolean
+  ): string => {
+    const indent = '  '.repeat(depth);
+    let out = '';
+    let count = 1;
+
+    Array.from(listEl.children).forEach((child) => {
+      if (child.tagName.toLowerCase() !== 'li') return;
+      const li = child as HTMLElement;
+      const checkbox = li.querySelector(':scope > input[type="checkbox"]') as HTMLInputElement | null;
+
+      let textParts = '';
+      const nestedLists: string[] = [];
+
+      Array.from(li.childNodes).forEach((sub) => {
+        if (sub.nodeType === Node.ELEMENT_NODE) {
+          const subEl = sub as HTMLElement;
+          const subTag = subEl.tagName.toLowerCase();
+          if (subTag === 'input' && (subEl.getAttribute('type') || '').toLowerCase() === 'checkbox') {
+            return;
+          }
+          if (subTag === 'ul' || subTag === 'ol') {
+            const nested = convertList(subEl, subTag === 'ol', depth + 1, insideTable);
+            if (nested) nestedLists.push(nested);
+            return;
+          }
+        }
+        textParts += convertNode(sub, true, insideTable, depth);
+      });
+
+      const trimmedText = textParts.replace(/^\n+|\n+$/g, '').trim();
+      let marker = ordered ? `${count}. ` : '- ';
+      let cleanBody = trimmedText;
+
+      if (checkbox) {
+        cleanBody = cleanBody.replace(/^\[\s?[xX]?\s?\]\s*/, '').trim();
+        marker = `- [${checkbox.checked ? 'x' : ' '}] `;
+      } else if (!ordered && cleanBody.startsWith('[ ]')) {
+        cleanBody = cleanBody.slice(3).trim();
+        marker = '- [ ] ';
+      } else if (!ordered && (cleanBody.startsWith('[x]') || cleanBody.startsWith('[X]'))) {
+        cleanBody = cleanBody.slice(3).trim();
+        marker = '- [x] ';
+      }
+
+      out += cleanBody ? `${indent}${marker}${cleanBody}\n` : `${indent}${marker}\n`;
+      nestedLists.forEach((nested) => {
+        out += `${nested}\n`;
+      });
+
+      count++;
+    });
+
+    const cleanOut = out.replace(/^\n+|\n+$/g, '');
+    if (!cleanOut) return '';
+    return depth === 0 ? `\n${cleanOut}\n` : cleanOut;
+  };
+
+  const convertNode = (node: Node, insideList = false, insideTable = false, listDepth = 0): string => {
     if (node.nodeType === Node.TEXT_NODE) {
       let val = (node.nodeValue || '').replace(/\u200B/g, '');
       
@@ -80,9 +142,16 @@ export function htmlToMarkdown(html: string): string {
     const el = node as HTMLElement;
     const tag = el.tagName.toLowerCase();
 
+    if (tag === 'ul') {
+      return convertList(el, false, insideList ? listDepth + 1 : 0, insideTable);
+    }
+    if (tag === 'ol') {
+      return convertList(el, true, insideList ? listDepth + 1 : 0, insideTable);
+    }
+
     let inner = '';
     el.childNodes.forEach(child => {
-      inner += convertNode(child, insideList || tag === 'ul' || tag === 'ol', insideTable || tag === 'table');
+      inner += convertNode(child, insideList, insideTable || tag === 'table', listDepth);
     });
 
     const formatHeading = (level: number, text: string) => {
@@ -141,7 +210,8 @@ export function htmlToMarkdown(html: string): string {
       }
       case 'pre': {
         const codeElement = el.querySelector('code');
-        const codeContent = codeElement ? codeElement.innerText : el.innerText;
+        const codeContent =
+          (codeElement ? (codeElement.innerText ?? codeElement.textContent) : (el.innerText ?? el.textContent)) ?? '';
         return `\n\`\`\`\n${codeContent.trim()}\n\`\`\`\n`;
       }
       case 'code': {
@@ -149,7 +219,11 @@ export function htmlToMarkdown(html: string): string {
         return applyInlineFormat(inner, '`', '`');
       }
       case 'hr': {
-        return '\n---\n';
+        const prev = el.previousSibling;
+        const next = el.nextSibling;
+        const prevIsBareText = prev && prev.nodeType === Node.TEXT_NODE && (prev.nodeValue || '').trim() !== '';
+        const nextIsBareText = next && next.nodeType === Node.TEXT_NODE && (next.nodeValue || '').trim() !== '';
+        return `${prevIsBareText ? '\n\n' : '\n'}---${nextIsBareText ? '\n\n' : '\n'}`;
       }
       case 'br': {
         return '\n';
@@ -173,32 +247,20 @@ export function htmlToMarkdown(html: string): string {
         return className ? `![${alt}](${src} "${className}")` : `![${alt}](${src})`;
       }
       case 'li': {
-        // Check for checklist elements
-        const checkbox = el.querySelector('input[type="checkbox"]');
+        // Standalone fallback (nested lists are handled by convertList)
+        const checkbox = el.querySelector(':scope > input[type="checkbox"]');
         if (checkbox) {
           const isChecked = (checkbox as HTMLInputElement).checked;
-          const cleanText = inner.replace(/\[\s?[xX]?\s?\]/g, '').trim();
-          return `- [${isChecked ? 'x' : ' '}] ${cleanText}\n`;
+          const cleanText = inner.replace(/^\[\s?[xX]?\s?\]\s*/, '').trim();
+          return cleanText ? `- [${isChecked ? 'x' : ' '}] ${cleanText}\n` : `- [${isChecked ? 'x' : ' '}] \n`;
         }
-        if (inner.trim().startsWith('[ ]')) {
-          return `- [ ] ${inner.trim().substring(3).trim()}\n`;
-        } else if (inner.trim().startsWith('[x]') || inner.trim().startsWith('[X]')) {
-          return `- [x] ${inner.trim().substring(3).trim()}\n`;
+        const trimmed = inner.trim();
+        if (trimmed.startsWith('[ ]')) {
+          return `- [ ] ${trimmed.substring(3).trim()}\n`;
+        } else if (trimmed.startsWith('[x]') || trimmed.startsWith('[X]')) {
+          return `- [x] ${trimmed.substring(3).trim()}\n`;
         }
-        return `- ${inner.trim()}\n`;
-      }
-      case 'ul': return `\n${inner.trim()}\n`;
-      case 'ol': {
-        let olText = '';
-        let count = 1;
-        el.childNodes.forEach(child => {
-          if (child.nodeName.toLowerCase() === 'li') {
-            const childText = convertNode(child, true, insideTable).replace(/^-\s*/, '').trim();
-            olText += `${count}. ${childText}\n`;
-            count++;
-          }
-        });
-        return `\n${olText.trim()}\n`;
+        return trimmed ? `- ${trimmed}\n` : '- \n';
       }
       case 'table': {
         if (insideTable || el.getAttribute('data-format') === 'html') {
@@ -297,22 +359,32 @@ export function htmlToMarkdown(html: string): string {
           return `\n\n<div class="text-green">\n\n${content}\n</div>\n\n`;
         }
 
+        if (el.hasAttribute('data-block-sep')) {
+          return '';
+        }
+
         if (className.includes('table-spacer') || el.hasAttribute('data-placeholder') || el.hasAttribute('data-empty')) {
-           const cleanedText = inner.replace(/↵\s*(Початок|Кінець|Новий|Top|End|New|Inicio|Fin|Nuevo|게시물|새)\s*(допису|publicación|post|параграф|рядок|párrafo|paragraph|문단|시작|끝)?.*/gi, '').trim();
-           const visibleText = (el.textContent || '').replace(/↵\s*(Початок|Кінець|Новий|Top|End|New|Inicio|Fin|Nuevo|게시물|새)\s*(допису|publicación|post|параграф|рядок|párrafo|paragraph|문단|시작|끝)?.*/gi, '').trim();
-           if (cleanedText === '' || visibleText === '') {
-             return '';
-           }
+          const cleanVisible = (el.textContent || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0]/g, '');
+          if (el.getAttribute('data-empty') === 'true' || cleanVisible === '') {
+            return '';
+          }
         }
 
         // eslint-disable-next-line no-control-regex
         const textWithoutMarkers = inner.replace(/[\x01\x02]/g, '').trim();
         if (textWithoutMarkers === '') {
-           if (className.includes('table-spacer') && ((el.textContent || '').trim() === '' || el.getAttribute('data-empty') === 'true')) {
-             return '';
-           }
-           // Return pure newline or marker without inflating surrounding line breaks
-           return inner.length > 0 ? inner : '\n';
+          if (className.includes('editor-blank-line')) {
+            return '\n';
+          }
+          // Return pure newline or marker without inflating surrounding line breaks
+          return inner.length > 0 ? inner : '\n';
+        }
+        // Adjacent plain <div> lines from contenteditable should stay on consecutive lines without inflating blanks
+        if (tag === 'div' && !className) {
+          const prevEl = el.previousElementSibling;
+          if (prevEl && prevEl.tagName.toLowerCase() === 'div' && !prevEl.className && !prevEl.hasAttribute('data-block-sep')) {
+            return `${inner}\n`;
+          }
         }
         // We wrap normal paragraph content with newlines
         return `\n${inner}\n`;
@@ -326,20 +398,19 @@ export function htmlToMarkdown(html: string): string {
     md += convertNode(node);
   });
 
-  return md
+  const cleaned = md
     .replace(/\u200B/g, '')
     .replace(/\r\n/g, '\n')
     // Allow multiple intentional empty lines (up to 6 newlines) instead of collapsing down to \n\n
     .replace(/\n{7,}/g, '\n\n\n\n\n\n')
-    .replace(/(\|[^\n]+\|)(\n{3,})(\|[^\n]+\|)/g, (match, r1, nl, r2) => {
-      const count = nl.length - 1;
-      return `${r1}${nl.substring(0, count)}${r2}`;
-    })
-    .replace(/((?:^|\n)[\t ]*(?:[-*+]|\d+\.)[^\n]+)(\n{3,})([\t ]*(?:[-*+]|\d+\.)[^\n]+)/g, (match, r1, nl, r2) => {
-      const count = nl.length - 1;
-      return `${r1}${nl.substring(0, count)}${r2}`;
-    })
-    .trim();
+    .replace(/^\s+/, '')
+    .replace(/\n+$/, '');
+
+  // Preserve a single trailing space for an empty list item marker (e.g. "- ", "1. ", "- [ ] ")
+  if (/(?:^|\n)[\t ]*(?:[-*+]|\d+\.|[-*+]\s+\[[ xX]\])[ \t]+$/.test(cleaned)) {
+    return cleaned.replace(/[ \t]+$/, ' ');
+  }
+  return cleaned.replace(/[ \t]+$/, '');
 }
 
 export function isImageAndProxyUrl(url: string): boolean {

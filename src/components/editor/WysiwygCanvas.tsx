@@ -73,6 +73,7 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
   t,
 }) => {
   const lastPasteTimeRef = useRef<number>(0);
+  const isStoreContentEmpty = useEditorStore((s) => s.content.trim() === '');
 
   useEffect(() => {
     const el = wysiwygRef.current;
@@ -332,7 +333,7 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
         beautifyEnabled ? "px-4 lg:px-8 pt-4 lg:pt-6 max-w-[min(100%,var(--read-measure,72ch))] mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]" : "px-4 pt-4 lg:px-6 lg:pt-6",
         bottomSpacingClass
       )}
-      data-is-empty={useEditorStore.getState().content.trim() === '' ? 'true' : undefined}
+      data-is-empty={isStoreContentEmpty ? 'true' : undefined}
       data-placeholder-title={t('visualTitlePlaceholder')}
       data-placeholder-body={t('visualBodyPlaceholder')}
       style={{ minHeight: '200px' }}

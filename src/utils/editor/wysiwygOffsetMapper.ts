@@ -244,20 +244,49 @@ export const findDomPositionForMarkdownOffset = (
   let targetBlock: Element;
 
   if (cleanLineText === '') {
-    const idealIdx = Math.min(blocks.length - 1, Math.floor((lineIdx / Math.max(1, lines.length)) * blocks.length));
-    let bestBlock = blocks[idealIdx];
-    let minDiff = 9999;
-    blocks.forEach((b, idx) => {
-      const isBlockEmpty = (b.textContent || '').trim() === '';
-      if (isBlockEmpty) {
-        const diff = Math.abs(idx - idealIdx);
-        if (diff < minDiff) {
-          minDiff = diff;
-          bestBlock = b;
+    // Count how many consecutive blank lines precede this line so distinct blanks map to distinct empty blocks
+    let prevNonBlankIdx = lineIdx - 1;
+    while (prevNonBlankIdx >= 0 && lines[prevNonBlankIdx].trim() === '') {
+      prevNonBlankIdx--;
+    }
+    const blankOrdinalAfterPrev = lineIdx - prevNonBlankIdx - 1;
+
+    if (prevNonBlankIdx >= 0) {
+      const prevClean = stripPairedMarkdown(
+        lines[prevNonBlankIdx].replace(/^(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, '')
+      ).trim();
+      const prevBlockIdx = blocks.findIndex((b) => {
+        const bt = (b.textContent || '').trim();
+        return Boolean(bt && prevClean && (bt.includes(prevClean) || prevClean.includes(bt)));
+      });
+      if (prevBlockIdx !== -1) {
+        const emptyRun: Element[] = [];
+        for (let bIdx = prevBlockIdx + 1; bIdx < blocks.length; bIdx++) {
+          if ((blocks[bIdx].textContent || '').trim() === '') {
+            emptyRun.push(blocks[bIdx]);
+          } else {
+            break;
+          }
+        }
+        if (emptyRun.length > 0) {
+          const targetIdx = Math.min(Math.max(0, blankOrdinalAfterPrev - 1), emptyRun.length - 1);
+          return { node: emptyRun[targetIdx], offset: 0 };
+        }
+        if (prevBlockIdx + 1 < blocks.length) {
+          return { node: blocks[prevBlockIdx + 1], offset: 0 };
         }
       }
-    });
-    targetBlock = bestBlock;
+    }
+
+    const emptyBlocks = blocks.filter((b) => (b.textContent || '').trim() === '');
+    if (emptyBlocks.length > 0) {
+      const emptyLinesBefore = lines.slice(0, lineIdx).filter((l) => l.trim() === '').length;
+      const picked = emptyBlocks[Math.min(emptyLinesBefore, emptyBlocks.length - 1)];
+      targetBlock = picked;
+    } else {
+      const idealIdx = Math.min(blocks.length - 1, Math.floor((lineIdx / Math.max(1, lines.length)) * blocks.length));
+      targetBlock = blocks[idealIdx];
+    }
   } else {
     const candidates: { block: Element; index: number; score: number }[] = [];
     const idealIdx = Math.min(blocks.length - 1, Math.floor((lineIdx / Math.max(1, lines.length)) * blocks.length));

@@ -22,14 +22,23 @@ export function formatBytesCompact(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+export const TEMP_SERVICE_STORAGE_KEYS = [
+  'steem_visual_html_is_stale',
+  'steem_editor_save_temp_visual_html',
+  'steem_cached_gallery_sort',
+  'steem_vote_logs',
+] as const;
+
 export interface CacheClearSelection {
   feedCache: boolean;
   profileCache: boolean;
   curationAndInbox: boolean;
+  tempServiceData: boolean;
   pinnedPosts: boolean;
   imageBlobs: boolean;
-  alsoRemoveImageLinks: boolean;
   stockAndSw: boolean;
+  galleryReservedImages: boolean;
+  alsoRemoveGalleryLinks: boolean;
   nativeAndLinux: boolean;
 }
 
@@ -37,28 +46,39 @@ export const DEFAULT_CACHE_CLEAR_SELECTION: CacheClearSelection = {
   feedCache: true,
   profileCache: true,
   curationAndInbox: true,
+  tempServiceData: true,
   pinnedPosts: false,
   imageBlobs: false,
-  alsoRemoveImageLinks: false,
   stockAndSw: true,
+  galleryReservedImages: false,
+  alsoRemoveGalleryLinks: false,
   nativeAndLinux: false,
 };
+
+export interface CachePathSize {
+  path: string;
+  sizeBytes: number;
+  fileCount: number;
+}
 
 export interface LinuxCacheDirEntry {
   id: string;
   label: string;
   baseDir: string;
   cachePaths: string[];
+  cachePathSizes?: CachePathSize[];
   sizeBytes: number;
   fileCount: number;
   isCurrentApp: boolean;
   isProtectedInfo: boolean;
+  isDuplicateOrOrphan?: boolean;
 }
 
 export interface ClearNativeResult {
   removedPaths: string[];
   freedBytes: number;
   errors: string[];
+  lockedPaths?: string[];
 }
 
 export interface CacheCategoryStat {
@@ -70,12 +90,19 @@ export interface CacheBreakdown {
   feedCache: CacheCategoryStat;
   profileCache: CacheCategoryStat;
   curationAndInbox: CacheCategoryStat;
+  tempServiceData: CacheCategoryStat;
   pinnedPosts: CacheCategoryStat;
   imageBlobs: CacheCategoryStat & {
     blobCount: number;
+  };
+  galleryReservedImages: CacheCategoryStat & {
+    blobCount: number;
     uploadedLinksCount: number;
   };
-  stockAndSw: CacheCategoryStat;
+  stockAndSw: CacheCategoryStat & {
+    stockBlobCount: number;
+    stockBlobBytes: number;
+  };
   nativeAndLinux: CacheCategoryStat & {
     platform: 'tauri' | 'neutralino' | 'web';
     dirs: LinuxCacheDirEntry[];
@@ -87,6 +114,8 @@ export interface CacheClearSummary {
   clearedCategories: string[];
   freedBytes: number;
   errors: string[];
+  partialBlobCleanup?: boolean;
+  lockedPaths?: string[];
 }
 
 const KNOWN_LINUX_APP_IDS = [
@@ -282,7 +311,7 @@ async function collectNeutralinoSafeCacheSubdirs(
   out: string[],
   deadline: number
 ): Promise<void> {
-  if (depth > 3 || Date.now() > deadline) return;
+  if (depth > 5 || Date.now() > deadline) return;
   try {
     const entries = await withTimeout<any>(fsApi.readDirectory(dirPath), 1500, null);
     if (!Array.isArray(entries)) return;
@@ -294,7 +323,7 @@ async function collectNeutralinoSafeCacheSubdirs(
       const lower = String(name).toLowerCase();
       if (PROTECTED_NEUTRALINO_DIR_NAMES.has(lower)) continue;
 
-      const full = `${dirPath.replace(/\/+$/, '')}/${name}`;
+      const full = `${dirPath.replace(/[\\/]+$/, '')}/${name}`;
       if (
         SAFE_NEUTRALINO_CACHE_DIR_NAMES.has(lower) ||
         (isCacheRoot && (lower === 'webkit' || lower === 'webkitgtk' || lower === 'webkitwebsitedata'))
@@ -303,7 +332,7 @@ async function collectNeutralinoSafeCacheSubdirs(
         continue;
       }
 
-      if (depth < 2 && CONTAINER_NEUTRALINO_DIR_NAMES.has(lower)) {
+      if (depth < 4 && CONTAINER_NEUTRALINO_DIR_NAMES.has(lower)) {
         await collectNeutralinoSafeCacheSubdirs(fsApi, full, depth + 1, isCacheRoot, out, deadline);
       }
     }
@@ -349,6 +378,7 @@ async function scanNeutralinoLinuxDirs(): Promise<LinuxCacheDirEntry[]> {
 
     let totalBytes = 0;
     let totalFiles = 0;
+    const cachePathSizes: CachePathSize[] = [];
     const budget = { statsCalls: 0, maxStatsCalls: 300, deadline: Date.now() + 3500 };
 
     for (const full of cachePaths) {
@@ -356,17 +386,25 @@ async function scanNeutralinoLinuxDirs(): Promise<LinuxCacheDirEntry[]> {
       const stats = await scanNeutralinoDirStats(Neutralino.filesystem, full, 0, budget);
       totalBytes += stats.sizeBytes;
       totalFiles += stats.fileCount;
+      cachePathSizes.push({
+        path: full,
+        sizeBytes: stats.sizeBytes,
+        fileCount: stats.fileCount,
+      });
     }
 
+    const isCurrentApp = id === 'org.ultraeditor.neutralino' || id === runtimeAppId;
     results.push({
       id,
       label,
       baseDir: cleanBase,
       cachePaths,
+      cachePathSizes,
       sizeBytes: totalBytes,
       fileCount: totalFiles,
-      isCurrentApp: id === 'org.ultraeditor.neutralino' || id === runtimeAppId,
+      isCurrentApp,
       isProtectedInfo: false,
+      isDuplicateOrOrphan: !isCurrentApp,
     });
   };
 
@@ -472,6 +510,40 @@ export async function scanNativeCacheDirectories(): Promise<{
   return { platform: 'web', dirs: [] };
 }
 
+export function buildNeutralinoAllowedPathSizes(dirs: LinuxCacheDirEntry[]): Map<string, number> {
+  const allowed = new Map<string, number>();
+  dirs.forEach((d) => {
+    if (d.isProtectedInfo) return;
+    if (Array.isArray(d.cachePathSizes) && d.cachePathSizes.length > 0) {
+      d.cachePathSizes.forEach((sub) => {
+        allowed.set(sub.path, Math.max(0, sub.sizeBytes || 0));
+      });
+      d.cachePaths.forEach((p) => {
+        if (!allowed.has(p)) {
+          allowed.set(p, 0);
+        }
+      });
+      return;
+    }
+    const perPathFallback =
+      d.cachePaths.length > 0 ? Math.round(d.sizeBytes / d.cachePaths.length) : 0;
+    d.cachePaths.forEach((p) => {
+      allowed.set(p, perPathFallback);
+    });
+  });
+  return allowed;
+}
+
+export function computeSafeImageHttpCacheTargets(dirs: LinuxCacheDirEntry[]): string[] {
+  return dirs
+    .filter((d) => !d.isProtectedInfo)
+    .flatMap((d) => d.cachePaths)
+    .filter((p) => {
+      const seg = p.split(/[\\/]/).filter(Boolean).pop()?.toLowerCase() || '';
+      return IMAGE_HTTP_CACHE_DIR_NAMES.has(seg);
+    });
+}
+
 export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promise<ClearNativeResult> {
   if (isTauri()) {
     try {
@@ -480,19 +552,20 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
         return await withTimeout<ClearNativeResult>(
           invoke<ClearNativeResult>('clear_linux_cache_targets', { paths: targetPaths }),
           8000,
-          { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'] }
+          { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'], lockedPaths: [] }
         );
       }
       return await withTimeout<ClearNativeResult>(
         invoke<ClearNativeResult>('clear_webview_browsing_data'),
         8000,
-        { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'] }
+        { removedPaths: [], freedBytes: 0, errors: ['Tauri cache cleanup timed out'], lockedPaths: [] }
       );
     } catch (err: any) {
       return {
         removedPaths: [],
         freedBytes: 0,
         errors: [err?.message || String(err)],
+        lockedPaths: [],
       };
     }
   }
@@ -500,20 +573,14 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
   if (isNeutralino()) {
     const { Neutralino } = window as any;
     const dirs = await withTimeout(scanNeutralinoLinuxDirs(), 6000, []);
-    const allowed = new Map<string, number>();
-    dirs.forEach((d) => {
-      if (!d.isProtectedInfo) {
-        d.cachePaths.forEach((p) => {
-          allowed.set(p, d.sizeBytes);
-        });
-      }
-    });
+    const allowed = buildNeutralinoAllowedPathSizes(dirs);
 
     const requested = targetPaths && targetPaths.length > 0
       ? targetPaths.filter((p) => allowed.has(p))
       : Array.from(allowed.keys());
 
     const removedPaths: string[] = [];
+    const lockedPaths: string[] = [];
     let freedBytes = 0;
     const errors: string[] = [];
 
@@ -527,9 +594,11 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
         }
         if (res.errors.length > 0) {
           errors.push(...res.errors);
+          lockedPaths.push(target);
         }
       } catch (err: any) {
         errors.push(`${target}: ${err?.message || String(err)}`);
+        lockedPaths.push(target);
       }
     }
 
@@ -539,33 +608,10 @@ export async function clearNativeLinuxDirectories(targetPaths?: string[]): Promi
       false
     );
 
-    return { removedPaths, freedBytes, errors };
+    return { removedPaths, freedBytes, errors, lockedPaths };
   }
 
-  return { removedPaths: [], freedBytes: 0, errors: [] };
-}
-
-async function clearNativeWebImageHttpCaches(): Promise<number> {
-  if (!isNeutralino() && !isTauri()) return 0;
-  try {
-    const { dirs } = await scanNativeCacheDirectories();
-    const imageCacheTargets = dirs
-      .filter((d) => !d.isProtectedInfo)
-      .flatMap((d) => d.cachePaths)
-      .filter((p) => {
-        const seg = p.split('/').filter(Boolean).pop()?.toLowerCase() || '';
-        return (
-          IMAGE_HTTP_CACHE_DIR_NAMES.has(seg) ||
-          p.toLowerCase().includes('/.cache/')
-        );
-      });
-
-    if (imageCacheTargets.length === 0) return 0;
-    const res = await clearNativeLinuxDirectories(imageCacheTargets);
-    return res.freedBytes;
-  } catch {
-    return 0;
-  }
+  return { removedPaths: [], freedBytes: 0, errors: [], lockedPaths: [] };
 }
 
 export async function getCacheBreakdown(): Promise<CacheBreakdown> {
@@ -592,6 +638,19 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   const hiddenRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_hidden_replies') : null;
   const curationCount = safeJsonCount(curationRaw) + safeJsonCount(hiddenRaw);
   const curationBytes = utf8ByteLength(curationRaw) + utf8ByteLength(hiddenRaw);
+
+  // 2b. Temporary service localStorage keys (safe ephemeral flags/logs, separate from user settings)
+  let tempServiceCount = 0;
+  let tempServiceBytes = 0;
+  if (typeof localStorage !== 'undefined') {
+    for (const key of TEMP_SERVICE_STORAGE_KEYS) {
+      const val = localStorage.getItem(key);
+      if (val !== null) {
+        tempServiceCount += 1;
+        tempServiceBytes += utf8ByteLength(val);
+      }
+    }
+  }
 
   // 3. Pinned posts (Kept-for-later)
   const pinnedRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_PINNED_POSTS) : null;
@@ -649,14 +708,25 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
     feedCache: { bytes: feedBytes, count: feedPostsCount },
     profileCache: { bytes: profileBytes, count: profileCount },
     curationAndInbox: { bytes: curationBytes, count: curationCount },
+    tempServiceData: { bytes: tempServiceBytes, count: tempServiceCount },
     pinnedPosts: { bytes: pinnedBytes, count: pinnedCount },
     imageBlobs: {
-      bytes: imgStats.totalBytes,
-      count: imgStats.blobCount,
-      blobCount: imgStats.blobCount,
+      bytes: imgStats.postCacheBytes,
+      count: imgStats.postCacheCount,
+      blobCount: imgStats.postCacheCount,
+    },
+    galleryReservedImages: {
+      bytes: imgStats.uploadedBytes,
+      count: imgStats.uploadedCount,
+      blobCount: imgStats.uploadedCount,
       uploadedLinksCount: imgStats.uploadedCount,
     },
-    stockAndSw: { bytes: stockBytes, count: stockCount },
+    stockAndSw: {
+      bytes: stockBytes + imgStats.stockBytes,
+      count: stockCount + imgStats.stockCount,
+      stockBlobCount: imgStats.stockCount,
+      stockBlobBytes: imgStats.stockBytes,
+    },
     nativeAndLinux: {
       bytes: nativeBytes,
       count: nativeFiles,
@@ -674,6 +744,8 @@ export async function clearSelectedCacheCategories(
   const clearedCategories: string[] = [];
   let freedBytes = 0;
   const errors: string[] = [];
+  const lockedPaths: string[] = [];
+  let partialBlobCleanup = false;
 
   if (selection.feedCache) {
     try {
@@ -728,6 +800,20 @@ export async function clearSelectedCacheCategories(
     }
   }
 
+  if (selection.tempServiceData) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        for (const key of TEMP_SERVICE_STORAGE_KEYS) {
+          freedBytes += utf8ByteLength(localStorage.getItem(key));
+          localStorage.removeItem(key);
+        }
+      }
+      clearedCategories.push('tempServiceData');
+    } catch (e: any) {
+      errors.push(`tempServiceData: ${e?.message || String(e)}`);
+    }
+  }
+
   if (selection.pinnedPosts) {
     try {
       if (typeof localStorage !== 'undefined') {
@@ -745,28 +831,20 @@ export async function clearSelectedCacheCategories(
       // Reset manually revealed post images in Reader so they do not immediately re-fetch & re-cache blobs
       useReaderStore.getState().setRevealedImages(new Set());
 
+      // STRICT: only clear post_cache — NEVER touch uploaded gallery reserved images here
       const res = await withTimeout(
         clearImageCache({
-          removeLinksToo: Boolean(selection.alsoRemoveImageLinks),
+          onlySources: ['post_cache'],
+          removeLinksToo: false,
         }),
         6000,
-        { removedBlobs: 0, removedRecords: 0, freedBytes: 0 }
+        { removedBlobs: 0, removedRecords: 0, freedBytes: 0, partialCleanup: false, hasRemainingBlobs: false }
       );
       freedBytes += res.freedBytes;
-
-      if (!selection.nativeAndLinux) {
-        freedBytes += await clearNativeWebImageHttpCaches();
+      if (res.partialCleanup) {
+        partialBlobCleanup = true;
       }
 
-      if (selection.alsoRemoveImageLinks) {
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('steem_uploaded_images_v2');
-          localStorage.removeItem('steem_editor_source_links');
-        }
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('steem-gallery-links-cleared'));
-        }
-      }
       clearedCategories.push('imageBlobs');
     } catch (e: any) {
       errors.push(`imageBlobs: ${e?.message || String(e)}`);
@@ -775,6 +853,19 @@ export async function clearSelectedCacheCategories(
 
   if (selection.stockAndSw) {
     try {
+      const res = await withTimeout(
+        clearImageCache({
+          onlySources: ['stock'],
+          removeLinksToo: false,
+        }),
+        6000,
+        { removedBlobs: 0, removedRecords: 0, freedBytes: 0, partialCleanup: false, hasRemainingBlobs: false }
+      );
+      freedBytes += res.freedBytes;
+      if (res.partialCleanup) {
+        partialBlobCleanup = true;
+      }
+
       if (typeof localStorage !== 'undefined') {
         freedBytes += utf8ByteLength(localStorage.getItem('steem_gallery_cache_results'));
         localStorage.removeItem('steem_gallery_cache_results');
@@ -800,16 +891,52 @@ export async function clearSelectedCacheCategories(
     }
   }
 
+  if (selection.galleryReservedImages) {
+    try {
+      // STRICT: uploaded gallery images are deleted ONLY when explicitly selected by the user
+      const res = await withTimeout(
+        clearImageCache({
+          onlySources: ['uploaded'],
+          removeLinksToo: Boolean(selection.alsoRemoveGalleryLinks),
+        }),
+        6000,
+        { removedBlobs: 0, removedRecords: 0, freedBytes: 0, partialCleanup: false, hasRemainingBlobs: false }
+      );
+      freedBytes += res.freedBytes;
+      if (res.partialCleanup) {
+        partialBlobCleanup = true;
+      }
+
+      if (selection.alsoRemoveGalleryLinks) {
+        if (typeof localStorage !== 'undefined') {
+          freedBytes += utf8ByteLength(localStorage.getItem('steem_uploaded_images_v2'));
+          freedBytes += utf8ByteLength(localStorage.getItem('steem_editor_source_links'));
+          localStorage.removeItem('steem_uploaded_images_v2');
+          localStorage.removeItem('steem_editor_source_links');
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('steem-gallery-links-cleared'));
+        }
+      }
+      clearedCategories.push('galleryReservedImages');
+    } catch (e: any) {
+      errors.push(`galleryReservedImages: ${e?.message || String(e)}`);
+    }
+  }
+
   if (selection.nativeAndLinux) {
     try {
       const nativeRes = await withTimeout<ClearNativeResult>(
         clearNativeLinuxDirectories(selectedNativePaths),
         12000,
-        { removedPaths: [], freedBytes: 0, errors: ['Native cache cleanup timed out'] }
+        { removedPaths: [], freedBytes: 0, errors: ['Native cache cleanup timed out'], lockedPaths: [] }
       );
       freedBytes += nativeRes.freedBytes;
       if (nativeRes.errors.length > 0) {
         errors.push(...nativeRes.errors);
+      }
+      if (nativeRes.lockedPaths && nativeRes.lockedPaths.length > 0) {
+        lockedPaths.push(...nativeRes.lockedPaths);
       }
       clearedCategories.push('nativeAndLinux');
     } catch (e: any) {
@@ -824,5 +951,7 @@ export async function clearSelectedCacheCategories(
     clearedCategories,
     freedBytes,
     errors,
+    partialBlobCleanup,
+    lockedPaths,
   };
 }

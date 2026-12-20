@@ -160,44 +160,6 @@ export function useWysiwygKeyDown({
         }
       }
 
-      if (e.key === ' ' && !isMod) {
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount > 0 && sel.isCollapsed) {
-          const node = sel.focusNode;
-          if (node && node.nodeType === Node.TEXT_NODE) {
-            const text = node.textContent || '';
-            const offset = sel.focusOffset;
-            if (offset === text.length) {
-              let format = null;
-              if (text === '#') format = '<h1>';
-              else if (text === '##') format = '<h2>';
-              else if (text === '###') format = '<h3>';
-              else if (text === '####') format = '<h4>';
-              else if (text === '>') format = 'blockquote';
-
-              if (text === '-') {
-                e.preventDefault();
-                node.textContent = '';
-                if (fmtLine) fmtLine('- ');
-                else document.execCommand('insertUnorderedList', false);
-                return;
-              } else if (text === '1.') {
-                e.preventDefault();
-                node.textContent = '';
-                if (fmtLine) fmtLine('1. ');
-                else document.execCommand('insertOrderedList', false);
-                return;
-              } else if (format) {
-                e.preventDefault();
-                node.textContent = '';
-                document.execCommand('formatBlock', false, format);
-                return;
-              }
-            }
-          }
-        }
-      }
-
       // Formatting keyboard shortcuts
       if (isMod) {
         if (e.key.toLowerCase() === 'b') {
@@ -230,10 +192,10 @@ export function useWysiwygKeyDown({
         }
       }
 
-      // On-the-fly markdown shortcut expander
-      if (e.key === ' ') {
+      // Unified on-the-fly markdown shortcut expander
+      if (e.key === ' ' && !isMod) {
         const sel = window.getSelection();
-        if (sel && sel.rangeCount > 0) {
+        if (sel && sel.rangeCount > 0 && sel.isCollapsed) {
           const range = sel.getRangeAt(0);
           const startNode = range.startContainer;
 

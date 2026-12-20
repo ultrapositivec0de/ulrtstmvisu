@@ -1,6 +1,14 @@
 import React, { useCallback, useRef } from 'react';
 import { ReaderConfig, SteemPost } from '../../types';
-import { useReaderProfileStore } from '../../store/readerProfileStore';
+import { getTranslation, type TranslationKey } from '../../locales';
+import {
+  applyVoteUpdater,
+  incrementChildrenUpdater,
+  makePostKey,
+  matchesPostKey,
+  patchPostAcrossCaches,
+  removeVoteUpdater,
+} from '../../services/reader/postCachePatcher';
 
 export interface ReaderInboxSliceRef {
   inbox: SteemPost[];
@@ -46,6 +54,7 @@ interface UseReaderActionsParams {
     body: string,
     editPermlink?: string
   ) => Promise<void>;
+  t?: (key: TranslationKey) => string;
 }
 
 export function useReaderActions({
@@ -57,12 +66,11 @@ export function useReaderActions({
   setPostComments,
   fetchComments,
   setRespondedReplies,
-  applyOptimisticVoteToPosts,
-  applyOptimisticVoteToComments,
   inboxHookRef,
   curationHookRef,
   onVote,
   onComment,
+  t,
 }: UseReaderActionsParams) {
   const postsRef = useRef(posts);
   postsRef.current = posts;
@@ -71,12 +79,30 @@ export function useReaderActions({
   const configRef = useRef(config);
   configRef.current = config;
 
+  const translate = useCallback(
+    (key: TranslationKey) => {
+      if (t) return t(key);
+      const lang =
+        (typeof localStorage !== 'undefined' ? localStorage.getItem('steem_lang') : null) || 'uk';
+      return getTranslation(lang, key);
+    },
+    [t],
+  );
+
   const handleLocalVote = useCallback(async (author: string, permlink: string, weight: number) => {
-    setPosts((prev) => applyOptimisticVoteToPosts(prev, author, permlink, weight, currentUser));
-    inboxHookRef.current?.setInbox((prev) => applyOptimisticVoteToPosts(prev, author, permlink, weight, currentUser));
-    setPostComments((prev) => applyOptimisticVoteToComments(prev, author, permlink, weight, currentUser));
-    curationHookRef.current?.setCurationPosts((prev) => applyOptimisticVoteToPosts(prev, author, permlink, weight, currentUser));
-    useReaderProfileStore.getState().applyOptimisticVote(author, permlink, weight, currentUser);
+    const patchHandle = currentUser
+      ? patchPostAcrossCaches({
+          author,
+          permlink,
+          updater: applyVoteUpdater(currentUser, weight),
+          rollbackUpdater: removeVoteUpdater(currentUser),
+          source: 'vote',
+          setPosts,
+          setInbox: inboxHookRef.current?.setInbox,
+          setCurationPosts: curationHookRef.current?.setCurationPosts,
+          setPostComments,
+        })
+      : null;
 
     try {
       await onVote(author, permlink, weight);
@@ -86,14 +112,16 @@ export function useReaderActions({
           const logsStr = localStorage.getItem('steem_vote_logs');
           const logs = logsStr ? JSON.parse(logsStr) : [];
           let isComment = true;
-          const foundInPosts = postsRef.current.find((p) => p.author === author && p.permlink === permlink);
-          const foundInCuration = curationHookRef.current?.curationPosts.find(
-            (p) => p.author === author && p.permlink === permlink
+          const foundInPosts = postsRef.current.find((p) => matchesPostKey(p, author, permlink));
+          const foundInCuration = curationHookRef.current?.curationPosts.find((p) =>
+            matchesPostKey(p, author, permlink),
           );
-          const foundInInbox = inboxHookRef.current?.inbox.find((p) => p.author === author && p.permlink === permlink);
+          const foundInInbox = inboxHookRef.current?.inbox.find((p) =>
+            matchesPostKey(p, author, permlink),
+          );
           const foundInComments = Object.values(postCommentsRef.current)
             .flat()
-            .find((p: SteemPost) => p.author === author && p.permlink === permlink);
+            .find((p: SteemPost) => matchesPostKey(p, author, permlink));
 
           const target = foundInPosts || foundInCuration || foundInInbox || foundInComments;
           if (target && target.parent_author === '') {
@@ -113,11 +141,12 @@ export function useReaderActions({
         }
       }
     } catch (err) {
+      if (patchHandle) {
+        await patchHandle.rollback();
+      }
       console.error('Vote failed:', err);
     }
   }, [
-    applyOptimisticVoteToPosts,
-    applyOptimisticVoteToComments,
     currentUser,
     curationHookRef,
     inboxHookRef,
@@ -134,10 +163,15 @@ export function useReaderActions({
   ) => {
     try {
       if (!currentUser) {
-        alert('Please specify your username in settings first!');
+        const msg = translate('readerUsernameRequired');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('steem-app-notify', { detail: { msg, type: 'error' } }));
+        }
         return;
       }
 
+      const isEdit = Boolean(editPermlink);
+      const commentKey = makePostKey(parentAuthor, parentPermlink);
       const tempPermlink = editPermlink || `re-${parentAuthor.replace(/\./g, '')}-${Date.now()}`;
       const optimisticComment: SteemPost = {
         author: currentUser,
@@ -153,48 +187,74 @@ export function useReaderActions({
         parent_permlink: parentPermlink,
       };
 
+      const prevCommentsSnapshot =
+        postCommentsRef.current[commentKey] ?? postCommentsRef.current[parentPermlink] ?? [];
+
       setPostComments((prev) => {
-        const list = prev[parentPermlink] || [];
-        if (list.some((c) => c.permlink === tempPermlink)) return prev;
+        const list = prev[commentKey] ?? prev[parentPermlink] ?? [];
+        if (isEdit) {
+          return {
+            ...prev,
+            [commentKey]: list.map((c) =>
+              matchesPostKey(c, currentUser, tempPermlink) ? { ...c, body } : c,
+            ),
+          };
+        }
+        if (list.some((c) => matchesPostKey(c, currentUser, tempPermlink))) return prev;
         return {
           ...prev,
-          [parentPermlink]: [...list, optimisticComment],
+          [commentKey]: [...list, optimisticComment],
         };
       });
 
-      setPosts((prev) =>
-        prev.map((p) => (p.permlink === parentPermlink ? { ...p, children: p.children + 1 } : p))
-      );
-
-      curationHookRef.current?.setCurationPosts((prev) =>
-        prev.map((p) => (p.permlink === parentPermlink ? { ...p, children: p.children + 1 } : p))
-      );
+      const patchHandle = isEdit
+        ? patchPostAcrossCaches({
+            author: currentUser,
+            permlink: tempPermlink,
+            updater: (post) => ({ ...post, body }),
+            source: 'comment-edit',
+            setPosts,
+            setInbox: inboxHookRef.current?.setInbox,
+            setCurationPosts: curationHookRef.current?.setCurationPosts,
+            setPostComments,
+          })
+        : patchPostAcrossCaches({
+            author: parentAuthor,
+            permlink: parentPermlink,
+            updater: incrementChildrenUpdater(1),
+            rollbackUpdater: incrementChildrenUpdater(-1),
+            source: 'comment',
+            setPosts,
+            setInbox: inboxHookRef.current?.setInbox,
+            setCurationPosts: curationHookRef.current?.setCurationPosts,
+            setPostComments,
+          });
 
       try {
         await onComment(parentAuthor, parentPermlink, body, editPermlink);
       } catch (err) {
-        setPostComments((prev) => {
-          const list = prev[parentPermlink] || [];
-          return {
+        if (isEdit) {
+          setPostComments((prev) => ({
             ...prev,
-            [parentPermlink]: list.filter((c) => c.permlink !== tempPermlink),
-          };
-        });
-
-        setPosts((prev) =>
-          prev.map((p) => (p.permlink === parentPermlink ? { ...p, children: Math.max(0, p.children - 1) } : p))
-        );
-
-        curationHookRef.current?.setCurationPosts((prev) =>
-          prev.map((p) => (p.permlink === parentPermlink ? { ...p, children: Math.max(0, p.children - 1) } : p))
-        );
-
+            [commentKey]: prevCommentsSnapshot,
+          }));
+        } else {
+          setPostComments((prev) => {
+            const list = prev[commentKey] ?? prev[parentPermlink] ?? [];
+            return {
+              ...prev,
+              [commentKey]: list.filter((c) => !matchesPostKey(c, currentUser, tempPermlink)),
+            };
+          });
+        }
+        await patchHandle.rollback();
         throw err;
       }
 
       setRespondedReplies((prev) => ({
         ...prev,
         [parentPermlink]: body,
+        [commentKey]: body,
       }));
 
       setTimeout(() => {
@@ -219,6 +279,7 @@ export function useReaderActions({
     setPostComments,
     setPosts,
     setRespondedReplies,
+    translate,
   ]);
 
   return {

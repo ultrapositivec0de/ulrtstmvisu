@@ -54,12 +54,8 @@ export async function prepareVisualHtmlFromMarkdown(
   }
 
   const processed = processContentForSteem(textWithMarkers);
-  // Protect multiple blank lines so marked does not discard them
-  const protectedContent = processed.replace(/\n{3,}/g, (match) => {
-    const extraCount = match.length - 2;
-    return '\n\n' + '<p class="editor-blank-line"><br></p>\n\n'.repeat(extraCount);
-  });
-  let rawHtml = await m.parse(protectedContent);
+  // Blank-line preservation (\n{3,}) is handled once inside markdownParser.ts (skipping code blocks)
+  let rawHtml = await m.parse(processed);
 
   const tempDiv = document.createElement('div');
   tempDiv.innerHTML = rawHtml;
@@ -77,6 +73,7 @@ export async function prepareVisualHtmlFromMarkdown(
   Array.from(tempDiv.childNodes).forEach((node) => {
     if (node.nodeType === Node.ELEMENT_NODE && (node as HTMLElement).tagName === 'BR') {
       const p = document.createElement('p');
+      p.className = 'editor-blank-line';
       p.innerHTML = '<br>';
       tempDiv.replaceChild(p, node);
     }
@@ -149,12 +146,15 @@ export function cleanClonedWysiwygDom(clonedWysiwyg: HTMLElement): void {
     .querySelectorAll('.table-controls, .col-resizer, .row-resizer, [data-ignore-sync]')
     .forEach((el) => el.remove());
 
-  clonedWysiwyg.querySelectorAll('.table-spacer, [data-placeholder]').forEach((spacer) => {
-    if (
-      (spacer.textContent || '').trim() === '' &&
-      (!spacer.children.length || (spacer.children.length === 1 && spacer.firstElementChild?.tagName === 'BR'))
-    ) {
-      spacer.className = '';
+  clonedWysiwyg.querySelectorAll('.table-spacer, [data-placeholder], [data-empty]').forEach((spacer) => {
+    const isEffectivelyEmpty =
+      (spacer.textContent || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0]/g, '') === '' &&
+      (!spacer.children.length || (spacer.children.length === 1 && spacer.firstElementChild?.tagName === 'BR'));
+    if (isEffectivelyEmpty) {
+      // Drop empty table cursor anchors from the CLONE only so live DOM keeps them and Markdown has no phantom blanks
+      spacer.remove();
+    } else {
+      spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');
       spacer.removeAttribute('data-placeholder');
       spacer.removeAttribute('data-empty');
     }

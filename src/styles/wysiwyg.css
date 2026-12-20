@@ -35,7 +35,7 @@
   table-layout: fixed;
   word-wrap: break-word;
   border-collapse: collapse;
-  margin: 1.5rem 0;
+  margin: 0.75rem 0;
   border: 1px solid rgba(6, 182, 212, 0.2);
 }
 .wysiwyg-editor th, .wysiwyg-editor td {
@@ -110,8 +110,7 @@
   background-color: rgba(8, 145, 178, 0.04);
 }
 
-.wysiwyg-editor[data-is-empty="true"]::before,
-.wysiwyg-editor:empty::before {
+.wysiwyg-editor[data-is-empty="true"]::before {
   content: attr(data-placeholder-title) "\A\A" attr(data-placeholder-body);
   white-space: pre-wrap;
   color: var(--text-muted, #64748b);
@@ -128,16 +127,15 @@
   z-index: 1;
 }
 
-.theme-light .wysiwyg-editor[data-is-empty="true"]::before,
-.theme-light .wysiwyg-editor:empty::before {
+.theme-light .wysiwyg-editor[data-is-empty="true"]::before {
   color: var(--text-muted);
 }
 
 /* Prominent spacer element to allow focusing and creating new lines around block elements */
 .wysiwyg-editor .table-spacer[data-empty="true"] {
-  min-height: 2.5rem;
-  margin: 1rem 0;
-  padding: 0.5rem 0.75rem;
+  min-height: 2rem;
+  margin: 0.5rem 0;
+  padding: 0.25rem 0.65rem;
   border-radius: 8px;
   transition: all 0.2s ease;
   cursor: text;

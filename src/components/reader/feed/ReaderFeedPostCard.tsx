@@ -117,9 +117,12 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
     cleanCurrent &&
       (post.active_votes || []).some((v) => cleanSteemUsername(v.voter || '') === cleanCurrent),
   );
+  const normalizedCommentKey = `${cleanSteemUsername(post.author)}/${post.permlink}`;
+  const commentsForPost = postComments[normalizedCommentKey] ?? postComments[post.permlink];
   const hasCommented =
     (post.children > 0 &&
-      postComments[post.permlink]?.some((c) => cleanSteemUsername(c.author || '') === cleanCurrent)) ||
+      commentsForPost?.some((c) => cleanSteemUsername(c.author || '') === cleanCurrent)) ||
+    respondedReplies[normalizedCommentKey] ||
     respondedReplies[post.permlink];
 
   return (
@@ -372,7 +375,7 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
               >
                 <MessageSquare
                   size={18}
-                  className={cn(postComments[post.permlink] && 'fill-cyan-400/10 text-cyan-400')}
+                  className={cn(commentsForPost && 'fill-cyan-400/10 text-cyan-400')}
                 />
                 <span className="text-sm font-bold">{post.children}</span>
               </button>
@@ -504,7 +507,7 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
                 </div>
 
                 <div className="space-y-4">
-                  {postComments[post.permlink]?.map((comment) => (
+                  {commentsForPost?.map((comment) => (
                     <CommentItem
                       key={`${comment.author}/${comment.permlink}`}
                       comment={comment}
@@ -523,7 +526,7 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
                     />
                   ))}
                   {post.children > 0 &&
-                    !postComments[post.permlink] &&
+                    !commentsForPost &&
                     !loadingComments.has(post.permlink) && (
                       <button
                         type="button"

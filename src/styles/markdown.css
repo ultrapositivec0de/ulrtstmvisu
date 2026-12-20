@@ -67,8 +67,18 @@
   min-height: 1.5rem;
 }
 .wysiwyg-editor p:empty,
-.wysiwyg-editor p:has(> br:only-child) {
+.wysiwyg-editor p:has(> br:only-child),
+.wysiwyg-editor p.editor-blank-line {
   min-height: 1.5rem;
+  min-height: 1lh;
+  margin-bottom: 0 !important;
+}
+.wysiwyg-editor [data-block-sep="true"],
+.markdown-body [data-block-sep="true"] {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
 }
 .markdown-body ul, .wysiwyg-editor ul {
   list-style-type: disc !important;

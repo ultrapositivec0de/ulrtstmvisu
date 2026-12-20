@@ -630,7 +630,13 @@ export async function deleteCachedImageFull(rawUrl: string): Promise<void> {
 export async function clearImageCache(options?: {
   removeLinksToo?: boolean;
   onlySources?: CachedImageSource[];
-}): Promise<{ removedBlobs: number; removedRecords: number; freedBytes: number }> {
+}): Promise<{
+  removedBlobs: number;
+  removedRecords: number;
+  freedBytes: number;
+  partialCleanup: boolean;
+  hasRemainingBlobs: boolean;
+}> {
   cacheClearEpoch += 1;
   inflightFetches.clear();
 
@@ -742,7 +748,13 @@ export async function clearImageCache(options?: {
   }
 
   emitImageCacheUpdated();
-  return { removedBlobs, removedRecords, freedBytes };
+  return {
+    removedBlobs,
+    removedRecords,
+    freedBytes,
+    partialCleanup: Boolean(sources && sources.length > 0 && hasBlobLeftInKeptRecords),
+    hasRemainingBlobs: hasBlobLeftInKeptRecords,
+  };
 }
 
 export async function getImageCacheStats(): Promise<ImageCacheStats> {

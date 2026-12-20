@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useEditorStore, getRowColFromOffset } from '../../store';
 import { htmlToMarkdown } from '../../lib/editorSync';
 import { getNodePath, getNodeByPath } from '../../utils/domUtils';
@@ -9,6 +9,7 @@ import {
 import {
   VISUAL_CURSOR_MARKER_START,
   VISUAL_CURSOR_MARKER_END,
+  isWysiwygContentEmpty,
   prepareVisualHtmlFromMarkdown,
   cleanClonedWysiwygDom,
 } from '../../utils/editor/wysiwygDomSerializer';
@@ -36,7 +37,27 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
     t,
   } = options;
 
+  const syncSeqRef = useRef(0);
+  const cleanupPendingScrollRef = useRef<(() => void) | null>(null);
+
+  const cancelPendingScroll = useCallback(() => {
+    if (cleanupPendingScrollRef.current) {
+      cleanupPendingScrollRef.current();
+      cleanupPendingScrollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      syncSeqRef.current += 1;
+      cancelPendingScroll();
+    };
+  }, [cancelPendingScroll]);
+
   const syncCursorMarkdownToVisual = useCallback(async () => {
+    const seq = ++syncSeqRef.current;
+    cancelPendingScroll();
+
     try {
       if (!wysiwygRef.current) return;
 
@@ -47,12 +68,18 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
         pos,
         t('newParagraphPlaceholder')
       );
-      if (!prepared) return;
+      if (!prepared || seq !== syncSeqRef.current || !wysiwygRef.current) return;
 
+      const el = wysiwygRef.current;
       const { rawHtml, textContent } = prepared;
 
       isSyncingRef.current = true;
-      wysiwygRef.current.innerHTML = rawHtml;
+      el.innerHTML = rawHtml;
+      if (isWysiwygContentEmpty(el)) {
+        el.setAttribute('data-is-empty', 'true');
+      } else {
+        el.removeAttribute('data-is-empty');
+      }
       lastSyncContentRef.current = useEditorStore.getState().content;
       hasInitializedRef.current = true;
       isSyncingRef.current = false;
@@ -66,7 +93,7 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
         let foundEndNode: Node | null = null;
         let foundEndOffset = 0;
 
-        const walker = document.createTreeWalker(wysiwygRef.current, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         let currentNode = walker.nextNode();
         while (currentNode) {
           const val = currentNode.nodeValue || '';
@@ -99,9 +126,9 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
           }
           rangeSet = true;
         } else {
-          const startTarget = findDomPositionForMarkdownOffset(wysiwygRef.current, textContent, pos.start);
+          const startTarget = findDomPositionForMarkdownOffset(el, textContent, pos.start);
           const endTarget =
-            pos.start !== pos.end ? findDomPositionForMarkdownOffset(wysiwygRef.current, textContent, pos.end) : startTarget;
+            pos.start !== pos.end ? findDomPositionForMarkdownOffset(el, textContent, pos.end) : startTarget;
 
           if (startTarget && endTarget) {
             range.setStart(startTarget.node, startTarget.offset);
@@ -115,7 +142,7 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
         }
 
         if (rangeSet) {
-          wysiwygRef.current.focus();
+          el.focus({ preventScroll: true });
           const sel = window.getSelection();
           if (sel) {
             sel.removeAllRanges();
@@ -126,49 +153,70 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
             const rowColPos = getRowColFromOffset(useEditorStore.getState().content, pos.start);
             useEditorStore.getState().setCursor(rowColPos);
 
-            wysiwygRef.current.focus({ preventScroll: true });
+            let cancelled = false;
+            let rafId: number | null = null;
+            const pendingImages: { img: HTMLImageElement; handler: () => void }[] = [];
 
-            scrollCaretIntoView('center');
+            const scheduleScroll = () => {
+              if (cancelled || seq !== syncSeqRef.current || rafId !== null) return;
+              rafId = requestAnimationFrame(() => {
+                rafId = null;
+                if (cancelled || seq !== syncSeqRef.current || !wysiwygRef.current) return;
+                scrollCaretIntoView('center');
+              });
+            };
 
-            const images = wysiwygRef.current.querySelectorAll('img');
+            const onUserInteract = () => {
+              cancelPendingScroll();
+            };
+
+            const detachListeners = () => {
+              cancelled = true;
+              if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+              }
+              pendingImages.forEach(({ img, handler }) => {
+                img.removeEventListener('load', handler);
+              });
+              pendingImages.length = 0;
+              el.removeEventListener('pointerdown', onUserInteract);
+              el.removeEventListener('wheel', onUserInteract);
+              el.removeEventListener('touchmove', onUserInteract);
+              el.removeEventListener('input', onUserInteract);
+            };
+
+            cleanupPendingScrollRef.current = detachListeners;
+
+            // Single post-layout frame scroll instead of repeated 50/150/350/600ms jumps
+            scheduleScroll();
+
+            const images = el.querySelectorAll('img');
+            let hasPendingImages = false;
             images.forEach((img) => {
               if (!img.complete) {
-                img.addEventListener('load', () => scrollCaretIntoView('center'), { once: true });
+                hasPendingImages = true;
+                const handler = () => scheduleScroll();
+                img.addEventListener('load', handler, { once: true });
+                pendingImages.push({ img, handler });
               }
             });
 
-            const restoreSel = () => {
-              if (wysiwygRef.current && savedVisualRangeRef.current) {
-                const curSel = window.getSelection();
-                if (curSel) {
-                  curSel.removeAllRanges();
-                  curSel.addRange(savedVisualRangeRef.current);
-                }
-              }
-            };
-
-            setTimeout(() => {
-              restoreSel();
-              scrollCaretIntoView('center');
-            }, 50);
-            setTimeout(() => {
-              restoreSel();
-              scrollCaretIntoView('center');
-            }, 150);
-            setTimeout(() => {
-              restoreSel();
-              scrollCaretIntoView('center');
-            }, 350);
-            setTimeout(() => scrollCaretIntoView('center'), 600);
+            if (hasPendingImages) {
+              el.addEventListener('pointerdown', onUserInteract, { once: true });
+              el.addEventListener('wheel', onUserInteract, { once: true, passive: true });
+              el.addEventListener('touchmove', onUserInteract, { once: true, passive: true });
+              el.addEventListener('input', onUserInteract, { once: true });
+            }
           }
         }
       } else {
-        wysiwygRef.current.focus();
+        el.focus({ preventScroll: true });
       }
     } catch (e) {
       console.warn('syncCursorMarkdownToVisual error:', e);
     }
-  }, [cursorPositionRef, hasInitializedRef, isSyncingRef, lastSyncContentRef, savedVisualRangeRef, scrollCaretIntoView, t, wysiwygRef]);
+  }, [cancelPendingScroll, cursorPositionRef, hasInitializedRef, isSyncingRef, lastSyncContentRef, savedVisualRangeRef, scrollCaretIntoView, t, wysiwygRef]);
 
   const syncCursorVisualToMarkdown = useCallback(() => {
     try {

@@ -87,10 +87,18 @@ export function useAppNotifications({ t }: UseAppNotificationsProps) {
   }, [clearPubLogTimer]);
 
   useEffect(() => {
+    const handleExternalNotify = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ msg?: string; type?: 'success' | 'error' | 'loading' }>).detail;
+      if (detail?.msg) {
+        notify(detail.msg, detail.type || 'success');
+      }
+    };
+    window.addEventListener('steem-app-notify', handleExternalNotify);
     return () => {
+      window.removeEventListener('steem-app-notify', handleExternalNotify);
       if (pubLogTimerRef.current) clearTimeout(pubLogTimerRef.current);
     };
-  }, []);
+  }, [notify]);
 
   // 3. Quick Tags Management & Pinning
   const [quickTags, setQuickTags] = useState<string[]>(() => {

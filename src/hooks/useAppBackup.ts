@@ -51,9 +51,11 @@ export function useAppBackup({
       activeSelection.feedCache ||
       activeSelection.profileCache ||
       activeSelection.curationAndInbox ||
+      activeSelection.tempServiceData ||
       activeSelection.pinnedPosts ||
       activeSelection.imageBlobs ||
       activeSelection.stockAndSw ||
+      activeSelection.galleryReservedImages ||
       activeSelection.nativeAndLinux;
 
     if (!hasAny) {
@@ -70,7 +72,16 @@ export function useAppBackup({
         notify(`${t('nativeCacheError')}: ${result.errors[0]}`, 'error');
         return false;
       }
-      notify(t('cacheClearedSuccess'), 'success');
+      if (result.lockedPaths && result.lockedPaths.length > 0) {
+        notify(
+          t('cacheLockedPathsWarning').replace('{count}', String(result.lockedPaths.length)),
+          'error'
+        );
+      } else if (result.partialBlobCleanup) {
+        notify(`${t('cacheClearedSuccess')} ${t('cachePartialBlobWarning')}`, 'success');
+      } else {
+        notify(t('cacheClearedSuccess'), 'success');
+      }
       return true;
     } catch (err: any) {
       console.error(err);

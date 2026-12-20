@@ -56,6 +56,7 @@ export function useEditorModeManager({
 
   const cursorPositionRef = useRef<{ start: number; end: number } | null>(null);
   const isTransitioningModeRef = useRef<boolean>(false);
+  const modeTransitionIdRef = useRef<number>(0);
   const hasRestoredInitialCursorRef = useRef(false);
   const saveCursorTimerRef = useRef<any>(null);
 
@@ -391,6 +392,7 @@ export function useEditorModeManager({
   const handleSetEditorMode = useCallback((mode: 'visual' | 'markdown' | 'reading') => {
     if (editorMode === mode) return;
 
+    const transitionId = ++modeTransitionIdRef.current;
     isTransitioningModeRef.current = true;
     hasRestoredInitialCursorRef.current = true;
     localStorage.setItem('steem_editor_mode', mode);
@@ -488,20 +490,39 @@ export function useEditorModeManager({
       setEditorMode('visual');
       isSyncingRef.current = true;
 
-      setTimeout(async () => {
-        try {
-          await syncCursorMarkdownToVisual();
-          if (wysiwygRef.current) {
-            wysiwygRef.current.focus({ preventScroll: true });
-            saveVisualSelection();
-          }
-        } finally {
-          setTimeout(() => {
+      // Hydrate immediately on the next animation frame once WysiwygCanvas mounts
+      const hydrateVisual = (attempt = 0) => {
+        if (transitionId !== modeTransitionIdRef.current) return;
+        if (!wysiwygRef.current) {
+          if (attempt < 5) {
+            requestAnimationFrame(() => hydrateVisual(attempt + 1));
+          } else {
             isTransitioningModeRef.current = false;
             isSyncingRef.current = false;
-          }, 300);
+          }
+          return;
         }
-      }, 50);
+        (async () => {
+          try {
+            await syncCursorMarkdownToVisual();
+            if (transitionId !== modeTransitionIdRef.current) return;
+            if (wysiwygRef.current) {
+              wysiwygRef.current.focus({ preventScroll: true });
+              saveVisualSelection();
+            }
+          } finally {
+            if (transitionId === modeTransitionIdRef.current) {
+              setTimeout(() => {
+                if (transitionId === modeTransitionIdRef.current) {
+                  isTransitioningModeRef.current = false;
+                  isSyncingRef.current = false;
+                }
+              }, 300);
+            }
+          }
+        })();
+      };
+      requestAnimationFrame(() => hydrateVisual(0));
     } else {
       if (editorMode === 'visual') {
         saveVisualSelection();

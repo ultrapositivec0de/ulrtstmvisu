@@ -11,6 +11,11 @@ const KNOWN_APP_IDENTIFIERS: &[&str] = &[
     "ultraeditor",
     "ultra-steem-editor",
     "Ultra Steem Editor",
+    "js.neutralino.sample",
+    "dev-neu",
+    "neutralino-linux_x64",
+    "neutralino-linux_arm64",
+    "webkitgtk",
 ];
 
 const SAFE_CACHE_DIR_NAMES: &[&str] = &[
@@ -37,6 +42,7 @@ const SAFE_CACHE_DIR_NAMES: &[&str] = &[
 const PROTECTED_DIR_NAMES: &[&str] = &[
     "indexeddb",
     "localstorage",
+    "local storage",
     "databases",
     "cookies",
     "sessionstorage",
@@ -47,15 +53,25 @@ const PROTECTED_DIR_NAMES: &[&str] = &[
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct CachePathSize {
+    pub path: String,
+    pub size_bytes: u64,
+    pub file_count: u64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LinuxCacheDirEntry {
     pub id: String,
     pub label: String,
     pub base_dir: String,
     pub cache_paths: Vec<String>,
+    pub cache_path_sizes: Vec<CachePathSize>,
     pub size_bytes: u64,
     pub file_count: u64,
     pub is_current_app: bool,
     pub is_protected_info: bool,
+    pub is_duplicate_or_orphan: bool,
 }
 
 #[derive(Serialize)]
@@ -64,6 +80,7 @@ pub struct ClearNativeResult {
     pub removed_paths: Vec<String>,
     pub freed_bytes: u64,
     pub errors: Vec<String>,
+    pub locked_paths: Vec<String>,
 }
 
 fn dir_stats_recursive(path: &Path) -> (u64, u64) {
@@ -93,15 +110,16 @@ fn dir_stats_recursive(path: &Path) -> (u64, u64) {
     (total_bytes, total_files)
 }
 
-fn remove_path_best_effort(path: &Path) -> (u64, Vec<String>) {
+fn remove_path_best_effort(path: &Path) -> (u64, Vec<String>, Vec<String>) {
     let mut freed = 0u64;
     let mut errors = Vec::new();
+    let mut locked = Vec::new();
 
     let Ok(meta) = fs::symlink_metadata(path) else {
-        return (0, errors);
+        return (0, errors, locked);
     };
     if meta.file_type().is_symlink() {
-        return (0, errors);
+        return (0, errors, locked);
     }
 
     if meta.is_file() {
@@ -110,31 +128,40 @@ fn remove_path_best_effort(path: &Path) -> (u64, Vec<String>) {
             Ok(_) => freed = freed.saturating_add(len),
             Err(e) => {
                 if e.kind() != std::io::ErrorKind::NotFound {
-                    errors.push(format!("{}: {}", path.display(), e));
+                    let p_str = path.to_string_lossy().to_string();
+                    if e.kind() == std::io::ErrorKind::PermissionDenied {
+                        locked.push(p_str.clone());
+                    }
+                    errors.push(format!("{}: {}", p_str, e));
                 }
             }
         }
-        return (freed, errors);
+        return (freed, errors, locked);
     }
 
     if meta.is_dir() {
         if let Ok(entries) = fs::read_dir(path) {
             for entry in entries.flatten() {
-                let (b, mut errs) = remove_path_best_effort(&entry.path());
+                let (b, mut errs, mut locks) = remove_path_best_effort(&entry.path());
                 freed = freed.saturating_add(b);
                 errors.append(&mut errs);
+                locked.append(&mut locks);
             }
         }
         if let Err(e) = fs::remove_dir(path) {
             if e.kind() != std::io::ErrorKind::NotFound
                 && e.kind() != std::io::ErrorKind::DirectoryNotEmpty
             {
-                errors.push(format!("{}: {}", path.display(), e));
+                let p_str = path.to_string_lossy().to_string();
+                if e.kind() == std::io::ErrorKind::PermissionDenied {
+                    locked.push(p_str.clone());
+                }
+                errors.push(format!("{}: {}", p_str, e));
             }
         }
     }
 
-    (freed, errors)
+    (freed, errors, locked)
 }
 
 fn collect_safe_cache_subdirs(
@@ -143,7 +170,7 @@ fn collect_safe_cache_subdirs(
     is_strictly_cache_root: bool,
     out: &mut Vec<PathBuf>,
 ) {
-    if depth > 3 || !dir.is_dir() {
+    if depth > 5 || !dir.is_dir() {
         return;
     }
 
@@ -165,18 +192,22 @@ fn collect_safe_cache_subdirs(
 
         let child_path = entry.path();
         if SAFE_CACHE_DIR_NAMES.iter().any(|c| name == *c)
-            || (is_strictly_cache_root && (name == "webkit" || name == "webkitgtk"))
+            || (is_strictly_cache_root
+                && (name == "webkit" || name == "webkitgtk" || name == "webkitwebsitedata"))
         {
             out.push(child_path);
             continue;
         }
 
-        if depth < 2
+        if depth < 4
             && (name == "ebwebview"
                 || name == "default"
                 || name == "webkit"
                 || name == "webkitgtk"
-                || name == "webkitwebsitedata")
+                || name == "webkitwebsitedata"
+                || name == "profiles"
+                || name == "profile"
+                || name == "service worker")
         {
             collect_safe_cache_subdirs(&child_path, depth + 1, is_strictly_cache_root, out);
         }
@@ -188,7 +219,9 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
     let mut seen_bases: HashSet<PathBuf> = HashSet::new();
 
     let current_id = app.config().identifier.clone();
-    let home_dir = std::env::var_os("HOME").map(PathBuf::from);
+    let home_dir = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from);
     let xdg_cache = std::env::var_os("XDG_CACHE_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
@@ -197,6 +230,15 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| home_dir.as_ref().map(|h| h.join(".local/share")));
+    let local_app_data = std::env::var_os("LOCALAPPDATA")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from);
+    let app_data = std::env::var_os("APPDATA")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from);
+    let mac_caches = home_dir.as_ref().map(|h| h.join("Library/Caches"));
+    let mac_webkit = home_dir.as_ref().map(|h| h.join("Library/WebKit"));
+    let os_temp_dir = std::env::temp_dir();
 
     let mut inspect_candidate = |id: &str, label: String, base: PathBuf, strictly_cache: bool, is_current: bool| {
         let canonical = fs::canonicalize(&base).unwrap_or_else(|_| base.clone());
@@ -213,11 +255,18 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
         let mut total_bytes = 0u64;
         let mut total_files = 0u64;
         let mut cache_paths = Vec::with_capacity(cache_subdirs.len());
+        let mut cache_path_sizes = Vec::with_capacity(cache_subdirs.len());
         for sub in cache_subdirs {
             let (b, f) = dir_stats_recursive(&sub);
             total_bytes = total_bytes.saturating_add(b);
             total_files = total_files.saturating_add(f);
-            cache_paths.push(sub.to_string_lossy().to_string());
+            let p_str = sub.to_string_lossy().to_string();
+            cache_paths.push(p_str.clone());
+            cache_path_sizes.push(CachePathSize {
+                path: p_str,
+                size_bytes: b,
+                file_count: f,
+            });
         }
 
         results.push(LinuxCacheDirEntry {
@@ -225,10 +274,12 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
             label,
             base_dir: base.to_string_lossy().to_string(),
             cache_paths,
+            cache_path_sizes,
             size_bytes: total_bytes,
             file_count: total_files,
             is_current_app: is_current,
             is_protected_info: false,
+            is_duplicate_or_orphan: !is_current,
         });
     };
 
@@ -246,6 +297,24 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
             &current_id,
             format!("{} (WebView Cache)", current_id),
             app_local,
+            false,
+            true,
+        );
+    }
+    if let Ok(app_data_dir) = app.path().app_data_dir() {
+        inspect_candidate(
+            &current_id,
+            format!("{} (App Data Cache)", current_id),
+            app_data_dir,
+            false,
+            true,
+        );
+    }
+    if let Ok(app_cfg_dir) = app.path().app_config_dir() {
+        inspect_candidate(
+            &current_id,
+            format!("{} (Config Cache)", current_id),
+            app_cfg_dir,
             false,
             true,
         );
@@ -271,6 +340,57 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
                 is_cur,
             );
         }
+        if let Some(ref win_local) = local_app_data {
+            inspect_candidate(
+                ident,
+                format!("%LOCALAPPDATA%\\{}", ident),
+                win_local.join(ident),
+                false,
+                is_cur,
+            );
+            inspect_candidate(
+                ident,
+                format!("%LOCALAPPDATA%\\{}\\EBWebView", ident),
+                win_local.join(ident).join("EBWebView"),
+                false,
+                is_cur,
+            );
+        }
+        if let Some(ref win_roaming) = app_data {
+            inspect_candidate(
+                ident,
+                format!("%APPDATA%\\{}", ident),
+                win_roaming.join(ident),
+                false,
+                is_cur,
+            );
+        }
+        if let Some(ref caches_dir) = mac_caches {
+            inspect_candidate(
+                ident,
+                format!("~/Library/Caches/{}", ident),
+                caches_dir.join(ident),
+                true,
+                is_cur,
+            );
+        }
+        if let Some(ref webkit_dir) = mac_webkit {
+            inspect_candidate(
+                ident,
+                format!("~/Library/WebKit/{}", ident),
+                webkit_dir.join(ident),
+                false,
+                is_cur,
+            );
+        }
+        // Only inspect app-scoped subdirectories inside temp_dir (never the global temp root)
+        inspect_candidate(
+            ident,
+            format!("$TMP/{}", ident),
+            os_temp_dir.join(ident),
+            true,
+            is_cur,
+        );
     }
 
     if let Some(ref home) = home_dir {
@@ -282,10 +402,12 @@ fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEnt
                     label: "~/.steem_writer_backup.json (Backup)".to_string(),
                     base_dir: neutralino_backup.to_string_lossy().to_string(),
                     cache_paths: Vec::new(),
+                    cache_path_sizes: Vec::new(),
                     size_bytes: meta.len(),
                     file_count: 1,
                     is_current_app: false,
                     is_protected_info: true,
+                    is_duplicate_or_orphan: false,
                 });
             }
         }
@@ -331,6 +453,7 @@ fn clear_linux_cache_targets(
     let mut removed_paths = Vec::new();
     let mut freed_bytes = 0u64;
     let mut errors = Vec::new();
+    let mut locked_paths = Vec::new();
 
     for req in requested.drain(..) {
         let canonical = fs::canonicalize(&req).unwrap_or_else(|_| req.clone());
@@ -338,23 +461,28 @@ fn clear_linux_cache_targets(
             errors.push(format!("Skipped non-whitelisted path: {}", req.display()));
             continue;
         }
-        let (freed, mut errs) = remove_path_best_effort(&canonical);
+        let (freed, mut errs, mut locks) = remove_path_best_effort(&canonical);
         freed_bytes = freed_bytes.saturating_add(freed);
         if errs.is_empty() || freed > 0 {
             removed_paths.push(req.to_string_lossy().to_string());
         }
         errors.append(&mut errs);
+        locked_paths.append(&mut locks);
     }
 
     Ok(ClearNativeResult {
         removed_paths,
         freed_bytes,
         errors,
+        locked_paths,
     })
 }
 
 #[tauri::command]
 fn clear_webview_browsing_data(app: tauri::AppHandle) -> Result<ClearNativeResult, String> {
+    // Intentionally does NOT call WebviewWindow::clear_all_browsing_data(), because that also wipes
+    // IndexedDB and localStorage (drafts, Vault keys, and reserved gallery images).
+    // Instead, purge only strictly whitelisted disk cache directories and report locked files.
     clear_linux_cache_targets(app, Vec::new())
 }
 

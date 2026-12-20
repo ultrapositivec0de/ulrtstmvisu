@@ -11,6 +11,13 @@ import {
   saveTagBucket,
   clearReaderTagCache,
 } from "../../services/readerCacheDb";
+import {
+  makePostKey,
+  matchesPostKey,
+  patchPostAcrossCaches,
+  setChildrenExactUpdater,
+  type SteemPostPatchedDetail,
+} from "../../services/reader/postCachePatcher";
 
 interface UseReaderFeedDataProps {
   config: ReaderConfig;
@@ -306,9 +313,50 @@ export function useReaderFeedData({
     };
     window.addEventListener("steem-feed-cache-cleared", handleExternalFeedCacheCleared);
 
+    const handlePostPatched = (ev: Event) => {
+      const detail = (ev as CustomEvent<SteemPostPatchedDetail>).detail;
+      if (!detail || !detail.author || !detail.permlink || !detail.patch) return;
+      const patchKeys = Object.keys(detail.patch);
+      if (patchKeys.length === 0) return;
+
+      setPosts((prev) => {
+        let changed = false;
+        const next = prev.map((p) => {
+          if (!matchesPostKey(p, detail.author, detail.permlink)) return p;
+          changed = true;
+          return { ...p, ...detail.patch };
+        });
+        return changed ? next : prev;
+      });
+
+      const currentMap = tagBucketsRef.current;
+      let anyBucketChanged = false;
+      const nextMap: Record<string, ReaderTagCacheBucket> = { ...currentMap };
+      for (const bucketKey of Object.keys(currentMap)) {
+        const bucket = currentMap[bucketKey];
+        if (!bucket || !Array.isArray(bucket.posts)) continue;
+        let bucketChanged = false;
+        const patchedPosts = bucket.posts.map((p) => {
+          if (!matchesPostKey(p, detail.author, detail.permlink)) return p;
+          bucketChanged = true;
+          return { ...p, ...detail.patch };
+        });
+        if (bucketChanged) {
+          anyBucketChanged = true;
+          nextMap[bucketKey] = { ...bucket, posts: patchedPosts };
+        }
+      }
+      if (anyBucketChanged) {
+        tagBucketsRef.current = nextMap;
+        setCachedTagBuckets(nextMap);
+      }
+    };
+    window.addEventListener("steem-post-patched", handlePostPatched);
+
     return () => {
       cancelled = true;
       window.removeEventListener("steem-feed-cache-cleared", handleExternalFeedCacheCleared);
+      window.removeEventListener("steem-post-patched", handlePostPatched);
     };
   }, []);
 
@@ -327,6 +375,7 @@ export function useReaderFeedData({
   }, []);
 
   const fetchComments = async (author: string, permlink: string) => {
+    const commentKey = makePostKey(author, permlink);
     setLoadingComments((prev) => new Set(prev).add(permlink));
     try {
       const result: SteemPost[] = await callWithFallback(
@@ -343,7 +392,18 @@ export function useReaderFeedData({
         }
         return !(config.excludeMuted && mutedUsers.includes(c.author));
       });
-      setPostComments((prev) => ({ ...prev, [permlink]: filtered }));
+      setPostComments((prev) => ({ ...prev, [commentKey]: filtered }));
+
+      // Reconcile actual children count across Feed, Profile, and both IndexedDB caches
+      if (Array.isArray(result)) {
+        patchPostAcrossCaches({
+          author,
+          permlink,
+          updater: setChildrenExactUpdater(result.length),
+          source: "fetch-comments-reconcile",
+          setPosts,
+        });
+      }
     } catch (err) {
       console.error("Failed to fetch comments:", err);
     } finally {
