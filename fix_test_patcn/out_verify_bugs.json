@@ -1,0 +1,1131 @@
+{
+  "roundTrips": [
+    {
+      "name": "two_paragraphs",
+      "in": "Para 1\n\nPara 2",
+      "html1": "<p>Para 1</p>\n<p>Para 2</p>\n",
+      "md2": "Para 1\n\nPara 2",
+      "md3": "Para 1\n\nPara 2",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "three_newlines_double_blank",
+      "in": "Para 1\n\n\nPara 2",
+      "html1": "<p>Para 1</p>\n<p class=\"editor-blank-line\"><br></p><p>Para 2</p>\n",
+      "md2": "Para 1\n\n\nPara 2",
+      "md3": "Para 1\n\n\nPara 2",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "four_newlines_triple_blank",
+      "in": "Para 1\n\n\n\nPara 2",
+      "html1": "<p>Para 1</p>\n<p class=\"editor-blank-line\"><br></p><p class=\"editor-blank-line\"><br></p><p>Para 2</p>\n",
+      "md2": "Para 1\n\n\n\nPara 2",
+      "md3": "Para 1\n\n\n\nPara 2",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_trailing_nl",
+      "in": "Para 1\n",
+      "html1": "<p>Para 1</p>\n",
+      "md2": "Para 1",
+      "md3": "Para 1",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_double_nl",
+      "in": "Para 1\n\n",
+      "html1": "<p>Para 1</p>\n",
+      "md2": "Para 1",
+      "md3": "Para 1",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_space_line",
+      "in": "Para 1\n \nPara 2",
+      "html1": "<p>Para 1</p>\n<p>Para 2</p>\n",
+      "md2": "Para 1\n\nPara 2",
+      "md3": "Para 1\n\nPara 2",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_nbsp_line",
+      "in": "Para 1\n \nPara 2",
+      "html1": "<p>Para 1<br>&nbsp;<br>Para 2</p>\n",
+      "md2": "Para 1\n \nPara 2",
+      "md3": "Para 1\n \nPara 2",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_br_then_list",
+      "in": "Intro<br>- item 1<br>- item 2",
+      "html1": "<p>Intro<br>- item 1<br>- item 2</p>\n",
+      "md2": "Intro\n- item 1\n- item 2",
+      "md3": "Intro\n\n- item 1\n- item 2",
+      "changed1": true,
+      "unstable2": true
+    },
+    {
+      "name": "para_then_nl_then_list",
+      "in": "Intro\n- item 1\n- item 2",
+      "html1": "<p>Intro</p>\n<ul><li>item 1</li><li>item 2</li></ul>\n",
+      "md2": "Intro\n\n- item 1\n- item 2",
+      "md3": "Intro\n\n- item 1\n- item 2",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "para_then_blank_then_list",
+      "in": "Intro\n\n- item 1\n- item 2",
+      "html1": "<p>Intro</p>\n<ul><li>item 1</li><li>item 2</li></ul>\n",
+      "md2": "Intro\n\n- item 1\n- item 2",
+      "md3": "Intro\n\n- item 1\n- item 2",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "list_2blank_list",
+      "in": "- a\n\n\n- b",
+      "html1": "<ul><li>a</li></ul>\n<p class=\"editor-blank-line\"><br></p><ul><li>b</li></ul>\n",
+      "md2": "- a\n\n- b",
+      "md3": "- a\n\n- b",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "list_3blank_list",
+      "in": "- a\n\n\n\n- b",
+      "html1": "<ul><li>a</li></ul>\n<p class=\"editor-blank-line\"><br></p><p class=\"editor-blank-line\"><br></p><ul><li>b</li></ul>\n",
+      "md2": "- a\n\n\n- b",
+      "md3": "- a\n\n- b",
+      "changed1": true,
+      "unstable2": true
+    },
+    {
+      "name": "multiple_spaces_inline",
+      "in": "Hello   world",
+      "html1": "<p>Hello   world</p>\n",
+      "md2": "Hello   world",
+      "md3": "Hello   world",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "nbsp_inline",
+      "in": "Hello  world",
+      "html1": "<p>Hello&nbsp;&nbsp;world</p>\n",
+      "md2": "Hello  world",
+      "md3": "Hello  world",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "center_div",
+      "in": "<div class=\"text-center\">\n\n**bold** text\n\n</div>",
+      "html1": "<div class=\"text-center\"><p><strong>bold</strong> text</p>\n</div>\n",
+      "md2": "<div class=\"text-center\">\n**bold** text\n</div>",
+      "md3": "<div class=\"text-center\">\n**bold** text\n</div>",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "blockquote_2lines",
+      "in": "> line 1\n> line 2\n\nAfter",
+      "html1": "<blockquote>\n<p>line 1<br>line 2</p>\n</blockquote>\n<p>After</p>\n",
+      "md2": "> line 1\n> line 2\n\nAfter",
+      "md3": "> line 1\n> line 2\n\nAfter",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "nested_ul",
+      "in": "- item 1\n  - nested 1\n- item 2",
+      "html1": "<ul><li>item 1<ul><li>nested 1</li></ul>\n</li><li>item 2</li></ul>\n",
+      "md2": "- item 1\n- nested 1\n- item 2",
+      "md3": "- item 1\n- nested 1\n- item 2",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "table_then_blank_then_text",
+      "in": "| A | B |\n|---|---|\n| 1 | 2 |\n\nAfter",
+      "html1": "<p class=\"table-spacer top-spacer\" data-empty=\"true\" data-placeholder=\"New paragraph\"><br></p><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>\n<p>After</p>\n",
+      "md2": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\nAfter",
+      "md3": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\nAfter",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "table_2blank_table",
+      "in": "| A | B |\n|---|---|\n| 1 | 2 |\n\n\n| C | D |\n|---|---|\n| 3 | 4 |",
+      "html1": "<p class=\"table-spacer top-spacer\" data-empty=\"true\" data-placeholder=\"New paragraph\"><br></p><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>\n<p class=\"editor-blank-line\"><br></p><table><thead><tr><th>C</th><th>D</th></tr></thead><tbody><tr><td>3</td><td>4</td></tr></tbody></table>\n<p class=\"table-spacer bottom-spacer\" data-empty=\"true\" data-placeholder=\"New paragraph\"><br></p>",
+      "md2": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
+      "md3": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "bold_across_br",
+      "in": "**Line 1<br>Line 2**",
+      "html1": "<p><strong>Line 1<br>Line 2</strong></p>\n",
+      "md2": "**Line 1**\n**Line 2**",
+      "md3": "**Line 1**\n**Line 2**",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "heading_with_space_after",
+      "in": "# Title\n\n\nBody",
+      "html1": "<h1>Title</h1>\n<p class=\"editor-blank-line\"><br></p><p>Body</p>\n",
+      "md2": "# Title\n\n\nBody",
+      "md3": "# Title\n\n\nBody",
+      "changed1": false,
+      "unstable2": false
+    },
+    {
+      "name": "task_list",
+      "in": "- [ ] todo\n- [x] done",
+      "html1": "<ul><li> todo</li><li> done</li></ul>\n",
+      "md2": "- todo\n- done",
+      "md3": "- todo\n- done",
+      "changed1": true,
+      "unstable2": false
+    },
+    {
+      "name": "empty_p_between_blocks",
+      "in": "Above\n\n<p><br></p>\n\nBelow",
+      "html1": "<p>Above</p>\n<p><br></p><p>Below</p>\n",
+      "md2": "Above\n\n\nBelow",
+      "md3": "Above\n\n\nBelow",
+      "changed1": true,
+      "unstable2": false
+    }
+  ],
+  "rawHtmlToMd": [
+    {
+      "name": "p_then_empty_p_br",
+      "html": "<p>Paragraph 1</p><p><br></p>",
+      "md": "Paragraph 1"
+    },
+    {
+      "name": "p_then_empty_p_space",
+      "html": "<p>Paragraph 1</p><p> </p>",
+      "md": "Paragraph 1"
+    },
+    {
+      "name": "p_then_empty_p_nbsp",
+      "html": "<p>Paragraph 1</p><p>&nbsp;</p>",
+      "md": "Paragraph 1"
+    },
+    {
+      "name": "p_with_br_trailing",
+      "html": "<p>Paragraph 1<br></p>",
+      "md": "Paragraph 1"
+    },
+    {
+      "name": "p_with_two_br_trailing",
+      "html": "<p>Paragraph 1<br><br></p>",
+      "md": "Paragraph 1"
+    },
+    {
+      "name": "p_with_br_between_lines",
+      "html": "<p>Line 1<br>Line 2<br></p>",
+      "md": "Line 1\nLine 2"
+    },
+    {
+      "name": "p_with_double_br_between",
+      "html": "<p>Line 1<br><br>Line 2</p>",
+      "md": "Line 1\n\nLine 2"
+    },
+    {
+      "name": "p_then_blank_then_p",
+      "html": "<p>A</p><p class=\"editor-blank-line\"><br></p><p>B</p>",
+      "md": "A\n\n\nB"
+    },
+    {
+      "name": "p_then_2blank_then_p",
+      "html": "<p>A</p><p class=\"editor-blank-line\"><br></p><p class=\"editor-blank-line\"><br></p><p>B</p>",
+      "md": "A\n\n\n\nB"
+    },
+    {
+      "name": "nested_ul_in_li",
+      "html": "<ul><li>Parent<ul><li>Child</li></ul></li></ul>",
+      "md": "- Parent\n- Child"
+    },
+    {
+      "name": "ol_with_nested_ol",
+      "html": "<ol><li>One<ol><li>Sub</li></ol></li><li>Two</li></ol>",
+      "md": "1. One\n1. Sub\n2. Two"
+    },
+    {
+      "name": "ul_with_empty_li_br",
+      "html": "<ul><li>Item 1</li><li><br></li></ul>",
+      "md": "- Item 1\n-"
+    },
+    {
+      "name": "p_with_nbsp_spaces",
+      "html": "<p>Word1&nbsp;&nbsp;&nbsp;Word2</p>",
+      "md": "Word1   Word2"
+    },
+    {
+      "name": "div_lines",
+      "html": "<div>Line 1</div><div>Line 2</div>",
+      "md": "Line 1\n\nLine 2"
+    },
+    {
+      "name": "p_leading_trailing_spaces_bold",
+      "html": "<p>Hello<strong> bold </strong>world</p>",
+      "md": "Hello **bold** world"
+    },
+    {
+      "name": "p_bold_only_nbsp",
+      "html": "<p><strong>&nbsp;</strong></p>",
+      "md": ""
+    },
+    {
+      "name": "blockquote_with_p",
+      "html": "<blockquote><p>Q1</p><p>Q2</p></blockquote>",
+      "md": "> Q1\n>\n> Q2"
+    }
+  ],
+  "listCaretBugs": [
+    {
+      "html": "<p>Paragraph<br></p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ],
+      "linesCount": 2,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "block",
+      "startOffset": 2,
+      "computedCaretLineIndex": 0,
+      "selectedLineNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Paragraph<br><br></p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR",
+        "BR"
+      ],
+      "linesCount": 3,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        [
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "block",
+      "startOffset": 2,
+      "computedCaretLineIndex": 0,
+      "selectedLineNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Paragraph<br> <br></p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR",
+        "TEXT(\" \")",
+        "BR"
+      ],
+      "linesCount": 3,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        [
+          "TEXT(\" \")",
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "block",
+      "startOffset": 2,
+      "computedCaretLineIndex": 0,
+      "selectedLineNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Paragraph<br> <br></p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR",
+        "TEXT(\" \")",
+        "BR"
+      ],
+      "linesCount": 3,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        [
+          "TEXT(\" \")",
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "block",
+      "startOffset": 3,
+      "computedCaretLineIndex": 1,
+      "selectedLineNodes": [
+        "TEXT(\" \")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Paragraph<br>Line 2</p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR",
+        "TEXT(\"Line 2\")"
+      ],
+      "linesCount": 2,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        [
+          "TEXT(\"Line 2\")"
+        ]
+      ],
+      "startContainerPath": "block",
+      "startOffset": 2,
+      "computedCaretLineIndex": 0,
+      "selectedLineNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Paragraph<br></p>",
+      "childNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ],
+      "linesCount": 2,
+      "lines": [
+        [
+          "TEXT(\"Paragraph\")",
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "br",
+      "startOffset": 0,
+      "computedCaretLineIndex": 0,
+      "selectedLineNodes": [
+        "TEXT(\"Paragraph\")",
+        "BR"
+      ]
+    },
+    {
+      "html": "<p>Line 1<br>Line 2<br></p>",
+      "childNodes": [
+        "TEXT(\"Line 1\")",
+        "BR",
+        "TEXT(\"Line 2\")",
+        "BR"
+      ],
+      "linesCount": 3,
+      "lines": [
+        [
+          "TEXT(\"Line 1\")",
+          "BR"
+        ],
+        [
+          "TEXT(\"Line 2\")",
+          "BR"
+        ],
+        []
+      ],
+      "startContainerPath": "block",
+      "startOffset": 4,
+      "computedCaretLineIndex": 1,
+      "selectedLineNodes": [
+        "TEXT(\"Line 2\")",
+        "BR"
+      ]
+    }
+  ],
+  "offsetMapper": [
+    {
+      "off": 0,
+      "res": "#text",
+      "offset": 0
+    },
+    {
+      "off": 12,
+      "res": "P",
+      "offset": 0
+    },
+    {
+      "off": 13,
+      "res": "P",
+      "offset": 0
+    }
+  ],
+  "cacheGaps": {
+    "unreferencedLocalStorageKeys": [
+      {
+        "key": "steem_app_active_view",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/stores/useAppUIStore.ts:26"
+      },
+      {
+        "key": "steem_app_agent",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/AboutModal.tsx:127"
+      },
+      {
+        "key": "steem_auth_type",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useSteemAuth.ts:10"
+      },
+      {
+        "key": "steem_autosave_temp",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/hooks/editor/useCodeEditorSync.ts:293"
+      },
+      {
+        "key": "steem_autosave_temp_visual_html",
+        "ops": [
+          "removeItem",
+          "setItem"
+        ],
+        "file": "src/components/header/HeaderRightActions.tsx:523"
+      },
+      {
+        "key": "steem_beautify",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/EditorSpacingPopover.tsx:108"
+      },
+      {
+        "key": "steem_dark_mode",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/store/themeStore.ts:154"
+      },
+      {
+        "key": "steem_editor_cursor",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/hooks/editor/useCodeEditorSync.ts:330"
+      },
+      {
+        "key": "steem_editor_font",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/QuickStyleMenu.tsx:142"
+      },
+      {
+        "key": "steem_editor_font_size",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/EditorSpacingPopover.tsx:197"
+      },
+      {
+        "key": "steem_editor_last_edit_mode",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useEditorModeManager.ts:53"
+      },
+      {
+        "key": "steem_editor_mode",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useEditorModeManager.ts:46"
+      },
+      {
+        "key": "steem_editor_scroll",
+        "ops": [
+          "setItem",
+          "getItem",
+          "removeItem"
+        ],
+        "file": "src/components/editor/EditorPane.tsx:152"
+      },
+      {
+        "key": "steem_enabled_tools",
+        "ops": [
+          "setItem"
+        ],
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:266"
+      },
+      {
+        "key": "steem_exif_enabled",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/sidebar/SidebarGalleryControlsPanel.tsx:301"
+      },
+      {
+        "key": "steem_gallery_collapsed",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useSteemGallery.ts:93"
+      },
+      {
+        "key": "steem_image_insert_format",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/gallery/useGalleryLayoutMarkup.ts:49"
+      },
+      {
+        "key": "steem_keychain_accounts",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/components/wallet/HiddenWalletModal.tsx:48"
+      },
+      {
+        "key": "steem_lang",
+        "ops": [
+          "getItem"
+        ],
+        "file": "src/components/LineComponent.tsx:14"
+      },
+      {
+        "key": "steem_last_notif_time",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/usePwaAndNotifications.ts:39"
+      },
+      {
+        "key": "steem_layout_preference",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/store/deviceStore.ts:66"
+      },
+      {
+        "key": "steem_live_preview_enabled",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/stores/useEditorStore.ts:96"
+      },
+      {
+        "key": "steem_muted_users",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/usePwaAndNotifications.ts:26"
+      },
+      {
+        "key": "steem_neon_text_colored",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:146"
+      },
+      {
+        "key": "steem_notif_enabled",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/usePwaAndNotifications.ts:18"
+      },
+      {
+        "key": "steem_onboarding_state_v1",
+        "ops": [
+          "getItem"
+        ],
+        "file": "src/services/backup/batchSettingsBackupService.ts:216"
+      },
+      {
+        "key": "steem_ondemand_sync",
+        "ops": [
+          "setItem"
+        ],
+        "file": "src/components/editor/EditorTopBar.tsx:187"
+      },
+      {
+        "key": "steem_pexels_key_raw",
+        "ops": [
+          "setItem",
+          "removeItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:99"
+      },
+      {
+        "key": "steem_pexels_settings",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/gallery/useStockPhotos.ts:35"
+      },
+      {
+        "key": "steem_pexels_unencrypted",
+        "ops": [
+          "setItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:189"
+      },
+      {
+        "key": "steem_pixabay_key",
+        "ops": [
+          "setItem",
+          "removeItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:132"
+      },
+      {
+        "key": "steem_prefer_vault",
+        "ops": [
+          "removeItem",
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/hooks/useSteemAuth.ts:161"
+      },
+      {
+        "key": "steem_private_ops_enabled",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:274"
+      },
+      {
+        "key": "steem_pwa_banner_dismissed",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/AppModals.tsx:885"
+      },
+      {
+        "key": "steem_quick_tags_v1",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/PublishModal.tsx:198"
+      },
+      {
+        "key": "steem_reader_config_v1",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/components/reader/CommentItem.tsx:78"
+      },
+      {
+        "key": "steem_reader_curation_cols",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/reader/useReaderCuration.ts:58"
+      },
+      {
+        "key": "steem_remove_title_line",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/publish/PublishMetadataOptions.tsx:83"
+      },
+      {
+        "key": "steem_reward_type",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/publish/PublishMetadataOptions.tsx:119"
+      },
+      {
+        "key": "steem_save_pexels_unencrypted",
+        "ops": [
+          "getItem"
+        ],
+        "file": "src/components/modals/KeysModal.tsx:66"
+      },
+      {
+        "key": "steem_sync_scroll",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx:73"
+      },
+      {
+        "key": "steem_table_menu_pinned",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/TableFloatingActionMenu.tsx:81"
+      },
+      {
+        "key": "steem_tag_groups",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/usePostSettings.ts:40"
+      },
+      {
+        "key": "steem_text_wrap_enabled",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/gallery/useGalleryLayoutMarkup.ts:44"
+      },
+      {
+        "key": "steem_theme_color",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/QuickStyleMenu.tsx:108"
+      },
+      {
+        "key": "steem_theme_id",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/services/backup/batchSettingsBackupService.ts:206"
+      },
+      {
+        "key": "steem_toolbar_icon_size",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/EditorSpacingPopover.tsx:248"
+      },
+      {
+        "key": "steem_traffic_optimized",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/sidebar/SidebarGalleryControlsPanel.tsx:289"
+      },
+      {
+        "key": "steem_ui_gallery_icon_size",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:199"
+      },
+      {
+        "key": "steem_ui_header_height",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:190"
+      },
+      {
+        "key": "steem_ui_header_height_auto",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:180"
+      },
+      {
+        "key": "steem_ui_header_icon_size",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:176"
+      },
+      {
+        "key": "steem_ui_scale_preset",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/hooks/useThemeAndStyles.ts:165"
+      },
+      {
+        "key": "steem_unsplash_access_key",
+        "ops": [
+          "setItem",
+          "removeItem",
+          "getItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:165"
+      },
+      {
+        "key": "steem_unsplash_app_id",
+        "ops": [
+          "removeItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:205"
+      },
+      {
+        "key": "steem_unsplash_secret_key",
+        "ops": [
+          "removeItem"
+        ],
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:207"
+      },
+      {
+        "key": "steem_username",
+        "ops": [
+          "getItem",
+          "setItem",
+          "removeItem"
+        ],
+        "file": "src/components/wallet/HiddenWalletModal.tsx:58"
+      },
+      {
+        "key": "steem_visual_html_is_stale",
+        "ops": [
+          "setItem"
+        ],
+        "file": "src/components/modals/DraftsModal.tsx:161"
+      },
+      {
+        "key": "steem_visual_style",
+        "ops": [
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/store/themeStore.ts:152"
+      },
+      {
+        "key": "steem_vote_logs",
+        "ops": [
+          "removeItem",
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:372"
+      },
+      {
+        "key": "steem_widget_pos",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:241"
+      },
+      {
+        "key": "steem_wysiwyg_spacing",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/EditorSpacingPopover.tsx:145"
+      },
+      {
+        "key": "widget_no_border",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:209"
+      },
+      {
+        "key": "widget_opacity",
+        "ops": [
+          "setItem",
+          "getItem"
+        ],
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:194"
+      }
+    ],
+    "rustChecksWindowsAppData": false,
+    "rustChecksMacLibraryCaches": false,
+    "rustChecksAppDataDir": false,
+    "rustChecksConfigDir": false,
+    "rustChecksTempDir": false,
+    "rustChecksWebkitSubdirsDeeperThan2": true,
+    "rustChecksImageCacheDb": true,
+    "rustClearsWebViewNative": false,
+    "rustOnlyHardcodedEnv": true
+  },
+  "docReaderPlanUnchecked": [
+    {
+      "line": 18,
+      "text": "- [ ] `useDocReader.ts`: хук парсингу TOC (H1-H6), розрахунку часу читання та прогресу скролу."
+    },
+    {
+      "line": 19,
+      "text": "- [ ] `DocReaderTOC.tsx`: висувна шторка інтерактивного змісту з плавним скролом."
+    },
+    {
+      "line": 20,
+      "text": "- [ ] `DocReaderSourceDrawer.tsx`: вибір джерела (поточний пост / збережені чернетки / файл з диска) + кнопка «✏️ Редагувати»."
+    },
+    {
+      "line": 21,
+      "text": "- [ ] `DocReaderSettingsMenu.tsx`: налаштування очей (Sepia, Paper, Dark, OLED; ширина 65ch/85ch/100%; розмір шрифту)."
+    },
+    {
+      "line": 22,
+      "text": "- [ ] `DocReaderContent.tsx`: чистий read-only рендерер без каретки та редакторських інструментів."
+    },
+    {
+      "line": 23,
+      "text": "- [ ] `DocReaderToolbar.tsx`: верхня панель (перемикач джерел, зміст, налаштування, прогрес)."
+    },
+    {
+      "line": 24,
+      "text": "- [ ] `DocReaderContainer.tsx`: головний контролер (монтується виключно при `mode === 'reading'`)."
+    },
+    {
+      "line": 25,
+      "text": "- [ ] `index.ts`: експорт компонентів."
+    },
+    {
+      "line": 28,
+      "text": "- [ ] Оновити `useEditorModeManager.ts`: підтримати `'visual' | 'markdown' | 'reading'`."
+    },
+    {
+      "line": 29,
+      "text": "- [ ] Оновити `Header.tsx`: 3-позиційний сегментований перемикач `[ ✍️ | 💻 | 📖 ]`."
+    },
+    {
+      "line": 30,
+      "text": "- [ ] Оновити `MobileBottomBar.tsx` / плаваючий віджет для мобільного перемикання."
+    },
+    {
+      "line": 31,
+      "text": "- [ ] Зберегти `PreviewPane.tsx` як опціональну панель швидкого Split-перегляду."
+    },
+    {
+      "line": 34,
+      "text": "- [ ] Перевірка відсутності фонових ререндерів у режимі редактора."
+    },
+    {
+      "line": 35,
+      "text": "- [ ] Перевірка читання поточного тексту, чернеток та локальних файлів."
+    },
+    {
+      "line": 36,
+      "text": "- [ ] Успішний `lint_applet` та `compile_applet`."
+    }
+  ],
+  "roadmapV2DeferredLines": [
+    {
+      "file": "STAGE_01_MONOLITH_REFACTOR_AND_SEMANTIC_STYLES.md",
+      "line": 75,
+      "text": "- Впровадити `React.lazy` / динамічні `import()` для важких модулів (великі модальні вікна, Reader, DocReader, звуковий рушій, `dsteem`/крипто-утиліти) та налаштувати `manualChunks"
+    },
+    {
+      "file": "STAGE_03_STEEM_RC_PREFLIGHT_AND_NODE_HEALTH.md",
+      "line": 24,
+      "text": "- Розрахунок поточного % RC, орієнтовної витрати RC на транзакцію `comment` (із урахуванням розміру тіла) та часу відновлення до потрібного порогу (формула лінійного відновлення 20"
+    },
+    {
+      "file": "STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md",
+      "line": 12,
+      "text": "Перетворити локальний список відкладених дат на надійну чергу автопублікацій **Queue 2.0** на базі IndexedDB з активним планувальником (у тому числі за таймером відновлення RC), ре"
+    },
+    {
+      "file": "STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md",
+      "line": 20,
+      "text": "- Схема запису черги: `id`, `account`, `title`, `body`, `tags`, `permlink`, `beneficiaries`, `scheduledAt` (timestamp UTC), `scheduleReason` (`'manual' | 'rc_recovery'`), `status` "
+    },
+    {
+      "file": "STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md",
+      "line": 33,
+      "text": "- **опціонально введена вручну назва відео** (якщо автор заповнив поле назви);"
+    },
+    {
+      "file": "STAGE_07_HIDDEN_ACTIVE_WALLET_AND_KEYGEN.md",
+      "line": 50,
+      "text": "- Відображення поточного балансу `pending_claimed_accounts` акаунту."
+    },
+    {
+      "file": "STAGE_07_HIDDEN_ACTIVE_WALLET_AND_KEYGEN.md",
+      "line": 54,
+      "text": "- Окремий опціональний режим у формі створення акаунту: **«Згенерувати ключі локально»** або **«Вставити готові публічні ключі вручну»**."
+    }
+  ],
+  "onboardingChecks": {
+    "autoStartDisabled": true,
+    "tourStepsCount": 7,
+    "tourSwitchesToReader": false,
+    "tourOpensSidebarOnMobile": false,
+    "tourOpensFormatMenuOnMobile": false,
+    "tourOpensSettingsModal": false,
+    "tourScrollsTargetIntoView": false,
+    "guideExplainsSpecificToolsCount": 22,
+    "guideUsesGenericFallbackForAllDataTool": true,
+    "guideCatalogHardcodedReaderMissingInTour": true,
+    "guideCatalogChecksIdOnlyForManyItems": 12
+  }
+}

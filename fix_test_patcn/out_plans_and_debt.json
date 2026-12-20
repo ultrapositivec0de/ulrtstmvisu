@@ -1,0 +1,856 @@
+{
+  "generatedAt": "2026-12-20T11:58:40.310Z",
+  "roadmapV2": [
+    {
+      "file": "fix_test_patcn/roadmap_v2/00_MASTER_ROADMAP_CHECKLIST.md",
+      "checkedCount": 37,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_00_CLEANUP_AND_AGENT_RULES.md",
+      "checkedCount": 5,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_01_MONOLITH_REFACTOR_AND_SEMANTIC_STYLES.md",
+      "checkedCount": 4,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 1,
+      "deferredSample": [
+        {
+          "line": 75,
+          "text": "- Впровадити `React.lazy` / динамічні `import()` для важких модулів (великі модальні вікна, Reader, DocReader, звуковий рушій, `dsteem`/крипто-утиліти) та налаш"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_02_COMFORT_THEMES_AND_A11Y_TYPOGRAPHY.md",
+      "checkedCount": 4,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_03_STEEM_RC_PREFLIGHT_AND_NODE_HEALTH.md",
+      "checkedCount": 5,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 1,
+      "deferredSample": [
+        {
+          "line": 24,
+          "text": "- Розрахунок поточного % RC, орієнтовної витрати RC на транзакцію `comment` (із урахуванням розміру тіла) та часу відновлення до потрібного порогу (формула ліні"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md",
+      "checkedCount": 3,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 2,
+      "deferredSample": [
+        {
+          "line": 20,
+          "text": "- Схема запису черги: `id`, `account`, `title`, `body`, `tags`, `permlink`, `beneficiaries`, `scheduledAt` (timestamp UTC), `scheduleReason` (`'manual' | 'rc_re"
+        },
+        {
+          "line": 33,
+          "text": "- **опціонально введена вручну назва відео** (якщо автор заповнив поле назви);"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_05_OPT_IN_IMAGE_COMPRESSION_AND_CROP.md",
+      "checkedCount": 5,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_06_READER_PROFILE_AND_CURATION_UPGRADES.md",
+      "checkedCount": 4,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_07_HIDDEN_ACTIVE_WALLET_AND_KEYGEN.md",
+      "checkedCount": 6,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 2,
+      "deferredSample": [
+        {
+          "line": 50,
+          "text": "- Відображення поточного балансу `pending_claimed_accounts` акаунту."
+        },
+        {
+          "line": 54,
+          "text": "- Окремий опціональний режим у формі створення акаунту: **«Згенерувати ключі локально»** або **«Вставити готові публічні ключі вручну»**."
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_08_CICD_PACKAGING_AND_UPDATER.md",
+      "checkedCount": 4,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_09_INTERACTIVE_ONBOARDING_TOUR.md",
+      "checkedCount": 4,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_10_BATCH_SETTINGS_BACKUP.md",
+      "checkedCount": 3,
+      "uncheckedCount": 0,
+      "partialCount": 0,
+      "unchecked": [],
+      "partial": [],
+      "deferredCount": 0,
+      "deferredSample": []
+    }
+  ],
+  "plansWithUncheckedCount": 1,
+  "plansWithUnchecked": [
+    {
+      "file": "fix_test_patcn/DOC_READER_ACTION_PLAN.md",
+      "checkedCount": 0,
+      "uncheckedCount": 15,
+      "partialCount": 0,
+      "unchecked": [
+        {
+          "line": 18,
+          "text": "`useDocReader.ts`: хук парсингу TOC (H1-H6), розрахунку часу читання та прогресу скролу."
+        },
+        {
+          "line": 19,
+          "text": "`DocReaderTOC.tsx`: висувна шторка інтерактивного змісту з плавним скролом."
+        },
+        {
+          "line": 20,
+          "text": "`DocReaderSourceDrawer.tsx`: вибір джерела (поточний пост / збережені чернетки / файл з диска) + кнопка «✏️ Редагувати»."
+        },
+        {
+          "line": 21,
+          "text": "`DocReaderSettingsMenu.tsx`: налаштування очей (Sepia, Paper, Dark, OLED; ширина 65ch/85ch/100%; розмір шрифту)."
+        },
+        {
+          "line": 22,
+          "text": "`DocReaderContent.tsx`: чистий read-only рендерер без каретки та редакторських інструментів."
+        },
+        {
+          "line": 23,
+          "text": "`DocReaderToolbar.tsx`: верхня панель (перемикач джерел, зміст, налаштування, прогрес)."
+        },
+        {
+          "line": 24,
+          "text": "`DocReaderContainer.tsx`: головний контролер (монтується виключно при `mode === 'reading'`)."
+        },
+        {
+          "line": 25,
+          "text": "`index.ts`: експорт компонентів."
+        },
+        {
+          "line": 28,
+          "text": "Оновити `useEditorModeManager.ts`: підтримати `'visual' | 'markdown' | 'reading'`."
+        },
+        {
+          "line": 29,
+          "text": "Оновити `Header.tsx`: 3-позиційний сегментований перемикач `[ ✍️ | 💻 | 📖 ]`."
+        },
+        {
+          "line": 30,
+          "text": "Оновити `MobileBottomBar.tsx` / плаваючий віджет для мобільного перемикання."
+        },
+        {
+          "line": 31,
+          "text": "Зберегти `PreviewPane.tsx` як опціональну панель швидкого Split-перегляду."
+        },
+        {
+          "line": 34,
+          "text": "Перевірка відсутності фонових ререндерів у режимі редактора."
+        },
+        {
+          "line": 35,
+          "text": "Перевірка читання поточного тексту, чернеток та локальних файлів."
+        },
+        {
+          "line": 36,
+          "text": "Успішний `lint_applet` та `compile_applet`."
+        }
+      ],
+      "partial": []
+    }
+  ],
+  "deferredMentionsInPlans": [
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_04_QUEUE_2_AND_WORKFLOW_EMBEDS.md",
+      "count": 2,
+      "sample": [
+        {
+          "line": 20,
+          "text": "- Схема запису черги: `id`, `account`, `title`, `body`, `tags`, `permlink`, `beneficiaries`, `scheduledAt` (timestamp UTC), `scheduleReason` (`'manual' | 'rc_re"
+        },
+        {
+          "line": 33,
+          "text": "- **опціонально введена вручну назва відео** (якщо автор заповнив поле назви);"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_07_HIDDEN_ACTIVE_WALLET_AND_KEYGEN.md",
+      "count": 2,
+      "sample": [
+        {
+          "line": 50,
+          "text": "- Відображення поточного балансу `pending_claimed_accounts` акаунту."
+        },
+        {
+          "line": 54,
+          "text": "- Окремий опціональний режим у формі створення акаунту: **«Згенерувати ключі локально»** або **«Вставити готові публічні ключі вручну»**."
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/DEEP_PROPS_AND_MONOLITH_AUDIT.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 57,
+          "text": "> 🔴 **Головна проблема:** Хоча на попередніх етапах створено селектори Zustand, `App.tsx` **досі вручну збирає та передає всі 124 пропси в `editorPaneProps` та"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/FULL_SYSTEM_AUDIT_REPORT.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 121,
+          "text": "* Зараз аудіо керується хуком `useTypingSound` у React-компонентах. Потрібно винести стан у легкий **Zustand store** (`useAudioStore`) або прямий синглтон-диспа"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/PLAN_LISTS_IMPROVEMENT.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 27,
+          "text": "* Якщо каретка на порожньому рядку після тексту: текст вище виділяти в окремий `<p>Текст зверху</p>`, а на поточному місці створювати незалежний блок `<ul><li><"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/PLAN_LIST_FORMATTING_PARITY.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 28,
+          "text": "3. На місці каретки створюється **новий, повністю автономний блок списку** `<ul><li><br></li></ul>` (або `<ol><li><br></li></ol>`), розташований у DOM-дереві **"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/STAGE2_NOTIFICATIONS_AND_TOOLS_PARITY_PLAN.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 7,
+          "text": "- Status messages (`pubLog`) currently lack a unified lifecycle timer when set directly via `setPubLog` (e.g., during blockchain publishing, file uploads, error"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/UI_SCALING_PLAN.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 62,
+          "text": "- **Висота хедера:** перемикач [Авто / Вручну] + повзунок `48px` — `76px`."
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_01_MONOLITH_REFACTOR_AND_SEMANTIC_STYLES.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 75,
+          "text": "- Впровадити `React.lazy` / динамічні `import()` для важких модулів (великі модальні вікна, Reader, DocReader, звуковий рушій, `dsteem`/крипто-утиліти) та налаш"
+        }
+      ]
+    },
+    {
+      "file": "fix_test_patcn/roadmap_v2/STAGE_03_STEEM_RC_PREFLIGHT_AND_NODE_HEALTH.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 24,
+          "text": "- Розрахунок поточного % RC, орієнтовної витрати RC на транзакцію `comment` (із урахуванням розміру тіла) та часу відновлення до потрібного порогу (формула ліні"
+        }
+      ]
+    },
+    {
+      "file": "нова_пропозиція_roadmap.md",
+      "count": 1,
+      "sample": [
+        {
+          "line": 101,
+          "text": "* Підтримка відкладеного старту публікацій для десктопного застосунку (поки запущений застосунок — публікації виходять чітко за встановленим графіком)."
+        }
+      ]
+    }
+  ],
+  "codeDebtMarkers": [
+    {
+      "file": "src/locales/es.ts",
+      "line": 154,
+      "text": "\"confirmResetVault\": \"¡Esto borrará TODO!\","
+    }
+  ],
+  "neutralinoRefsCount": 258,
+  "neutralinoRefsSample": [
+    {
+      "file": "src/components/header/Header.tsx",
+      "line": 75,
+      "text": "isNeutralinoEnv: () => boolean;"
+    },
+    {
+      "file": "src/components/header/Header.tsx",
+      "line": 146,
+      "text": "isNeutralinoEnv,"
+    },
+    {
+      "file": "src/components/header/Header.tsx",
+      "line": 339,
+      "text": "isNeutralinoEnv={isNeutralinoEnv}"
+    },
+    {
+      "file": "src/components/header/HeaderRightActions.tsx",
+      "line": 56,
+      "text": "isNeutralinoEnv: () => boolean;"
+    },
+    {
+      "file": "src/components/header/HeaderRightActions.tsx",
+      "line": 103,
+      "text": "isNeutralinoEnv,"
+    },
+    {
+      "file": "src/components/header/HeaderRightActions.tsx",
+      "line": 456,
+      "text": "{isHeaderCompact && !isPwaInstalled && !isTauriEnv() && !isNeutralinoEnv() && ("
+    },
+    {
+      "file": "src/components/header/HeaderRightActions.tsx",
+      "line": 548,
+      "text": "{!isPwaInstalled && !isTauriEnv() && !isNeutralinoEnv() && ("
+    },
+    {
+      "file": "src/components/modals/AppModals.tsx",
+      "line": 138,
+      "text": "isNeutralinoEnv: () => boolean;"
+    },
+    {
+      "file": "src/components/modals/AppModals.tsx",
+      "line": 329,
+      "text": "isNeutralinoEnv,"
+    },
+    {
+      "file": "src/components/modals/AppModals.tsx",
+      "line": 675,
+      "text": "isNeutralinoEnv={isNeutralinoEnv}"
+    },
+    {
+      "file": "src/components/modals/AppModals.tsx",
+      "line": 862,
+      "text": "!isNeutralinoEnv() &&"
+    },
+    {
+      "file": "src/components/modals/QuickStyleMenu.tsx",
+      "line": 47,
+      "text": "isNeutralinoEnv: () => boolean;"
+    },
+    {
+      "file": "src/components/modals/QuickStyleMenu.tsx",
+      "line": 67,
+      "text": "isNeutralinoEnv,"
+    },
+    {
+      "file": "src/components/modals/QuickStyleMenu.tsx",
+      "line": 238,
+      "text": "{!isPwaInstalled && !isTauriEnv() && !isNeutralinoEnv() && ("
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 33,
+      "text": "\"Unified IndexedDB image cache & filename binding, Cached Images Gallery tab, categorized Cache Manager with Tauri/Neutralino Linux director"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 182,
+      "text": "\"Cross-Platform Release Sync: Синхронізація версії застосунку v4.7.9 на всіх рівнях (Tauri, Neutralino, Web).\""
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 206,
+      "text": "\"Cross-Platform Release Sync: Synchronized application version to v4.7.4 across Web, Tauri, Neutralino, and Steem blockchain broadcasting me"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 218,
+      "text": "\"Cross-Platform Release Sync: Synchronized application version to v4.6.8 across Web, Tauri, Neutralino, and Steem blockchain broadcasting me"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 233,
+      "text": "\"Native Desktop & Neutralino Safeguards: Implemented safe fullscreen guards for Neutralino.js and Tauri desktop runtimes, preventing HTML5 e"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 234,
+      "text": "\"Cross-Platform Release Sync: Synchronized application version to v4.6.4 across Web, Tauri, Neutralino, and Steem blockchain broadcasting me"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 243,
+      "text": "\"Cross-Platform Release Sync: Synchronized application version to v4.6.1 across Web, Tauri, Neutralino, and Steem blockchain broadcasting me"
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "line": 252,
+      "text": "\"Tauri & Neutralino Desktop Release Sync: Synchronized desktop application manifests and configuration files to v4.6.0.\""
+    },
+    {
+      "file": "src/hooks/modals/modalsPropsTypes.ts",
+      "line": 146,
+      "text": "isNeutralinoEnv?: () => boolean;"
+    },
+    {
+      "file": "src/hooks/modals/modalsPropsTypes.ts",
+      "line": 209,
+      "text": "isNeutralinoEnv?: () => boolean;"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 10,
+      "text": "export const isNeutralinoEnv = () =>"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 11,
+      "text": "typeof window !== 'undefined' && ('Neutralino' in window || !!(window as any).Neutralino);"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 68,
+      "text": "} else if (isNeutralinoEnv()) {"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 70,
+      "text": "const neu = (window as any).Neutralino;"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 71,
+      "text": "if (neu?.window) {"
+    },
+    {
+      "file": "src/hooks/useAppUI.ts",
+      "line": 73,
+      "text": "neu.window.setFullScreen().catch(() => {});"
+    }
+  ],
+  "neutralinoFiles": [
+    "neutralino-build/.tmp/neutralino.config.json",
+    "neutralino-build/.tmp/resources/.nojekyll",
+    "neutralino-build/.tmp/resources/apple-touch-icon.png",
+    "neutralino-build/.tmp/resources/assets/core-DNaw6KYU.js",
+    "neutralino-build/.tmp/resources/assets/dist-js-CGcqgvai.js",
+    "neutralino-build/.tmp/resources/assets/dist-js-DfZk_0hG.js",
+    "neutralino-build/.tmp/resources/assets/editorWorker-W6XOqzA2.js",
+    "neutralino-build/.tmp/resources/assets/index-CmfXu9mO.js",
+    "neutralino-build/.tmp/resources/assets/index-DorLNsEg.css",
+    "neutralino-build/.tmp/resources/assets/path-DhDcERFO.js",
+    "neutralino-build/.tmp/resources/assets/window-BRJYBC03.js",
+    "neutralino-build/.tmp/resources/favicon.png",
+    "neutralino-build/.tmp/resources/icon-192.png",
+    "neutralino-build/.tmp/resources/icon-512.png",
+    "neutralino-build/.tmp/resources/icon.png",
+    "neutralino-build/.tmp/resources/icon.svg",
+    "neutralino-build/.tmp/resources/index.html",
+    "neutralino-build/.tmp/resources/js/neutralino.js",
+    "neutralino-build/.tmp/resources/lite.html",
+    "neutralino-build/neutralino.config.json",
+    "neutralino-build/resources/.nojekyll",
+    "neutralino-build/resources/apple-touch-icon.png",
+    "neutralino-build/resources/assets/core-DNaw6KYU.js",
+    "neutralino-build/resources/assets/dist-js-CGcqgvai.js",
+    "neutralino-build/resources/assets/dist-js-DfZk_0hG.js",
+    "neutralino-build/resources/assets/editorWorker-W6XOqzA2.js",
+    "neutralino-build/resources/assets/index-CmfXu9mO.js",
+    "neutralino-build/resources/assets/index-DorLNsEg.css",
+    "neutralino-build/resources/assets/path-DhDcERFO.js",
+    "neutralino-build/resources/assets/window-BRJYBC03.js",
+    "neutralino-build/resources/favicon.png",
+    "neutralino-build/resources/icon-192.png",
+    "neutralino-build/resources/icon-512.png",
+    "neutralino-build/resources/icon.png",
+    "neutralino-build/resources/icon.svg",
+    "neutralino-build/resources/index.html",
+    "neutralino-build/resources/js/neutralino.js",
+    "neutralino-build/resources/lite.html",
+    "dev-neu/.gitignore",
+    "dev-neu/LICENSE",
+    "dev-neu/README.md",
+    "dev-neu/bin/neutralino-linux_arm64",
+    "dev-neu/bin/neutralino-linux_armhf",
+    "dev-neu/bin/neutralino-linux_x64",
+    "dev-neu/bin/neutralino-mac_arm64",
+    "dev-neu/bin/neutralino-mac_universal",
+    "dev-neu/bin/neutralino-mac_x64",
+    "dev-neu/bin/neutralino-win_x64.exe",
+    "dev-neu/neutralino.config.json",
+    "dev-neu/resources/icons/appIcon.png",
+    "dev-neu/resources/icons/logo.gif",
+    "dev-neu/resources/icons/trayIcon.png",
+    "dev-neu/resources/index.html",
+    "dev-neu/resources/js/main.js",
+    "dev-neu/resources/js/neutralino.d.ts",
+    "dev-neu/resources/js/neutralino.js",
+    "dev-neu/resources/styles.css",
+    ".github/workflows/2_test_neutralino.yml"
+  ],
+  "windowPopups": [
+    {
+      "file": "src/components/reader/feed/ReaderFeedPostCard.tsx",
+      "line": 214,
+      "text": "if (window.confirm(`Mute @${post.author}?`)) onMuteUser(post.author, true);"
+    }
+  ],
+  "emptyHandlers": [],
+  "consoleLogsCount": 30,
+  "consoleLogsSample": [
+    {
+      "file": "src/hooks/editor/useWysiwygSelectionActions.ts",
+      "line": 269,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/editor/useWysiwygSelectionActions.ts",
+      "line": 283,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/editor/useWysiwygSelectionActions.ts",
+      "line": 323,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/useAppNotifications.ts",
+      "line": 104,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/useAppPublishing.ts",
+      "line": 147,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/useEditorShortcutsAndAutosave.ts",
+      "line": 151,
+      "text": "console.debug(err);"
+    },
+    {
+      "file": "src/hooks/useEditorShortcutsAndAutosave.ts",
+      "line": 185,
+      "text": "console.debug('Autosave flush on unload failed:', err);"
+    },
+    {
+      "file": "src/hooks/useFloatingWidgetState.ts",
+      "line": 97,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/useFloatingWidgetState.ts",
+      "line": 117,
+      "text": "console.debug(e);"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 252,
+      "text": "console.log('PWA Service Worker registered successfully:', reg.scope);"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 302,
+      "text": "console.log(`PWA installation user outcome: ${outcome}`);"
+    },
+    {
+      "file": "src/hooks/useWorkspaceServices.ts",
+      "line": 322,
+      "text": "console.debug(err);"
+    },
+    {
+      "file": "src/lib/cursorSync.ts",
+      "line": 64,
+      "text": "console.log('Restoring visual cursor to global text offset:', globalOffset);"
+    },
+    {
+      "file": "src/lib/steem.ts",
+      "line": 223,
+      "text": "console.log(`[Steem Broadcast] Post/edit @${author}/${permlink} verified on blockchain despite RPC node timeout!`);"
+    },
+    {
+      "file": "src/lib/steem.ts",
+      "line": 252,
+      "text": "console.log(`[Steem Broadcast] Post/edit @${author}/${permlink} verified on blockchain during final check!`);"
+    }
+  ],
+  "rawTailwindColorsFiles": [
+    [
+      "src/components/docReader/DocReaderSettingsMenu.tsx",
+      11
+    ],
+    [
+      "src/components/common/ImageLightboxModal.tsx",
+      10
+    ],
+    [
+      "src/components/docReader/DocReaderSourceDrawer.tsx",
+      9
+    ],
+    [
+      "src/components/docReader/DocReaderTOC.tsx",
+      7
+    ],
+    [
+      "src/components/docReader/DocReaderToolbar.tsx",
+      7
+    ]
+  ],
+  "monoliths": [
+    {
+      "file": "src/components/modals/AppModals.tsx",
+      "lines": 934
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "lines": 829
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "lines": 823
+    },
+    {
+      "file": "src/hooks/reader/useReaderFeedData.ts",
+      "lines": 801
+    },
+    {
+      "file": "src/services/security/activeVaultService.ts",
+      "lines": 661
+    },
+    {
+      "file": "src/hooks/useEditorModeManager.ts",
+      "lines": 630
+    },
+    {
+      "file": "src/hooks/useReaderBlockchainActions.ts",
+      "lines": 574
+    },
+    {
+      "file": "src/hooks/useSteemGallery.ts",
+      "lines": 570
+    },
+    {
+      "file": "src/services/steem/activeWalletService.ts",
+      "lines": 569
+    },
+    {
+      "file": "src/components/header/HeaderRightActions.tsx",
+      "lines": 566
+    },
+    {
+      "file": "src/components/wallet/ops/WalletTransfersAndSpTab.tsx",
+      "lines": 557
+    },
+    {
+      "file": "src/components/wallet/HiddenWalletModal.tsx",
+      "lines": 546
+    },
+    {
+      "file": "src/components/reader/feed/ReaderFeedPostCard.tsx",
+      "lines": 545
+    },
+    {
+      "file": "src/components/gallery/CachedImagesPanel.tsx",
+      "lines": 530
+    },
+    {
+      "file": "src/hooks/reader/useReaderProfile.ts",
+      "lines": 520
+    },
+    {
+      "file": "src/services/securityService.ts",
+      "lines": 507
+    },
+    {
+      "file": "src/components/wallet/HiddenWalletGate.tsx",
+      "lines": 502
+    },
+    {
+      "file": "src/services/media/imageCompressionService.ts",
+      "lines": 497
+    },
+    {
+      "file": "src/data/changelog.ts",
+      "lines": 487
+    },
+    {
+      "file": "src/components/Reader.tsx",
+      "lines": 473
+    },
+    {
+      "file": "src/components/reader/profile/ReaderProfileView.tsx",
+      "lines": 472
+    },
+    {
+      "file": "src/components/editor/EditorPane.tsx",
+      "lines": 469
+    },
+    {
+      "file": "src/utils/formatUtils.ts",
+      "lines": 466
+    },
+    {
+      "file": "src/components/sidebar/SidebarGalleryControlsPanel.tsx",
+      "lines": 459
+    },
+    {
+      "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
+      "lines": 451
+    },
+    {
+      "file": "src/components/gallery/ImageOptimizerModal.tsx",
+      "lines": 447
+    },
+    {
+      "file": "src/lib/steem.ts",
+      "lines": 445
+    },
+    {
+      "file": "src/hooks/useSteemQueue.ts",
+      "lines": 443
+    },
+    {
+      "file": "src/components/reader/profile/ReaderProfileHeaderCard.tsx",
+      "lines": 442
+    },
+    {
+      "file": "src/hooks/useThemeAndStyles.ts",
+      "lines": 441
+    },
+    {
+      "file": "src/services/steem/profileService.ts",
+      "lines": 437
+    },
+    {
+      "file": "src/services/audio/useTypingListeners.ts",
+      "lines": 435
+    },
+    {
+      "file": "src/hooks/useAppWorkspaceSuite.ts",
+      "lines": 433
+    },
+    {
+      "file": "src/components/reader/settings/ReaderSettingsAccountListsSection.tsx",
+      "lines": 427
+    },
+    {
+      "file": "src/lib/editorSync.ts",
+      "lines": 426
+    },
+    {
+      "file": "src/components/reader/curation/ReaderCurationSettingsPanel.tsx",
+      "lines": 421
+    },
+    {
+      "file": "src/components/wallet/accounts/AccountCreatorPanel.tsx",
+      "lines": 412
+    },
+    {
+      "file": "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx",
+      "lines": 410
+    },
+    {
+      "file": "src/hooks/gallery/useImageUploadPipeline.ts",
+      "lines": 403
+    }
+  ],
+  "storeSplit": {
+    "src_store": [
+      "src/store/accessibilityStore.ts",
+      "src/store/deviceStore.ts",
+      "src/store/imageFormatGuardStore.ts",
+      "src/store/imageOptimizerStore.ts",
+      "src/store/lightboxStore.ts",
+      "src/store/mediaPreferencesStore.ts",
+      "src/store/nodeHealthStore.ts",
+      "src/store/onboardingStore.ts",
+      "src/store/readerProfileStore.ts",
+      "src/store/readerStore.ts",
+      "src/store/themeStore.ts"
+    ],
+    "src_stores": [
+      "src/stores/index.ts",
+      "src/stores/useAppUIStore.ts",
+      "src/stores/useEditorStore.ts",
+      "src/stores/useEditorUiStore.ts",
+      "src/stores/useHistoryStore.ts",
+      "src/stores/useModalStore.ts",
+      "src/stores/usePerformanceStore.ts",
+      "src/stores/useReaderStore.ts"
+    ]
+  }
+}

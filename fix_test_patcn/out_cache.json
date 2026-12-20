@@ -1,0 +1,2029 @@
+{
+  "tauriInfo": {
+    "productName": "Ultra Steem Editor",
+    "version": "4.8.18",
+    "identifier": "com.ultraeditor.desktop",
+    "appSecurity": {
+      "csp": null
+    }
+  },
+  "publicFiles": [
+    "public/.nojekyll",
+    "public/.well-known/assetlinks.json",
+    "public/apple-touch-icon.png",
+    "public/assets/aistudio/k1_1b53ac8e.png",
+    "public/favicon.png",
+    "public/fonts/a11y/INCLUSION-UKR-README.md",
+    "public/fonts/a11y/LICENSE-e-Ukraine.txt",
+    "public/fonts/a11y/e-Ukraine-Bold.otf",
+    "public/fonts/a11y/e-Ukraine-Medium.otf",
+    "public/fonts/a11y/e-Ukraine-Regular.otf",
+    "public/fonts/a11y/fonts.css",
+    "public/fonts/a11y/inclusion-ukr-regular.woff2",
+    "public/icon-192.png",
+    "public/icon-512.png",
+    "public/icon.png",
+    "public/icon.svg",
+    "public/lite.html",
+    "public/manifest.json",
+    "public/sw.js"
+  ],
+  "rustFindings": [
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 18,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 20,
+      "text": "{ \"path\": \"$CACHE/**\" }"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 26,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 33,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 35,
+      "text": "{ \"path\": \"$CACHE/**\" }"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 41,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 48,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 50,
+      "text": "{ \"path\": \"$CACHE/**\" }"
+    },
+    {
+      "file": "src-tauri/capabilities/default.json",
+      "line": 56,
+      "text": "{ \"path\": \"$APPDATA/**\" },"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 16,
+      "text": "const SAFE_CACHE_DIR_NAMES: &[&str] = &["
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 17,
+      "text": "\"webkitcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 18,
+      "text": "\"networkcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 19,
+      "text": "\"mediacache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 20,
+      "text": "\"cache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 21,
+      "text": "\"code cache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 22,
+      "text": "\"gpucache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 23,
+      "text": "\"dawncache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 24,
+      "text": "\"fscacheddata\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 25,
+      "text": "\"scriptcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 26,
+      "text": "\"shader_cache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 27,
+      "text": "\"shadercache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 28,
+      "text": "\"grshadercache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 29,
+      "text": "\"cachestorage\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 30,
+      "text": "\"applicationcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 31,
+      "text": "\"offlinewebapplicationcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 38,
+      "text": "\"indexeddb\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 39,
+      "text": "\"localstorage\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 50,
+      "text": "pub struct LinuxCacheDirEntry {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 54,
+      "text": "pub cache_paths: Vec<String>,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 85,
+      "text": "if let Ok(entries) = fs::read_dir(path) {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 109,
+      "text": "match fs::remove_file(path) {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 121,
+      "text": "if let Ok(entries) = fs::read_dir(path) {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 128,
+      "text": "if let Err(e) = fs::remove_dir(path) {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 140,
+      "text": "fn collect_safe_cache_subdirs("
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 143,
+      "text": "is_strictly_cache_root: bool,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 150,
+      "text": "let Ok(entries) = fs::read_dir(dir) else {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 167,
+      "text": "if SAFE_CACHE_DIR_NAMES.iter().any(|c| name == *c)"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 168,
+      "text": "|| (is_strictly_cache_root && (name == \"webkit\" || name == \"webkitgtk\"))"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 175,
+      "text": "&& (name == \"ebwebview\""
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 177,
+      "text": "|| name == \"webkit\""
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 178,
+      "text": "|| name == \"webkitgtk\""
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 179,
+      "text": "|| name == \"webkitwebsitedata\")"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 181,
+      "text": "collect_safe_cache_subdirs(&child_path, depth + 1, is_strictly_cache_root, out);"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 186,
+      "text": "fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEntry> {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 187,
+      "text": "let mut results: Vec<LinuxCacheDirEntry> = Vec::new();"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 192,
+      "text": "let xdg_cache = std::env::var_os(\"XDG_CACHE_HOME\")"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 195,
+      "text": ".or_else(|| home_dir.as_ref().map(|h| h.join(\".cache\")));"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 196,
+      "text": "let xdg_data = std::env::var_os(\"XDG_DATA_HOME\")"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 201,
+      "text": "let mut inspect_candidate = |id: &str, label: String, base: PathBuf, strictly_cache: bool, is_current: bool| {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 207,
+      "text": "let mut cache_subdirs: Vec<PathBuf> = Vec::new();"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 208,
+      "text": "collect_safe_cache_subdirs(&base, 0, strictly_cache, &mut cache_subdirs);"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 209,
+      "text": "if cache_subdirs.is_empty() {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 215,
+      "text": "let mut cache_paths = Vec::with_capacity(cache_subdirs.len());"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 216,
+      "text": "for sub in cache_subdirs {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 220,
+      "text": "cache_paths.push(sub.to_string_lossy().to_string());"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 223,
+      "text": "results.push(LinuxCacheDirEntry {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 227,
+      "text": "cache_paths,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 235,
+      "text": "if let Ok(app_cache) = app.path().app_cache_dir() {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 238,
+      "text": "format!(\"{} (Cache)\", current_id),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 239,
+      "text": "app_cache,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 244,
+      "text": "if let Ok(app_local) = app.path().app_local_data_dir() {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 247,
+      "text": "format!(\"{} (WebView Cache)\", current_id),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 256,
+      "text": "if let Some(ref cache_root) = xdg_cache {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 259,
+      "text": "format!(\"~/.cache/{}\", ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 260,
+      "text": "cache_root.join(ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 265,
+      "text": "if let Some(ref data_root) = xdg_data {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 280,
+      "text": "results.push(LinuxCacheDirEntry {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 284,
+      "text": "cache_paths: Vec::new(),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 298,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 303,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 304,
+      "text": "fn scan_linux_cache_dirs(app: tauri::AppHandle) -> Result<Vec<LinuxCacheDirEntry>, String> {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 305,
+      "text": "Ok(discover_native_cache_entries(&app))"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 308,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 309,
+      "text": "fn clear_linux_cache_targets("
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 313,
+      "text": "let entries = discover_native_cache_entries(&app);"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 319,
+      "text": "for p in entry.cache_paths {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 356,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 357,
+      "text": "fn clear_webview_browsing_data(app: tauri::AppHandle) -> Result<ClearNativeResult, String> {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 358,
+      "text": "clear_linux_cache_targets(app, Vec::new())"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 363,
+      "text": "// Вимикаємо ВСЕ апаратне прискорення для WebKit на Linux"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 366,
+      "text": "std::env::set_var(\"WEBKIT_DISABLE_COMPOSITING_MODE\", \"1\");"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 367,
+      "text": "std::env::set_var(\"WEBKIT_DISABLE_DMABUF_RENDERER\", \"1\");"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 378,
+      "text": "scan_linux_cache_dirs,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 379,
+      "text": "clear_linux_cache_targets,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 380,
+      "text": "clear_webview_browsing_data"
+    }
+  ],
+  "idbDbs": [
+    {
+      "file": "src/components/modals/AboutModal.tsx",
+      "line": 169,
+      "text": "{ n: 'idb-keyval', v: '6.2.2', d: t('pkgDesc_idb') },"
+    },
+    {
+      "file": "src/components/modals/settings/SettingsAboutTab.tsx",
+      "line": 276,
+      "text": "{ n: 'idb-keyval', v: '6.2.2', d: t('pkgDesc_idb') },"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 3,
+      "text": "const DB_NAME = 'steem_image_cache_v1';"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 5,
+      "text": "const STORE_NAME = 'images';"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 221,
+      "text": "const req = indexedDB.open(DB_NAME, DB_VERSION);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 224,
+      "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 225,
+      "text": "const store = db.createObjectStore(STORE_NAME, { keyPath: 'canonicalUrl' });"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 271,
+      "text": "const req = indexedDB.deleteDatabase(DB_NAME);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 302,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 303,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 342,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 343,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 446,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 447,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 586,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 587,
+      "text": "tx.objectStore(STORE_NAME).put(updated);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 617,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 618,
+      "text": "tx.objectStore(STORE_NAME).delete(canonicalUrl);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 701,
+      "text": "const tx = freshDb.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 702,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 728,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/imageCacheDb.ts",
+      "line": 729,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 3,
+      "text": "const DB_NAME = 'steem_reader_profile_cache_v1';"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 5,
+      "text": "const STORE_NAME = 'profile_entries';"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 57,
+      "text": "const request = indexedDB.open(DB_NAME, DB_VERSION);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 60,
+      "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 61,
+      "text": "db.createObjectStore(STORE_NAME, { keyPath: 'username' });"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 104,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 105,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 144,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 145,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 195,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 196,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 225,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 226,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 253,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/profileCacheDb.ts",
+      "line": 254,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 4,
+      "text": "const DB_NAME = 'steem_publish_queue_v2';"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 6,
+      "text": "const STORE_NAME = 'queue_items';"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 85,
+      "text": "const request = indexedDB.open(DB_NAME, DB_VERSION);"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 88,
+      "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 89,
+      "text": "const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 134,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 135,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 161,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 162,
+      "text": "tx.objectStore(STORE_NAME).put(normalized);"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 181,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 182,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 201,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/queue/queueDbService.ts",
+      "line": 202,
+      "text": "tx.objectStore(STORE_NAME).delete(id);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 3,
+      "text": "const DB_NAME = 'steem_reader_feed_cache_v1';"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 5,
+      "text": "const STORE_NAME = 'tag_buckets';"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 83,
+      "text": "const request = indexedDB.open(DB_NAME, DB_VERSION);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 86,
+      "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 87,
+      "text": "db.createObjectStore(STORE_NAME, { keyPath: 'tag' });"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 129,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 130,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 173,
+      "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 174,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 225,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 226,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 254,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 255,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 282,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/readerCacheDb.ts",
+      "line": 283,
+      "text": "const store = tx.objectStore(STORE_NAME);"
+    },
+    {
+      "file": "src/services/security/activeVaultService.ts",
+      "line": 2,
+      "text": "import { createStore, del, entries, get, set, type UseStore } from 'idb-keyval';"
+    },
+    {
+      "file": "src/services/security/activeVaultService.ts",
+      "line": 5,
+      "text": "export const ACTIVE_VAULT_DB_NAME = 'steem_private_active_vault_v1';"
+    },
+    {
+      "file": "src/services/security/activeVaultService.ts",
+      "line": 6,
+      "text": "export const ACTIVE_VAULT_STORE_NAME = 'active_accounts';"
+    },
+    {
+      "file": "src/services/security/activeVaultService.ts",
+      "line": 58,
+      "text": "idbStoreInstance = createStore(ACTIVE_VAULT_DB_NAME, ACTIVE_VAULT_STORE_NAME);"
+    },
+    {
+      "file": "src/services/securityService.ts",
+      "line": 3,
+      "text": "import { get, set, del } from 'idb-keyval';"
+    }
+  ],
+  "cacheApiCalls": [
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 244,
+      "text": "if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 250,
+      "text": "navigator.serviceWorker.register(swUrl, { scope: baseDir })"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 624,
+      "text": "const cacheNames = await withTimeout(caches.keys(), 2000, []);"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 626,
+      "text": "const cache = await withTimeout<Cache | null>(caches.open(name), 1500, null);"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 784,
+      "text": "const cacheKeys = await withTimeout(caches.keys(), 2500, []);"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 786,
+      "text": "Promise.all(cacheKeys.map((k) => caches.delete(k))),"
+    }
+  ],
+  "tauriInvokes": [
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 16,
+      "text": "} from './nativeService';"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 456,
+      "text": "invoke<LinuxCacheDirEntry[]>('scan_linux_cache_dirs'),"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 481,
+      "text": "invoke<ClearNativeResult>('clear_linux_cache_targets', { paths: targetPaths }),"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 487,
+      "text": "invoke<ClearNativeResult>('clear_webview_browsing_data'),"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 1,
+      "text": "// src/services/nativeService.ts"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 192,
+      "text": "export const NativeService = {"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 256,
+      "text": "const { writeFile } = await import('@tauri-apps/plugin-fs');"
+    },
+    {
+      "file": "src/services/updateCheckService.ts",
+      "line": 2,
+      "text": "import { isTauri, isNeutralino } from './nativeService';"
+    },
+    {
+      "file": "src/services/updateCheckService.ts",
+      "line": 141,
+      "text": "const nativeRes = await tauriInternals.invoke('plugin:updater|check');"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 204,
+      "text": "const { writeFile } = await import('@tauri-apps/plugin-fs');"
+    }
+  ],
+  "tauriFsOps": [
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 126,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 187,
+      "text": "el.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 210,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 214,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 298,
+      "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/hooks/editor/events/useEditorDropUpload.ts",
+      "line": 107,
+      "text": "mirror.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/useEditorDropUpload.ts",
+      "line": 317,
+      "text": "anchor.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/useEditorDropUpload.ts",
+      "line": 319,
+      "text": "parentP.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/useEditorScrollAndCaretSync.ts",
+      "line": 77,
+      "text": "marker.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
+      "line": 95,
+      "text": "liNode.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
+      "line": 319,
+      "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
+      "line": 337,
+      "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/hooks/editor/events/wysiwygDeletionHelpers.ts",
+      "line": 105,
+      "text": "blockElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/wysiwygDeletionHelpers.ts",
+      "line": 154,
+      "text": "blockElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/events/wysiwygDeletionHelpers.ts",
+      "line": 196,
+      "text": "nextSibling.remove();"
+    },
+    {
+      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+      "line": 135,
+      "text": "liElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+      "line": 138,
+      "text": "liElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+      "line": 149,
+      "text": "liElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+      "line": 323,
+      "text": "block.remove();"
+    },
+    {
+      "file": "src/hooks/reader/useReaderInbox.ts",
+      "line": 282,
+      "text": "el.classList.remove(\"ring-2\", \"ring-cyan-500\", \"bg-cyan-500/10\");"
+    },
+    {
+      "file": "src/hooks/useTableOperations.ts",
+      "line": 107,
+      "text": "activeTableRow.remove();"
+    },
+    {
+      "file": "src/hooks/useTableOperations.ts",
+      "line": 109,
+      "text": "table.remove();"
+    },
+    {
+      "file": "src/hooks/useTableOperations.ts",
+      "line": 125,
+      "text": "row.cells[colIndex].remove();"
+    },
+    {
+      "file": "src/hooks/useTableOperations.ts",
+      "line": 130,
+      "text": "activeTable.remove();"
+    },
+    {
+      "file": "src/hooks/useTableOperations.ts",
+      "line": 143,
+      "text": "activeTable.remove();"
+    },
+    {
+      "file": "src/lib/editorSync.ts",
+      "line": 51,
+      "text": "toRemove.remove();"
+    },
+    {
+      "file": "src/lib/editorSync.ts",
+      "line": 208,
+      "text": "clone.classList?.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 406,
+      "text": "fsApi.remove(target).then(() => true),"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 436,
+      "text": "fsApi.remove(childPath).then(() => true),"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 444,
+      "text": "await withTimeout(fsApi.remove(target).then(() => true), 2000, false);"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 537,
+      "text": "Neutralino.filesystem.remove('neutralinojs.log').then(() => true),"
+    },
+    {
+      "file": "src/services/nativeHttpService.ts",
+      "line": 157,
+      "text": "neu.filesystem.remove(tempPath).catch(() => {});"
+    },
+    {
+      "file": "src/services/nativeHttpService.ts",
+      "line": 181,
+      "text": "await neu.filesystem.remove(tempPath);"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 96,
+      "text": "Neutralino.filesystem.readFile(path),"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 155,
+      "text": "Neutralino.filesystem.writeFile(path, jsonStr).then(() => true),"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 181,
+      "text": "await Neutralino.filesystem.writeFile(path, jsonStr);"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 256,
+      "text": "const { writeFile } = await import('@tauri-apps/plugin-fs');"
+    },
+    {
+      "file": "src/services/nativeService.ts",
+      "line": 266,
+      "text": "await writeFile(filePath, uint8Array);"
+    },
+    {
+      "file": "src/utils/editor/wysiwygDomSerializer.ts",
+      "line": 106,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/utils/editor/wysiwygDomSerializer.ts",
+      "line": 110,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/utils/editor/wysiwygDomSerializer.ts",
+      "line": 150,
+      "text": ".forEach((el) => el.remove());"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 88,
+      "text": "if (typeof neu.filesystem.writeFile === 'function') {"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 89,
+      "text": "await neu.filesystem.writeFile(targetPath, text);"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 204,
+      "text": "const { writeFile } = await import('@tauri-apps/plugin-fs');"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 206,
+      "text": "writeFn = writeFile;"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 212,
+      "text": "const { writeFile } = await import(String('@tauri-apps/api/fs'));"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 214,
+      "text": "writeFn = writeFile;"
+    },
+    {
+      "file": "src/utils/fileSaver.ts",
+      "line": 218,
+      "text": "if (tauri?.fs?.writeFile) writeFn = tauri.fs.writeFile;"
+    }
+  ],
+  "localStorageKeysCount": 70,
+  "localStorageKeys": [
+    {
+      "key": "steem_app_active_view",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/stores/useAppUIStore.ts:26",
+        "src/stores/useAppUIStore.ts:43"
+      ]
+    },
+    {
+      "key": "steem_app_agent",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/AboutModal.tsx:127",
+        "src/components/modals/AboutModal.tsx:142",
+        "src/components/modals/settings/SettingsAboutTab.tsx:322",
+        "src/components/modals/settings/SettingsAboutTab.tsx:336",
+        "src/hooks/usePostSettings.ts:19",
+        "src/hooks/usePostSettings.ts:22",
+        "src/hooks/usePostSettings.ts:57"
+      ]
+    },
+    {
+      "key": "steem_auth_type",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useSteemAuth.ts:10",
+        "src/hooks/useSteemAuth.ts:26",
+        "src/hooks/useSteemAuth.ts:162",
+        "src/hooks/useSteemAuth.ts:175"
+      ]
+    },
+    {
+      "key": "steem_autosave_temp",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/hooks/editor/useCodeEditorSync.ts:293",
+        "src/hooks/editor/useWysiwygSelectionActions.ts:266",
+        "src/hooks/editor/useWysiwygSelectionActions.ts:320",
+        "src/stores/useEditorStore.ts:85"
+      ]
+    },
+    {
+      "key": "steem_autosave_temp_visual_html",
+      "ops": [
+        "removeItem",
+        "setItem"
+      ],
+      "files": [
+        "src/components/header/HeaderRightActions.tsx:523",
+        "src/components/modals/DraftsModal.tsx:151",
+        "src/components/modals/DraftsModal.tsx:160",
+        "src/hooks/editor/useWysiwygSelectionActions.ts:281"
+      ]
+    },
+    {
+      "key": "steem_beautify",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/EditorSpacingPopover.tsx:108",
+        "src/components/editor/EditorTopBar.tsx:234",
+        "src/components/modals/QuickStyleMenu.tsx:201",
+        "src/stores/useEditorStore.ts:106",
+        "src/stores/useEditorStore.ts:181"
+      ]
+    },
+    {
+      "key": "steem_cached_curation_posts",
+      "ops": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "files": [
+        "src/hooks/reader/useReaderCuration.ts:44",
+        "src/hooks/reader/useReaderCuration.ts:78",
+        "src/services/cacheManagerService.ts:591",
+        "src/services/cacheManagerService.ts:717",
+        "src/services/cacheManagerService.ts:719"
+      ]
+    },
+    {
+      "key": "steem_cached_posts",
+      "ops": [
+        "removeItem"
+      ],
+      "files": [
+        "src/hooks/reader/useReaderFeedData.ts:263",
+        "src/services/cacheManagerService.ts:686"
+      ]
+    },
+    {
+      "key": "steem_dark_mode",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/store/themeStore.ts:154",
+        "src/store/themeStore.ts:178"
+      ]
+    },
+    {
+      "key": "steem_editor_cursor",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/hooks/editor/useCodeEditorSync.ts:330",
+        "src/hooks/editor/useWysiwygCursorBridge.ts:227",
+        "src/hooks/editor/useWysiwygCursorBridge.ts:237",
+        "src/hooks/useEditorModeManager.ts:74",
+        "src/hooks/useEditorModeManager.ts:227",
+        "src/hooks/useEditorModeManager.ts:323",
+        "src/hooks/useEditorModeManager.ts:472",
+        "src/hooks/useEditorShortcutsAndAutosave.ts:149"
+      ]
+    },
+    {
+      "key": "steem_editor_font",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/QuickStyleMenu.tsx:142",
+        "src/components/modals/QuickStyleMenu.tsx:167",
+        "src/components/modals/settings/SettingsAppearanceSection.tsx:237",
+        "src/components/modals/settings/SettingsAppearanceSection.tsx:265",
+        "src/hooks/useThemeAndStyles.ts:152",
+        "src/hooks/useThemeAndStyles.ts:272"
+      ]
+    },
+    {
+      "key": "steem_editor_font_size",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/EditorSpacingPopover.tsx:197",
+        "src/components/editor/EditorSpacingPopover.tsx:220",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:136",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:160",
+        "src/hooks/useThemeAndStyles.ts:161",
+        "src/hooks/useThemeAndStyles.ts:276"
+      ]
+    },
+    {
+      "key": "steem_editor_last_edit_mode",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useEditorModeManager.ts:53",
+        "src/hooks/useEditorModeManager.ts:413",
+        "src/hooks/useEditorModeManager.ts:449"
+      ]
+    },
+    {
+      "key": "steem_editor_mode",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useEditorModeManager.ts:46",
+        "src/hooks/useEditorModeManager.ts:51",
+        "src/hooks/useEditorModeManager.ts:396"
+      ]
+    },
+    {
+      "key": "steem_editor_scroll",
+      "ops": [
+        "setItem",
+        "getItem",
+        "removeItem"
+      ],
+      "files": [
+        "src/components/editor/EditorPane.tsx:152",
+        "src/hooks/editor/events/useEditorScrollAndCaretSync.ts:111",
+        "src/hooks/useEditorModeManager.ts:251",
+        "src/hooks/useEditorModeManager.ts:370",
+        "src/hooks/useEditorModeManager.ts:525"
+      ]
+    },
+    {
+      "key": "steem_editor_source_links",
+      "ops": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "files": [
+        "src/hooks/useSteemGallery.ts:227",
+        "src/hooks/useSteemGallery.ts:284",
+        "src/services/cacheManagerService.ts:764"
+      ]
+    },
+    {
+      "key": "steem_enabled_tools",
+      "ops": [
+        "setItem"
+      ],
+      "files": [
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:266"
+      ]
+    },
+    {
+      "key": "steem_exif_enabled",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/sidebar/SidebarGalleryControlsPanel.tsx:301",
+        "src/hooks/gallery/useImageUploadPipeline.ts:70",
+        "src/hooks/gallery/useImageUploadPipeline.ts:75"
+      ]
+    },
+    {
+      "key": "steem_gallery_cache_results",
+      "ops": [
+        "getItem",
+        "removeItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useImageSearch.ts:24",
+        "src/hooks/useImageSearch.ts:42",
+        "src/hooks/useImageSearch.ts:44",
+        "src/services/cacheManagerService.ts:619",
+        "src/services/cacheManagerService.ts:779",
+        "src/services/cacheManagerService.ts:780"
+      ]
+    },
+    {
+      "key": "steem_gallery_collapsed",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useSteemGallery.ts:93",
+        "src/hooks/useSteemGallery.ts:113"
+      ]
+    },
+    {
+      "key": "steem_hidden_replies",
+      "ops": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "files": [
+        "src/hooks/reader/useReaderInbox.ts:32",
+        "src/hooks/reader/useReaderInbox.ts:59",
+        "src/hooks/reader/useReaderInbox.ts:257",
+        "src/hooks/usePwaAndNotifications.ts:45",
+        "src/hooks/usePwaAndNotifications.ts:48",
+        "src/services/cacheManagerService.ts:592",
+        "src/services/cacheManagerService.ts:718",
+        "src/services/cacheManagerService.ts:720"
+      ]
+    },
+    {
+      "key": "steem_image_insert_format",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/gallery/useGalleryLayoutMarkup.ts:49",
+        "src/hooks/gallery/useGalleryLayoutMarkup.ts:60"
+      ]
+    },
+    {
+      "key": "steem_keychain_accounts",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/components/wallet/HiddenWalletModal.tsx:48",
+        "src/hooks/useSteemAuth.ts:35",
+        "src/hooks/useSteemAuth.ts:58",
+        "src/hooks/useSteemAuth.ts:69",
+        "src/hooks/useSteemAuth.ts:78",
+        "src/hooks/useSteemAuth.ts:129"
+      ]
+    },
+    {
+      "key": "steem_lang",
+      "ops": [
+        "getItem"
+      ],
+      "files": [
+        "src/components/LineComponent.tsx:14",
+        "src/components/reader/CommentItem.tsx:55",
+        "src/components/reader/ReplyBox.tsx:30",
+        "src/hooks/reader/useReaderOrchestration.ts:56"
+      ]
+    },
+    {
+      "key": "steem_last_notif_time",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/usePwaAndNotifications.ts:39",
+        "src/hooks/usePwaAndNotifications.ts:157"
+      ]
+    },
+    {
+      "key": "steem_layout_preference",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/store/deviceStore.ts:66",
+        "src/store/deviceStore.ts:135"
+      ]
+    },
+    {
+      "key": "steem_live_preview_enabled",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/stores/useEditorStore.ts:96",
+        "src/stores/useEditorStore.ts:141",
+        "src/stores/useEditorStore.ts:153"
+      ]
+    },
+    {
+      "key": "steem_muted_users",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/usePwaAndNotifications.ts:26",
+        "src/hooks/usePwaAndNotifications.ts:73",
+        "src/hooks/useReaderBlockchainActions.ts:399"
+      ]
+    },
+    {
+      "key": "steem_neon_text_colored",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:146",
+        "src/hooks/useThemeAndStyles.ts:264"
+      ]
+    },
+    {
+      "key": "steem_notif_enabled",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/usePwaAndNotifications.ts:18",
+        "src/hooks/usePwaAndNotifications.ts:57"
+      ]
+    },
+    {
+      "key": "steem_onboarding_state_v1",
+      "ops": [
+        "getItem"
+      ],
+      "files": [
+        "src/services/backup/batchSettingsBackupService.ts:216"
+      ]
+    },
+    {
+      "key": "steem_ondemand_sync",
+      "ops": [
+        "setItem"
+      ],
+      "files": [
+        "src/components/editor/EditorTopBar.tsx:187"
+      ]
+    },
+    {
+      "key": "steem_pexels_key_raw",
+      "ops": [
+        "setItem",
+        "removeItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:99",
+        "src/components/modals/keys/KeysMediaApiSection.tsx:203",
+        "src/components/modals/settings/SettingsKeysAndPwaTabs.tsx:40",
+        "src/hooks/useSteemAuth.ts:217"
+      ]
+    },
+    {
+      "key": "steem_pexels_settings",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/gallery/useStockPhotos.ts:35",
+        "src/hooks/gallery/useStockPhotos.ts:51"
+      ]
+    },
+    {
+      "key": "steem_pexels_unencrypted",
+      "ops": [
+        "setItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:189"
+      ]
+    },
+    {
+      "key": "steem_pixabay_key",
+      "ops": [
+        "setItem",
+        "removeItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:132",
+        "src/components/modals/keys/KeysMediaApiSection.tsx:204",
+        "src/hooks/useSteemAuth.ts:187"
+      ]
+    },
+    {
+      "key": "steem_prefer_vault",
+      "ops": [
+        "removeItem",
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/hooks/useSteemAuth.ts:161",
+        "src/hooks/useSteemAuth.ts:174",
+        "src/hooks/useSteemAuth.ts:237"
+      ]
+    },
+    {
+      "key": "steem_private_ops_enabled",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:274",
+        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:284"
+      ]
+    },
+    {
+      "key": "steem_pwa_banner_dismissed",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/AppModals.tsx:885",
+        "src/components/modals/AppModals.tsx:907",
+        "src/hooks/usePwaAndNotifications.ts:211"
+      ]
+    },
+    {
+      "key": "steem_quick_tags_v1",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/PublishModal.tsx:198",
+        "src/components/modals/PublishModal.tsx:205",
+        "src/hooks/useAppNotifications.ts:98",
+        "src/hooks/useAppNotifications.ts:118"
+      ]
+    },
+    {
+      "key": "steem_reader_config_v1",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/components/reader/CommentItem.tsx:78",
+        "src/hooks/useAppNotifications.ts:16",
+        "src/hooks/useAppNotifications.ts:29",
+        "src/hooks/useAppNotifications.ts:32",
+        "src/hooks/usePwaAndNotifications.ts:93"
+      ]
+    },
+    {
+      "key": "steem_reader_curation_cols",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/reader/useReaderCuration.ts:58",
+        "src/hooks/reader/useReaderCuration.ts:73"
+      ]
+    },
+    {
+      "key": "steem_remove_title_line",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/publish/PublishMetadataOptions.tsx:83",
+        "src/hooks/usePostSettings.ts:14",
+        "src/hooks/usePostSettings.ts:53"
+      ]
+    },
+    {
+      "key": "steem_reward_type",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/publish/PublishMetadataOptions.tsx:119",
+        "src/hooks/usePostSettings.ts:9",
+        "src/hooks/usePostSettings.ts:49"
+      ]
+    },
+    {
+      "key": "steem_save_pexels_unencrypted",
+      "ops": [
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/KeysModal.tsx:66"
+      ]
+    },
+    {
+      "key": "steem_sync_scroll",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:73",
+        "src/stores/useEditorStore.ts:101",
+        "src/stores/useEditorStore.ts:167"
+      ]
+    },
+    {
+      "key": "steem_table_menu_pinned",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/TableFloatingActionMenu.tsx:81",
+        "src/hooks/useTableOperations.ts:48"
+      ]
+    },
+    {
+      "key": "steem_tag_groups",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/usePostSettings.ts:40",
+        "src/hooks/usePostSettings.ts:62"
+      ]
+    },
+    {
+      "key": "steem_text_wrap_enabled",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/gallery/useGalleryLayoutMarkup.ts:44",
+        "src/hooks/gallery/useGalleryLayoutMarkup.ts:54"
+      ]
+    },
+    {
+      "key": "steem_theme_color",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/QuickStyleMenu.tsx:108",
+        "src/components/modals/settings/SettingsAppearanceSection.tsx:301",
+        "src/hooks/useThemeAndStyles.ts:149",
+        "src/hooks/useThemeAndStyles.ts:268"
+      ]
+    },
+    {
+      "key": "steem_theme_id",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/services/backup/batchSettingsBackupService.ts:206",
+        "src/store/themeStore.ts:148",
+        "src/store/themeStore.ts:177"
+      ]
+    },
+    {
+      "key": "steem_toolbar_icon_size",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/EditorSpacingPopover.tsx:248",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:187",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:211",
+        "src/hooks/useThemeAndStyles.ts:203",
+        "src/hooks/useThemeAndStyles.ts:300"
+      ]
+    },
+    {
+      "key": "steem_traffic_optimized",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/sidebar/SidebarGalleryControlsPanel.tsx:289",
+        "src/hooks/gallery/useStockPhotos.ts:28",
+        "src/hooks/gallery/useStockPhotos.ts:45"
+      ]
+    },
+    {
+      "key": "steem_ui_gallery_icon_size",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:199",
+        "src/hooks/useThemeAndStyles.ts:296"
+      ]
+    },
+    {
+      "key": "steem_ui_header_height",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:190",
+        "src/hooks/useThemeAndStyles.ts:288"
+      ]
+    },
+    {
+      "key": "steem_ui_header_height_auto",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:180",
+        "src/hooks/useThemeAndStyles.ts:292"
+      ]
+    },
+    {
+      "key": "steem_ui_header_icon_size",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:176",
+        "src/hooks/useThemeAndStyles.ts:284"
+      ]
+    },
+    {
+      "key": "steem_ui_scale_preset",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/hooks/useThemeAndStyles.ts:165",
+        "src/hooks/useThemeAndStyles.ts:172",
+        "src/hooks/useThemeAndStyles.ts:186",
+        "src/hooks/useThemeAndStyles.ts:195",
+        "src/hooks/useThemeAndStyles.ts:208",
+        "src/hooks/useThemeAndStyles.ts:280"
+      ]
+    },
+    {
+      "key": "steem_unsplash_access_key",
+      "ops": [
+        "setItem",
+        "removeItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:165",
+        "src/components/modals/keys/KeysMediaApiSection.tsx:206",
+        "src/hooks/useSteemAuth.ts:193"
+      ]
+    },
+    {
+      "key": "steem_unsplash_app_id",
+      "ops": [
+        "removeItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:205"
+      ]
+    },
+    {
+      "key": "steem_unsplash_secret_key",
+      "ops": [
+        "removeItem"
+      ],
+      "files": [
+        "src/components/modals/keys/KeysMediaApiSection.tsx:207"
+      ]
+    },
+    {
+      "key": "steem_uploaded_images_v2",
+      "ops": [
+        "removeItem"
+      ],
+      "files": [
+        "src/services/cacheManagerService.ts:763"
+      ]
+    },
+    {
+      "key": "steem_username",
+      "ops": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "files": [
+        "src/components/wallet/HiddenWalletModal.tsx:58",
+        "src/hooks/useReaderBlockchainActions.ts:160",
+        "src/hooks/useSteemAuth.ts:45",
+        "src/hooks/useSteemAuth.ts:88",
+        "src/hooks/useSteemAuth.ts:90",
+        "src/hooks/useSteemAuth.ts:102",
+        "src/hooks/useSteemAuth.ts:113",
+        "src/hooks/useSteemAuth.ts:127",
+        "src/hooks/useSteemAuth.ts:167",
+        "src/hooks/useWorkspaceEditorState.ts:96",
+        "src/hooks/useWorkspaceEditorState.ts:98"
+      ]
+    },
+    {
+      "key": "steem_visual_html_is_stale",
+      "ops": [
+        "setItem"
+      ],
+      "files": [
+        "src/components/modals/DraftsModal.tsx:161",
+        "src/hooks/editor/useCodeEditorSync.ts:298"
+      ]
+    },
+    {
+      "key": "steem_visual_style",
+      "ops": [
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/store/themeStore.ts:152",
+        "src/store/themeStore.ts:179"
+      ]
+    },
+    {
+      "key": "steem_vote_logs",
+      "ops": [
+        "removeItem",
+        "getItem",
+        "setItem"
+      ],
+      "files": [
+        "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:372",
+        "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:386",
+        "src/hooks/reader/useReaderActions.ts:86",
+        "src/hooks/reader/useReaderActions.ts:110"
+      ]
+    },
+    {
+      "key": "steem_widget_pos",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:241",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:52",
+        "src/hooks/useFloatingWidgetState.ts:20"
+      ]
+    },
+    {
+      "key": "steem_wysiwyg_spacing",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/EditorSpacingPopover.tsx:145",
+        "src/components/editor/EditorSpacingPopover.tsx:168",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:239",
+        "src/components/modals/settings/SettingsEditorControlsSection.tsx:263",
+        "src/hooks/useThemeAndStyles.ts:219",
+        "src/hooks/useThemeAndStyles.ts:304"
+      ]
+    },
+    {
+      "key": "widget_no_border",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:209",
+        "src/hooks/useFloatingWidgetState.ts:38"
+      ]
+    },
+    {
+      "key": "widget_opacity",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:194",
+        "src/hooks/useFloatingWidgetState.ts:30"
+      ]
+    }
+  ],
+  "sessionStorageKeysCount": 1,
+  "sessionStorageKeys": [
+    {
+      "key": "steem_autosave_temp",
+      "ops": [
+        "setItem",
+        "getItem"
+      ],
+      "files": [
+        "src/hooks/editor/useWysiwygSelectionActions.ts:267",
+        "src/hooks/editor/useWysiwygSelectionActions.ts:321",
+        "src/stores/useEditorStore.ts:85"
+      ]
+    }
+  ],
+  "imageCacheFiles": [
+    "src/components/common/ImageLightboxModal.tsx",
+    "src/components/gallery/CachedImagesPanel.tsx",
+    "src/components/gallery/ImageCropPreview.tsx",
+    "src/components/modals/settings/SettingsCacheSection.tsx",
+    "src/hooks/gallery/useImageUploadPipeline.ts",
+    "src/hooks/useCachedImageUrl.ts",
+    "src/services/cacheManagerService.ts",
+    "src/services/imageCacheDb.ts",
+    "src/services/media/imageCompressionService.ts",
+    "src/services/media/imageFormatGuard.ts",
+    "src/services/media/imageWatermarkRenderer.ts",
+    "src/services/nativeService.ts",
+    "src/services/profileCacheDb.ts"
+  ],
+  "imageCacheSampleCount": 101
+}
