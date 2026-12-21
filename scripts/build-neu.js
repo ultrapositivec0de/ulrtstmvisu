@@ -55,7 +55,15 @@ console.log('🚀 [Neutralino Build] Starting build pipeline...');
 console.log('📦 [Neutralino Build] Compiling Vite application...');
 execSync('npm run build', { cwd: rootDir, stdio: 'inherit' });
 
-// 2. Clean previous build artifacts
+// 2. Backup neutralino.js before cleaning resources (prefer neuJsFile populated by CI/neu update)
+let neutralinoJsBackup = null;
+if (fs.existsSync(neuJsFile)) {
+  neutralinoJsBackup = fs.readFileSync(neuJsFile);
+} else if (fs.existsSync(path.join(rootDir, 'dev-neu/resources/js/neutralino.js'))) {
+  neutralinoJsBackup = fs.readFileSync(path.join(rootDir, 'dev-neu/resources/js/neutralino.js'));
+}
+
+// 3. Clean previous build artifacts
 console.log('🧹 [Neutralino Build] Cleaning previous build artifacts...');
 if (fs.existsSync(neuResourcesDir)) {
   fs.rmSync(neuResourcesDir, { recursive: true, force: true });
@@ -69,12 +77,6 @@ if (fs.existsSync(tmpDir)) {
 
 fs.mkdirSync(neuResourcesDir, { recursive: true });
 fs.mkdirSync(distOutDir, { recursive: true });
-
-// 3. Backup neutralino.js if present in dev-neu
-let neutralinoJsBackup = null;
-if (fs.existsSync(path.join(rootDir, 'dev-neu/resources/js/neutralino.js'))) {
-  neutralinoJsBackup = fs.readFileSync(path.join(rootDir, 'dev-neu/resources/js/neutralino.js'));
-}
 
 // 4. Copy Vite dist files to neutralino-build/resources/
 console.log('📂 [Neutralino Build] Copying web assets to neutralino-build/resources/...');
@@ -149,7 +151,7 @@ try {
   console.warn('⚠️ [Neutralino Build] Warning during neu build:', err.message);
 }
 
-// 11. Tag and version release zip files
+// 11. Produce a single versioned release zip file in neutralino-build/dist/
 const pkgPath = path.join(rootDir, 'package.json');
 const pkgData = fs.existsSync(pkgPath) ? JSON.parse(fs.readFileSync(pkgPath, 'utf8')) : {};
 const pkgVersion = pkgData.version || '1.0.0';
@@ -160,24 +162,30 @@ const neuConfData = fs.existsSync(path.join(neuBuildDir, 'neutralino.config.json
 const binaryName = neuConfData?.cli?.binaryName || pkgName;
 
 const defaultZip = path.join(distOutDir, `${binaryName}-release.zip`);
-const versionedZip = path.join(distOutDir, `${pkgName}-v${pkgVersion}-neutralino.zip`);
-const versionedReleaseZip = path.join(distOutDir, `${pkgName}-v${pkgVersion}-neutralino-release.zip`);
-
+const versionedZipName = `${pkgName}-v${pkgVersion}-neutralino.zip`;
+const versionedZip = path.join(distOutDir, versionedZipName);
 const builtAppFolder = path.join(distOutDir, binaryName);
 
 if (fs.existsSync(defaultZip)) {
-  fs.copyFileSync(defaultZip, versionedZip);
-  fs.copyFileSync(defaultZip, versionedReleaseZip);
-  console.log(`🏷️ [Neutralino Build] Created versioned release artifact: ${path.basename(versionedZip)}`);
+  if (fs.existsSync(versionedZip)) {
+    fs.rmSync(versionedZip, { force: true });
+  }
+  fs.renameSync(defaultZip, versionedZip);
+  console.log(`🏷️ [Neutralino Build] Created versioned release artifact: ${versionedZipName}`);
 } else if (fs.existsSync(builtAppFolder)) {
   console.log('📦 [Neutralino Build] Creating release zip from built Neutralino app directory...');
-  zipFolderWithFflate(builtAppFolder, defaultZip);
-  fs.copyFileSync(defaultZip, versionedZip);
-  fs.copyFileSync(defaultZip, versionedReleaseZip);
-  console.log(`🏷️ [Neutralino Build] Created versioned release artifact: ${path.basename(versionedZip)}`);
+  zipFolderWithFflate(builtAppFolder, versionedZip);
+  console.log(`🏷️ [Neutralino Build] Created versioned release artifact: ${versionedZipName}`);
 } else {
   console.error(`❌ [Neutralino Build] Neutralino build failed to generate output in neutralino-build/dist/${binaryName}!`);
   process.exit(1);
+}
+
+// Ensure only the single expected release .zip remains in neutralino-build/dist/
+for (const entry of fs.readdirSync(distOutDir, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.endsWith('.zip') && entry.name !== versionedZipName) {
+    fs.rmSync(path.join(distOutDir, entry.name), { force: true });
+  }
 }
 
 console.log('✅ [Neutralino Build] Neutralino package generated successfully in neutralino-build/dist/');
