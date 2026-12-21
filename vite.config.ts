@@ -37,11 +37,6 @@ export default defineConfig({
               priority: 35,
             },
             {
-              name: 'vendor-genai',
-              test: /[\\/]node_modules[\\/]@google[\\/]genai[\\/]/,
-              priority: 35,
-            },
-            {
               name: 'vendor-motion',
               test: /[\\/]node_modules[\\/](motion|framer-motion)[\\/]/,
               priority: 30,

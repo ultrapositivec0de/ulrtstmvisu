@@ -124,7 +124,13 @@ export const SystemDialogModal: React.FC<SystemDialogModalProps> = ({
             ref={inputRef}
             type={systemDialog.inputType || "text"}
             enterKeyHint="done"
-            autoComplete={systemDialog.inputType === 'password' ? 'current-password' : 'off'}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             defaultValue={systemDialog.defaultValue}
             placeholder={systemDialog.placeholder}
             className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-[var(--text-main)] placeholder:text-[var(--text-muted)] text-sm outline-none focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500 transition-all font-mono"

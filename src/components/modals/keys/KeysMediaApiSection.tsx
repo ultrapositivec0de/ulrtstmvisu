@@ -86,6 +86,11 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
           <div className="flex gap-2">
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:ring-1 focus:ring-cyan-500 outline-none transition-all placeholder:text-[var(--text-muted)]"
               placeholder={pexelsApiKey ? '••••••••' : t('pexelsKey')}
               value={tempPexelsKey}
@@ -119,6 +124,11 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
           <div className="flex gap-2">
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:ring-1 focus:ring-cyan-500 outline-none transition-all placeholder:text-[var(--text-muted)]"
               placeholder={pixabayApiKey ? '••••••••' : t('pixabayKey')}
               value={tempPixabayKey}
@@ -152,6 +162,11 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
           <div className="flex gap-2">
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:ring-1 focus:ring-cyan-500 outline-none transition-all placeholder:text-[var(--text-muted)]"
               placeholder={unsplashAccessKey ? '••••••••' : t('unsplashAccessKey')}
               value={tempUnsplashAccessKey}

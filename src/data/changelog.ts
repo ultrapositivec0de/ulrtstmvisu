@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v4.8.19",
+    date: "2026-12-21",
+    changes: [
+      "Disabled browser/Google Autofill, Password Manager prompts, and remote spellcheck across forms and editors; removed unused @google/genai package and external api.allorigins.win CORS proxy fallbacks; cleaned service worker."
+    ]
+  },
+  {
     version: "v4.8.18",
     date: "2026-12-04",
     changes: [

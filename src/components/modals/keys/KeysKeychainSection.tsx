@@ -131,6 +131,12 @@ export const KeysKeychainSection: React.FC<KeysKeychainSectionProps> = ({
                     <input
                       autoFocus
                       type="text"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-form-type="other"
                       value={newKeychainInput}
                       onChange={(e) => setNewKeychainInput(e.target.value)}
                       onKeyDown={(e) => {

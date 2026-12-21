@@ -1,4 +1,8 @@
 # Changelog
+## [2026-12-21] - Version 4.8.19 (ultrasteemeditor/4.8.19)
+### Added & Improved
+- **Release Updates**: Disabled browser/Google Autofill, Password Manager prompts, and remote spellcheck across forms and editors; removed unused @google/genai package and external api.allorigins.win CORS proxy fallbacks; cleaned service worker.
+
 ## [2026-12-04] - Version 4.8.18 (ultrasteemeditor/4.8.18)
 ### Added & Improved
 - **Release Updates**: Unified fixed Android package ID (com.ultraeditor.desktop) and ultraeditor internal naming, upgraded Tauri npm packages & Rust crates to 2.13.0 (plugins 2.4-2.9), restored header/settings language switcher with device auto-detection, and tightened wallet Keychain consent and system passcode gate.

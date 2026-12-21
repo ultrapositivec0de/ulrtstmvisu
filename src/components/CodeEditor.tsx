@@ -122,6 +122,12 @@ export const CodeEditor = forwardRef<HTMLTextAreaElement, CodeEditorProps>((prop
     <textarea
       ref={handleRef}
       defaultValue={initialContentRef.current}
+      autoComplete="off"
+      autoCorrect="off"
+      autoCapitalize="off"
+      spellCheck={false}
+      data-gramm="false"
+      data-form-type="other"
       onPaste={markPaste}
       onChange={handleChange}
       onKeyDown={handleKeyDown}

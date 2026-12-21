@@ -97,6 +97,12 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
         <input
           autoFocus
           type="text"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          data-lpignore="true"
+          data-form-type="other"
           value={newAccountInput}
           onChange={(e) => setNewAccountInput(e.target.value)}
           placeholder={t('username')}

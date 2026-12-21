@@ -38,23 +38,6 @@ export class PexelsService {
       const data = await response.json();
       return data.photos;
     } catch (err: any) {
-      // Proxy fallback
-      if (err.name === 'TypeError' || err.message.includes('fetch') || err.message.includes('NetworkError')) {
-        try {
-          const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-          const response = await fetch(proxyUrl, {
-            headers: {
-              Authorization: apiKey,
-            },
-          });
-          if (response.ok) {
-            const data = await response.json();
-            return data.photos;
-          }
-        } catch (proxyErr) {
-          console.error('Pexels Proxy Error:', proxyErr);
-        }
-      }
       console.error('Pexels Search Error:', err);
       throw err;
     }

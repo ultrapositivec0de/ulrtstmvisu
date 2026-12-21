@@ -138,6 +138,11 @@ export const PublishAccountSelector: React.FC<PublishAccountSelectorProps> = ({
                   <input
                     key="pub-vault-pin-input"
                     type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
                     value={vaultPin ?? ''}
                     onChange={e => setVaultPin(e.target.value)}
                     className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
@@ -195,6 +200,12 @@ export const PublishAccountSelector: React.FC<PublishAccountSelectorProps> = ({
             <div className="flex gap-2">
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={username || ''}
                 onChange={e => setUsername(e.target.value)}
                 className="flex-1 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 transition-all font-mono"

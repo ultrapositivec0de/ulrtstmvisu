@@ -220,6 +220,7 @@ export const AccountCreatorPanel: React.FC<AccountCreatorPanelProps> = ({
 
       {/* Create New Account Form */}
       <form
+        autoComplete="off"
         onSubmit={(e) => void handleCreateAccount(e)}
         className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-token space-y-3"
       >
@@ -235,6 +236,12 @@ export const AccountCreatorPanel: React.FC<AccountCreatorPanelProps> = ({
           <div className="relative">
             <input
               type="text"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-form-type="other"
               value={newAccName}
               onChange={(e) => setNewAccName(e.target.value)}
               placeholder="newsteemuser"
@@ -386,6 +393,12 @@ export const AccountCreatorPanel: React.FC<AccountCreatorPanelProps> = ({
               <input
                 key={field}
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={manualKeys[field]}
                 onChange={(e) => setManualKeys((prev) => ({ ...prev, [field]: e.target.value }))}
                 placeholder={placeholder}

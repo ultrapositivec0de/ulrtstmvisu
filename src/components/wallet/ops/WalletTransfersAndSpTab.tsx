@@ -276,7 +276,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
       </div>
 
       {subTab === 'transfer' && (
-        <form onSubmit={(e) => void handleTransfer(e)} className="space-y-3">
+        <form autoComplete="off" onSubmit={(e) => void handleTransfer(e)} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             {(['STEEM', 'SBD'] as const).map((sym) => (
               <button
@@ -305,6 +305,12 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
             <div className="relative">
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={txTo}
                 onChange={(e) => setTxTo(e.target.value)}
                 placeholder="@username"
@@ -333,6 +339,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
             </div>
             <input
               type="number"
+              autoComplete="off"
               step="0.001"
               min="0.001"
               value={txAmount}
@@ -348,6 +355,12 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
             </label>
             <input
               type="text"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-form-type="other"
               value={txMemo}
               onChange={(e) => setTxMemo(e.target.value)}
               placeholder={t('walletMemoPlaceholder')}
@@ -370,6 +383,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Power Up */}
           <form
+            autoComplete="off"
             onSubmit={(e) => void handlePowerUp(e)}
             className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-token space-y-3"
           >
@@ -383,6 +397,12 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
               </label>
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={puTo}
                 onChange={(e) => setPuTo(e.target.value)}
                 className="w-full surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
@@ -401,6 +421,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
               </div>
               <input
                 type="number"
+                autoComplete="off"
                 step="0.001"
                 min="0.001"
                 value={puAmount}
@@ -454,6 +475,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
               </label>
               <input
                 type="number"
+                autoComplete="off"
                 step="0.001"
                 min="0.001"
                 value={pdAmountSp}
@@ -488,6 +510,12 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={delTo}
                 onChange={(e) => setDelTo(e.target.value)}
                 placeholder="@delegatee"
@@ -495,6 +523,7 @@ export const WalletTransfersAndSpTab: React.FC<WalletTransfersAndSpTabProps> = (
               />
               <input
                 type="number"
+                autoComplete="off"
                 step="0.001"
                 min="0"
                 value={delSp}

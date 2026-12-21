@@ -178,18 +178,11 @@ export function useImageUploadPipeline({
     setPubLog({ msg: t('preparingUpload').replace('{name}', fileName), type: 'loading' });
 
     try {
-      let blob: Blob;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error();
-        blob = await res.blob();
-      } catch {
-        setPubLog({ msg: t('proxyAttempt'), type: 'loading' });
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-        const res = await fetch(proxyUrl);
-        if (!res.ok) throw new Error(t('proxyError'));
-        blob = await res.blob();
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
+      const blob = await res.blob();
 
       const initialSanitizedName = sanitizeImageFilename(fileName || 'image', blob.type);
       const rawExternalFile = new File([blob], initialSanitizedName, { type: blob.type });

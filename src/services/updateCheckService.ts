@@ -6,8 +6,8 @@ const UPDATE_REPO_STORAGE_KEY = 'steem_update_repo_slug';
 const LAST_CHECK_STORAGE_KEY = 'steem_last_update_check_v1';
 
 export function getCurrentAppVersion(): string {
-  const latestLog = APP_CHANGELOG[0]?.version || '4.8.18';
-  return latestLog.replace(/^v/i, '').trim() || '4.8.18';
+  const latestLog = APP_CHANGELOG[0]?.version || '4.8.19';
+  return latestLog.replace(/^v/i, '').trim() || '4.8.19';
 }
 
 export function getRuntimePlatformLabel(): 'tauri' | 'neutralino' | 'web' {

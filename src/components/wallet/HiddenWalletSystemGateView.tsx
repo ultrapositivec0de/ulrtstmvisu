@@ -140,7 +140,7 @@ export const HiddenWalletSystemGateView: React.FC<HiddenWalletSystemGateViewProp
         {showDevBox && (
           <div className="p-4 pt-2 border-t border-subtle-token space-y-3">
             {isConfigured ? (
-              <form onSubmit={(e) => void handleUnlockSubmit(e)} className="space-y-3">
+              <form autoComplete="off" onSubmit={(e) => void handleUnlockSubmit(e)} className="space-y-3">
                 <div>
                   <label className="text-[10px] font-bold uppercase text-muted-token block mb-1">
                     {t('walletSystemGatePasscodeLabel')}
@@ -151,6 +151,10 @@ export const HiddenWalletSystemGateView: React.FC<HiddenWalletSystemGateViewProp
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder={t('walletSystemGatePasscodePlaceholder')}
                     autoComplete="off"
+                    spellCheck={false}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
                     className="w-full surface-input border rounded-xl px-3 py-2.5 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                   />
                 </div>
@@ -210,7 +214,7 @@ export const HiddenWalletSystemGateView: React.FC<HiddenWalletSystemGateViewProp
                 </div>
 
                 {showOptionalPassSetup && (
-                  <form onSubmit={(e) => void handleSetupSubmit(e)} className="space-y-3 pt-1">
+                  <form autoComplete="off" onSubmit={(e) => void handleSetupSubmit(e)} className="space-y-3 pt-1">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[10px] font-bold uppercase text-muted-token block mb-1">
@@ -221,7 +225,11 @@ export const HiddenWalletSystemGateView: React.FC<HiddenWalletSystemGateViewProp
                           value={newPass}
                           onChange={(e) => setNewPass(e.target.value)}
                           placeholder="••••••"
-                          autoComplete="new-password"
+                          autoComplete="off"
+                          spellCheck={false}
+                          data-lpignore="true"
+                          data-1p-ignore="true"
+                          data-form-type="other"
                           className="w-full surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                         />
                       </div>
@@ -234,7 +242,11 @@ export const HiddenWalletSystemGateView: React.FC<HiddenWalletSystemGateViewProp
                           value={newPassConfirm}
                           onChange={(e) => setNewPassConfirm(e.target.value)}
                           placeholder="••••••"
-                          autoComplete="new-password"
+                          autoComplete="off"
+                          spellCheck={false}
+                          data-lpignore="true"
+                          data-1p-ignore="true"
+                          data-form-type="other"
                           className="w-full surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                         />
                       </div>

@@ -93,7 +93,11 @@ export const UnlockPinModal: React.FC<UnlockPinModalProps> = ({
           autoFocus
           type="password"
           enterKeyHint="done"
-          autoComplete="current-password"
+          autoComplete="off"
+          spellCheck={false}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
           value={vaultPin}
           onChange={e => setVaultPin(e.target.value)}
           onKeyDown={async (e) => {

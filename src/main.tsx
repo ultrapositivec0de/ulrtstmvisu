@@ -15,10 +15,12 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { installBrowserAutofillGuard } from './utils/disableBrowserAutofill';
 
 import './index.css';
 
 if (typeof window !== 'undefined') {
+  installBrowserAutofillGuard();
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     (window as any).__steemDeferredInstallPrompt = e;

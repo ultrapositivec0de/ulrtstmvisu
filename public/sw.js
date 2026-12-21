@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steem-editor-pro-v4.8.18';
+const CACHE_NAME = 'steem-editor-pro-v4.8.19';
 const RELATIVE_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const RELATIVE_ASSETS = [
   './apple-touch-icon.png',
   './icon.png',
   './icon.svg',
-  './lite.html',
   './fonts/a11y/fonts.css',
   './fonts/a11y/inclusion-ukr-regular.woff2',
   './fonts/a11y/e-Ukraine-Regular.otf',
@@ -60,22 +59,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // 1. External fonts & style CDNs: Cache-First with network fallback
+  // 1. Do not cache or intercept cross-origin external requests
   if (url.origin !== self.location.origin) {
-    if (url.host.includes('fonts.googleapis.com') || url.host.includes('fonts.gstatic.com') || url.pathname.endsWith('.woff2')) {
-      event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          return fetch(event.request).then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              const cacheCopy = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cacheCopy));
-            }
-            return networkResponse;
-          }).catch(() => cachedResponse);
-        })
-      );
-    }
     return;
   }
 

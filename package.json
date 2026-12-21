@@ -1,7 +1,7 @@
 {
   "name": "ultraeditor",
   "private": true,
-  "version": "4.8.18",
+  "version": "4.8.19",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -47,7 +47,6 @@
     "@fontsource/space-grotesk": "^5.3.0",
     "@fontsource/ubuntu": "^5.3.0",
     "@fontsource/work-sans": "^5.3.0",
-    "@google/genai": "^2.28.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tauri-apps/api": "~2.13.0",
     "@tauri-apps/plugin-dialog": "~2.9.0",
@@ -117,7 +116,6 @@
   "allowScripts": {
     "esbuild": true,
     "exifreader": true,
-    "protobufjs": true,
-    "@google/genai": true
+    "protobufjs": true
   }
 }

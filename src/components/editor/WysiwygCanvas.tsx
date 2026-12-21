@@ -102,6 +102,9 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
       ref={wysiwygRef}
       contentEditable
       suppressContentEditableWarning
+      spellCheck={false}
+      autoCorrect="off"
+      data-gramm="false"
       onBeforeInput={handleWysiwygBeforeInput}
       onKeyDown={handleWysiwygKeyDown}
       onPaste={async (e) => {

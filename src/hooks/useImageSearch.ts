@@ -85,18 +85,9 @@ export function useImageSearch(config: UseImageSearchConfig) {
       const trimmedKey = apiKey.trim();
 
       const fetchWithRetry = async (url: string, options: RequestInit) => {
-        try {
-          const resp = await fetch(url, options);
-          if (resp.ok) return resp;
-          throw new Error(`${resp.status} ${resp.statusText}`);
-        } catch (err: any) {
-          if (err.name === 'TypeError' || err.message.includes('fetch')) {
-            const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-            const proxyResp = await fetch(proxyUrl, options);
-            if (proxyResp.ok) return proxyResp;
-          }
-          throw err;
-        }
+        const resp = await fetch(url, options);
+        if (resp.ok) return resp;
+        throw new Error(`${resp.status} ${resp.statusText}`);
       };
 
       if (galleryMode === 'pexels') {

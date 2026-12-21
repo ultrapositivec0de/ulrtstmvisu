@@ -359,6 +359,7 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
 
                 {isUnlockingThis && !acc.isUnlocked && (
                   <form
+                    autoComplete="off"
                     onSubmit={(e) => void handleUnlockSubmit(e, acc.username)}
                     className="pt-2 border-t border-subtle-token flex flex-col sm:flex-row gap-2"
                   >
@@ -368,6 +369,10 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
                       onChange={(e) => setUnlockPin(e.target.value)}
                       placeholder={t('walletEnterAccountPinPlaceholder').replace('{user}', acc.username)}
                       autoComplete="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore="true"
+                      data-form-type="other"
                       className="flex-1 surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                     />
                     <button
@@ -394,6 +399,7 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
       {/* Add Financial Account Form */}
       {showAddForm && (
         <form
+          autoComplete="off"
           onSubmit={(e) => void handleAddAccount(e)}
           className="p-4 rounded-2xl bg-[var(--bg-main)]/65 border border-token space-y-3"
         >
@@ -420,6 +426,12 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
               </label>
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={newUser}
                 onChange={(e) => setNewUser(e.target.value)}
                 placeholder="steemusername"
@@ -438,6 +450,12 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
                   onChange={(e) => setNewWif(e.target.value)}
                   placeholder="5J..."
                   autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
                   className="w-full surface-input border rounded-xl pl-3 pr-9 py-2 text-xs font-mono outline-none focus:ring-1 focus:ring-cyan-500"
                 />
                 <button
@@ -460,7 +478,11 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
                   placeholder="••••••"
-                  autoComplete="new-password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
                   className="w-full surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                 />
               </div>
@@ -473,7 +495,11 @@ export const HiddenWalletGate: React.FC<HiddenWalletGateProps> = ({
                   value={newPinConfirm}
                   onChange={(e) => setNewPinConfirm(e.target.value)}
                   placeholder="••••••"
-                  autoComplete="new-password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
                   className="w-full surface-input border rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-cyan-500"
                 />
               </div>

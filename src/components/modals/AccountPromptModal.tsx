@@ -71,6 +71,12 @@ export const AccountPromptModal: React.FC<AccountPromptModalProps> = ({
           </label>
           <input 
             type="text"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            data-lpignore="true"
+            data-form-type="other"
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().trim())}
             placeholder={t('usernamePlaceholder')}

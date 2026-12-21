@@ -71,6 +71,11 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
           <input
             key="vault-setup-pin-input"
             type="password"
+            autoComplete="off"
+            spellCheck={false}
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             value={vaultSetupPin ?? ''}
             onChange={e => setVaultSetupPin(e.target.value)}
             className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
@@ -100,6 +105,11 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
               <input
                 key="vault-unlock-pin-input"
                 type="password"
+                autoComplete="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-form-type="other"
                 value={vaultPin ?? ''}
                 onChange={e => setVaultPin(e.target.value)}
                 className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-amber-500 text-[var(--text-main)]"
@@ -156,6 +166,12 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                       <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">{t('newAccount')}</p>
                       <input
                         type="text"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        data-lpignore="true"
+                        data-form-type="other"
                         value={newVaultUser ?? ''}
                         onChange={e => setNewVaultUser(e.target.value)}
                         className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"
@@ -163,6 +179,13 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                       />
                       <input
                         type="password"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-form-type="other"
                         value={newVaultWif ?? ''}
                         onChange={e => setNewVaultWif(e.target.value)}
                         className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 text-xs sm:text-sm outline-none focus:ring-1 focus:ring-cyan-500 text-[var(--text-main)]"

@@ -32,6 +32,11 @@ export const SettingsKeysTab: React.FC<SettingsKeysTabProps> = ({
             <Key size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-400" />
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               value={pexelsApiKey || ''}
               onChange={async (e) => {
                 const val = e.target.value;
@@ -56,6 +61,11 @@ export const SettingsKeysTab: React.FC<SettingsKeysTabProps> = ({
             <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest block">Pixabay</label>
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               value={pixabayApiKey || ''}
               onChange={(e) => {
                 const val = e.target.value;
@@ -69,6 +79,11 @@ export const SettingsKeysTab: React.FC<SettingsKeysTabProps> = ({
             <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest block">Unsplash</label>
             <input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               value={unsplashAccessKey || ''}
               onChange={(e) => {
                 const val = e.target.value;

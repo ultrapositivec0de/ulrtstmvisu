@@ -170,6 +170,7 @@ export const HiddenWalletKeychainPanel: React.FC<HiddenWalletKeychainPanelProps>
           )}
 
           <form
+            autoComplete="off"
             onSubmit={handleSubmitAccount}
             className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-token space-y-2.5"
           >
@@ -179,6 +180,12 @@ export const HiddenWalletKeychainPanel: React.FC<HiddenWalletKeychainPanelProps>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-lpignore="true"
+                data-form-type="other"
                 value={accountInput}
                 onChange={(e) => setAccountInput(e.target.value)}
                 placeholder={t('walletKeychainAccountPlaceholder')}

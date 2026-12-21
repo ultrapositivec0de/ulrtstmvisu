@@ -178,6 +178,7 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
       {/* Order Form + Order Book */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <form
+          autoComplete="off"
           onSubmit={(e) => void handleSubmitOrder(e)}
           className="p-4 rounded-2xl bg-[var(--bg-main)]/55 border border-token space-y-3"
         >
@@ -215,6 +216,7 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
             </label>
             <input
               type="number"
+              autoComplete="off"
               step="0.000001"
               min="0.000001"
               value={priceStr}
@@ -229,6 +231,7 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
             </label>
             <input
               type="number"
+              autoComplete="off"
               step="0.001"
               min="0.001"
               value={steemAmountStr}
