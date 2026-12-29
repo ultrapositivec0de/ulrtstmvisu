@@ -13,12 +13,11 @@ import { ImageLightboxModal } from '../common/ImageLightboxModal';
 import { ImageFormatGuardModal } from '../gallery/ImageFormatGuardModal';
 import { useImageOptimizerStore } from '../../store/imageOptimizerStore';
 
-const LazyAudioPresetsModal = React.lazy(() =>
-  import('./AudioPresetsModal').then((m) => ({ default: m.AudioPresetsModal }))
-);
-const LazyImageOptimizerModal = React.lazy(() =>
-  import('../gallery/ImageOptimizerModal').then((m) => ({ default: m.ImageOptimizerModal }))
-);
+import { ModalSuspenseBoundary } from './ModalSuspenseBoundary';
+import { loadAudioPresetsModal, loadImageOptimizerModal } from './modalLoaders';
+
+const LazyAudioPresetsModal = React.lazy(loadAudioPresetsModal);
+const LazyImageOptimizerModal = React.lazy(loadImageOptimizerModal);
 
 export interface AppModalsHostProps {
   // AppModals Suite Props
@@ -136,7 +135,7 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
             exit={{ opacity: 0, y: -12, scale: 0.96 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "fixed z-[260] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-3 shrink-0 pointer-events-auto shadow-2xl backdrop-blur-md",
+              "fixed z-[260] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-3 shrink-0 pointer-events-auto shadow-2xl backdrop-blur-dynamic",
               "left-3 right-3 sm:left-auto sm:right-6 max-w-sm sm:max-w-md w-auto",
               pubLog.type === 'success' && "bg-[var(--modal-bg)] border-emerald-500 text-emerald-500 shadow-emerald-950/30",
               pubLog.type === 'error' && "bg-[var(--modal-bg)] border-rose-500 text-rose-500 shadow-rose-950/30",
@@ -194,7 +193,7 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
 
       {/* Audio Typing Synth Presets Modal */}
       {isAudioPresetsModalOpen && (
-        <React.Suspense fallback={null}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
           <LazyAudioPresetsModal
             isOpen={isAudioPresetsModalOpen}
             onClose={() => setIsAudioPresetsModalOpen(false)}
@@ -212,7 +211,7 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
             previewPreset={typingSound.previewPreset}
             updateSettings={typingSound.updateSettings}
           />
-        </React.Suspense>
+        </ModalSuspenseBoundary>
       )}
 
       {/* System Dialog Confirmation / Input */}
@@ -235,9 +234,9 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = ({
 
       {/* Opt-In Image Compression & Crop Modal */}
       {isOptimizerOpen && (
-        <React.Suspense fallback={null}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
           <LazyImageOptimizerModal />
-        </React.Suspense>
+        </ModalSuspenseBoundary>
       )}
     </>
   );

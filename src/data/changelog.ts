@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v4.8.20",
+    date: "2026-12-29",
+    changes: [
+      "Optimized modal opening and responsiveness: isolated per-modal Suspense boundaries with spinner fallback, cached loaders with idle and hover/focus preloading, deferred non-blocking cache size scanning in SettingsModal, reduced BaseModal reflow/exit delay, memoized AppModals, and switched floating overlays to backdrop-blur-dynamic."
+    ]
+  },
+  {
     version: "v4.8.19",
     date: "2026-12-21",
     changes: [

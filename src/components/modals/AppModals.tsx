@@ -9,23 +9,45 @@ import { useAppUIStore } from '../../stores/useAppUIStore';
 import { useDeviceStore } from '../../store/deviceStore';
 import { useOnboardingStore } from '../../store/onboardingStore';
 
-const UnlockPinModal = React.lazy(() => import('./UnlockPinModal').then(m => ({ default: m.UnlockPinModal })));
-const KeysModal = React.lazy(() => import('./KeysModal').then(m => ({ default: m.KeysModal })));
-const PublishModal = React.lazy(() => import('./PublishModal').then(m => ({ default: m.PublishModal })));
-const TemplatesModal = React.lazy(() => import('./TemplatesModal').then(m => ({ default: m.TemplatesModal })));
-const TagPresetsModal = React.lazy(() => import('./TagPresetsModal').then(m => ({ default: m.TagPresetsModal })));
-const SplitPostModal = React.lazy(() => import('./SplitPostModal').then(m => ({ default: m.SplitPostModal })));
-const DraftsModal = React.lazy(() => import('./DraftsModal').then(m => ({ default: m.DraftsModal })));
-const MentionsModal = React.lazy(() => import('./MentionsModal').then(m => ({ default: m.MentionsModal })));
-const QuickStyleMenu = React.lazy(() => import('./QuickStyleMenu').then(m => ({ default: m.QuickStyleMenu })));
-const AboutModal = React.lazy(() => import('./AboutModal').then(m => ({ default: m.AboutModal })));
-const TagGroupsModal = React.lazy(() => import('./TagGroupsModal').then(m => ({ default: m.TagGroupsModal })));
-const QueueModal = React.lazy(() => import('./QueueModal').then(m => ({ default: m.QueueModal })));
-const TableImportModal = React.lazy(() => import('./TableImportModal').then(m => ({ default: m.TableImportModal })));
-const VideoEmbedModal = React.lazy(() => import('../editor/VideoEmbedModal').then(m => ({ default: m.VideoEmbedModal })));
-const SettingsModal = React.lazy(() => import('./SettingsModal').then(m => ({ default: m.SettingsModal })));
-const PwaInstructionsModal = React.lazy(() => import('./PwaInstructionsModal').then(m => ({ default: m.PwaInstructionsModal })));
-const HiddenWalletModal = React.lazy(() => import('../wallet/HiddenWalletModal').then(m => ({ default: m.HiddenWalletModal })));
+import { ModalSuspenseBoundary } from './ModalSuspenseBoundary';
+import {
+  loadUnlockPinModal,
+  loadKeysModal,
+  loadPublishModal,
+  loadTemplatesModal,
+  loadTagPresetsModal,
+  loadSplitPostModal,
+  loadDraftsModal,
+  loadMentionsModal,
+  loadQuickStyleMenu,
+  loadAboutModal,
+  loadTagGroupsModal,
+  loadQueueModal,
+  loadTableImportModal,
+  loadVideoEmbedModal,
+  loadSettingsModal,
+  loadPwaInstructionsModal,
+  loadHiddenWalletModal,
+  scheduleFrequentModalPreload,
+} from './modalLoaders';
+
+const UnlockPinModal = React.lazy(loadUnlockPinModal);
+const KeysModal = React.lazy(loadKeysModal);
+const PublishModal = React.lazy(loadPublishModal);
+const TemplatesModal = React.lazy(loadTemplatesModal);
+const TagPresetsModal = React.lazy(loadTagPresetsModal);
+const SplitPostModal = React.lazy(loadSplitPostModal);
+const DraftsModal = React.lazy(loadDraftsModal);
+const MentionsModal = React.lazy(loadMentionsModal);
+const QuickStyleMenu = React.lazy(loadQuickStyleMenu);
+const AboutModal = React.lazy(loadAboutModal);
+const TagGroupsModal = React.lazy(loadTagGroupsModal);
+const QueueModal = React.lazy(loadQueueModal);
+const TableImportModal = React.lazy(loadTableImportModal);
+const VideoEmbedModal = React.lazy(loadVideoEmbedModal);
+const SettingsModal = React.lazy(loadSettingsModal);
+const PwaInstructionsModal = React.lazy(loadPwaInstructionsModal);
+const HiddenWalletModal = React.lazy(loadHiddenWalletModal);
 
 export interface AppModalsProps {
   activeModal: string | null;
@@ -220,7 +242,36 @@ export interface AppModalsProps {
   t: (key: any) => string;
 }
 
-export const AppModals: React.FC<AppModalsProps> = (props) => {
+const areAppModalsPropsEqual = (prev: AppModalsProps, next: AppModalsProps): boolean => {
+  const prevNoModal =
+    !prev.activeModal && !prev.isSMenuOpen && !prev.showPwaInstructionsModal;
+  const nextNoModal =
+    !next.activeModal && !next.isSMenuOpen && !next.showPwaInstructionsModal;
+
+  if (prevNoModal && nextNoModal) {
+    return (
+      prev.showPwaBanner === next.showPwaBanner &&
+      prev.suppressFloatingBanners === next.suppressFloatingBanners &&
+      prev.isPwaInstalled === next.isPwaInstalled &&
+      prev.isEditorFullScreen === next.isEditorFullScreen &&
+      prev.isFullScreen === next.isFullScreen &&
+      prev.lang === next.lang &&
+      prev.t === next.t
+    );
+  }
+
+  const prevKeys = Object.keys(prev) as (keyof AppModalsProps)[];
+  const nextKeys = Object.keys(next) as (keyof AppModalsProps)[];
+  if (prevKeys.length !== nextKeys.length) return false;
+  for (const key of nextKeys) {
+    if (!Object.is(prev[key], next[key])) {
+      return false;
+    }
+  }
+  return true;
+};
+
+export const AppModals: React.FC<AppModalsProps> = React.memo((props) => {
   const storeIsSMenuOpen = useModalStore(s => s.isSMenuOpen);
   const storeSetIsSMenuOpen = useModalStore(s => s.setIsSMenuOpen);
   const modalParams = useModalStore(s => s.modalParams);
@@ -425,28 +476,32 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
     }
   }, [activeModal]);
 
+  React.useEffect(() => {
+    return scheduleFrequentModalPreload();
+  }, []);
+
   return (
     <>
 {/* Modals */}
-      <React.Suspense fallback={null}>
-        <AnimatePresence>
+      <AnimatePresence>
           {activeModal === 'unlock-pin' && (
-            <UnlockPinModal
-              key="modal-unlock-pin"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-unlock-pin" ariaLabel={t('loadingModal')}>
+              <UnlockPinModal
+                isOpen={true}
               onClose={() => setActiveModal(null)}
               vaultPin={vaultPin}
               setVaultPin={setVaultPin}
               initVault={initVault}
               notify={notify}
-              t={t}
-            />
+                t={t}
+              />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'keys' && (
-            <KeysModal
-              key="modal-keys"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-keys" ariaLabel={t('loadingModal')}>
+              <KeysModal
+                isOpen={true}
           onClose={() => {
             if (lastActiveModalRef.current === 'publish') {
               setActiveModal('publish');
@@ -483,12 +538,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           promptDialog={promptDialog}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'publish' && (
-            <PublishModal
-              key="modal-publish"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-publish" ariaLabel={t('loadingModal')}>
+              <PublishModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           lang={lang}
           authType={authType}
@@ -546,12 +602,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           setAllowTitleChangeInEdit={setAllowTitleChangeInEdit}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'templates' && (
-            <TemplatesModal
-              key="modal-templates"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-templates" ariaLabel={t('loadingModal')}>
+              <TemplatesModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           templates={templates}
           setTemplates={setTemplates}
@@ -567,12 +624,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           storageKey="steem_templates_v2"
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'tagPresets' && (
-            <TagPresetsModal
-              key="modal-tag-presets"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-tag-presets" ariaLabel={t('loadingModal')}>
+              <TagPresetsModal
+                isOpen={true}
           onClose={() => {
             if (lastActiveModalRef.current === 'publish') {
               setActiveModal('publish');
@@ -588,24 +646,26 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           pinTag={pinTag}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'splitPost' && (
-            <SplitPostModal
-              key="modal-split-post"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-split-post" ariaLabel={t('loadingModal')}>
+              <SplitPostModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           splitWords={splitWords}
           setSplitWords={setSplitWords}
           handleSplitPost={handleSplitPost}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'drafts' && (
-            <DraftsModal
-              key="modal-drafts"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-drafts" ariaLabel={t('loadingModal')}>
+              <DraftsModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           setContent={setContent}
           setPubTitle={setPubTitle}
@@ -631,12 +691,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           setIsPubTitleManuallyEdited={setIsPubTitleManuallyEdited}
           setAllowTitleChangeInEdit={setAllowTitleChangeInEdit}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'mentions' && (
-            <MentionsModal
-              key="modal-mentions"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-mentions" ariaLabel={t('loadingModal')}>
+              <MentionsModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           mentions={mentions}
           setMentions={setMentions}
@@ -648,12 +709,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           storageKey="steem_mentions_v2"
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {(isSMenuOpen || storeIsSMenuOpen) && (
-            <QuickStyleMenu
-              key="modal-quick-style"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-quick-style" ariaLabel={t('loadingModal')}>
+              <QuickStyleMenu
+                isOpen={true}
           onClose={() => {
             setIsSMenuOpen(false);
             storeSetIsSMenuOpen(false);
@@ -678,12 +740,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           setActiveModal={setActiveModal}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'about' && (
-            <AboutModal
-              key="modal-about"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-about" ariaLabel={t('loadingModal')}>
+              <AboutModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           appAgent={appAgent}
           setAppAgent={setAppAgent}
@@ -691,12 +754,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           getChangelogText={getChangelogText}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'tagGroups' && (
-            <TagGroupsModal
-              key="modal-tag-groups"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-tag-groups" ariaLabel={t('loadingModal')}>
+              <TagGroupsModal
+                isOpen={true}
           onClose={() => {
             if (lastActiveModalRef.current === 'publish') {
               setActiveModal('publish');
@@ -713,12 +777,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           pinTag={pinTag}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'queue' && (
-            <QueueModal
-              key="modal-queue"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-queue" ariaLabel={t('loadingModal')}>
+              <QueueModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           queue={queue}
           setQueue={setQueue}
@@ -730,12 +795,13 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           confirmDialog={confirmDialog}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'tableImport' && (
-            <TableImportModal
-              key="modal-table-import"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-table-import" ariaLabel={t('loadingModal')}>
+              <TableImportModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           tableImportText={tableImportText}
           setTableImportText={setTableImportText}
@@ -744,23 +810,25 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           processTableImport={processTableImport}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'videoEmbed' && (
-            <VideoEmbedModal
-              key="modal-video-embed"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-video-embed" ariaLabel={t('loadingModal')}>
+              <VideoEmbedModal
+                isOpen={true}
               onClose={() => setActiveModal(null)}
               insertAtCursor={insertAtCursor}
               notify={notify}
-              t={t}
-            />
+                t={t}
+              />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'settings' && (
-            <SettingsModal
-              key="modal-settings"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-settings" ariaLabel={t('loadingModal')}>
+              <SettingsModal
+                isOpen={true}
           onClose={() => setActiveModal(null)}
           settingsTab={settingsTab}
           setSettingsTab={setSettingsTab}
@@ -830,23 +898,24 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
           promptDialog={promptDialog}
           t={t}
         />
+            </ModalSuspenseBoundary>
           )}
 
           {activeModal === 'hiddenWallet' && (
-            <HiddenWalletModal
-              key="modal-hidden-wallet"
-              isOpen={true}
+            <ModalSuspenseBoundary key="modal-hidden-wallet" ariaLabel={t('loadingModal')}>
+              <HiddenWalletModal
+                isOpen={true}
               onClose={() => setActiveModal(null)}
               currentKeychainUser={authType === 'KEYCHAIN' ? username : ''}
               keychainAccounts={keychainAccounts}
               initialTargetAccount={modalParams?.targetAccount}
               notify={notify}
               confirmDialog={confirmDialog}
-              t={t}
-            />
+                t={t}
+              />
+            </ModalSuspenseBoundary>
           )}
-        </AnimatePresence>
-      </React.Suspense>
+      </AnimatePresence>
 
       {/* Floating PWA Promotion Banner (non-intrusive, top-safe on mobile so it never collides with TamedWidget/MobileBottomBar) */}
       <AnimatePresence>
@@ -869,7 +938,7 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
             exit={{ opacity: 0, y: -16 }}
             className="fixed top-[calc(var(--header-height,3.5rem)+env(safe-area-inset-top,0px)+0.5rem)] bottom-auto left-3 right-3 mx-auto lg:top-auto lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 z-[165] max-w-sm"
           >
-            <div className="p-3.5 bg-[var(--modal-bg)]/95 backdrop-blur-md border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-950/30 flex flex-col gap-2.5">
+            <div className="p-3.5 bg-[var(--modal-bg)]/95 backdrop-blur-dynamic border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-950/30 flex flex-col gap-2.5">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-[var(--text-on-accent)] font-black text-base shrink-0 shadow-md shadow-cyan-500/20">
                   S
@@ -918,7 +987,7 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
 
       {/* PWA Step-by-Step Installation Instructions Modal */}
       {showPwaInstructionsModal && (
-        <React.Suspense fallback={null}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
           <PwaInstructionsModal
             isOpen={true}
             onClose={() => setShowPwaInstructionsModal(false)}
@@ -926,8 +995,10 @@ export const AppModals: React.FC<AppModalsProps> = (props) => {
             handleInstallPwa={handleInstallPwa}
             t={t}
           />
-        </React.Suspense>
+        </ModalSuspenseBoundary>
       )}
     </>
   );
-};
+}, areAppModalsPropsEqual);
+
+AppModals.displayName = 'AppModals';

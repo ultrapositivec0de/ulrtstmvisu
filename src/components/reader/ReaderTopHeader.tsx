@@ -10,11 +10,13 @@ import {
   BellRing,
   Inbox,
   User,
+  Wallet,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { SteemPost, ReaderConfig, AuthType } from '../../types';
 import { useReaderStore } from '../../store/readerStore';
+import { useModalStore } from '../../stores/useModalStore';
 import { ReaderTopHeaderControlsRow } from './header/ReaderTopHeaderControlsRow';
 
 export interface ReaderTopHeaderProps {
@@ -191,6 +193,17 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
           >
             <Settings size={17} className={cn(viewMode === 'settings' ? 'text-cyan-400' : 'text-muted-token')} />
             <span className="text-[11px] sm:text-xs">{t('settings')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              useModalStore.getState().setActiveModal('hiddenWallet');
+            }}
+            className="px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0 border-token bg-[var(--bg-card)]/40 text-secondary hover:text-primary hover:surface-card cursor-pointer"
+            title={t('wallet')}
+          >
+            <Wallet size={17} className="text-amber-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs">{t('wallet')}</span>
           </button>
 
           <button

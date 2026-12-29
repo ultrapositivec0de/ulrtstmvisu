@@ -26,6 +26,7 @@ import { AVAILABLE_LANGUAGES, detectDeviceLanguage } from '../../locales';
 import { useEditorStore } from '../../store';
 import { ThemeSwatchGrid } from '../theme/ThemeSwatchGrid';
 import { parseMarkdownDocument } from '../../utils/yamlFrontmatter';
+import { loadKeysModal, loadSettingsModal, loadPublishModal } from '../modals/modalLoaders';
 
 interface HeaderRightActionsProps {
   isHeaderCompact: boolean;
@@ -218,6 +219,8 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
                     </button>
                     <button
                       type="button"
+                      onPointerEnter={() => { void loadSettingsModal(); }}
+                      onFocus={() => { void loadSettingsModal(); }}
                       onClick={() => {
                         setShowThemeMenu(false);
                         setSettingsTab('general');
@@ -553,11 +556,33 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
             className={cn("shrink-0 size-8 text-cyan-400 bg-[rgb(var(--accent-color)/0.12)] border border-[rgb(var(--accent-color)/0.35)] hover:bg-[rgb(var(--accent-color)/0.2)] active:scale-95 transition-transform", isHeaderCompact ? "hidden" : "flex")}
           />
         )}
-        <IconButton icon={ShieldUserIcon} onClick={() => setActiveModal('keys')} title={t('keys')} className="shrink-0 max-[399px]:!min-w-7 max-[399px]:!min-h-7 max-[399px]:size-7 size-8 flex" />
-        <IconButton icon={Settings} onClick={() => { setSettingsTab('general'); setActiveModal('settings'); }} title={t('settings')} className={cn("shrink-0 size-8", isMobileLayout ? "hidden" : "flex")} />
+        <IconButton
+          icon={ShieldUserIcon}
+          onPointerEnter={() => { void loadKeysModal(); }}
+          onFocus={() => { void loadKeysModal(); }}
+          onClick={() => setActiveModal('keys')}
+          title={t('keys')}
+          className="shrink-0 max-[399px]:!min-w-7 max-[399px]:!min-h-7 max-[399px]:size-7 size-8 flex"
+        />
+        <IconButton
+          icon={Settings}
+          onPointerEnter={() => { void loadSettingsModal(); }}
+          onFocus={() => { void loadSettingsModal(); }}
+          onClick={() => { setSettingsTab('general'); setActiveModal('settings'); }}
+          title={t('settings')}
+          className={cn("shrink-0 size-8", isMobileLayout ? "hidden" : "flex")}
+        />
 
         {activeView === 'editor' && (
-          <IconButton data-tour="publish-preflight" icon={Rocket} onClick={() => setActiveModal('publish')} title={t('publish')} className={cn("shrink-0 max-[399px]:!min-w-7 max-[399px]:!min-h-7 max-[399px]:size-7 size-8 bg-cyan-600 text-on-accent hover:bg-cyan-500 border border-cyan-500/30 transition-all", performanceMode ? "shadow-none" : "shadow-lg shadow-cyan-500/30 hover:scale-105 active:scale-95")} />
+          <IconButton
+            data-tour="publish-preflight"
+            icon={Rocket}
+            onPointerEnter={() => { void loadPublishModal(); }}
+            onFocus={() => { void loadPublishModal(); }}
+            onClick={() => setActiveModal('publish')}
+            title={t('publish')}
+            className={cn("shrink-0 max-[399px]:!min-w-7 max-[399px]:!min-h-7 max-[399px]:size-7 size-8 bg-cyan-600 text-on-accent hover:bg-cyan-500 border border-cyan-500/30 transition-all", performanceMode ? "shadow-none" : "shadow-lg shadow-cyan-500/30 hover:scale-105 active:scale-95")}
+          />
         )}
       </div>
     </>

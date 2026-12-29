@@ -13,6 +13,8 @@ export interface IconButtonProps {
   active?: boolean;
   size?: number;
   iconClassName?: string;
+  onPointerEnter?: () => void;
+  onFocus?: () => void;
 }
 
 export const IconButton: React.FC<IconButtonProps> = ({
@@ -26,7 +28,9 @@ export const IconButton: React.FC<IconButtonProps> = ({
   className,
   active = false,
   size,
-  iconClassName
+  iconClassName,
+  onPointerEnter,
+  onFocus
 }) => (
   <button
     id={id}
@@ -34,6 +38,8 @@ export const IconButton: React.FC<IconButtonProps> = ({
     data-tour={dataTour}
     type="button"
     onClick={onClick}
+    onPointerEnter={onPointerEnter}
+    onFocus={onFocus}
     onMouseDown={(e) => e.preventDefault()}
     onPointerDown={(e) => e.preventDefault()}
     title={title}

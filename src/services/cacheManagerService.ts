@@ -229,6 +229,26 @@ function utf8ByteLength(raw: string | null | undefined): number {
   }
 }
 
+async function estimateItemsByteLengthYielding(
+  items: unknown[],
+  chunkSize = 4
+): Promise<number> {
+  if (!Array.isArray(items) || items.length === 0) return 0;
+  let totalBytes = 2; // '[' and ']'
+  for (let i = 0; i < items.length; i += 1) {
+    try {
+      const serialized = JSON.stringify(items[i]);
+      totalBytes += utf8ByteLength(serialized) + (i > 0 ? 1 : 0);
+    } catch {
+      // Skip unserializable entry
+    }
+    if ((i + 1) % chunkSize === 0 && i + 1 < items.length) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+  }
+  return totalBytes;
+}
+
 function safeJsonCount(raw: string | null | undefined): number {
   if (!raw) return 0;
   try {
@@ -618,7 +638,7 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   // 1. Reader Feed Tag Buckets (IndexedDB)
   const buckets = await withTimeout(getAllTagBuckets(), 3500, []);
   const feedPostsCount = buckets.reduce((acc, b) => acc + (b.posts?.length || 0), 0);
-  const feedBytes = buckets.length > 0 ? utf8ByteLength(JSON.stringify(buckets)) : 0;
+  const feedBytes = await estimateItemsByteLengthYielding(buckets, 4);
 
   // 1b. Profile Cache (IndexedDB + target metadata)
   const profileEntries = await withTimeout(getAllProfileCacheEntries(), 3500, []);
@@ -629,7 +649,7 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
         utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_FOLLOW_SUBTAB))
       : 0;
   const profileBytes =
-    (profileEntries.length > 0 ? utf8ByteLength(JSON.stringify(profileEntries)) : 0) +
+    (await estimateItemsByteLengthYielding(profileEntries, 4)) +
     profileMetaBytes;
   const profileCount = profileEntries.length;
 
@@ -751,7 +771,7 @@ export async function clearSelectedCacheCategories(
     try {
       const buckets = await withTimeout(getAllTagBuckets(), 3000, []);
       if (buckets.length > 0) {
-        freedBytes += utf8ByteLength(JSON.stringify(buckets));
+        freedBytes += await estimateItemsByteLengthYielding(buckets, 4);
       }
       await withTimeout(clearReaderTagCache(), 4000, undefined);
       if (typeof localStorage !== 'undefined') {
@@ -770,7 +790,7 @@ export async function clearSelectedCacheCategories(
     try {
       const profileEntries = await withTimeout(getAllProfileCacheEntries(), 3000, []);
       if (profileEntries.length > 0) {
-        freedBytes += utf8ByteLength(JSON.stringify(profileEntries));
+        freedBytes += await estimateItemsByteLengthYielding(profileEntries, 4);
       }
       if (typeof localStorage !== 'undefined') {
         freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_PROFILE_TARGET));

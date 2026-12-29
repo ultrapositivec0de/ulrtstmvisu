@@ -156,13 +156,14 @@ export const HiddenWalletModal: React.FC<HiddenWalletModalProps> = ({
         setSignerMode('ACTIVE_VAULT');
         setSelectedAccount((prev) => {
           if (cleanTarget && hasVaultMatch) return cleanTarget;
+          if (cleanTarget) return cleanTarget;
           if (prev && list.some((a) => a.username === prev)) return prev;
           const unlocked = list.find((a) => a.isUnlocked);
-          return unlocked?.username || list[0]?.username || cleanTarget || cleanCurrentKc || '';
+          return unlocked?.username || list[0]?.username || cleanCurrentKc || '';
         });
       } else {
         setSignerMode('KEYCHAIN');
-        setSelectedAccount((prev) => prev || cleanTarget || cleanCurrentKc || mergedKeychainAccounts[0] || '');
+        setSelectedAccount((prev) => cleanTarget || prev || cleanCurrentKc || mergedKeychainAccounts[0] || list[0]?.username || '');
       }
     };
 
@@ -218,7 +219,7 @@ export const HiddenWalletModal: React.FC<HiddenWalletModalProps> = ({
       if (!selectedAccount || !mergedKeychainAccounts.includes(selectedAccount)) {
         const cleanTarget = cleanAccountName(initialTargetAccount);
         const cleanCurrentKc = cleanAccountName(currentKeychainUser);
-        setSelectedAccount(cleanTarget || cleanCurrentKc || mergedKeychainAccounts[0] || '');
+        setSelectedAccount(cleanTarget || cleanCurrentKc || mergedKeychainAccounts[0] || accounts[0]?.username || '');
       }
       if (!keychainConsentAccepted) {
         setActiveTab('vault');

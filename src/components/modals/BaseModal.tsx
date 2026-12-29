@@ -78,30 +78,44 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    // Ensure the main editor releases focus when any modal opens so the virtual keyboard closes cleanly
-    if (typeof document !== 'undefined') {
-      const activeEl = document.activeElement as HTMLElement | null;
-      if (
-        activeEl &&
-        (activeEl.id === 'main-editor' ||
-          activeEl.classList.contains('wysiwyg-editor') ||
-          activeEl.isContentEditable)
-      ) {
-        activeEl.blur();
-      }
-    }
-
     const resetWindowScroll = () => {
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
       }
     };
 
-    window.scrollTo(0, 0);
+    // Defer editable blur and scroll reset to next animation frame to avoid synchronous reflow in the opening frame
+    let blurRafId: number | null = null;
+    if (typeof document !== 'undefined') {
+      const isTouchOrMobile =
+        typeof window !== 'undefined' &&
+        (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 1024);
+      const activeEl = document.activeElement as HTMLElement | null;
+      const isEditableEditor =
+        Boolean(activeEl) &&
+        (activeEl?.id === 'main-editor' ||
+          activeEl?.classList.contains('wysiwyg-editor') ||
+          Boolean(activeEl?.isContentEditable));
+
+      if (activeEl && (isEditableEditor || isTouchOrMobile)) {
+        blurRafId = window.requestAnimationFrame(() => {
+          if (isEditableEditor && document.activeElement === activeEl) {
+            activeEl.blur();
+          }
+          resetWindowScroll();
+        });
+      } else {
+        resetWindowScroll();
+      }
+    }
+
     window.addEventListener('scroll', resetWindowScroll, { passive: true });
     window.addEventListener('focusin', resetWindowScroll, { passive: true });
 
     return () => {
+      if (blurRafId !== null) {
+        window.cancelAnimationFrame(blurRafId);
+      }
       window.removeEventListener('scroll', resetWindowScroll);
       window.removeEventListener('focusin', resetWindowScroll);
     };
@@ -131,8 +145,8 @@ export const BaseModal: React.FC<BaseModalProps> = ({
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.15 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
+        transition={{ duration: 0.12 }}
         onClick={closeOnBackdropClick ? onClose : undefined}
         className={cn(
           'fixed inset-0 transition-opacity bg-transparent select-none',
@@ -142,10 +156,10 @@ export const BaseModal: React.FC<BaseModalProps> = ({
 
       {/* Universal Modal Card: Pure floating window above the workspace */}
       <motion.div
-        initial={{ scale: 0.95, opacity: 0, y: 12 }}
+        initial={{ scale: 0.96, opacity: 0, y: 10 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0, y: 12 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
+        exit={{ scale: 0.96, opacity: 0, y: 8, transition: { duration: 0.11, ease: 'easeIn' } }}
+        transition={{ duration: 0.16, ease: 'easeOut' }}
         className={cn(
           'relative w-full bg-[var(--modal-bg)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-[var(--text-main)] select-text',
           isCompactKeyboard

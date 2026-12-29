@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Lock, Trash2, Plus, Shield, X } from 'lucide-react';
+import { Lock, Trash2, Plus, Shield, X, Wallet } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SecurityService } from '../../../services/securityService';
+import { useModalStore } from '../../../stores/useModalStore';
 import { AuthType } from '../../../types';
 
 export interface KeysVaultSectionProps {
@@ -234,6 +235,17 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              useModalStore.getState().setActiveModal('hiddenWallet', { targetAccount: acc });
+                            }}
+                            className="px-2 py-1 text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                            title={t('openWalletBtn')}
+                          >
+                            <Wallet size={11} />
+                            <span>{t('wallet')}</span>
+                          </button>
                           {addKeychainAccount && !allKeychainAccounts.includes(acc) && (
                             <button
                               type="button"

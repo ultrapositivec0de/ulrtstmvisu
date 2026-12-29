@@ -1,0 +1,4 @@
+- [x] [Етап 1: Виправлення Suspense/AnimatePresence та preload частих модалок](./STAGE_01_SUSPENSE_AND_PRELOAD.md)
+- [x] [Етап 2: Відкладене сканування кешу в SettingsModal](./STAGE_02_DEFER_SETTINGS_CACHE_SCAN.md)
+- [x] [Етап 3: Оптимізація рендеру AppModals, BaseModal та reflow](./STAGE_03_MODAL_RENDER_AND_BLUR_OPTIMIZATION.md)
+- [x] [Етап 4: Перевірка, регресійний тест і збірка](./STAGE_04_VERIFICATION_AND_REGRESSION.md)

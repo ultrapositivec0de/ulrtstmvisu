@@ -29,48 +29,49 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
   handleClearCache,
   t,
 }) => {
+  const emptyStatLabel = isScanningCache ? '...' : '—';
   const categories = [
     {
       key: 'feedCache' as const,
       label: t('cacheCategoryFeed'),
       desc: t('cacheCategoryFeedDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.feedCache.count} · ${formatBytesCompact(cacheBreakdown.feedCache.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.feedCache.count} · ${formatBytesCompact(cacheBreakdown.feedCache.bytes)}` : emptyStatLabel,
     },
     {
       key: 'profileCache' as const,
       label: t('cacheCategoryProfile'),
       desc: t('cacheCategoryProfileDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.profileCache.count} · ${formatBytesCompact(cacheBreakdown.profileCache.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.profileCache.count} · ${formatBytesCompact(cacheBreakdown.profileCache.bytes)}` : emptyStatLabel,
     },
     {
       key: 'curationAndInbox' as const,
       label: t('cacheCategoryCuration'),
       desc: t('cacheCategoryCurationDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.curationAndInbox.count} · ${formatBytesCompact(cacheBreakdown.curationAndInbox.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.curationAndInbox.count} · ${formatBytesCompact(cacheBreakdown.curationAndInbox.bytes)}` : emptyStatLabel,
     },
     {
       key: 'tempServiceData' as const,
       label: t('cacheCategoryTempService'),
       desc: t('cacheCategoryTempServiceDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.tempServiceData.count} · ${formatBytesCompact(cacheBreakdown.tempServiceData.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.tempServiceData.count} · ${formatBytesCompact(cacheBreakdown.tempServiceData.bytes)}` : emptyStatLabel,
     },
     {
       key: 'pinnedPosts' as const,
       label: t('cacheCategoryPinned'),
       desc: t('cacheCategoryPinnedDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.pinnedPosts.count} · ${formatBytesCompact(cacheBreakdown.pinnedPosts.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.pinnedPosts.count} · ${formatBytesCompact(cacheBreakdown.pinnedPosts.bytes)}` : emptyStatLabel,
     },
     {
       key: 'imageBlobs' as const,
       label: t('cacheCategoryImageBlobs'),
       desc: t('cacheCategoryImageBlobsDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.imageBlobs.blobCount} · ${formatBytesCompact(cacheBreakdown.imageBlobs.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.imageBlobs.blobCount} · ${formatBytesCompact(cacheBreakdown.imageBlobs.bytes)}` : emptyStatLabel,
     },
     {
       key: 'stockAndSw' as const,
       label: t('cacheCategoryStockSw'),
       desc: t('cacheCategoryStockSwDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.stockAndSw.count} · ${formatBytesCompact(cacheBreakdown.stockAndSw.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.stockAndSw.count} · ${formatBytesCompact(cacheBreakdown.stockAndSw.bytes)}` : emptyStatLabel,
     },
     {
       key: 'galleryReservedImages' as const,
@@ -78,13 +79,13 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
       desc: t('cacheCategoryGalleryReservedDesc'),
       stat: cacheBreakdown
         ? `${cacheBreakdown.galleryReservedImages.blobCount} · ${formatBytesCompact(cacheBreakdown.galleryReservedImages.bytes)}`
-        : '...',
+        : emptyStatLabel,
     },
     {
       key: 'nativeAndLinux' as const,
       label: t('cacheCategoryNativeLinux'),
       desc: t('cacheCategoryNativeLinuxDesc'),
-      stat: cacheBreakdown ? `${cacheBreakdown.nativeAndLinux.count} · ${formatBytesCompact(cacheBreakdown.nativeAndLinux.bytes)}` : '...',
+      stat: cacheBreakdown ? `${cacheBreakdown.nativeAndLinux.count} · ${formatBytesCompact(cacheBreakdown.nativeAndLinux.bytes)}` : emptyStatLabel,
     },
   ];
 
@@ -143,6 +144,12 @@ export const SettingsCacheSection: React.FC<SettingsCacheSectionProps> = ({
           <span>{t('cacheScanBtn')}</span>
         </button>
       </div>
+
+      {!cacheBreakdown && !isScanningCache && (
+        <p className="text-[10px] text-[var(--text-muted)] px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)]/60 border border-[var(--border-color)]">
+          {t('cacheNotScannedHint')}
+        </p>
+      )}
 
       <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-lg bg-[var(--bg-card)] overflow-hidden">
         {categories.map((item) => {

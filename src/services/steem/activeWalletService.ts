@@ -107,7 +107,14 @@ export function spToVests(spAmount: number, steemPerVest: number): number {
 export function isValidSteemAccountFormat(name: string): boolean {
   const clean = cleanAccountName(name);
   if (clean.length < 3 || clean.length > 16) return false;
-  return /^[a-z][a-z0-9-]{1,14}[a-z0-9]$/.test(clean) && !clean.includes('--');
+
+  const segments = clean.split('.');
+  for (const seg of segments) {
+    if (seg.length < 3) return false;
+    if (!/^[a-z][a-z0-9-]*[a-z0-9]$/.test(seg)) return false;
+    if (seg.includes('--')) return false;
+  }
+  return true;
 }
 
 export function assertPublicStmKey(key: string, label: string): string {
@@ -195,6 +202,51 @@ export function buildDelegateVestingSharesOp(params: {
   ] as const;
 }
 
+/**
+ * Formats expiration timestamp specifically for @blazeapps/dsteem (v0.12.2) serialization.
+ * dsteem's serializer appends 'Z' when parsing:
+ *   Ct = (t, e) => { t.writeUint32(Math.floor(new Date(e + "Z").getTime() / 1e3)); }
+ * Passing an ISO string with 'Z' results in '...ZZ' -> NaN -> 0 -> "Limit order has already expired".
+ * This helper returns an exact UTC string in 'YYYY-MM-DDTHH:mm:ss' format without trailing 'Z'.
+ */
+export function formatDsteemExpiration(dateOrIso?: string | Date | number, defaultOffsetSec = 86400 * 28): string {
+  let d: Date;
+  if (!dateOrIso) {
+    d = new Date(Date.now() + defaultOffsetSec * 1000);
+  } else if (typeof dateOrIso === 'number') {
+    const ms = dateOrIso < 1e11 ? dateOrIso * 1000 : dateOrIso;
+    d = new Date(ms);
+  } else if (dateOrIso instanceof Date) {
+    d = dateOrIso;
+  } else {
+    const raw = String(dateOrIso).trim();
+    const clean = raw.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(raw) ? raw : `${raw}Z`;
+    d = new Date(clean);
+    if (isNaN(d.getTime())) {
+      d = new Date(Date.now() + defaultOffsetSec * 1000);
+    }
+  }
+  // Ensure the date is at least 60 seconds into the future (safe against minor clock drift)
+  if (d.getTime() <= Date.now() + 60000) {
+    d = new Date(Date.now() + defaultOffsetSec * 1000);
+  }
+  return d.toISOString().replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+}
+
+/**
+ * Generates a unique 32-bit positive integer order ID (uint32) avoiding collision with active open orders.
+ */
+export function generateUniqueOrderId(existingOrders?: Array<{ orderid: number }>): number {
+  const existingSet = new Set((existingOrders || []).map((o) => o.orderid));
+  let candidate = Math.floor(Date.now() / 1000) % 2147483647;
+  if (candidate <= 0) candidate = 1;
+  while (existingSet.has(candidate)) {
+    candidate = (candidate + 1) % 2147483647;
+    if (candidate === 0) candidate = 1;
+  }
+  return candidate;
+}
+
 export function buildLimitOrderCreateOp(params: {
   owner: string;
   orderId: number;
@@ -203,21 +255,31 @@ export function buildLimitOrderCreateOp(params: {
   minToReceive: number;
   receiveAsset: 'STEEM' | 'SBD';
   fillOrKill?: boolean;
-  expirationIso: string;
+  expirationIso?: string | Date | number;
 }) {
   const owner = cleanAccountName(params.owner);
   if (!owner) throw new Error('Owner is required');
   if (params.sellAsset === params.receiveAsset) throw new Error('Sell and receive assets must differ');
-  if (params.amountToSell <= 0 || params.minToReceive <= 0) throw new Error('Order amounts must be positive');
+  if (!Number.isFinite(params.amountToSell) || params.amountToSell < 0.001) {
+    throw new Error('Amount to sell must be at least 0.001');
+  }
+  if (!Number.isFinite(params.minToReceive) || params.minToReceive < 0.001) {
+    throw new Error('Minimum to receive must be at least 0.001');
+  }
+
+  const rawId = Math.floor(Math.abs(params.orderId));
+  const orderid = rawId > 0 && rawId <= 2147483647 ? rawId : (Math.floor(Date.now() / 1000) % 2147483647 || 1);
+  const expiration = formatDsteemExpiration(params.expirationIso);
+
   return [
     'limit_order_create',
     {
       owner,
-      orderid: Math.floor(params.orderId),
+      orderid,
       amount_to_sell: formatSteemAsset(params.amountToSell, params.sellAsset),
       min_to_receive: formatSteemAsset(params.minToReceive, params.receiveAsset),
       fill_or_kill: Boolean(params.fillOrKill),
-      expiration: params.expirationIso,
+      expiration,
     },
   ] as const;
 }
@@ -371,10 +433,14 @@ export async function fetchActiveWalletSnapshot(username: string): Promise<Activ
 export async function checkAccountExists(username: string): Promise<boolean> {
   const clean = cleanAccountName(username);
   if (!isValidSteemAccountFormat(clean)) return false;
-  const res = await callWithFallback('condenser_api.lookup_accounts', [clean, 1], 10000, {
-    preferActiveNode: true,
-  });
-  return Array.isArray(res) && res.some((item: string) => cleanAccountName(item) === clean);
+  try {
+    const res = await callWithFallback('condenser_api.get_accounts', [[clean]], 10000, {
+      preferActiveNode: true,
+    });
+    return Array.isArray(res) && res.length > 0 && cleanAccountName(res[0]?.name) === clean;
+  } catch {
+    return false;
+  }
 }
 
 export async function fetchVestingDelegations(
@@ -566,3 +632,41 @@ export async function broadcastAccountCreate(
   const mode = params.signerMode ?? signerMode;
   return broadcastActiveOperations(params.creator, [buildAccountCreateOp(params)], mode);
 }
+
+/**
+ * Parses and cleans Steem JSON-RPC / dsteem error messages into user-friendly text.
+ */
+export function parseSteemRpcError(err: unknown, fallback = 'Operation failed'): string {
+  if (!err) return fallback;
+  const rawMsg = err instanceof Error ? err.message : typeof err === 'string' ? err : JSON.stringify(err);
+  if (!rawMsg) return fallback;
+
+  if (rawMsg.includes('Limit order has already expired')) {
+    return 'Limit order has already expired. Please verify your device clock and try again.';
+  }
+  if (rawMsg.includes('You may not update an existing order') || rawMsg.includes('orderid already exists')) {
+    return 'An order with this ID already exists. Please refresh and try again.';
+  }
+  if (
+    rawMsg.includes('Account does not have sufficient funds') ||
+    rawMsg.includes('Insufficient balance') ||
+    rawMsg.includes('balance < amount')
+  ) {
+    return 'Insufficient balance to place this order.';
+  }
+  if (rawMsg.includes('Fill or kill') || rawMsg.includes('fill_or_kill')) {
+    return 'Fill-or-kill order could not be matched immediately at the requested price.';
+  }
+  if (rawMsg.includes('Assert Exception:')) {
+    const match = rawMsg.match(/Assert Exception:\s*([^:\n]+)/);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+
+  return rawMsg
+    .replace(/^Error:\s*/i, '')
+    .replace(/^RPCError:\s*/i, '')
+    .trim() || fallback;
+}
+

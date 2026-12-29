@@ -20,6 +20,8 @@ import { SettingsGalleryTab, SettingsVaultTab } from './settings/SettingsGallery
 import { SettingsKeysTab, SettingsPwaTab } from './settings/SettingsKeysAndPwaTabs';
 import { SettingsAboutTab } from './settings/SettingsAboutTab';
 
+let lastCachedBreakdown: CacheBreakdown | null = null;
+
 export interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -118,33 +120,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
   const [cacheSelection, setCacheSelection] = React.useState<CacheClearSelection>(() => ({
     ...DEFAULT_CACHE_CLEAR_SELECTION,
   }));
-  const [cacheBreakdown, setCacheBreakdown] = React.useState<CacheBreakdown | null>(null);
+  const [cacheBreakdown, setCacheBreakdown] = React.useState<CacheBreakdown | null>(() => lastCachedBreakdown);
   const [isScanningCache, setIsScanningCache] = React.useState(false);
   const [isClearingCache, setIsClearingCache] = React.useState(false);
+  const isMountedRef = React.useRef(true);
+  const scanIdRef = React.useRef(0);
+
+  React.useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      scanIdRef.current += 1;
+    };
+  }, []);
 
   const refreshCacheStats = React.useCallback(async () => {
+    const currentScanId = ++scanIdRef.current;
     setIsScanningCache(true);
     try {
       const stats = await Promise.race([
         getCacheBreakdown(),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000)),
       ]);
-      if (stats) setCacheBreakdown(stats);
+      if (stats) {
+        lastCachedBreakdown = stats;
+        if (isMountedRef.current && scanIdRef.current === currentScanId) {
+          setCacheBreakdown(stats);
+        }
+      }
     } catch {
       // ignore scan error
     } finally {
-      setIsScanningCache(false);
+      if (isMountedRef.current && scanIdRef.current === currentScanId) {
+        setIsScanningCache(false);
+      }
     }
   }, []);
 
   React.useEffect(() => {
-    if (isOpen && settingsTab === 'general') {
-      void refreshCacheStats();
-    } else if (!isOpen) {
+    if (!isOpen) {
+      scanIdRef.current += 1;
       setIsClearingCache(false);
       setIsScanningCache(false);
     }
-  }, [isOpen, settingsTab, refreshCacheStats]);
+  }, [isOpen]);
 
   return (
     <BaseModal

@@ -9,7 +9,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { cleanAccountName } from '../../services/steem/activeWalletService';
+import { cleanAccountName, isValidSteemAccountFormat } from '../../services/steem/activeWalletService';
 
 export interface HiddenWalletKeychainPanelProps {
   accounts: string[];
@@ -44,7 +44,7 @@ export const HiddenWalletKeychainPanel: React.FC<HiddenWalletKeychainPanelProps>
   const handleSubmitAccount = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = cleanAccountName(accountInput);
-    if (!clean) return;
+    if (!clean || !isValidSteemAccountFormat(clean)) return;
     onAddCustomAccount(clean);
     onSelectAccount(clean);
     setAccountInput('');
@@ -193,7 +193,7 @@ export const HiddenWalletKeychainPanel: React.FC<HiddenWalletKeychainPanelProps>
               />
               <button
                 type="submit"
-                disabled={!cleanAccountName(accountInput)}
+                disabled={!isValidSteemAccountFormat(accountInput)}
                 className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-45 text-on-accent text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <KeyRound size={13} />

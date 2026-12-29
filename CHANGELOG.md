@@ -1,4 +1,8 @@
 # Changelog
+## [2026-12-29] - Version 4.8.20 (ultrasteemeditor/4.8.20)
+### Added & Improved
+- **Release Updates**: Optimized modal opening and responsiveness: isolated per-modal Suspense boundaries with spinner fallback, cached loaders with idle and hover/focus preloading, deferred non-blocking cache size scanning in SettingsModal, reduced BaseModal reflow/exit delay, memoized AppModals, and switched floating overlays to backdrop-blur-dynamic.
+
 ## [2026-12-21] - Version 4.8.19 (ultrasteemeditor/4.8.19)
 ### Added & Improved
 - **Release Updates**: Disabled browser/Google Autofill, Password Manager prompts, and remote spellcheck across forms and editors; removed unused @google/genai package and external api.allorigins.win CORS proxy fallbacks; cleaned service worker.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steem-editor-pro-v4.8.19';
+const CACHE_NAME = 'steem-editor-pro-v4.8.20';
 const RELATIVE_ASSETS = [
   './',
   './index.html',

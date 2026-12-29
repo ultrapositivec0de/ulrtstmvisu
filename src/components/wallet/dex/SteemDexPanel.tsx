@@ -12,14 +12,23 @@ import {
   fetchDexOpenOrders,
   broadcastLimitOrderCreate,
   broadcastLimitOrderCancel,
+  generateUniqueOrderId,
+  formatDsteemExpiration,
+  parseSteemRpcError,
 } from '../../../services/steem/activeWalletService';
+
+import {
+  SteemDexOrderConfirmModal,
+  type DexExpiryKey,
+  type PendingDexOrderAction,
+} from './SteemDexOrderConfirmModal';
 
 interface SteemDexPanelProps {
   snapshot: ActiveWalletSnapshot;
   isUnlocked: boolean;
   signerMode?: ActiveSignerMode;
   onRefresh: () => Promise<void>;
-  confirmDialog: (msg: string) => Promise<boolean>;
+  confirmDialog?: (msg: string) => Promise<boolean>;
   notify: (msg: string, type?: 'success' | 'error' | 'loading') => void;
   t: (key: any) => string;
 }
@@ -36,7 +45,6 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
   isUnlocked,
   signerMode = 'ACTIVE_VAULT',
   onRefresh,
-  confirmDialog,
   notify,
   t,
 }) => {
@@ -49,8 +57,10 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
   const [priceStr, setPriceStr] = useState('');
   const [steemAmountStr, setSteemAmountStr] = useState('');
   const [fillOrKill, setFillOrKill] = useState(false);
-  const [expiry, setExpiry] = useState<'1h' | '24h' | '7d' | '28d'>('28d');
+  const [expiry, setExpiry] = useState<DexExpiryKey>('28d');
   const [submitting, setSubmitting] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PendingDexOrderAction | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const loadMarket = useCallback(async () => {
     setLoading(true);
@@ -79,10 +89,10 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
   const steemNum = parseFloat(steemAmountStr) || 0;
   const totalSbdNum = priceNum * steemNum;
 
-  const handleSubmitOrder = async (e: React.FormEvent) => {
+  const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isUnlocked) return notify(t('walletErrAccountLocked'), 'error');
-    if (priceNum <= 0 || steemNum <= 0 || totalSbdNum <= 0) {
+    if (priceNum <= 0 || steemNum < 0.001 || totalSbdNum < 0.001) {
       return notify(t('walletErrInvalidAmountOrRecipient'), 'error');
     }
 
@@ -91,56 +101,84 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
     const amountToSell = side === 'sell' ? steemNum : totalSbdNum;
     const minToReceive = side === 'sell' ? totalSbdNum : steemNum;
 
+    if (amountToSell < 0.001 || minToReceive < 0.001) {
+      return notify(t('walletErrInvalidAmountOrRecipient'), 'error');
+    }
+
     const maxAvail = sellAsset === 'STEEM' ? snapshot.steemBalance : snapshot.sbdBalance;
     if (amountToSell > maxAvail) {
       return notify(t('walletErrInsufficientBalance'), 'error');
     }
 
-    const confirmMsg = `${side === 'buy' ? t('walletDexBuySteem') : t('walletDexSellSteem')}: ${amountToSell.toFixed(3)} ${sellAsset} -> ${minToReceive.toFixed(3)} ${receiveAsset}?`;
-    if (!(await confirmDialog(confirmMsg))) return;
+    const orderId = generateUniqueOrderId(openOrders);
+    const expirationIso = formatDsteemExpiration(Date.now() + EXPIRY_OFFSETS_SEC[expiry] * 1000);
 
-    setSubmitting(true);
-    try {
-      const orderId = Math.floor(Date.now() / 1000) % 2147483647;
-      const expIso = new Date(Date.now() + EXPIRY_OFFSETS_SEC[expiry] * 1000)
-        .toISOString()
-        .slice(0, 19);
-
-      await broadcastLimitOrderCreate(
-        {
-          owner: snapshot.username,
-          orderId,
-          amountToSell,
-          sellAsset,
-          minToReceive,
-          receiveAsset,
-          fillOrKill,
-          expirationIso: expIso,
-        },
-        signerMode,
-      );
-
-      setSteemAmountStr('');
-      notify(t('walletTxSuccessNotify'), 'success');
-      await Promise.all([onRefresh(), loadMarket()]);
-    } catch (err: any) {
-      notify(err?.message || t('error'), 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    setConfirmError(null);
+    setPendingAction({
+      type: 'create',
+      side,
+      orderId,
+      sellAsset,
+      receiveAsset,
+      amountToSell,
+      minToReceive,
+      price: priceNum,
+      fillOrKill,
+      expiry,
+      expirationIso,
+    });
   };
 
-  const handleCancelOrder = async (orderId: number) => {
+  const handleRequestCancelOrder = (order: DexOpenOrder) => {
     if (!isUnlocked) return notify(t('walletErrAccountLocked'), 'error');
-    if (!(await confirmDialog(`${t('walletDexCancelOrderBtn')} #${orderId}?`))) return;
+    setConfirmError(null);
+    setPendingAction({
+      type: 'cancel',
+      order,
+    });
+  };
+
+  const handleConfirmPendingAction = async () => {
+    if (!pendingAction) return;
+    if (!isUnlocked) {
+      const msg = t('walletErrAccountLocked');
+      setConfirmError(msg);
+      notify(msg, 'error');
+      return;
+    }
 
     setSubmitting(true);
+    setConfirmError(null);
     try {
-      await broadcastLimitOrderCancel(snapshot.username, orderId, signerMode);
+      if (pendingAction.type === 'create') {
+        const expirationIso = formatDsteemExpiration(
+          Date.now() + EXPIRY_OFFSETS_SEC[pendingAction.expiry] * 1000,
+        );
+        await broadcastLimitOrderCreate(
+          {
+            owner: snapshot.username,
+            orderId: pendingAction.orderId,
+            amountToSell: pendingAction.amountToSell,
+            sellAsset: pendingAction.sellAsset,
+            minToReceive: pendingAction.minToReceive,
+            receiveAsset: pendingAction.receiveAsset,
+            fillOrKill: pendingAction.fillOrKill,
+            expirationIso,
+          },
+          signerMode,
+        );
+        setSteemAmountStr('');
+      } else {
+        await broadcastLimitOrderCancel(snapshot.username, pendingAction.order.orderid, signerMode);
+      }
+
+      setPendingAction(null);
       notify(t('walletTxSuccessNotify'), 'success');
       await Promise.all([onRefresh(), loadMarket()]);
     } catch (err: any) {
-      notify(err?.message || t('error'), 'error');
+      const parsed = parseSteemRpcError(err, t('error'));
+      setConfirmError(parsed);
+      notify(parsed, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -259,13 +297,13 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
 
             <select
               value={expiry}
-              onChange={(e) => setExpiry(e.target.value as any)}
+              onChange={(e) => setExpiry(e.target.value as DexExpiryKey)}
               className="surface-input border rounded-lg px-2 py-1 text-xs outline-none"
             >
-              <option value="1h">1h</option>
-              <option value="24h">24h</option>
-              <option value="7d">7d</option>
-              <option value="28d">28d</option>
+              <option value="1h">{t('walletDexConfirmExpiry1h')}</option>
+              <option value="24h">{t('walletDexConfirmExpiry24h')}</option>
+              <option value="7d">{t('walletDexConfirmExpiry7d')}</option>
+              <option value="28d">{t('walletDexConfirmExpiry28d')}</option>
             </select>
           </div>
 
@@ -351,7 +389,7 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
               <button
                 type="button"
                 disabled={submitting || !isUnlocked}
-                onClick={() => void handleCancelOrder(ord.orderid)}
+                onClick={() => handleRequestCancelOrder(ord)}
                 className="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 text-[11px] font-sans font-bold inline-flex items-center gap-1 cursor-pointer"
               >
                 <XCircle size={12} />
@@ -361,6 +399,22 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
           ))
         )}
       </div>
+
+      <SteemDexOrderConfirmModal
+        action={pendingAction}
+        accountName={snapshot.username}
+        signerMode={signerMode}
+        submitting={submitting}
+        errorMessage={confirmError}
+        onConfirm={() => void handleConfirmPendingAction()}
+        onClose={() => {
+          if (!submitting) {
+            setPendingAction(null);
+            setConfirmError(null);
+          }
+        }}
+        t={t}
+      />
     </div>
   );
 };
