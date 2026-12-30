@@ -54,9 +54,10 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
     };
   }, [cancelPendingScroll]);
 
-  const syncCursorMarkdownToVisual = useCallback(async () => {
+  const syncCursorMarkdownToVisual = useCallback(async (syncOptions?: { skipAutoScroll?: boolean }) => {
     const seq = ++syncSeqRef.current;
     cancelPendingScroll();
+    const skipAutoScroll = syncOptions?.skipAutoScroll === true;
 
     try {
       if (!wysiwygRef.current) return;
@@ -153,60 +154,62 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
             const rowColPos = getRowColFromOffset(useEditorStore.getState().content, pos.start);
             useEditorStore.getState().setCursor(rowColPos);
 
-            let cancelled = false;
-            let rafId: number | null = null;
-            const pendingImages: { img: HTMLImageElement; handler: () => void }[] = [];
+            if (!skipAutoScroll) {
+              let cancelled = false;
+              let rafId: number | null = null;
+              const pendingImages: { img: HTMLImageElement; handler: () => void }[] = [];
 
-            const scheduleScroll = () => {
-              if (cancelled || seq !== syncSeqRef.current || rafId !== null) return;
-              rafId = requestAnimationFrame(() => {
-                rafId = null;
-                if (cancelled || seq !== syncSeqRef.current || !wysiwygRef.current) return;
-                scrollCaretIntoView('center');
+              const scheduleScroll = () => {
+                if (cancelled || seq !== syncSeqRef.current || rafId !== null) return;
+                rafId = requestAnimationFrame(() => {
+                  rafId = null;
+                  if (cancelled || seq !== syncSeqRef.current || !wysiwygRef.current) return;
+                  scrollCaretIntoView('center');
+                });
+              };
+
+              const onUserInteract = () => {
+                cancelPendingScroll();
+              };
+
+              const detachListeners = () => {
+                cancelled = true;
+                if (rafId !== null) {
+                  cancelAnimationFrame(rafId);
+                  rafId = null;
+                }
+                pendingImages.forEach(({ img, handler }) => {
+                  img.removeEventListener('load', handler);
+                });
+                pendingImages.length = 0;
+                el.removeEventListener('pointerdown', onUserInteract);
+                el.removeEventListener('wheel', onUserInteract);
+                el.removeEventListener('touchmove', onUserInteract);
+                el.removeEventListener('input', onUserInteract);
+              };
+
+              cleanupPendingScrollRef.current = detachListeners;
+
+              // Single post-layout frame scroll instead of repeated 50/150/350/600ms jumps
+              scheduleScroll();
+
+              const images = el.querySelectorAll('img');
+              let hasPendingImages = false;
+              images.forEach((img) => {
+                if (!img.complete) {
+                  hasPendingImages = true;
+                  const handler = () => scheduleScroll();
+                  img.addEventListener('load', handler, { once: true });
+                  pendingImages.push({ img, handler });
+                }
               });
-            };
 
-            const onUserInteract = () => {
-              cancelPendingScroll();
-            };
-
-            const detachListeners = () => {
-              cancelled = true;
-              if (rafId !== null) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
+              if (hasPendingImages) {
+                el.addEventListener('pointerdown', onUserInteract, { once: true });
+                el.addEventListener('wheel', onUserInteract, { once: true, passive: true });
+                el.addEventListener('touchmove', onUserInteract, { once: true, passive: true });
+                el.addEventListener('input', onUserInteract, { once: true });
               }
-              pendingImages.forEach(({ img, handler }) => {
-                img.removeEventListener('load', handler);
-              });
-              pendingImages.length = 0;
-              el.removeEventListener('pointerdown', onUserInteract);
-              el.removeEventListener('wheel', onUserInteract);
-              el.removeEventListener('touchmove', onUserInteract);
-              el.removeEventListener('input', onUserInteract);
-            };
-
-            cleanupPendingScrollRef.current = detachListeners;
-
-            // Single post-layout frame scroll instead of repeated 50/150/350/600ms jumps
-            scheduleScroll();
-
-            const images = el.querySelectorAll('img');
-            let hasPendingImages = false;
-            images.forEach((img) => {
-              if (!img.complete) {
-                hasPendingImages = true;
-                const handler = () => scheduleScroll();
-                img.addEventListener('load', handler, { once: true });
-                pendingImages.push({ img, handler });
-              }
-            });
-
-            if (hasPendingImages) {
-              el.addEventListener('pointerdown', onUserInteract, { once: true });
-              el.addEventListener('wheel', onUserInteract, { once: true, passive: true });
-              el.addEventListener('touchmove', onUserInteract, { once: true, passive: true });
-              el.addEventListener('input', onUserInteract, { once: true });
             }
           }
         }

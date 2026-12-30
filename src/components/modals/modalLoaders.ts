@@ -74,21 +74,36 @@ export const loadImageOptimizerModal = createCachedLoader(() =>
 let hasScheduledPreload = false;
 
 export function preloadFrequentModals(): void {
-  void Promise.allSettled([
-    loadSettingsModal(),
-    loadKeysModal(),
-    loadQuickStyleMenu(),
-    loadPublishModal(),
-    loadHiddenWalletModal(),
-  ]);
+  const loaders = [
+    loadSettingsModal,
+    loadKeysModal,
+    loadQuickStyleMenu,
+    loadPublishModal,
+    loadHiddenWalletModal,
+  ];
+  loaders.forEach((loader, index) => {
+    window.setTimeout(() => {
+      void loader();
+    }, index * 140);
+  });
 }
 
 export function scheduleFrequentModalPreload(): () => void {
-  if (import.meta.env.DEV || typeof window === 'undefined' || hasScheduledPreload) {
+  if (typeof window === 'undefined' || hasScheduledPreload) {
     return () => {};
   }
 
   hasScheduledPreload = true;
+
+  if (import.meta.env.DEV) {
+    const devTimerId = window.setTimeout(() => {
+      void loadSettingsModal();
+    }, 4500);
+    return () => {
+      window.clearTimeout(devTimerId);
+    };
+  }
+
   const win = window as Window & {
     requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
     cancelIdleCallback?: (id: number) => void;

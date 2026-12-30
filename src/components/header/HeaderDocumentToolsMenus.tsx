@@ -14,6 +14,7 @@ import { cn } from '../../lib/utils';
 import { IconButton } from '../common/IconButton';
 import { useEditorStore } from '../../store';
 import { parseMarkdownDocument } from '../../utils/yamlFrontmatter';
+import { loadDraftsModal, loadQueueModal, loadSplitPostModal } from '../modals/modalLoaders';
 import type { ModalType } from '../../store/modalStore';
 import type { TranslationKey } from '../../locales';
 import type { Beneficiary } from '../../types';
@@ -234,18 +235,27 @@ export const HeaderDocumentToolsMenus: React.FC<HeaderDocumentToolsMenusProps> =
         >
           <IconButton
             icon={Layers}
+            onPointerEnter={() => { void loadSplitPostModal(); }}
+            onPointerDown={() => { void loadSplitPostModal(); }}
+            onFocus={() => { void loadSplitPostModal(); }}
             onClick={() => { setActiveModal('splitPost'); setShowMobileTools1(false); }}
             title={t('splitPost')}
             className="shrink-0 size-8 sm:size-9"
           />
           <IconButton
             icon={ListIcon}
+            onPointerEnter={() => { void loadQueueModal(); }}
+            onPointerDown={() => { void loadQueueModal(); }}
+            onFocus={() => { void loadQueueModal(); }}
             onClick={() => { setActiveModal('queue'); setShowMobileTools1(false); }}
             title={t('queue')}
             className="shrink-0 size-8 sm:size-9"
           />
           <IconButton
             icon={FolderOpen}
+            onPointerEnter={() => { void loadDraftsModal(); }}
+            onPointerDown={() => { void loadDraftsModal(); }}
+            onFocus={() => { void loadDraftsModal(); }}
             onClick={() => { setActiveModal('drafts'); setShowMobileTools1(false); }}
             title={t('drafts')}
             className="shrink-0 size-8 sm:size-9"

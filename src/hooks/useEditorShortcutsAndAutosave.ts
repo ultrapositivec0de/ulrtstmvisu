@@ -23,6 +23,7 @@ export interface UseEditorShortcutsAndAutosaveProps {
   setActiveTableCell: (c: HTMLTableCellElement | null) => void;
   saveVisualSelection: () => void;
   saveCursorPosition: () => void;
+  syncCursorVisualToMarkdown?: () => { md: string } | null;
   saveLargeStorage: (key: string, val: string) => void;
   STORAGE_KEY_AUTOSAVE: string;
   isLivePreviewEnabled: boolean;
@@ -50,6 +51,7 @@ export function useEditorShortcutsAndAutosave({
   setActiveTableCell,
   saveVisualSelection,
   saveCursorPosition,
+  syncCursorVisualToMarkdown,
   saveLargeStorage,
   STORAGE_KEY_AUTOSAVE,
   isLivePreviewEnabled,
@@ -108,6 +110,22 @@ export function useEditorShortcutsAndAutosave({
       }
     };
 
+    let visualCursorPersistTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleVisualCursorPersist = () => {
+      if (!syncCursorVisualToMarkdown || !wysiwygRef.current) return;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || !wysiwygRef.current.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        return;
+      }
+      if (visualCursorPersistTimer) clearTimeout(visualCursorPersistTimer);
+      visualCursorPersistTimer = setTimeout(() => {
+        visualCursorPersistTimer = null;
+        if (editorMode === 'visual' && wysiwygRef.current) {
+          syncCursorVisualToMarkdown();
+        }
+      }, 450);
+    };
+
     const handleSelectionChange = () => {
       if (editorMode === 'visual') {
         if (onDemandSyncEnabled) {
@@ -115,9 +133,11 @@ export function useEditorShortcutsAndAutosave({
           visualSelTimer = setTimeout(() => {
             visualSelTimer = null;
             runVisualSelectionCheck();
+            scheduleVisualCursorPersist();
           }, 220);
         } else {
           runVisualSelectionCheck();
+          scheduleVisualCursorPersist();
         }
       } else if (editorMode === 'markdown') {
         saveCursorPosition();
@@ -130,9 +150,10 @@ export function useEditorShortcutsAndAutosave({
     document.addEventListener('selectionchange', handleSelectionChange);
     return () => {
       if (visualSelTimer) clearTimeout(visualSelTimer);
+      if (visualCursorPersistTimer) clearTimeout(visualCursorPersistTimer);
       document.removeEventListener('selectionchange', handleSelectionChange);
     };
-  }, [editorMode, onDemandSyncEnabled, saveVisualSelection, saveCursorPosition, activeTableRef, activeTableRowRef, activeTableCellRef, setActiveTable, setActiveTableRow, setActiveTableCell, savedVisualRangeRef, wysiwygRef]);
+  }, [editorMode, onDemandSyncEnabled, saveVisualSelection, saveCursorPosition, syncCursorVisualToMarkdown, activeTableRef, activeTableRowRef, activeTableCellRef, setActiveTable, setActiveTableRow, setActiveTableCell, savedVisualRangeRef, wysiwygRef]);
 
   // 2. Debounced persistence for auto-save
   useEffect(() => {
@@ -168,13 +189,28 @@ export function useEditorShortcutsAndAutosave({
 
       try {
         if (editorMode === 'markdown' && editorRef.current) {
-          const val = editorRef.current.value;
+          const ta = editorRef.current;
+          const val = ta.value;
           if (val !== undefined && val !== null) {
             useEditorStore.setState({ content: val });
             saveLargeStorage(STORAGE_KEY_AUTOSAVE, val);
           }
+          const pos = { start: ta.selectionStart ?? 0, end: ta.selectionEnd ?? 0 };
+          cursorPositionRef.current = pos;
+          try {
+            localStorage.setItem('steem_editor_cursor', JSON.stringify(pos));
+            localStorage.setItem('steem_editor_scroll', String(ta.scrollTop || 0));
+          } catch {
+            // ignore storage errors
+          }
         } else if (editorMode === 'visual' && wysiwygRef.current) {
-          const md = htmlToMarkdown(wysiwygRef.current.innerHTML);
+          try {
+            localStorage.setItem('steem_editor_scroll', String(wysiwygRef.current.scrollTop || 0));
+          } catch {
+            // ignore storage errors
+          }
+          const synced = syncCursorVisualToMarkdown?.();
+          const md = synced?.md ?? htmlToMarkdown(wysiwygRef.current.innerHTML);
           if (md !== undefined && md !== null) {
             useEditorStore.setState({ content: md });
             saveLargeStorage(STORAGE_KEY_AUTOSAVE, md);
@@ -200,7 +236,7 @@ export function useEditorShortcutsAndAutosave({
       window.removeEventListener('pagehide', flushSave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [editorMode, saveLargeStorage, editorRef, wysiwygRef, hasLoadedRef, STORAGE_KEY_AUTOSAVE]);
+  }, [editorMode, saveLargeStorage, editorRef, wysiwygRef, hasLoadedRef, cursorPositionRef, syncCursorVisualToMarkdown, STORAGE_KEY_AUTOSAVE]);
 
   // 4. Update live preview pane HTML morphing
   useEffect(() => {

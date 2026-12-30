@@ -14,6 +14,7 @@ export interface IconButtonProps {
   size?: number;
   iconClassName?: string;
   onPointerEnter?: () => void;
+  onPointerDown?: () => void;
   onFocus?: () => void;
 }
 
@@ -30,6 +31,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   size,
   iconClassName,
   onPointerEnter,
+  onPointerDown,
   onFocus
 }) => (
   <button
@@ -41,7 +43,10 @@ export const IconButton: React.FC<IconButtonProps> = ({
     onPointerEnter={onPointerEnter}
     onFocus={onFocus}
     onMouseDown={(e) => e.preventDefault()}
-    onPointerDown={(e) => e.preventDefault()}
+    onPointerDown={(e) => {
+      e.preventDefault();
+      onPointerDown?.();
+    }}
     title={title}
     aria-label={ariaLabel || title}
     style={{

@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
 
 import { useDeviceStore } from '../../store/deviceStore';
+import { loadPublishModal, loadSettingsModal } from '../modals/modalLoaders';
 
 export interface MobileBottomBarProps {
   isEditorFullScreen: boolean;
@@ -110,6 +111,8 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
       <div className="relative flex justify-center items-center">
         <button
           data-tour="publish-preflight"
+          onPointerDown={() => { void loadPublishModal(); }}
+          onFocus={() => { void loadPublishModal(); }}
           onClick={() => {
             if (!pubTitle && !useEditorStore.getState().editingPermlink) {
               const firstLine = useEditorStore.getState().content.split('\n')[0].replace(/[#*`]/g, '').trim().substring(0, 100);
@@ -136,6 +139,8 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
       </button>
       <button
         data-tour="settings-themes"
+        onPointerDown={() => { void loadSettingsModal(); }}
+        onFocus={() => { void loadSettingsModal(); }}
         onClick={() => {
           setSettingsTab('general');
           setActiveModal('settings');

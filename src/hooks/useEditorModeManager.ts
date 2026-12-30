@@ -16,7 +16,7 @@ interface UseEditorModeManagerProps {
   setActiveFormats: React.Dispatch<React.SetStateAction<any>>;
   saveVisualSelection: () => void;
   restoreVisualSelection: () => void;
-  syncCursorMarkdownToVisual: () => Promise<void>;
+  syncCursorMarkdownToVisual: (options?: { skipAutoScroll?: boolean }) => Promise<void>;
   syncCursorVisualToMarkdown: () => { md: string } | null;
   htmlToMarkdown: (html: string) => string;
   setContent: (content: string) => void;
@@ -239,8 +239,12 @@ export function useEditorModeManager({
       const safeStart = Math.min(Math.max(0, start), textVal.length);
       const safeEnd = Math.min(Math.max(0, end), textVal.length);
 
+      const isMobileOrTouch =
+        typeof window !== 'undefined' && (window.innerWidth < 1024 || 'ontouchstart' in window);
       isSyncingRef.current = true;
-      ta.focus({ preventScroll: true });
+      if (!isMobileOrTouch) {
+        ta.focus({ preventScroll: true });
+      }
       ta.setSelectionRange(safeStart, safeEnd);
 
       // Sync to Zustand store
@@ -254,6 +258,11 @@ export function useEditorModeManager({
         const scrollTop = Number(savedScroll);
         if (!isNaN(scrollTop) && scrollTop > 0) {
           ta.scrollTop = scrollTop;
+          requestAnimationFrame(() => {
+            if (editorRef.current === ta) {
+              ta.scrollTop = scrollTop;
+            }
+          });
         } else {
           // Fallback to scroll calculating from caretY
           const clone = ta.cloneNode() as HTMLTextAreaElement;
@@ -339,9 +348,7 @@ export function useEditorModeManager({
 
     if (editorMode === 'markdown') {
       hasRestoredInitialCursorRef.current = true;
-      if (!isMobileOrTouch) {
-        restoreMarkdownCursorAndScroll();
-      }
+      restoreMarkdownCursorAndScroll();
     } else if (editorMode === 'visual') {
       let isCancelled = false;
       const attemptRestore = async () => {
@@ -361,19 +368,25 @@ export function useEditorModeManager({
           if (pos) {
             useEditorStore.getState().setSelection(pos.start, pos.end);
           }
-          
-          await syncCursorMarkdownToVisual();
-          
+
+          const savedScrollRaw = localStorage.getItem('steem_editor_scroll');
+          const savedScroll = savedScrollRaw !== null ? Number(savedScrollRaw) : NaN;
+          const hasSavedScroll = Number.isFinite(savedScroll) && savedScroll > 0;
+
+          await syncCursorMarkdownToVisual({ skipAutoScroll: hasSavedScroll });
+
           if (wysiwygRef.current && !isMobileOrTouch) {
             wysiwygRef.current.focus({ preventScroll: true });
           }
 
-          const savedScroll = localStorage.getItem('steem_editor_scroll');
-          if (savedScroll !== null && wysiwygRef.current) {
-            const scrollTop = Number(savedScroll);
-            if (!isNaN(scrollTop) && scrollTop > 0) {
-              wysiwygRef.current.scrollTop = scrollTop;
-            }
+          if (hasSavedScroll && wysiwygRef.current) {
+            const el = wysiwygRef.current;
+            el.scrollTop = savedScroll;
+            requestAnimationFrame(() => {
+              if (!isCancelled && wysiwygRef.current === el) {
+                el.scrollTop = savedScroll;
+              }
+            });
           }
         } finally {
           setTimeout(() => {
@@ -387,7 +400,7 @@ export function useEditorModeManager({
         isCancelled = true;
       };
     }
-  }, [editorMode, syncCursorMarkdownToVisual, restoreMarkdownCursorAndScroll, wysiwygRef]);
+  }, [editorMode, syncCursorMarkdownToVisual, restoreMarkdownCursorAndScroll, wysiwygRef, isSyncingRef]);
 
   const handleSetEditorMode = useCallback((mode: 'visual' | 'markdown' | 'reading') => {
     if (editorMode === mode) return;

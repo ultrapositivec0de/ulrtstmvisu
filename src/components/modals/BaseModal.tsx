@@ -156,7 +156,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, pointerEvents: 'none' }}
-        transition={{ duration: 0.12 }}
+        transition={{ duration: 0.08 }}
         onClick={closeOnBackdropClick ? onClose : undefined}
         className={cn(
           'fixed inset-0 transition-opacity bg-transparent select-none',
@@ -172,10 +172,10 @@ export const BaseModal: React.FC<BaseModalProps> = ({
         aria-labelledby={title && !hideHeader ? titleId : undefined}
         aria-label={!title || hideHeader ? (ariaLabel || t('closeModalAria')) : undefined}
         tabIndex={-1}
-        initial={{ scale: 0.96, opacity: 0, y: 10 }}
+        initial={{ scale: 0.985, opacity: 0, y: 4 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.96, opacity: 0, y: 8, transition: { duration: 0.11, ease: 'easeIn' } }}
-        transition={{ duration: 0.16, ease: 'easeOut' }}
+        exit={{ scale: 0.985, opacity: 0, y: 4, transition: { duration: 0.08, ease: 'easeIn' } }}
+        transition={{ duration: 0.09, ease: 'easeOut' }}
         className={cn(
           'relative w-full bg-[var(--modal-bg)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-[var(--text-main)] select-text focus:outline-none',
           isCompactKeyboard

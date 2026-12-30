@@ -1,5 +1,5 @@
-import React from 'react';
-import { Settings } from 'lucide-react';
+import React, { Suspense } from 'react';
+import { Loader2, Settings } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
 import { Template, ImageItem } from '../../types';
@@ -16,9 +16,32 @@ import { SettingsEditorControlsSection } from './settings/SettingsEditorControls
 import { SettingsUiScaleSection } from './settings/SettingsUiScaleSection';
 import { SettingsCacheSection } from './settings/SettingsCacheSection';
 import { SettingsBatchBackupSection } from './settings/SettingsBatchBackupSection';
-import { SettingsGalleryTab, SettingsVaultTab } from './settings/SettingsGalleryAndVaultTabs';
-import { SettingsKeysTab, SettingsPwaTab } from './settings/SettingsKeysAndPwaTabs';
-import { SettingsAboutTab } from './settings/SettingsAboutTab';
+
+const loadGalleryAndVaultTabs = () => import('./settings/SettingsGalleryAndVaultTabs');
+const loadKeysAndPwaTabs = () => import('./settings/SettingsKeysAndPwaTabs');
+const loadAboutTab = () => import('./settings/SettingsAboutTab');
+
+const SettingsGalleryTab = React.lazy(() =>
+  loadGalleryAndVaultTabs().then((m) => ({ default: m.SettingsGalleryTab })),
+);
+const SettingsVaultTab = React.lazy(() =>
+  loadGalleryAndVaultTabs().then((m) => ({ default: m.SettingsVaultTab })),
+);
+const SettingsKeysTab = React.lazy(() =>
+  loadKeysAndPwaTabs().then((m) => ({ default: m.SettingsKeysTab })),
+);
+const SettingsPwaTab = React.lazy(() =>
+  loadKeysAndPwaTabs().then((m) => ({ default: m.SettingsPwaTab })),
+);
+const SettingsAboutTab = React.lazy(() =>
+  loadAboutTab().then((m) => ({ default: m.SettingsAboutTab })),
+);
+
+const preloadSettingsTab = (tab: string) => {
+  if (tab === 'gallery' || tab === 'vault') void loadGalleryAndVaultTabs();
+  else if (tab === 'keys' || tab === 'pwa') void loadKeysAndPwaTabs();
+  else if (tab === 'about') void loadAboutTab();
+};
 
 let lastCachedBreakdown: CacheBreakdown | null = null;
 
@@ -179,6 +202,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
         {(['general', 'gallery', 'vault', 'keys', 'about', 'pwa'] as const).map(tab => (
           <button
             key={tab}
+            onPointerEnter={() => preloadSettingsTab(tab)}
+            onPointerDown={() => preloadSettingsTab(tab)}
             onClick={() => setSettingsTab(tab)}
             className={cn(
               "px-3.5 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer",
@@ -193,6 +218,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
       </div>
 
       <div className="p-5 sm:p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar flex-1">
+        <Suspense
+          fallback={
+            <div className="py-10 flex items-center justify-center text-[var(--text-muted)]">
+              <Loader2 className="w-5 h-5 animate-spin text-[var(--accent)]" />
+            </div>
+          }
+        >
         {settingsTab === 'general' && (
           <section className="space-y-6">
             <SettingsAppearanceSection
@@ -316,6 +348,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = (props) => {
             t={t}
           />
         )}
+        </Suspense>
       </div>
     </BaseModal>
   );

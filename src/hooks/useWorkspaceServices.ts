@@ -128,6 +128,7 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
   const {
     syncWysiwygToContentIfVisual,
     syncCursorMarkdownToVisual,
+    syncCursorVisualToMarkdown,
     editorMode,
     savedVisualRangeRef,
     cursorPositionRef,
@@ -303,6 +304,7 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     setActiveTableCell,
     saveVisualSelection,
     saveCursorPosition,
+    syncCursorVisualToMarkdown,
     saveLargeStorage,
     STORAGE_KEY_AUTOSAVE,
     isLivePreviewEnabled,

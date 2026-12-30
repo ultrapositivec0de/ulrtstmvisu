@@ -180,6 +180,7 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
         <IconButton
           icon={ShieldUserIcon}
           onPointerEnter={() => { void loadKeysModal(); }}
+          onPointerDown={() => { void loadKeysModal(); }}
           onFocus={() => { void loadKeysModal(); }}
           onClick={() => setActiveModal('keys')}
           title={t('keys')}
@@ -188,6 +189,7 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
         <IconButton
           icon={Settings}
           onPointerEnter={() => { void loadSettingsModal(); }}
+          onPointerDown={() => { void loadSettingsModal(); }}
           onFocus={() => { void loadSettingsModal(); }}
           onClick={() => { setSettingsTab('general'); setActiveModal('settings'); }}
           title={t('settings')}
@@ -199,6 +201,7 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
             data-tour="publish-preflight"
             icon={Rocket}
             onPointerEnter={() => { void loadPublishModal(); }}
+            onPointerDown={() => { void loadPublishModal(); }}
             onFocus={() => { void loadPublishModal(); }}
             onClick={() => setActiveModal('publish')}
             title={t('publish')}

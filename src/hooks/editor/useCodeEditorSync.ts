@@ -44,10 +44,16 @@ export function useCodeEditorSync({
           const prevStart = localRef.current.selectionStart;
           const prevEnd = localRef.current.selectionEnd;
           localRef.current.value = state.content;
-          if (document.activeElement === localRef.current && prevStart !== null && prevEnd !== null) {
-            const safeStart = Math.min(prevStart, state.content.length);
-            const safeEnd = Math.min(prevEnd, state.content.length);
-            localRef.current.setSelectionRange(safeStart, safeEnd);
+          const targetStart = typeof state.selectionStart === 'number' ? state.selectionStart : prevStart;
+          const targetEnd = typeof state.selectionEnd === 'number' ? state.selectionEnd : prevEnd;
+          if (targetStart !== null && targetEnd !== null && targetStart !== undefined && targetEnd !== undefined) {
+            const safeStart = Math.min(Math.max(0, targetStart), state.content.length);
+            const safeEnd = Math.min(Math.max(0, targetEnd), state.content.length);
+            try {
+              localRef.current.setSelectionRange(safeStart, safeEnd);
+            } catch {
+              // ignore
+            }
           }
         }
         latestContentRef.current = state.content;
@@ -87,8 +93,22 @@ export function useCodeEditorSync({
           el.value = storeState.content;
         }
         latestContentRef.current = el.value;
-        const sStart = storeState.selectionStart;
-        const sEnd = storeState.selectionEnd;
+        let sStart = storeState.selectionStart;
+        let sEnd = storeState.selectionEnd;
+        if (typeof sStart !== 'number' || typeof sEnd !== 'number') {
+          try {
+            const saved = localStorage.getItem('steem_editor_cursor');
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (parsed && typeof parsed.start === 'number' && typeof parsed.end === 'number') {
+                sStart = parsed.start;
+                sEnd = parsed.end;
+              }
+            }
+          } catch {
+            // ignore
+          }
+        }
         if (typeof sStart === 'number' && typeof sEnd === 'number') {
           try {
             const maxLen = el.value.length;

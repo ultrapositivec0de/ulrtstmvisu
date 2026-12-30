@@ -72,7 +72,7 @@ export function useEditorCore({
   const setActiveFormatsRef = useRef<any>(null);
   const saveVisualSelectionRef = useRef<() => void>(() => {});
   const restoreVisualSelectionRef = useRef<() => void>(() => {});
-  const syncCursorMarkdownToVisualRef = useRef<() => Promise<void>>(async () => {});
+  const syncCursorMarkdownToVisualRef = useRef<(options?: { skipAutoScroll?: boolean }) => Promise<void>>(async () => {});
   const syncCursorVisualToMarkdownRef = useRef<() => { md: string } | null>(() => null);
 
   // 3. Editor Mode Manager
@@ -89,7 +89,7 @@ export function useEditorCore({
     setActiveFormats: storeSetActiveFormats,
     saveVisualSelection: useCallback(() => saveVisualSelectionRef.current(), []),
     restoreVisualSelection: useCallback(() => restoreVisualSelectionRef.current(), []),
-    syncCursorMarkdownToVisual: useCallback(() => syncCursorMarkdownToVisualRef.current(), []),
+    syncCursorMarkdownToVisual: useCallback((options?: { skipAutoScroll?: boolean }) => syncCursorMarkdownToVisualRef.current(options), []),
     syncCursorVisualToMarkdown: useCallback(() => syncCursorVisualToMarkdownRef.current(), []),
     htmlToMarkdown,
     setContent,
@@ -244,6 +244,7 @@ export function useEditorCore({
     updateContentFromWysiwyg,
     syncWysiwygToContentIfVisual,
     syncCursorMarkdownToVisual,
+    syncCursorVisualToMarkdown,
     insertAtCursor,
     fmt,
     fmtLine,
