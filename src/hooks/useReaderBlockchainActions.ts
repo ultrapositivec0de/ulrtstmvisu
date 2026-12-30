@@ -11,6 +11,7 @@ import {
   formatRecoveryDuration,
 } from '../services/steem/rcService';
 import { resolveUploadImagesFormat } from '../store/imageFormatGuardStore';
+import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 
 interface UseReaderBlockchainActionsProps {
   authType: AuthType;
@@ -198,7 +199,7 @@ export function useReaderBlockchainActions({
 
       if (!url) {
         try {
-          const res = await fetch(uploadEndpoint, { method: "POST", body: formData });
+          const res = await fetchWithTimeout(uploadEndpoint, { method: "POST", body: formData }, 60000);
           if (res.ok) {
             try {
               const data = await res.json();
@@ -210,7 +211,7 @@ export function useReaderBlockchainActions({
         } catch {
           // Direct CORS fetch failed; issue no-cors POST so browser transmits file payload to server
           try {
-            await fetch(uploadEndpoint, { method: "POST", body: formData, mode: "no-cors" });
+            await fetchWithTimeout(uploadEndpoint, { method: "POST", body: formData, mode: "no-cors" }, 30000);
           } catch {
             // Ignore no-cors transport errors
           }

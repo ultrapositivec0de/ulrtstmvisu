@@ -9,51 +9,44 @@ import {
 import { cn } from '../../lib/utils';
 import { callWithFallback } from '../../lib/steem';
 import { SteemPost } from '../../types';
-import { getTranslation, type TranslationKey } from '../../locales';
+import { useTranslation } from '../../hooks/useTranslation';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { useReaderStore } from '../../store/readerStore';
+import { useFeedbackStore } from '../../store/feedbackStore';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 import { ReplyBox } from './ReplyBox';
 
 export interface CommentItemProps {
   comment: SteemPost;
-  currentUser: string | null | undefined;
-  onVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  onComment: (
-    parentAuthor: string,
-    parentPermlink: string,
-    body: string,
-    editPermlink?: string,
-  ) => Promise<void>;
-  renderContent: (body: string, permlink?: string) => string;
-  voteWeight: number;
-  onDeleteComment?: (author: string, permlink: string) => Promise<void>;
-  onUploadImage?: (file: File) => Promise<string>;
-  excludeMuted?: boolean;
-  mutedUsers?: string[];
   onSelection?: (post: SteemPost, e?: React.MouseEvent | MouseEvent) => void;
-  t?: (k: TranslationKey) => string;
   fontSize?: number;
 }
 
 export const CommentItem: React.FC<CommentItemProps> = React.memo(({
   comment,
-  currentUser,
-  onVote,
-  onComment,
-  renderContent,
-  voteWeight,
-  onDeleteComment,
-  onUploadImage,
-  excludeMuted = false,
-  mutedUsers = [],
   onSelection,
-  t,
   fontSize,
 }) => {
-  const currentLang =
-    (typeof localStorage !== 'undefined' ? localStorage.getItem('steem_lang') : null) || 'uk';
-  const loc = (k: TranslationKey) => (t ? t(k) : getTranslation(currentLang, k));
+  const { t } = useTranslation();
+  const voteWeight = useReaderStore((s) => s.voteWeight);
+  const excludeMuted = useReaderStore((s) => s.config.excludeMuted);
+  const config = useReaderStore((s) => s.config);
+  const openProfile = useReaderStore((s) => s.openProfile);
+
+  const {
+    currentUser,
+    handleLocalVote,
+    handleLocalComment,
+    renderContent,
+    onDeleteComment,
+    onUploadImage,
+    mutedUsers,
+    currentFontSize,
+  } = useReaderActionsContext();
+
+  const resolvedFontSize = fontSize ?? currentFontSize;
+
   const [localComment, setLocalComment] = useState(comment);
   const [showReply, setShowReply] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -75,20 +68,11 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
         'condenser_api.get_content_replies',
         [localComment.author, localComment.permlink],
       );
-      const configStr = localStorage.getItem('steem_reader_config_v1');
-      const config = configStr
-        ? JSON.parse(configStr)
-        : { blackList: [], whiteList: [] };
       const filtered = result.filter((r) => {
-        if (
-          config.onlyWhitelist &&
-          config.whiteList &&
-          config.whiteList.length > 0
-        ) {
+        if (config.onlyWhitelist && config.whiteList.length > 0) {
           if (!config.whiteList.includes(r.author)) return false;
-        } else {
-          if (config.blackList && config.blackList.includes(r.author))
-            return false;
+        } else if (config.blackList.includes(r.author)) {
+          return false;
         }
         const isMuted = excludeMuted && mutedUsers.includes(r.author);
         return !isMuted;
@@ -122,7 +106,7 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              useReaderStore.getState().openProfile(localComment.author);
+              openProfile(localComment.author);
             }}
             className="font-bold text-cyan-400/80 hover:text-cyan-400 hover:underline cursor-pointer"
           >
@@ -143,18 +127,20 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
           >
             {canDelete && (
               <button
+                type="button"
                 onClick={async () => {
-                  if (confirm(loc('confirmDeleteComment'))) {
+                  const confirmed = await useFeedbackStore
+                    .getState()
+                    .confirmDialog(t('confirmDeleteComment'), t('deleteComment'));
+                  if (confirmed) {
                     setIsDeleting(true);
                     try {
-                      if (onDeleteComment)
-                        await onDeleteComment(
-                          localComment.author,
-                          localComment.permlink,
-                        );
+                      if (onDeleteComment) {
+                        await onDeleteComment(localComment.author, localComment.permlink);
+                      }
                       setLocalComment((prev) => ({
                         ...prev,
-                        body: '*' + loc('commentDeleted') + '*',
+                        body: '*' + t('commentDeleted') + '*',
                       }));
                     } catch (e) {
                       console.error(e);
@@ -162,20 +148,23 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
                     setIsDeleting(false);
                   }
                 }}
-                className="text-red-500 hover:text-red-400"
-                title={loc('deleteComment')}
+                className="p-1.5 sm:p-1 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded text-red-500 hover:text-red-400 cursor-pointer"
+                title={t('deleteComment')}
+                aria-label={t('deleteComment')}
               >
                 <Trash2 size={16} />
               </button>
             )}
             <button
+              type="button"
               onClick={() => {
                 setEditBody(localComment.body);
                 setIsEditing(!isEditing);
                 setShowReply(false);
               }}
-              className="text-yellow-500 hover:text-yellow-400"
-              title={loc('editComment')}
+              className="p-1.5 sm:p-1 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded text-yellow-500 hover:text-yellow-400 cursor-pointer"
+              title={t('editComment')}
+              aria-label={t('editComment')}
             >
               <Edit size={16} />
             </button>
@@ -189,10 +178,10 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             draftKey={`comment-edit-${localComment.permlink}`}
             value={editBody}
             onChange={setEditBody}
-            placeholder={loc('editYourCommentPlaceholder')}
+            placeholder={t('editYourCommentPlaceholder')}
             onUploadImage={onUploadImage}
             onSend={async (body) => {
-              await onComment(
+              await handleLocalComment(
                 localComment.parent_author,
                 localComment.parent_permlink,
                 body,
@@ -218,7 +207,7 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
               useLightboxStore.getState().openLightbox(canonical, img.alt || '');
             }
           }}
-          style={fontSize ? { fontSize: `${Math.max(12, fontSize - 2)}px` } : undefined}
+          style={resolvedFontSize ? { fontSize: `${Math.max(12, resolvedFontSize - 2)}px` } : undefined}
           dangerouslySetInnerHTML={{ __html: renderContent(localComment.body) }}
         />
       )}
@@ -226,9 +215,7 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
       <div className="flex items-center gap-4 text-[10px]">
         <button
           onClick={async () => {
-            if (
-              !localComment.active_votes.some((v) => v.voter === currentUser)
-            ) {
+            if (!localComment.active_votes.some((v) => v.voter === currentUser)) {
               setLocalComment((prev) => ({
                 ...prev,
                 active_votes: [
@@ -237,14 +224,10 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
                 ],
               }));
             }
-            await onVote(
-              localComment.author,
-              localComment.permlink,
-              voteWeight,
-            );
+            await handleLocalVote(localComment.author, localComment.permlink, voteWeight);
           }}
           className={cn(
-            'flex items-center gap-1 hover:text-cyan-400 transition-colors',
+            'flex items-center gap-1 min-h-[36px] px-2 sm:min-h-0 sm:px-0 hover:text-cyan-400 transition-colors cursor-pointer rounded',
             localComment.active_votes.some((v) => v.voter === currentUser) &&
               'text-cyan-400',
           )}
@@ -267,12 +250,12 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             setIsEditing(false);
           }}
           className={cn(
-            'flex items-center gap-1 hover:text-green-400 transition-colors post-actions',
+            'flex items-center gap-1 min-h-[36px] px-2 sm:min-h-0 sm:px-0 hover:text-green-400 transition-colors post-actions cursor-pointer rounded',
             showReply && 'text-green-400',
           )}
         >
           <MessageSquare size={16} />
-          <span>{loc('reply')}</span>
+          <span>{t('reply')}</span>
         </button>
         {localComment.children > 0 && replies.length === 0 && (
           <button
@@ -287,7 +270,7 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             {loadingReplies ? (
               <RefreshCw size={14} className="animate-spin" />
             ) : (
-              <span>{loc('showReplies')} ({localComment.children})</span>
+              <span>{t('showReplies')} ({localComment.children})</span>
             )}
           </button>
         )}
@@ -302,7 +285,8 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             draftKey={`comment-reply-${localComment.permlink}`}
             value={replyBody}
             onChange={setReplyBody}
-            placeholder={`${loc('replyTo')} @${localComment.author}`}
+            onUploadImage={onUploadImage}
+            placeholder={`${t('replyTo')} @${localComment.author}`}
             onSend={async (body) => {
               const activeUser = currentUser || 'you';
               const tempPermlink = `re-${localComment.author.replace(/\./g, '')}-${Date.now()}`;
@@ -320,7 +304,6 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
                 parent_permlink: localComment.permlink,
               };
 
-              // Optimistically append the reply to replies state immediately
               setReplies((prev) => [...prev, optimisticReply]);
 
               setLocalComment((prev) => ({
@@ -328,12 +311,10 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
                 children: prev.children + 1,
               }));
 
-              // Submit the reply
-              await onComment(localComment.author, localComment.permlink, body);
+              await handleLocalComment(localComment.author, localComment.permlink, body);
               setReplyBody('');
               setShowReply(false);
 
-              // Background refresh after a short delay so the blockchain registers it
               setTimeout(() => {
                 fetchReplies(true);
               }, 4000);
@@ -349,18 +330,8 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
             <CommentItem
               key={`${reply.author}/${reply.permlink}`}
               comment={reply}
-              currentUser={currentUser}
-              onVote={onVote}
-              onComment={onComment}
-              renderContent={renderContent}
-              voteWeight={voteWeight}
-              onDeleteComment={onDeleteComment}
-              onUploadImage={onUploadImage}
-              excludeMuted={excludeMuted}
-              mutedUsers={mutedUsers}
               onSelection={onSelection}
-              t={t}
-              fontSize={fontSize}
+              fontSize={resolvedFontSize}
             />
           ))}
         </div>
@@ -368,3 +339,5 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
     </div>
   );
 });
+
+CommentItem.displayName = 'CommentItem';

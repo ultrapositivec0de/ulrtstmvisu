@@ -8,8 +8,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig } from '../../../types';
-import { FetchProgressState } from '../../../hooks/reader/useReaderFeedData';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 
 interface CachedTagEntry {
   tag: string;
@@ -19,23 +20,22 @@ interface CachedTagEntry {
 
 interface ReaderFeedCachedTagsBarProps {
   cachedTagEntries: CachedTagEntry[];
-  selectedCacheTags: string[];
   feedPostsCount: number;
-  onToggleCacheTag: (tagKey: string) => void;
-  onClearSelectedCacheTags: () => void;
-  onClearAllTagCache?: () => void;
-  t: (key: any) => string;
 }
 
 export const ReaderFeedCachedTagsBar: React.FC<ReaderFeedCachedTagsBarProps> = ({
   cachedTagEntries,
-  selectedCacheTags,
   feedPostsCount,
-  onToggleCacheTag,
-  onClearSelectedCacheTags,
-  onClearAllTagCache,
-  t,
 }) => {
+  const { t } = useTranslation();
+  const { feedHook } = useReaderActionsContext();
+  const {
+    selectedCacheTags,
+    toggleSelectedCacheTag,
+    clearSelectedCacheTags,
+    clearAllTagCache,
+  } = feedHook;
+
   if (cachedTagEntries.length === 0) return null;
 
   return (
@@ -45,22 +45,20 @@ export const ReaderFeedCachedTagsBar: React.FC<ReaderFeedCachedTagsBarProps> = (
           <Layers size={14} className="text-cyan-400 shrink-0" />
           <span>{t('cachedTagsViewLabel')}</span>
         </span>
-        {onClearAllTagCache && (
-          <button
-            type="button"
-            onClick={onClearAllTagCache}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted-token hover:text-red-400 hover:bg-[var(--bg-card-hover)]/70 transition-colors flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
-            title={t('clearTagCache')}
-          >
-            <Trash2 size={13} />
-            <span className="hidden sm:inline">{t('clearTagCache')}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={clearAllTagCache}
+          className="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-medium text-muted-token hover:text-red-400 hover:bg-[var(--bg-card-hover)]/70 transition-colors flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+          title={t('clearTagCache')}
+        >
+          <Trash2 size={13} />
+          <span className="hidden sm:inline">{t('clearTagCache')}</span>
+        </button>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          onClick={onClearSelectedCacheTags}
+          onClick={clearSelectedCacheTags}
           className={cn(
             'min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5',
             selectedCacheTags.length === 0
@@ -78,7 +76,7 @@ export const ReaderFeedCachedTagsBar: React.FC<ReaderFeedCachedTagsBarProps> = (
             <button
               key={entry.tag}
               type="button"
-              onClick={() => onToggleCacheTag(entry.tag)}
+              onClick={() => toggleSelectedCacheTag(entry.tag)}
               className={cn(
                 'min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5',
                 isSelected
@@ -97,30 +95,21 @@ export const ReaderFeedCachedTagsBar: React.FC<ReaderFeedCachedTagsBarProps> = (
 };
 
 interface ReaderFeedEmptyStatesProps {
-  loading: boolean;
-  fetchProgress: FetchProgressState | null;
   isNoTagAndDisabled: boolean;
-  postsCount: number;
-  hasInitiatedFeed: boolean;
-  config: ReaderConfig;
-  fetchFavoriteCorePosts?: () => void;
-  setSearchTag: (tag: string) => void;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  t: (key: any) => string;
 }
 
 export const ReaderFeedEmptyStates: React.FC<ReaderFeedEmptyStatesProps> = ({
-  loading,
-  fetchProgress,
   isNoTagAndDisabled,
-  postsCount,
-  hasInitiatedFeed,
-  config,
-  fetchFavoriteCorePosts,
-  setSearchTag,
-  fetchPosts,
-  t,
 }) => {
+  const { t } = useTranslation();
+  const favoriteTags = useReaderStore((s) => s.config.favoriteTags);
+  const setSearchTag = useReaderStore((s) => s.setSearchTag);
+
+  const { feedHook } = useReaderActionsContext();
+  const { loading, fetchProgress, posts, hasInitiatedFeed, fetchFavoriteCorePosts, fetchPosts } =
+    feedHook;
+  const postsCount = posts.length;
+
   return (
     <>
       {loading && fetchProgress && (
@@ -152,9 +141,9 @@ export const ReaderFeedEmptyStates: React.FC<ReaderFeedEmptyStatesProps> = ({
             {t('noTagSelectedDesc')}
           </p>
 
-          {config.favoriteTags && config.favoriteTags.length > 0 && (
+          {favoriteTags && favoriteTags.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mb-6">
-              {config.favoriteTags.length > 1 && fetchFavoriteCorePosts && (
+              {favoriteTags.length > 1 && (
                 <button
                   type="button"
                   onClick={fetchFavoriteCorePosts}
@@ -164,7 +153,7 @@ export const ReaderFeedEmptyStates: React.FC<ReaderFeedEmptyStatesProps> = ({
                   <span>{t('loadAllFavoriteTags')}</span>
                 </button>
               )}
-              {config.favoriteTags.map((tag) => {
+              {favoriteTags.map((tag) => {
                 const clean = tag.replace(/^[#@]+/, '');
                 return (
                   <button

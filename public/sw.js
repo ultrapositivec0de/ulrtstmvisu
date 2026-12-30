@@ -1,19 +1,10 @@
-const CACHE_NAME = 'steem-editor-pro-v4.8.20';
+const CACHE_NAME = 'steem-editor-pro-v4.8.21';
 const RELATIVE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.png',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png',
-  './icon.png',
-  './icon.svg',
-  './fonts/a11y/fonts.css',
-  './fonts/a11y/inclusion-ukr-regular.woff2',
-  './fonts/a11y/e-Ukraine-Regular.otf',
-  './fonts/a11y/e-Ukraine-Medium.otf',
-  './fonts/a11y/e-Ukraine-Bold.otf'
+  './icon-192.png'
 ];
 
 // On install, pre-cache core shell assets safely using relative resolution
@@ -59,8 +50,19 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // 1. Do not cache or intercept cross-origin external requests
+  // 1. Do not cache or intercept cross-origin external requests or Vite dev server module URLs
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (
+    url.pathname.startsWith('/@vite') ||
+    url.pathname.startsWith('/@fs') ||
+    url.pathname.startsWith('/@id') ||
+    url.pathname.startsWith('/@react-refresh') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
     return;
   }
 

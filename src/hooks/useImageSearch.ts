@@ -1,5 +1,6 @@
-import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
+import { useState, useCallback, useEffect, useRef, Dispatch, SetStateAction } from 'react';
 import { PexelsService } from '../services/pexelsService';
+import { fetchWithTimeout, isAbortError } from '../utils/fetchWithTimeout';
 
 export interface UseImageSearchConfig {
   t: (key: any) => string;
@@ -20,6 +21,7 @@ export function useImageSearch(config: UseImageSearchConfig) {
   const [gallerySearch, setGallerySearch] = useState('');
   const [isSearchingPexels, setIsSearchingPexels] = useState(false);
   const [pexelsPage, setPexelsPage] = useState(1);
+  const activeSearchAbortRef = useRef<AbortController | null>(null);
   const [pexelsResults, setPexelsResults] = useState<any[]>(() => {
     const cached = localStorage.getItem('steem_gallery_cache_results');
     if (!cached) return [];
@@ -59,6 +61,13 @@ export function useImageSearch(config: UseImageSearchConfig) {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      activeSearchAbortRef.current?.abort();
+      activeSearchAbortRef.current = null;
+    };
+  }, [galleryMode]);
+
   const handleExternalSearch = useCallback(async (query: string, page: number = 1) => {
     if (!query.trim()) return;
 
@@ -79,19 +88,23 @@ export function useImageSearch(config: UseImageSearchConfig) {
       return;
     }
 
+    activeSearchAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeSearchAbortRef.current = controller;
+
     setIsSearchingPexels(true);
     try {
       let results: any[] = [];
       const trimmedKey = apiKey.trim();
 
       const fetchWithRetry = async (url: string, options: RequestInit) => {
-        const resp = await fetch(url, options);
+        const resp = await fetchWithTimeout(url, { ...options, signal: controller.signal }, 15000);
         if (resp.ok) return resp;
         throw new Error(`${resp.status} ${resp.statusText}`);
       };
 
       if (galleryMode === 'pexels') {
-        const pRes = await PexelsService.searchPhotos(query, trimmedKey, page);
+        const pRes = await PexelsService.searchPhotos(query, trimmedKey, page, 20, controller.signal);
         results = pRes.map(p => ({
           id: p.id,
           url: p.src.large2x || p.src.large,
@@ -129,6 +142,10 @@ export function useImageSearch(config: UseImageSearchConfig) {
         }));
       }
 
+      if (controller.signal.aborted || activeSearchAbortRef.current !== controller) {
+        return;
+      }
+
       const mapped = results.map(r => ({ ...r, selected: false }));
       if (page === 1) setPexelsResults(mapped);
       else setPexelsResults(prev => {
@@ -138,10 +155,19 @@ export function useImageSearch(config: UseImageSearchConfig) {
       });
       setPexelsPage(page);
     } catch (e: any) {
+      if (controller.signal.aborted && activeSearchAbortRef.current !== controller) {
+        return;
+      }
+      if (isAbortError(e) && activeSearchAbortRef.current !== controller) {
+        return;
+      }
       console.error(e);
       config.notify(config.t('pexelsError'), 'error');
     } finally {
-      setIsSearchingPexels(false);
+      if (activeSearchAbortRef.current === controller) {
+        activeSearchAbortRef.current = null;
+        setIsSearchingPexels(false);
+      }
     }
   }, [galleryMode, config]);
 

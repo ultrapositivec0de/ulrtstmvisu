@@ -2,33 +2,13 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Settings } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ReaderConfig } from '../../types';
+import { useReaderStore } from '../../store/readerStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { parseTagsInput } from '../../hooks/reader/useReaderFeedData';
 import { ReaderSettingsScopeAndUiSection } from './settings/ReaderSettingsScopeAndUiSection';
 import { ReaderSettingsAccountListsSection } from './settings/ReaderSettingsAccountListsSection';
 import { ReaderSettingsExitBar } from './settings/ReaderSettingsExitBar';
-
-export interface ReaderSettingsViewProps {
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  currentUser?: string | null;
-  showMutedManager: boolean;
-  setShowMutedManager: React.Dispatch<React.SetStateAction<boolean>>;
-  loadingMutedManager: boolean;
-  setLoadingMutedManager: React.Dispatch<React.SetStateAction<boolean>>;
-  fetchedMutedUsers: string[];
-  setFetchedMutedUsers: React.Dispatch<React.SetStateAction<string[]>>;
-  onMuteUser?: (username: string, mute: boolean) => Promise<void>;
-  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
-  searchTag: string;
-  setSearchTag: (tag: string) => void;
-  hasInitiatedFeed: boolean;
-  postsCount: number;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  resetActiveFeedTag: () => void;
-  refilterExistingFeed: (nextConfig: ReaderConfig) => void;
-  refilterCurationPosts: (nextConfig: ReaderConfig) => void;
-  t: (key: any) => string;
-}
 
 function cloneSnapshotConfig(cfg: ReaderConfig): ReaderConfig {
   return {
@@ -46,28 +26,24 @@ function sameList(a: string[] = [], b: string[] = []): boolean {
   return b.every((item) => setA.has(item));
 }
 
-export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(({
-  config,
-  setConfig,
-  currentUser,
-  showMutedManager,
-  setShowMutedManager,
-  loadingMutedManager,
-  setLoadingMutedManager,
-  fetchedMutedUsers,
-  setFetchedMutedUsers,
-  onMuteUser,
-  setViewMode,
-  searchTag,
-  setSearchTag,
-  hasInitiatedFeed,
-  postsCount,
-  fetchPosts,
-  resetActiveFeedTag,
-  refilterExistingFeed,
-  refilterCurationPosts,
-  t,
-}) => {
+export const ReaderSettingsView: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const config = useReaderStore((s) => s.config);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const setViewMode = useReaderStore((s) => s.setViewMode);
+  const searchTag = useReaderStore((s) => s.searchTag);
+  const setSearchTag = useReaderStore((s) => s.setSearchTag);
+  const showMutedManager = useReaderStore((s) => s.showMutedManager);
+  const setShowMutedManager = useReaderStore((s) => s.setShowMutedManager);
+  const loadingMutedManager = useReaderStore((s) => s.loadingMutedManager);
+  const setLoadingMutedManager = useReaderStore((s) => s.setLoadingMutedManager);
+  const fetchedMutedUsers = useReaderStore((s) => s.fetchedMutedUsers);
+  const setFetchedMutedUsers = useReaderStore((s) => s.setFetchedMutedUsers);
+
+  const { currentUser, onMuteUser, feedHook, refilterAll } = useReaderActionsContext();
+  const { hasInitiatedFeed, posts, fetchPosts, resetActiveFeedTag } = feedHook;
+  const postsCount = posts.length;
+
   const initialConfigRef = useRef<ReaderConfig>(cloneSnapshotConfig(config));
   const initialSearchTagRef = useRef<string>(searchTag);
   const [targetExitTag, setTargetExitTag] = useState<string>(searchTag);
@@ -100,7 +76,7 @@ export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(
       limitPerUserChanged;
 
     const whiteAdded = (config.whiteList || []).some((u) => !(init.whiteList || []).includes(u));
-    const blackRemoved = (init.blackList || []).some((u) => !(config.blackList || []).includes(u));
+    const blackRemoved = (config.blackList || []).some((u) => !(config.blackList || []).includes(u));
     const filterRelaxed =
       (Boolean(init.onlyWhitelist) && !config.onlyWhitelist) ||
       (Boolean(init.excludeMuted) && !config.excludeMuted) ||
@@ -135,8 +111,7 @@ export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(
 
   const handleApplyAndExit = () => {
     if (exitPlan.filterChanged || exitPlan.daysDecreased) {
-      refilterExistingFeed(config);
-      refilterCurationPosts(config);
+      refilterAll(config);
     }
 
     if (exitPlan.willResetToEmpty) {
@@ -191,10 +166,7 @@ export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(
           fetchedMutedUsers={fetchedMutedUsers}
           setFetchedMutedUsers={setFetchedMutedUsers}
           onMuteUser={onMuteUser}
-          onRefilterAll={(nextCfg) => {
-            refilterExistingFeed(nextCfg);
-            refilterCurationPosts(nextCfg);
-          }}
+          onRefilterAll={refilterAll}
           t={t}
         />
       </div>
@@ -211,3 +183,5 @@ export const ReaderSettingsView: React.FC<ReaderSettingsViewProps> = React.memo(
     </motion.div>
   );
 });
+
+ReaderSettingsView.displayName = 'ReaderSettingsView';

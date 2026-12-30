@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useEditorStore } from '../store';
-import { usePerformanceStore } from '../stores/usePerformanceStore';
+import { usePerformanceStore } from '../store/performanceStore';
 
 export interface EditorStats {
   words: number;

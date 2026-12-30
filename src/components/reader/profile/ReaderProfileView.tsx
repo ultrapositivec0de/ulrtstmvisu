@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   BookOpen,
   FileText,
@@ -10,98 +10,38 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { AuthType, ReaderConfig, SteemPost } from '../../../types';
+import { SteemPost } from '../../../types';
 import { useReaderProfile, ProfileTab } from '../../../hooks/reader/useReaderProfile';
 import { useReaderStore } from '../../../store/readerStore';
+import { useAuthSessionStore } from '../../../store/authSessionStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { ReaderFeedPostCard } from '../feed/ReaderFeedPostCard';
 import { ReaderProfileHeaderCard } from './ReaderProfileHeaderCard';
 import { ReaderProfileRewardsBanner } from './ReaderProfileRewardsBanner';
 import { ReaderProfileBalancesCard } from './ReaderProfileBalancesCard';
 import { ReaderProfileFollowList } from './ReaderProfileFollowList';
 import { cleanSteemUsername } from '../../../services/steem/profileService';
-import { useModalStore } from '../../../stores/useModalStore';
+import { useModalStore } from '../../../store/modalStore';
 
-export interface ReaderProfileViewProps {
-  currentUser?: string | null;
-  authType?: AuthType | 'VAULT';
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  postComments: Record<string, SteemPost[]>;
-  respondedReplies: Record<string, string>;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  voteWeight: number;
-  expandedPosts: Set<string>;
-  togglePost: (post: SteemPost) => void;
-  commentingPost: SteemPost | null;
-  setCommentingPost: (post: SteemPost | null) => void;
-  commentBody: string;
-  setCommentBody: (b: string) => void;
-  loadingComments: Set<string>;
-  currentFontSize: number;
-  mutedUsers: string[];
-  handleMouseUp: (post: SteemPost, e?: React.MouseEvent | MouseEvent) => void;
-  handleLocalVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  handleLocalComment: (
-    parentAuthor: string,
-    parentPermlink: string,
-    body: string,
-    editPermlink?: string,
-  ) => Promise<void>;
-  handleEdit: (post: SteemPost) => void;
-  fetchComments: (author: string, permlink: string) => Promise<void>;
-  renderContent: (body: string, permlink?: string) => string;
-  onDeleteComment?: (author: string, permlink: string) => Promise<void>;
-  onUploadImage?: (file: File) => Promise<string>;
-  onMuteUser?: (username: string, mute?: boolean) => Promise<void>;
-  onFollowUser?: (username: string, follow?: boolean) => Promise<void>;
-  onClaimRewards?: (rewardSteem: string, rewardSbd: string, rewardVests: string) => Promise<void>;
-  onOpenVaultManager?: () => void;
-  setSearchTag: (tag: string) => void;
-  t: (key: any) => string;
-}
-
-export const ReaderProfileView: React.FC<ReaderProfileViewProps> = React.memo(({
-  currentUser,
-  authType,
-  config,
-  setConfig,
-  postComments,
-  respondedReplies,
-  revealedImages,
-  setRevealedImages,
-  voteWeight,
-  expandedPosts,
-  togglePost,
-  commentingPost,
-  setCommentingPost,
-  commentBody,
-  setCommentBody,
-  loadingComments,
-  currentFontSize,
-  mutedUsers,
-  handleMouseUp,
-  handleLocalVote,
-  handleLocalComment,
-  handleEdit,
-  fetchComments,
-  renderContent,
-  onDeleteComment,
-  onUploadImage,
-  onMuteUser,
-  onFollowUser,
-  onClaimRewards,
-  onOpenVaultManager,
-  setSearchTag,
-  t,
-}) => {
-  const [showPreview, setShowPreview] = useState(false);
-
+export const ReaderProfileView: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const authType = useAuthSessionStore((s) => s.authType);
+  const autoLoadProfileOnTab = useReaderStore((s) => s.config.autoLoadProfileOnTab !== false);
+  const voteWeight = useReaderStore((s) => s.voteWeight);
   const profileTargetUser = useReaderStore((s) => s.profileTargetUser);
   const setProfileTargetUser = useReaderStore((s) => s.setProfileTargetUser);
   const openProfile = useReaderStore((s) => s.openProfile);
-  const pinnedPosts = useReaderStore((s) => s.pinnedPosts);
-  const togglePinPost = useReaderStore((s) => s.togglePinPost);
+
+  const {
+    currentUser,
+    handleLocalVote,
+    renderContent,
+    onMuteUser,
+    onFollowUser,
+    onClaimRewards,
+    onOpenVaultManager,
+  } = useReaderActionsContext();
 
   const {
     effectiveUsername,
@@ -147,7 +87,7 @@ export const ReaderProfileView: React.FC<ReaderProfileViewProps> = React.memo(({
     targetUsername: profileTargetUser,
     currentUser,
     authType,
-    autoLoadOnTab: config.autoLoadProfileOnTab !== false,
+    autoLoadOnTab: autoLoadProfileOnTab,
     onFollowUser,
     onClaimRewards,
   });
@@ -210,39 +150,7 @@ export const ReaderProfileView: React.FC<ReaderProfileViewProps> = React.memo(({
               <ReaderFeedPostCard
                 post={post}
                 variant="feed"
-                isPinned={pinnedPosts.some((p) => `${p.author}/${p.permlink}` === postKey)}
-                isExpanded={expandedPosts.has(postKey)}
-                currentUser={currentUser}
-                config={config}
-                setConfig={setConfig}
-                postComments={postComments}
-                respondedReplies={respondedReplies}
-                revealedImages={revealedImages}
-                setRevealedImages={setRevealedImages}
-                voteWeight={voteWeight}
-                commentingPost={commentingPost}
-                setCommentingPost={setCommentingPost}
-                commentBody={commentBody}
-                setCommentBody={setCommentBody}
-                showPreview={showPreview}
-                setShowPreview={setShowPreview}
-                loadingComments={loadingComments}
-                currentFontSize={currentFontSize}
-                mutedUsers={mutedUsers}
-                togglePost={togglePost}
-                togglePinPost={togglePinPost}
-                handleMouseUp={handleMouseUp}
-                handleLocalVote={handleLocalVote}
-                onMuteUser={onMuteUser}
-                setSearchTag={setSearchTag}
-                fetchComments={fetchComments}
-                handleEdit={handleEdit}
-                handleLocalComment={handleLocalComment}
-                renderContent={renderContent}
-                onDeleteComment={onDeleteComment}
-                onUploadImage={onUploadImage}
                 onAuthorClick={(author) => openProfile(author)}
-                t={t}
               />
             </div>
           );
@@ -375,7 +283,7 @@ export const ReaderProfileView: React.FC<ReaderProfileViewProps> = React.memo(({
           setProfileTargetUser(nextUser);
           void loadProfileNow(nextUser);
         }}
-        autoLoadProfileOnTab={config.autoLoadProfileOnTab !== false}
+        autoLoadProfileOnTab={autoLoadProfileOnTab}
         onLoadProfileNow={() => void loadProfileNow()}
         onOpenAccountModal={onOpenVaultManager}
         onRefresh={() => void refreshProfile()}

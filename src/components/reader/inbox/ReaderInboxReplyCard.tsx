@@ -9,79 +9,67 @@ import {
   Quote as QuoteIcon,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig, SteemPost } from '../../../types';
+import { SteemPost } from '../../../types';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { ReplyBox } from '../ReplyBox';
 
 interface ReaderInboxReplyCardProps {
   reply: SteemPost;
-  currentUser?: string | null;
-  respondedReplies: Record<string, string>;
-  expandedReplies: Set<string>;
-  setExpandedReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  setHiddenReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  renderContent: (body: string, permlink?: string) => string;
   onImageClick: (e: React.MouseEvent) => void;
-  threads: Record<string, SteemPost[]>;
-  loadingThreads: Set<string>;
-  fetchThread: (author: string, permlink: string) => void;
-  editingReply: { permlink: string; body: string } | null;
-  setEditingReply: React.Dispatch<React.SetStateAction<{ permlink: string; body: string } | null>>;
-  onUploadImage?: (file: File) => Promise<string>;
-  handleLocalComment: (parentAuthor: string, parentPermlink: string, body: string, editPermlink?: string) => Promise<void>;
-  config: ReaderConfig;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  showMyReplies: Set<string>;
-  setShowMyReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  handleLocalVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  voteWeight: number;
-  replyingTo: SteemPost | null;
-  setReplyingTo: React.Dispatch<React.SetStateAction<SteemPost | null>>;
-  floatingCommentBody: string;
-  setFloatingCommentBody: (b: string) => void;
-  t: (key: any) => string;
 }
 
 export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
   reply,
-  currentUser,
-  respondedReplies,
-  expandedReplies,
-  setExpandedReplies,
-  setHiddenReplies,
-  renderContent,
   onImageClick,
-  threads,
-  loadingThreads,
-  fetchThread,
-  editingReply,
-  setEditingReply,
-  onUploadImage,
-  handleLocalComment,
-  config,
-  revealedImages,
-  setRevealedImages,
-  showMyReplies,
-  setShowMyReplies,
-  handleLocalVote,
-  voteWeight,
-  replyingTo,
-  setReplyingTo,
-  floatingCommentBody,
-  setFloatingCommentBody,
-  t,
 }) => {
+  const { t } = useTranslation();
+  const loadImages = useReaderStore((s) => s.config.loadImages !== false);
+  const respondedReplies = useReaderStore((s) => s.respondedReplies);
+  const revealImage = useReaderStore((s) => s.revealImage);
+  const isPostImageRevealed = useReaderStore((s) => s.revealedImages.has(reply.permlink));
+  const revealedImages = useReaderStore((s) => s.revealedImages);
+  const voteWeight = useReaderStore((s) => s.voteWeight);
+
+  const {
+    currentUser,
+    renderContent,
+    handleLocalComment,
+    handleLocalVote,
+    onUploadImage,
+    inboxHook,
+  } = useReaderActionsContext();
+  const {
+    setHiddenReplies,
+    threads,
+    loadingThreads,
+    fetchThread,
+    editingReply,
+    setEditingReply,
+    showMyReplies,
+    setShowMyReplies,
+    replyingTo,
+    setReplyingTo,
+    floatingCommentBody,
+    setFloatingCommentBody,
+  } = inboxHook;
+
+  const [isReplyExpanded, setIsReplyExpanded] = React.useState(false);
+  const [mountTimestamp] = React.useState(() => Date.now());
+
   const myReply = respondedReplies[reply.permlink];
-  const isReplyExpanded = expandedReplies.has(reply.permlink);
   const isLong = reply.body.length > 300;
   const displayBody =
     isLong && !isReplyExpanded
       ? reply.body.substring(0, 300) + '...'
       : reply.body;
 
-  const [mountTimestamp] = React.useState(() => Date.now());
   const isVoted = reply.active_votes.some((v) => v.voter === currentUser);
   const isReplyingHere = replyingTo?.permlink === reply.permlink;
+  const isMyReplyVisible = showMyReplies.has(reply.permlink);
+
+  void isPostImageRevealed;
 
   return (
     <div
@@ -89,11 +77,13 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
       className="p-3 bg-[var(--bg-main)]/40 border border-subtle-token rounded-xl space-y-2 relative group/item"
     >
       <button
+        type="button"
         onClick={() =>
           setHiddenReplies((prev) => new Set(prev).add(reply.permlink))
         }
-        className="absolute top-2 right-2 p-1 text-muted-token hover:text-red-400 opacity-0 group-hover/item:opacity-100 transition-opacity"
+        className="absolute top-1.5 right-1.5 p-2 sm:p-1 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded text-muted-token hover:text-red-400 opacity-75 sm:opacity-0 sm:group-hover/item:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
         title={t('hideThisComment')}
+        aria-label={t('hideThisComment')}
       >
         <X size={14} />
       </button>
@@ -131,17 +121,7 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
 
         {isLong && (
           <button
-            onClick={() => {
-              setExpandedReplies((prev) => {
-                const next = new Set(prev);
-                if (next.has(reply.permlink)) {
-                  next.delete(reply.permlink);
-                } else {
-                  next.add(reply.permlink);
-                }
-                return next;
-              });
-            }}
+            onClick={() => setIsReplyExpanded((prev) => !prev)}
             className="text-[10px] text-cyan-400 hover:underline block pt-1 font-semibold"
           >
             {isReplyExpanded ? t('showLess') : t('readFullComment')}
@@ -205,7 +185,7 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
                     value={editingReply.body}
                     onChange={(txt) =>
                       setEditingReply((prev) =>
-                        prev ? { ...prev, body: txt } : null
+                        prev ? { ...prev, body: txt } : null,
                       )
                     }
                     placeholder={t('editCommentPlaceholder')}
@@ -216,7 +196,7 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
                         item.parent_author,
                         item.parent_permlink,
                         body,
-                        editingReply.permlink
+                        editingReply.permlink,
                       );
                       setEditingReply(null);
                       fetchThread(reply.author, reply.permlink);
@@ -232,20 +212,17 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
                       __html: renderContent(item.body, item.permlink),
                     }}
                   />
-                  {config.loadImages === false &&
-                    !revealedImages.has(item.permlink) && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRevealedImages((prev) =>
-                            new Set(prev).add(item.permlink)
-                          );
-                        }}
-                        className="flex items-center gap-1.5 mt-1 text-[9px] text-cyan-400 hover:text-cyan-300 font-bold"
-                      >
-                        <ImageIcon size={14} /> {t('showPhoto')}
-                      </button>
-                    )}
+                  {!loadImages && !revealedImages.has(item.permlink) && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        revealImage(item.permlink);
+                      }}
+                      className="flex items-center gap-1.5 mt-1 text-[9px] text-cyan-400 hover:text-cyan-300 font-bold"
+                    >
+                      <ImageIcon size={14} /> {t('showPhoto')}
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -270,10 +247,10 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
               }
               className="text-[9px] text-muted-token hover:text-primary underline"
             >
-              {showMyReplies.has(reply.permlink) ? t('hide') : t('show')}
+              {isMyReplyVisible ? t('hide') : t('show')}
             </button>
           </div>
-          {showMyReplies.has(reply.permlink) && (
+          {isMyReplyVisible && (
             <div className="text-[11px] text-muted-token italic font-sans">
               {myReply}
             </div>
@@ -281,16 +258,17 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-3 pt-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-2">
         <button
+          type="button"
           onClick={() =>
             handleLocalVote(reply.author, reply.permlink, voteWeight)
           }
           className={cn(
-            'flex items-center gap-1 text-[10px] transition-colors px-2 py-1 rounded hover:surface-card',
+            'flex items-center gap-1 text-[10px] transition-colors px-2.5 py-2 sm:px-2 sm:py-1 min-h-[36px] sm:min-h-0 rounded hover:surface-card cursor-pointer',
             isVoted
               ? 'text-cyan-400 font-bold'
-              : 'text-muted-token hover:text-cyan-400'
+              : 'text-muted-token hover:text-cyan-400',
           )}
         >
           <ThumbsUp
@@ -304,21 +282,22 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
             setReplyingTo(isReplyingHere ? null : reply);
             if (!isReplyingHere) {
               setFloatingCommentBody(
-                `> ${reply.body.substring(0, 150)}${reply.body.length > 150 ? '...' : ''}\n\n`
+                `> ${reply.body.substring(0, 150)}${reply.body.length > 150 ? '...' : ''}\n\n`,
               );
             }
           }}
           className={cn(
-            'flex items-center gap-1 text-[10px] transition-colors px-2 py-1 rounded hover:surface-card',
+            'flex items-center gap-1 text-[10px] transition-colors px-2.5 py-2 sm:px-2 sm:py-1 min-h-[36px] sm:min-h-0 rounded hover:surface-card cursor-pointer',
             isReplyingHere
               ? 'text-green-400 font-bold bg-green-500/10'
-              : 'text-muted-token hover:text-green-400'
+              : 'text-muted-token hover:text-green-400',
           )}
         >
           <QuoteIcon size={14} />
           Quote & Reply
         </button>
         <button
+          type="button"
           onClick={() => {
             setReplyingTo(isReplyingHere ? null : reply);
             if (!isReplyingHere) {
@@ -326,10 +305,10 @@ export const ReaderInboxReplyCard: React.FC<ReaderInboxReplyCardProps> = ({
             }
           }}
           className={cn(
-            'flex items-center gap-1 text-[10px] transition-colors px-2 py-1 rounded hover:surface-card',
+            'flex items-center gap-1 text-[10px] transition-colors px-2.5 py-2 sm:px-2 sm:py-1 min-h-[36px] sm:min-h-0 rounded hover:surface-card cursor-pointer',
             isReplyingHere
               ? 'text-green-400 font-bold bg-green-500/10'
-              : 'text-muted-token hover:text-green-400'
+              : 'text-muted-token hover:text-green-400',
           )}
         >
           <MessageSquare size={14} />

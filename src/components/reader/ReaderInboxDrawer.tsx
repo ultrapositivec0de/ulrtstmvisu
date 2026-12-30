@@ -10,92 +10,31 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { ReaderConfig, SteemPost } from '../../types';
+import { SteemPost } from '../../types';
 import { resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 import { useLightboxStore } from '../../store/lightboxStore';
+import { useReaderStore } from '../../store/readerStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { ReaderInboxThreadContext } from './inbox/ReaderInboxThreadContext';
 import { ReaderInboxReplyCard } from './inbox/ReaderInboxReplyCard';
 
-export interface ReaderInboxDrawerProps {
-  showInbox: boolean;
-  setShowInbox: (show: boolean | ((prev: boolean) => boolean)) => void;
-  isRefreshingInbox: boolean;
-  currentUser?: string | null;
-  fetchInbox: (arg1?: boolean | { forceNetwork?: boolean; loadMore?: boolean; silent?: boolean }, silentArg?: boolean) => void;
-  loadingInbox: boolean;
-  inbox: SteemPost[];
-  hiddenReplies: Set<string>;
-  setHiddenReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  parentContext: Record<string, SteemPost>;
-  fetchParentContext: (author: string, permlink: string) => void;
-  expandedInboxThreads: Set<string>;
-  setExpandedInboxThreads: React.Dispatch<React.SetStateAction<Set<string>>>;
-  respondedReplies: Record<string, string>;
-  expandedReplies: Set<string>;
-  setExpandedReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  renderContent: (body: string, permlink?: string) => string;
-  threads: Record<string, SteemPost[]>;
-  threadHistory?: Record<string, SteemPost[]>;
-  loadingThreads: Set<string>;
-  fetchThread: (author: string, permlink: string) => void;
-  editingReply: { permlink: string; body: string } | null;
-  setEditingReply: React.Dispatch<React.SetStateAction<{ permlink: string; body: string } | null>>;
-  onUploadImage?: (file: File) => Promise<string>;
-  handleLocalComment: (parentAuthor: string, parentPermlink: string, body: string, editPermlink?: string) => Promise<void>;
-  config: ReaderConfig;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  showMyReplies: Set<string>;
-  setShowMyReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
-  handleLocalVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  voteWeight: number;
-  replyingTo: SteemPost | null;
-  setReplyingTo: React.Dispatch<React.SetStateAction<SteemPost | null>>;
-  floatingCommentBody: string;
-  setFloatingCommentBody: (b: string) => void;
-  inboxLimit: number;
-  t: (key: any) => string;
-}
+export const ReaderInboxDrawer: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const showInbox = useReaderStore((s) => s.showInbox);
+  const setShowInbox = useReaderStore((s) => s.setShowInbox);
+  const { currentUser, inboxHook } = useReaderActionsContext();
+  const {
+    isRefreshingInbox,
+    fetchInbox,
+    loadingInbox,
+    inbox,
+    hiddenReplies,
+    setHiddenReplies,
+    expandedInboxThreads,
+    inboxLimit,
+  } = inboxHook;
 
-export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
-  showInbox,
-  setShowInbox,
-  isRefreshingInbox,
-  currentUser,
-  fetchInbox,
-  loadingInbox,
-  inbox,
-  hiddenReplies,
-  setHiddenReplies,
-  parentContext,
-  fetchParentContext,
-  expandedInboxThreads,
-  setExpandedInboxThreads,
-  respondedReplies,
-  expandedReplies,
-  setExpandedReplies,
-  renderContent,
-  threads,
-  loadingThreads,
-  fetchThread,
-  editingReply,
-  setEditingReply,
-  onUploadImage,
-  handleLocalComment,
-  config,
-  revealedImages,
-  setRevealedImages,
-  showMyReplies,
-  setShowMyReplies,
-  handleLocalVote,
-  voteWeight,
-  replyingTo,
-  setReplyingTo,
-  floatingCommentBody,
-  setFloatingCommentBody,
-  inboxLimit,
-  t,
-}) => {
   const [showHiddenInDrawer, setShowHiddenInDrawer] = React.useState(false);
 
   const handleInboxImageClick = React.useCallback((e: React.MouseEvent) => {
@@ -151,7 +90,7 @@ export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
                   size={20}
                   className={cn(
                     'text-cyan-400 shrink-0',
-                    isRefreshingInbox && 'animate-pulse'
+                    isRefreshingInbox && 'animate-pulse',
                   )}
                 />
                 <span className="truncate">{t('inbox')}</span>
@@ -187,7 +126,7 @@ export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
                   <RefreshCw
                     size={17}
                     className={cn(
-                      (loadingInbox || isRefreshingInbox) && 'animate-spin text-cyan-400'
+                      (loadingInbox || isRefreshingInbox) && 'animate-spin text-cyan-400',
                     )}
                   />
                 </button>
@@ -278,7 +217,7 @@ export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
                 {sortedThreadKeys.map((threadKey) => {
                   const threadReplies = groupedMap[threadKey];
                   const sortedReplies = [...threadReplies].sort(
-                    (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime()
+                    (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime(),
                   );
                   const firstReply = sortedReplies[0];
                   const isThreadExpanded = expandedInboxThreads.has(threadKey);
@@ -296,14 +235,9 @@ export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
                         threadKey={threadKey}
                         threadReplies={threadReplies}
                         firstReply={firstReply}
-                        parentContext={parentContext}
-                        fetchParentContext={fetchParentContext}
-                        setHiddenReplies={setHiddenReplies}
                         hiddenCount={hiddenCount}
                         isThreadExpanded={isThreadExpanded}
                         totalRepliesCount={sortedReplies.length}
-                        setExpandedInboxThreads={setExpandedInboxThreads}
-                        t={t}
                       />
 
                       <div className="space-y-3">
@@ -311,32 +245,7 @@ export const ReaderInboxDrawer: React.FC<ReaderInboxDrawerProps> = React.memo(({
                           <ReaderInboxReplyCard
                             key={reply.permlink}
                             reply={reply}
-                            currentUser={currentUser}
-                            respondedReplies={respondedReplies}
-                            expandedReplies={expandedReplies}
-                            setExpandedReplies={setExpandedReplies}
-                            setHiddenReplies={setHiddenReplies}
-                            renderContent={renderContent}
                             onImageClick={handleInboxImageClick}
-                            threads={threads}
-                            loadingThreads={loadingThreads}
-                            fetchThread={fetchThread}
-                            editingReply={editingReply}
-                            setEditingReply={setEditingReply}
-                            onUploadImage={onUploadImage}
-                            handleLocalComment={handleLocalComment}
-                            config={config}
-                            revealedImages={revealedImages}
-                            setRevealedImages={setRevealedImages}
-                            showMyReplies={showMyReplies}
-                            setShowMyReplies={setShowMyReplies}
-                            handleLocalVote={handleLocalVote}
-                            voteWeight={voteWeight}
-                            replyingTo={replyingTo}
-                            setReplyingTo={setReplyingTo}
-                            floatingCommentBody={floatingCommentBody}
-                            setFloatingCommentBody={setFloatingCommentBody}
-                            t={t}
                           />
                         ))}
                       </div>

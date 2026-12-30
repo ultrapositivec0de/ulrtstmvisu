@@ -1,4 +1,3 @@
-import { strToU8, zipSync } from 'fflate';
 import {
   emitImageCacheUpdated,
   getAllCachedImages,
@@ -110,6 +109,8 @@ export async function exportBatchSettingsBundle(
     const ok = await saveFileNatively(blob, `ultra-steem-backup-${stamp}.json`, 'application/json');
     return { ok, bundle };
   }
+
+  const { strToU8, zipSync } = await import('fflate');
 
   const files: Record<string, Uint8Array> = {
     'manifest.json': strToU8(

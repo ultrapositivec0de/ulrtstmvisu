@@ -3,6 +3,7 @@ import { Compass, Play, Sparkles, X, ChevronDown, ChevronUp } from 'lucide-react
 import { useOnboardingStore } from '../../store/onboardingStore';
 import { cn } from '../../lib/utils';
 import { type TranslationKey } from '../../locales';
+import { useTranslation } from '../../hooks/useTranslation';
 import {
   findInspectableElement,
   resolveGuideItemForElement,
@@ -18,13 +19,15 @@ interface HighlightRect {
 
 export interface InteractiveGuideOverlayProps {
   isAccountPromptOpen: boolean;
-  t: (key: TranslationKey) => string;
+  t?: (key: TranslationKey) => string;
 }
 
 export const InteractiveGuideOverlay: React.FC<InteractiveGuideOverlayProps> = ({
   isAccountPromptOpen,
-  t,
+  t: propT,
 }) => {
+  const { t: hookT } = useTranslation();
+  const t = propT ?? hookT;
   const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
   const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
   const guideInteractionMode = useOnboardingStore((s) => s.guideInteractionMode);

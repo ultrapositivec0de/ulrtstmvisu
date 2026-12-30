@@ -3,6 +3,7 @@ import {
   STEEM_NODES_LIST,
   useNodeHealthStore,
 } from '../store/nodeHealthStore';
+import { fetchWithTimeout, isAbortError } from '../utils/fetchWithTimeout';
 
 export const STEEM_NODES: string[] = [...STEEM_NODES_LIST];
 
@@ -31,23 +32,23 @@ export const probeNodes = async (force = false) => {
   try {
     const results = await Promise.all(
       STEEM_NODES.map(async (node) => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort('timeout'), 3500);
         const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
         try {
-          const res = await fetch(node, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              jsonrpc: '2.0',
-              method: 'condenser_api.get_dynamic_global_properties',
-              params: [],
-              id: 1,
-            }),
-            signal: controller.signal,
-          });
-          clearTimeout(timeoutId);
+          const res = await fetchWithTimeout(
+            node,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                jsonrpc: '2.0',
+                method: 'condenser_api.get_dynamic_global_properties',
+                params: [],
+                id: 1,
+              }),
+            },
+            3500,
+          );
 
           if (!res.ok) {
             const reason = `HTTP ${res.status}`;
@@ -67,8 +68,7 @@ export const probeNodes = async (force = false) => {
           useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);
           return { node, ok: false, latencyMs: Infinity, reason };
         } catch (e: any) {
-          clearTimeout(timeoutId);
-          const reason = controller.signal.aborted
+          const reason = isAbortError(e)
             ? 'Timeout (3.5s)'
             : (e?.message || 'Network error');
           useNodeHealthStore.getState().recordNodeMetric(node, null, false, reason);

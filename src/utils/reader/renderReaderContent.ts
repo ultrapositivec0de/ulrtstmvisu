@@ -1,6 +1,6 @@
 import { marked } from 'marked';
-import DOMPurify from 'dompurify';
-import { DOM_PURIFY_CONFIG, replaceMarkdownImagesInsideHtmlBlocks } from '../markdownParser';
+import { replaceMarkdownImagesInsideHtmlBlocks, sanitizeHtmlSafe } from '../markdownParser';
+import { escapeHtml } from '../urlSafety';
 import { enhanceCodeBlocksInHtml } from '../postFormatting';
 import { convertBareImageUrlsToMarkdown } from '../../lib/editorSync';
 
@@ -20,7 +20,7 @@ export function renderReaderContent({
   blockedPlaceholderText,
 }: RenderReaderContentOptions): string {
   if (!body) return '';
-  if (!marked || !DOMPurify) return body;
+  if (!marked) return escapeHtml(body);
 
   let normalized = convertBareImageUrlsToMarkdown(body.replace(/\r\n/g, '\n'));
   normalized = normalized.replace(
@@ -38,11 +38,11 @@ export function renderReaderContent({
   if (!shouldLoadImages) {
     html = html.replace(
       /<img[^>]*>/g,
-      `<div class="image-blocked-placeholder">${blockedPlaceholderText}</div>`
+      `<div class="image-blocked-placeholder">${escapeHtml(blockedPlaceholderText)}</div>`
     );
   }
 
   html = html.replace(/<img /g, '<img referrerpolicy="no-referrer" ');
-  const sanitized = DOMPurify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown as string;
+  const sanitized = sanitizeHtmlSafe(html);
   return enhanceCodeBlocksInHtml(sanitized);
 }

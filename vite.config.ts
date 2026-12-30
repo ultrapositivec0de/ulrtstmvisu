@@ -47,8 +47,18 @@ export default defineConfig({
               priority: 30,
             },
             {
+              name: 'vendor-exif',
+              test: /[\\/]node_modules[\\/]exifreader[\\/]/,
+              priority: 35,
+            },
+            {
+              name: 'vendor-fflate',
+              test: /[\\/]node_modules[\\/]fflate[\\/]/,
+              priority: 35,
+            },
+            {
               name: 'vendor-markdown',
-              test: /[\\/]node_modules[\\/](marked|dompurify|idiomorph|fflate|exifreader)[\\/]/,
+              test: /[\\/]node_modules[\\/](marked|dompurify|idiomorph)[\\/]/,
               priority: 30,
             },
             {
@@ -62,18 +72,28 @@ export default defineConfig({
               priority: 10,
             },
             {
-              name: 'locales',
-              test: /[\\/]src[\\/]locales[\\/]/,
-              priority: 25,
+              name: 'locale-uk',
+              test: /[\\/]src[\\/]locales[\\/]uk\.ts$/,
+              priority: 30,
             },
             {
-              name: 'audio-presets',
-              test: /[\\/]src[\\/]services[\\/]audio[\\/]/,
-              priority: 25,
+              name: 'locale-en',
+              test: /[\\/]src[\\/]locales[\\/]en\.ts$/,
+              priority: 30,
+            },
+            {
+              name: 'locale-es',
+              test: /[\\/]src[\\/]locales[\\/]es\.ts$/,
+              priority: 30,
+            },
+            {
+              name: 'locale-ko',
+              test: /[\\/]src[\\/]locales[\\/]ko\.ts$/,
+              priority: 30,
             },
             {
               name: 'app-services',
-              test: /[\\/]src[\\/](services|utils)[\\/]/,
+              test: /[\\/]src[\\/](services|utils)[\\/](?!audio[\\/]presets(?:[\\/]|\.ts$)|backup[\\/]|security[\\/]activeVaultService\.ts$|steem[\\/]activeWalletService\.ts$|steem[\\/]accountKeygenService\.ts$)/,
               priority: 20,
             },
             {

@@ -5,9 +5,9 @@
 .text-left { text-align: left; }
 .text-right { text-align: right; }
 .clearfix::after { content: ""; clear: both; display: table; }
-.phishy { color: #ef4444 !important; }
-.text-blue { color: #3b82f6 !important; }
-.text-green { color: #22c55e !important; }
+.phishy, .markdown-body .phishy, .wysiwyg-editor .phishy { color: #ef4444; }
+.text-blue, .markdown-body .text-blue, .wysiwyg-editor .text-blue { color: #3b82f6; }
+.text-green, .markdown-body .text-green, .wysiwyg-editor .text-green { color: #22c55e; }
 
 /* Markdown body styles */
 .markdown-body, .wysiwyg-editor {
@@ -35,35 +35,35 @@
 .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6,
 .wysiwyg-editor h1, .wysiwyg-editor h2, .wysiwyg-editor h3, .wysiwyg-editor h4, .wysiwyg-editor h5, .wysiwyg-editor h6,
 .doc-reader-body h1, .doc-reader-body h2, .doc-reader-body h3, .doc-reader-body h4, .doc-reader-body h5, .doc-reader-body h6 {
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
-  hyphens: auto !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 .markdown-body h1, .wysiwyg-editor h1 {
-  font-size: 1.8em !important;
-  font-weight: 700 !important;
-  margin-top: 1.5rem !important;
-  margin-bottom: 0.75rem !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
-  padding-bottom: 0.5rem !important;
+  font-size: 1.8em;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding-bottom: 0.5rem;
 }
 .markdown-body h2, .wysiwyg-editor h2 {
-  font-size: 1.5em !important;
-  font-weight: 700 !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.5rem !important;
+  font-size: 1.5em;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
 }
 .markdown-body h3, .wysiwyg-editor h3 {
-  font-size: 1.3em !important;
-  font-weight: 700 !important;
-  margin-top: 1rem !important;
-  margin-bottom: 0.5rem !important;
+  font-size: 1.3em;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
 }
 .markdown-body p, .wysiwyg-editor p {
-  margin-top: 0 !important;
-  margin-bottom: 0.85rem !important;
-  line-height: var(--read-line-height, 1.6) !important;
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+  line-height: var(--read-line-height, 1.6);
   min-height: 1.5rem;
 }
 .wysiwyg-editor p:empty,
@@ -71,48 +71,48 @@
 .wysiwyg-editor p.editor-blank-line {
   min-height: 1.5rem;
   min-height: 1lh;
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 .wysiwyg-editor [data-block-sep="true"],
 .markdown-body [data-block-sep="true"] {
-  display: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  height: 0 !important;
+  display: none;
+  margin: 0;
+  padding: 0;
+  height: 0;
 }
 .markdown-body ul, .wysiwyg-editor ul {
-  list-style-type: disc !important;
-  padding-left: 1.5rem !important;
-  margin-top: 0.5rem !important;
-  margin-bottom: 0.85rem !important;
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 .markdown-body ol, .wysiwyg-editor ol {
-  list-style-type: decimal !important;
-  padding-left: 1.5rem !important;
-  margin-top: 0.5rem !important;
-  margin-bottom: 0.85rem !important;
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 .markdown-body li, .wysiwyg-editor li {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  padding-left: 0.25rem !important;
-  line-height: var(--read-line-height, 1.5) !important;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0.25rem;
+  line-height: var(--read-line-height, 1.5);
 }
 .markdown-body li > p, .wysiwyg-editor li > p {
-  margin: 0 !important;
+  margin: 0;
   display: inline;
 }
 .markdown-body li > ul, .markdown-body li > ol,
 .wysiwyg-editor li > ul, .wysiwyg-editor li > ol {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 .markdown-body blockquote, .wysiwyg-editor blockquote {
-  border-left: 4px solid rgba(148, 163, 184, 0.5) !important;
-  padding-left: 1rem !important;
-  font-style: italic !important;
-  margin-top: 0.5rem !important;
-  margin-bottom: 0.85rem !important;
+  border-left: 4px solid rgba(148, 163, 184, 0.5);
+  padding-left: 1rem;
+  font-style: italic;
+  margin-top: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 @layer components {
   .markdown-body, .wysiwyg-editor {
@@ -221,11 +221,13 @@ details.steem-code-block[open] .steem-code-toggle-hint::after {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+.markdown-body details.steem-code-block > .steem-code-scroll > pre,
+.wysiwyg-editor details.steem-code-block > .steem-code-scroll > pre,
 .steem-code-scroll > pre {
-  margin-bottom: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background-color: transparent !important;
+  margin-bottom: 0;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
 }
 .markdown-body table, .wysiwyg-editor table {
   width: 100%;
@@ -302,20 +304,20 @@ details.steem-code-block[open] .steem-code-toggle-hint::after {
   background: rgb(var(--accent-color) / 0.08);
   padding: 0 4px;
   border-radius: 4px;
-  text-decoration: underline !important;
+  text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgb(var(--accent-color) / 0.5) !important;
+  text-decoration-color: rgb(var(--accent-color) / 0.5);
 }
 .theme-neon .markdown-body a:hover {
   background: rgb(var(--accent-color) / 0.2);
   text-shadow: 0 0 15px rgb(var(--accent-color) / 0.7);
 }
 .theme-neon textarea#main-editor {
-  color: rgb(var(--accent-color)) !important;
+  color: rgb(var(--accent-color));
   text-shadow: 0 0 12px rgb(var(--accent-color) / 0.45);
   font-weight: 500;
   caret-color: #fff;
-  background: transparent !important;
+  background: transparent;
 }
 .theme-neon .neon-icon-glow {
   filter: drop-shadow(0 0 4px rgb(var(--accent-color) / 0.6)) drop-shadow(0 0 10px rgb(var(--accent-color) / 0.2));

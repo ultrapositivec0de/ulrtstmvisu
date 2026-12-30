@@ -10,54 +10,36 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig } from '../../../types';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { POPULAR_COMMUNITIES, POPULAR_TAGS } from '../../../data/communities';
 
-interface ReaderCurationSettingsPanelProps {
-  isCurationSettingsOpen: boolean;
-  setIsCurationSettingsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  curationTagInput: string;
-  setCurationTagInput: (tag: string) => void;
-  curationTag: string;
-  curationType: 'posts' | 'comments';
-  setCurationType: (type: 'posts' | 'comments') => void;
-  isCurationLoading: boolean;
-  curationTemplate: string;
-  setCurationTemplate: (t: string) => void;
-  curationSort: 'new' | 'length';
-  setCurationSort: (sort: 'new' | 'length') => void;
-  curationDays: number;
-  setCurationDays: (d: number) => void;
-  autoCommentEnabled: boolean;
-  setAutoCommentEnabled: (enabled: boolean) => void;
-  fetchCurationFeed: (overrideTag?: string | React.MouseEvent) => Promise<void>;
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  t: (key: any) => string;
-}
+export const ReaderCurationSettingsPanel: React.FC = () => {
+  const { t } = useTranslation();
+  const config = useReaderStore((s) => s.config);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const { curationHook } = useReaderActionsContext();
+  const {
+    isCurationSettingsOpen,
+    setIsCurationSettingsOpen,
+    curationTagInput,
+    setCurationTagInput,
+    curationTag,
+    curationType,
+    setCurationType,
+    isCurationLoading,
+    curationTemplate,
+    setCurationTemplate,
+    curationSort,
+    setCurationSort,
+    curationDays,
+    setCurationDays,
+    autoCommentEnabled,
+    setAutoCommentEnabled,
+    fetchCurationFeed,
+  } = curationHook;
 
-export const ReaderCurationSettingsPanel: React.FC<ReaderCurationSettingsPanelProps> = ({
-  isCurationSettingsOpen,
-  setIsCurationSettingsOpen,
-  curationTagInput,
-  setCurationTagInput,
-  curationTag,
-  curationType,
-  setCurationType,
-  isCurationLoading,
-  curationTemplate,
-  setCurationTemplate,
-  curationSort,
-  setCurationSort,
-  curationDays,
-  setCurationDays,
-  autoCommentEnabled,
-  setAutoCommentEnabled,
-  fetchCurationFeed,
-  config,
-  setConfig,
-  t,
-}) => {
   return (
     <div className="surface-sidebar border border-token rounded-2xl p-6 shadow-2xl relative overflow-hidden">
       <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">

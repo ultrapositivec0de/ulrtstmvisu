@@ -13,17 +13,17 @@
 }
 
 /* Environment-based Backdrop-filter & Transparency controls */
-.perf-mode,
-.low-gpu-mode,
-.is-tauri,
-[data-tauri="true"],
-.low-spec-mode {
-  --backdrop-filter-val: none !important;
+:root.perf-mode,
+:root.low-gpu-mode,
+:root.is-tauri,
+:root[data-tauri="true"],
+:root.low-spec-mode {
+  --backdrop-filter-val: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --backdrop-filter-val: none !important;
+    --backdrop-filter-val: none;
     --bg-overlay-surface: var(--bg-sidebar);
   }
 }

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { SoundPreset, AudioTypingSettings } from '../../services/audio/types';
-import { PRESET_JSON_TEMPLATE, getPresetDisplayName, getPresetDisplayDescription } from '../../services/audio/presets';
+import { PRESET_JSON_TEMPLATE, getPresetDisplayName, getPresetDisplayDescription } from '../../services/audio/audioSettings';
 import { soundSynthEngine } from '../../services/audio/SoundSynthEngine';
 import { useEditorStore } from '../../store';
 import { getTranslation, TranslationKey } from '../../locales';
@@ -291,15 +291,19 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
               return (
                 <div
                   key={preset.id}
-                  onClick={() => setActivePreset(preset.id)}
-                  className={`relative p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                  className={`relative p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
                     isActive
                       ? 'bg-[rgb(var(--accent-color)/0.12)] border-[rgb(var(--accent-color)/0.6)] shadow-sm'
                       : 'bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[rgb(var(--accent-color)/0.4)]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setActivePreset(preset.id)}
+                      aria-pressed={isActive}
+                      className="min-w-0 flex-1 text-left cursor-pointer rounded-lg"
+                    >
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-xs sm:text-sm text-[var(--text-main)] truncate">
                           {getPresetDisplayName(preset, currentLang)}
@@ -313,7 +317,7 @@ export const AudioPresetsModal: React.FC<AudioPresetsModalProps> = ({
                       <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-0.5 leading-relaxed">
                         {getPresetDisplayDescription(preset, currentLang)}
                       </p>
-                    </div>
+                    </button>
 
                     <div className="flex items-center gap-1 shrink-0">
                       {/* Favorite Button */}

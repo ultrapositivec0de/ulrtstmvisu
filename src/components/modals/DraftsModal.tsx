@@ -133,48 +133,51 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
           filtered.map((draft: Draft, idx: number) => (
             <div 
               key={draft.id || `draft-${draft.date || idx}`}
-              className="group p-3.5 sm:p-4 bg-[var(--bg-main)]/50 hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-cyan-500/40 rounded-xl transition-all cursor-pointer flex justify-between items-center gap-3"
-              onClick={async () => {
-                if (await confirmDialog(t('loadDraftConfirm'))) {
-                  const hadEditMode = Boolean(editingPermlink);
-                  const restoredTitle = draft.editingPermlink
-                    ? (draft.editingOriginalTitle ?? draft.title)
-                    : draft.title;
-                  setIsPubTitleManuallyEdited?.(false);
-                  setAllowTitleChangeInEdit?.(false);
-                  setEditingPermlink?.(draft.editingPermlink || null);
-                  setEditingOriginalTitle?.(draft.editingPermlink ? restoredTitle : null);
-                  setPubTitle(restoredTitle);
-                  if (draft.tags !== undefined) setPubTags(draft.tags);
-                  setCurrentDraftId(draft.id);
-                  setContent(draft.body);
-                  localStorage.removeItem('steem_autosave_temp_visual_html');
-                  
-                  if (editorMode === 'visual' && wysiwygRef.current) {
-                    isSyncingRef.current = true;
-                    const m = getMarked();
-                    if (m) {
-                      const parsed = await m.parse(draft.body);
-                      if (wysiwygRef.current) {
-                        wysiwygRef.current.innerHTML = parsed;
-                        localStorage.setItem('steem_autosave_temp_visual_html', parsed);
-                        localStorage.setItem('steem_visual_html_is_stale', 'false');
-                      }
-                    }
-                    isSyncingRef.current = false;
-                  }
-
-                  if (draft.editingPermlink) {
-                    notify(t('draftEditModeLoadedNotify'), 'info');
-                  } else if (hadEditMode) {
-                    notify(t('editModeExitedNotify'), 'info');
-                  }
-                  
-                  onClose();
-                }
-              }}
+              className="group p-3.5 sm:p-4 bg-[var(--bg-main)]/50 hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-cyan-500/40 rounded-xl transition-all flex justify-between items-center gap-3"
             >
-              <div className="min-w-0 flex-1">
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left cursor-pointer rounded-lg"
+                onClick={async () => {
+                  if (await confirmDialog(t('loadDraftConfirm'))) {
+                    const hadEditMode = Boolean(editingPermlink);
+                    const restoredTitle = draft.editingPermlink
+                      ? (draft.editingOriginalTitle ?? draft.title)
+                      : draft.title;
+                    setIsPubTitleManuallyEdited?.(false);
+                    setAllowTitleChangeInEdit?.(false);
+                    setEditingPermlink?.(draft.editingPermlink || null);
+                    setEditingOriginalTitle?.(draft.editingPermlink ? restoredTitle : null);
+                    setPubTitle(restoredTitle);
+                    if (draft.tags !== undefined) setPubTags(draft.tags);
+                    setCurrentDraftId(draft.id);
+                    setContent(draft.body);
+                    localStorage.removeItem('steem_autosave_temp_visual_html');
+                    
+                    if (editorMode === 'visual' && wysiwygRef.current) {
+                      isSyncingRef.current = true;
+                      const m = getMarked();
+                      if (m) {
+                        const parsed = await m.parse(draft.body);
+                        if (wysiwygRef.current) {
+                          wysiwygRef.current.innerHTML = parsed;
+                          localStorage.setItem('steem_autosave_temp_visual_html', parsed);
+                          localStorage.setItem('steem_visual_html_is_stale', 'false');
+                        }
+                      }
+                      isSyncingRef.current = false;
+                    }
+
+                    if (draft.editingPermlink) {
+                      notify(t('draftEditModeLoadedNotify'), 'info');
+                    } else if (hadEditMode) {
+                      notify(t('editModeExitedNotify'), 'info');
+                    }
+                    
+                    onClose();
+                  }
+                }}
+              >
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-xs sm:text-sm text-[var(--text-main)] truncate">{draft.title || t('untitled')}</h4>
                   {draft.editingPermlink && (
@@ -189,7 +192,7 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
                   )}
                 </div>
                 <p className="text-[10px] text-[var(--text-muted)] mt-1">{draft.date}</p>
-              </div>
+              </button>
 
               <div className="flex gap-1 items-center shrink-0">
                 <button 

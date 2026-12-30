@@ -13,6 +13,9 @@
     "build": "tsc && vite build",
     "build:neu": "node scripts/build-neu.js",
     "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run test && npm run build",
     "preview": "vite preview",
     "tauri": "tauri",
     "icon": "tauri icon app-icon.png",
@@ -89,7 +92,8 @@
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "glob": "^14.0.6",

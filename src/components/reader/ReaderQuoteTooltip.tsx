@@ -9,54 +9,37 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { SteemPost } from '../../types';
-import { TranslationKey } from '../../locales';
 import { ReplyBox } from './ReplyBox';
+import { useReaderStore } from '../../store/readerStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 
-export interface ReaderQuoteTooltipProps {
-  quotePosition: { x: number; y: number } | null;
-  tooltipRef: React.RefObject<HTMLDivElement | null>;
-  tooltipOffset: { x: number; y: number };
-  handleQuote: () => void;
-  showPreview: boolean;
-  setShowPreview: (show: boolean | ((prev: boolean) => boolean)) => void;
-  setQuotePosition: (pos: { x: number; y: number } | null) => void;
-  commentingPost: SteemPost | null;
-  setCommentingPost: (post: SteemPost | null) => void;
-  setSelectedText: (text: string) => void;
-  insertFloatingText: (prefix: string, suffix: string) => void;
-  renderContent: (body: string, permlink?: string) => string;
-  floatingCommentBody: string;
-  setFloatingCommentBody: (body: string | ((prev: string) => string)) => void;
-  handleLocalComment: (
-    parentAuthor: string,
-    parentPermlink: string,
-    body: string,
-    editPermlink?: string,
-  ) => Promise<void>;
-  onUploadImage?: (file: File) => Promise<string>;
-  t: (key: TranslationKey) => string;
-}
+export const ReaderQuoteTooltip: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const {
+    interactionHook: interaction,
+    renderContent,
+    handleLocalComment,
+    onUploadImage,
+  } = useReaderActionsContext();
 
-export const ReaderQuoteTooltip: React.FC<ReaderQuoteTooltipProps> = React.memo(({
-  quotePosition,
-  tooltipRef,
-  tooltipOffset,
-  handleQuote,
-  showPreview,
-  setShowPreview,
-  setQuotePosition,
-  commentingPost,
-  setCommentingPost,
-  setSelectedText,
-  insertFloatingText,
-  renderContent,
-  floatingCommentBody,
-  setFloatingCommentBody,
-  handleLocalComment,
-  onUploadImage,
-  t,
-}) => {
+  const commentingPost = useReaderStore((s) => s.commentingPost);
+  const setCommentingPost = useReaderStore((s) => s.setCommentingPost);
+
+  const {
+    quotePosition,
+    tooltipRef,
+    tooltipOffset,
+    handleQuote,
+    showPreview,
+    setShowPreview,
+    setQuotePosition,
+    setSelectedText,
+    insertFloatingText,
+    floatingCommentBody,
+    setFloatingCommentBody,
+  } = interaction;
+
   return (
     <AnimatePresence>
       {quotePosition && (

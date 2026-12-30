@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { RefreshCw, Image as ImageIcon, Send } from 'lucide-react';
-import { getTranslation, TranslationKey } from '../../locales';
+import { type TranslationKey } from '../../locales';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export const STORAGE_KEY_DRAFTS = "steem_reader_drafts_v1";
 
@@ -27,8 +28,8 @@ export const ReplyBox: React.FC<ReplyBoxProps> = React.memo(({
   onUploadImage,
   t,
 }) => {
-  const currentLang = (typeof localStorage !== "undefined" ? localStorage.getItem("steem_lang") : null) || "uk";
-  const loc = (k: TranslationKey) => t ? t(k) : getTranslation(currentLang, k);
+  const { t: translate } = useTranslation();
+  const loc = (k: TranslationKey) => (t ? t(k) : translate(k));
   const resolvedPlaceholder = placeholder || loc("yourReplyPlaceholder");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);

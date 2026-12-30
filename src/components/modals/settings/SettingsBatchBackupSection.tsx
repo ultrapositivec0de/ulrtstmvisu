@@ -80,7 +80,7 @@ export const SettingsBatchBackupSection: React.FC<SettingsBatchBackupSectionProp
     setIsBusy(true);
     try {
       const buffer = await file.arrayBuffer();
-      const parsed = parseBatchBackupPayload(file.name, new Uint8Array(buffer));
+      const parsed = await parseBatchBackupPayload(file.name, new Uint8Array(buffer));
       if (parsed.totalSettingsKeys === 0 && parsed.totalGalleryLinks === 0) {
         notify(t('backupEmptyImportFile'), 'warning');
         setImportPreview(null);

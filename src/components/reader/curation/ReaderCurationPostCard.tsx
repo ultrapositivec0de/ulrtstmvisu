@@ -8,52 +8,50 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig, SteemPost } from '../../../types';
+import { SteemPost } from '../../../types';
 import { getWordCounts } from '../../../utils/postFormatting';
 import { resolveCanonicalImgFromElement } from '../../../services/imageCacheDb';
 import { useLightboxStore } from '../../../store/lightboxStore';
 import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
 import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
 
 interface ReaderCurationPostCardProps {
-  currentUser?: string | null;
   post: SteemPost;
-  isSelected: boolean;
-  isExpanded: boolean;
-  weight: number;
-  config: ReaderConfig;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  individualComments: Record<string, string>;
-  setIndividualComments: React.Dispatch<React.SetStateAction<Record<string, string>>>;
-  setSelectedForVote: React.Dispatch<React.SetStateAction<Set<string>>>;
-  setExpandedPosts: React.Dispatch<React.SetStateAction<Set<string>>>;
-  setCustomWeights: React.Dispatch<React.SetStateAction<Record<string, number>>>;
-  renderContent: (body: string, permlink?: string) => string;
-  handleMouseUp: (post: SteemPost, e?: React.MouseEvent | MouseEvent) => void;
-  t: (key: any) => string;
 }
 
-export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
-  currentUser,
-  post,
-  isSelected,
-  isExpanded,
-  weight,
-  config,
-  revealedImages,
-  setRevealedImages,
-  individualComments,
-  setIndividualComments,
-  setSelectedForVote,
-  setExpandedPosts,
-  setCustomWeights,
-  renderContent,
-  handleMouseUp,
-  t,
-}) => {
+export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({ post }) => {
+  const { t } = useTranslation();
   const postKey = `${post.author}/${post.permlink}`;
+
+  const voteWeight = useReaderStore((s) => s.voteWeight);
+  const loadImagesConfig = useReaderStore((s) => s.config.loadImages !== false);
+  const isImageRevealed = useReaderStore((s) => s.revealedImages.has(post.permlink));
+  const revealImage = useReaderStore((s) => s.revealImage);
+  const isExpanded = useReaderStore((s) => s.expandedPosts.has(postKey));
+  const setExpandedPosts = useReaderStore((s) => s.setExpandedPosts);
+  const openProfile = useReaderStore((s) => s.openProfile);
+
+  const {
+    currentUser,
+    renderContent,
+    interactionHook,
+    curationHook,
+  } = useReaderActionsContext();
+  const { handleMouseUp } = interactionHook;
+  const {
+    selectedForVote,
+    setSelectedForVote,
+    customWeights,
+    setCustomWeights,
+    individualComments,
+    setIndividualComments,
+  } = curationHook;
+
+  const isSelected = selectedForVote.has(post.permlink);
+  const weight = customWeights[post.permlink] || voteWeight;
   const counts = getWordCounts(post.body);
   const voteEstimate = useUpvoteEstimate(currentUser, weight);
 
@@ -96,7 +94,7 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                useReaderStore.getState().openProfile(post.author);
+                openProfile(post.author);
               }}
               className="pointer-events-auto text-purple-400 hover:underline font-bold block leading-none text-left cursor-pointer"
               title={t('profileOpenAuthorTitle')}
@@ -177,11 +175,11 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({
               __html: renderContent(post.body, post.permlink),
             }}
           />
-          {config.loadImages === false && !revealedImages.has(post.permlink) && (
+          {!loadImagesConfig && !isImageRevealed && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                setRevealedImages((prev) => new Set(prev).add(post.permlink));
+                revealImage(post.permlink);
               }}
               className="mt-2 flex items-center gap-2 px-3 py-1 surface-sidebar hover:surface-card rounded text-[10px] text-cyan-400 font-bold transition-all border border-cyan-500/10"
             >

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Lock, Trash2, Plus, Shield, X, Wallet } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SecurityService } from '../../../services/securityService';
-import { useModalStore } from '../../../stores/useModalStore';
+import { useModalStore } from '../../../store/modalStore';
 import { AuthType } from '../../../types';
 
 export interface KeysVaultSectionProps {

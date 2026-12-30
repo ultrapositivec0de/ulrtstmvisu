@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { marked } from 'marked';
 import { useEditorStore } from '../store';
-import { useModalStore } from '../stores/useModalStore';
+import { useModalStore } from '../store/modalStore';
 import { useSteemPublishingSuite, processContentForSteem } from './useSteemPublishingSuite';
 import { useSteemGallery } from './useSteemGallery';
 import { useAppBackup } from './useAppBackup';

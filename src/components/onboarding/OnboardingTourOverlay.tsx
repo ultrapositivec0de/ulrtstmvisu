@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
 import { useOnboardingStore } from '../../store/onboardingStore';
-import { useAppUIStore } from '../../stores/useAppUIStore';
-import { useModalStore } from '../../stores/useModalStore';
+import { useAppUIStore } from '../../store/appUIStore';
+import { useModalStore } from '../../store/modalStore';
 import { cn } from '../../lib/utils';
 import { type TranslationKey } from '../../locales';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface TourStepConfig {
   id: string;
@@ -81,10 +82,12 @@ function findVisibleTourElement(tourId: string): HTMLElement | null {
 }
 
 export interface OnboardingTourOverlayProps {
-  t: (key: TranslationKey) => string;
+  t?: (key: TranslationKey) => string;
 }
 
-export const OnboardingTourOverlay: React.FC<OnboardingTourOverlayProps> = ({ t }) => {
+export const OnboardingTourOverlay: React.FC<OnboardingTourOverlayProps> = ({ t: propT }) => {
+  const { t: hookT } = useTranslation();
+  const t = propT ?? hookT;
   const isTourActive = useOnboardingStore((s) => s.isTourActive);
   const currentStepIndex = useOnboardingStore((s) => s.currentStepIndex);
   const nextStep = useOnboardingStore((s) => s.nextStep);

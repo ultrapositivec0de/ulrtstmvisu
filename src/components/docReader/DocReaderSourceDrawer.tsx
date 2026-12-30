@@ -79,29 +79,31 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
         isSepia
           ? "bg-[#f4ecd8] text-[#433422] border-[#dfd2be]"
           : isLight
-          ? "bg-[#fdfdfd] text-neutral-800 border-neutral-200"
+          ? "bg-[#fdfdfd] text-[#262626] border-[#e5e5e5]"
           : theme === 'oled'
-          ? "bg-black text-neutral-100 border-zinc-800"
+          ? "bg-black text-[#f5f5f5] border-[#27272a]"
           : "surface-sidebar text-primary border-token"
       )}
     >
         {/* Header */}
         <div className={cn(
           "p-4 border-b flex items-center justify-between",
-          isSepia ? "border-[#dfd2be]" : isLight ? "border-neutral-200" : "border-token"
+          isSepia ? "border-[#dfd2be]" : isLight ? "border-[#e5e5e5]" : "border-token"
         )}>
           <div className="flex items-center gap-2 font-medium">
             <Bookmark size={18} className={isSepia ? "text-[#8c6d37]" : isLight ? "text-cyan-600" : "text-cyan-400"} />
             <span>{t('readerSourcesTitle')}</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t('readerClosePanel')}
             className={cn(
               "p-1.5 rounded-lg transition-colors",
               isSepia 
                 ? "hover:bg-[#e6d8be] text-[#6e583c]" 
                 : isLight 
-                ? "hover:bg-neutral-100 text-neutral-500" 
+                ? "hover:bg-[#f5f5f5] text-[#737373]" 
                 : "hover:surface-card text-muted-token"
             )}
             title={t('readerClosePanel')}
@@ -113,7 +115,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
         {/* Current Active Doc Quick Edit Action */}
         <div className={cn(
           "p-3 border-b space-y-2",
-          isSepia ? "border-[#dfd2be] bg-[#ebe0cc]/50" : isLight ? "border-neutral-200 bg-neutral-50" : "border-token bg-[var(--bg-main)]/40"
+          isSepia ? "border-[#dfd2be] bg-[#ebe0cc]/50" : isLight ? "border-[#e5e5e5] bg-[#fafafa]" : "border-token bg-[var(--bg-main)]/40"
         )}>
           <div className="text-xs font-semibold uppercase tracking-wider opacity-60 px-1">
             {t('readerCurrentInReader')}
@@ -123,7 +125,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
             isSepia
               ? "bg-[#f9f3e5] border-[#dfd2be]"
               : isLight
-              ? "bg-[#fdfdfd] border-neutral-200"
+              ? "bg-[#fdfdfd] border-[#e5e5e5]"
               : "bg-[var(--bg-card)]/80 border-token"
           )}>
             <div className="font-medium text-sm line-clamp-1 flex items-center gap-2">
@@ -137,6 +139,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
               </div>
             )}
             <button
+              type="button"
               onClick={() => {
                 onEditDocument();
                 onClose();
@@ -157,6 +160,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
               {t('readerMainEditor')}
             </div>
             <button
+              type="button"
               onClick={() => {
                 onSelectCurrent();
                 onClose();
@@ -172,7 +176,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                   : isSepia
                   ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                   : isLight
-                  ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                  ? "bg-[#fdfdfd] border-[#e5e5e5] hover:bg-[#fafafa]"
                   : "bg-[var(--bg-card)]/40 border-token hover:surface-card"
               )}
             >
@@ -197,13 +201,14 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
               className="hidden"
             />
             <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
               className={cn(
                 "w-full text-left p-2.5 rounded-xl border border-dashed transition-all flex items-center gap-2.5",
                 isSepia
                   ? "border-[#cbb797] hover:bg-[#ebe0cc] text-[#55422d]"
                   : isLight
-                  ? "border-neutral-300 hover:bg-neutral-50 text-neutral-700"
+                  ? "border-[#d4d4d4] hover:bg-[#fafafa] text-[#404040]"
                   : "border-token hover:bg-[var(--bg-card)]/60 text-secondary"
               )}
             >
@@ -232,6 +237,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                   const isSelected = source.type === 'draft' && source.id === d.id;
                   return (
                     <button
+                      type="button"
                       key={d.id}
                       onClick={() => {
                         onSelectDraft(d);
@@ -248,7 +254,7 @@ export const DocReaderSourceDrawer: React.FC<DocReaderSourceDrawerProps> = ({
                           : isSepia
                           ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                           : isLight
-                          ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                          ? "bg-[#fdfdfd] border-[#e5e5e5] hover:bg-[#fafafa]"
                           : "bg-[var(--bg-card)]/30 border-token hover:bg-[var(--bg-card)]/80"
                       )}
                     >

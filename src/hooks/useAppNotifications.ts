@@ -1,133 +1,45 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useFeedbackStore, type PubLogState } from '../store/feedbackStore';
+import { usePublishStore } from '../store/publishStore';
+
+export type { PubLogState };
 
 export interface UseAppNotificationsProps {
-  t: (key: any) => string;
+  t?: (key: any) => string;
 }
 
-export interface PubLogState {
-  msg: string;
-  type: 'success' | 'error' | 'loading' | null;
-}
+/**
+ * Thin compatibility facade backed by `useFeedbackStore` and `usePublishStore`.
+ * Keeps the external `steem-app-notify` listener mounted once in App.
+ */
+export function useAppNotifications(_props: UseAppNotificationsProps = {}) {
+  const pubLog = useFeedbackStore((s) => s.pubLog);
+  const setPubLog = useFeedbackStore((s) => s.setPubLog);
+  const clearPubLogTimer = useFeedbackStore((s) => s.clearPubLogTimer);
+  const notify = useFeedbackStore((s) => s.notify);
 
-export function useAppNotifications({ t }: UseAppNotificationsProps) {
-  // 1. Auto-Inbox Configuration
-  const [autoInbox, setAutoInbox] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('steem_reader_config_v1');
-      if (saved) {
-        return Boolean(JSON.parse(saved).autoShowInbox);
-      }
-    } catch (e) {
-      void e;
-    }
-    return false;
-  });
-
-  const handleSetAutoInbox = useCallback((enabled: boolean) => {
-    setAutoInbox(enabled);
-    try {
-      const saved = localStorage.getItem('steem_reader_config_v1');
-      const cfg = saved ? JSON.parse(saved) : {};
-      cfg.autoShowInbox = enabled;
-      localStorage.setItem('steem_reader_config_v1', JSON.stringify(cfg));
-    } catch (e) {
-      void e;
-    }
-  }, []);
-
-  // 2. Publication Operation Log & Toast Notifications
-  const [pubLog, setPubLogState] = useState<PubLogState>({ msg: '', type: null });
-  const pubLogTimerRef = useRef<any>(null);
-
-  const clearPubLogTimer = useCallback(() => {
-    if (pubLogTimerRef.current) {
-      clearTimeout(pubLogTimerRef.current);
-      pubLogTimerRef.current = null;
-    }
-  }, []);
-
-  const setPubLog = useCallback((logOrFn: any) => {
-    clearPubLogTimer();
-    setPubLogState(prev => {
-      const next = typeof logOrFn === 'function' ? logOrFn(prev) : logOrFn;
-      if (!next || !next.msg) {
-        return { msg: '', type: null };
-      }
-      const timeout = next.type === 'loading' ? 25000 : 3800;
-      pubLogTimerRef.current = setTimeout(() => {
-        setPubLogState(current => (current.msg === next.msg ? { msg: '', type: null } : current));
-      }, timeout);
-      return next;
-    });
-  }, [clearPubLogTimer]);
-
-  const notify = useCallback((msg: string, type: 'success' | 'error' | 'loading' = 'success') => {
-    if (!msg) {
-      clearPubLogTimer();
-      setPubLogState({ msg: '', type: null });
-      return;
-    }
-    // Deduplication: refresh timer if identical message is already showing
-    setPubLogState(current => {
-      if (current.msg === msg && current.type === type) {
-        clearPubLogTimer();
-        const timeout = type === 'loading' ? 25000 : 3800;
-        pubLogTimerRef.current = setTimeout(() => {
-          setPubLogState(c => (c.msg === msg ? { msg: '', type: null } : c));
-        }, timeout);
-        return current;
-      }
-      clearPubLogTimer();
-      const timeout = type === 'loading' ? 25000 : 3800;
-      pubLogTimerRef.current = setTimeout(() => {
-        setPubLogState(c => (c.msg === msg ? { msg: '', type: null } : c));
-      }, timeout);
-      return { msg, type };
-    });
-  }, [clearPubLogTimer]);
+  const quickTags = usePublishStore((s) => s.quickTags);
+  const setQuickTags = usePublishStore((s) => s.setQuickTags);
+  const pinTag = usePublishStore((s) => s.pinTag);
+  const autoInbox = usePublishStore((s) => s.autoInbox);
+  const setAutoInbox = usePublishStore((s) => s.setAutoInbox);
+  const handleSetAutoInbox = usePublishStore((s) => s.handleSetAutoInbox);
 
   useEffect(() => {
     const handleExternalNotify = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ msg?: string; type?: 'success' | 'error' | 'loading' }>).detail;
+      const detail = (
+        ev as CustomEvent<{ msg?: string; type?: 'success' | 'error' | 'loading' }>
+      ).detail;
       if (detail?.msg) {
-        notify(detail.msg, detail.type || 'success');
+        useFeedbackStore.getState().notify(detail.msg, detail.type || 'success');
       }
     };
     window.addEventListener('steem-app-notify', handleExternalNotify);
     return () => {
       window.removeEventListener('steem-app-notify', handleExternalNotify);
-      if (pubLogTimerRef.current) clearTimeout(pubLogTimerRef.current);
+      useFeedbackStore.getState().clearPubLogTimer();
     };
-  }, [notify]);
-
-  // 3. Quick Tags Management & Pinning
-  const [quickTags, setQuickTags] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('steem_quick_tags_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.debug(e);
-    }
-    return ['steem', 'steemit', 'blog', 'ukraine', 'steemexclusive', 'writing', 'life', 'art'];
-  });
-
-  const pinTag = useCallback((tag: string) => {
-    const cleanTag = tag.toLowerCase().replace(/[^a-z0-9-]/g, '').trim();
-    if (!cleanTag) return;
-    setQuickTags(prev => {
-      if (prev.includes(cleanTag)) {
-        notify(t('tagAlreadyPinnedNotify').replace('{tag}', cleanTag), 'error');
-        return prev;
-      }
-      const updated = [...prev, cleanTag];
-      localStorage.setItem('steem_quick_tags_v1', JSON.stringify(updated));
-      notify(t('tagPinnedSuccessNotify').replace('{tag}', cleanTag), 'success');
-      return updated;
-    });
-  }, [t, notify]);
+  }, []);
 
   return {
     pubLog,

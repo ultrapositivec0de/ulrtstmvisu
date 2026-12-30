@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 import { useDeviceStore } from '../../store/deviceStore';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { useEditorStore } from '../../store';
-import { useAppUIStore } from '../../stores/useAppUIStore';
+import { useAppUIStore } from '../../store/appUIStore';
 import { hydrateCachedImagesInContainer, resolveCanonicalImgFromElement } from '../../services/imageCacheDb';
 
 export interface PreviewPaneProps {

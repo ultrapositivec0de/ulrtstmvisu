@@ -11,63 +11,45 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig, AuthType } from '../../../types';
 import { AccountSelector } from '../../common/AccountSelector';
 import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
 import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
+import { useReaderStore } from '../../../store/readerStore';
+import { useAuthSessionStore } from '../../../store/authSessionStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 
-interface ReaderTopHeaderControlsRowProps {
-  searchTag: string;
-  setSearchTag: (tag: string) => void;
-  handleSearch: () => void;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  fetchFavoriteCorePosts?: () => void;
-  config?: ReaderConfig;
-  setConfig?: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  currentUser?: string | null;
-  onUserUpdate?: (user: string) => void;
-  authType?: AuthType | 'VAULT';
-  keychainAccounts: string[];
-  vaultAccounts: string[];
-  onSelectAccount?: (user: string, type: 'KEYCHAIN' | 'VAULT') => void;
-  onAddKeychainAccount?: (user: string) => void;
-  onOpenVaultManager?: () => void;
-  selectedVaultUser?: string;
-  currentFontSize: number;
-  handleDecreaseFontSize: () => void;
-  handleIncreaseFontSize: () => void;
-  voteWeight: number;
-  setVoteWeight: (w: number) => void;
-  t: (key: any) => string;
-}
-
-export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProps> = ({
-  searchTag,
-  setSearchTag,
-  handleSearch,
-  fetchPosts,
-  fetchFavoriteCorePosts,
-  config,
-  setConfig,
-  currentUser,
-  onUserUpdate,
-  authType,
-  keychainAccounts,
-  vaultAccounts,
-  onSelectAccount,
-  onAddKeychainAccount,
-  onOpenVaultManager,
-  selectedVaultUser,
-  currentFontSize,
-  handleDecreaseFontSize,
-  handleIncreaseFontSize,
-  voteWeight,
-  setVoteWeight,
-  t,
-}) => {
+export const ReaderTopHeaderControlsRow: React.FC = () => {
   const [isAddingTag, setIsAddingTag] = useState(false);
   const [newTagInput, setNewTagInput] = useState('');
   const [isEditingTags, setIsEditingTags] = useState(false);
+
+  const { t } = useTranslation();
+  const {
+    currentUser,
+    feedHook: feed,
+    currentFontSize,
+    handleDecreaseFontSize,
+    handleIncreaseFontSize,
+    onSelectAccount,
+    onOpenVaultManager,
+  } = useReaderActionsContext();
+
+  const searchTag = useReaderStore((s) => s.searchTag);
+  const setSearchTag = useReaderStore((s) => s.setSearchTag);
+  const config = useReaderStore((s) => s.config);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const voteWeight = useReaderStore((s) => s.voteWeight);
+  const setVoteWeight = useReaderStore((s) => s.setVoteWeight);
+
+  const authType = useAuthSessionStore((s) => s.authType);
+  const keychainAccounts = useAuthSessionStore((s) => s.keychainAccounts);
+  const vaultAccounts = useAuthSessionStore((s) => s.vaultAccounts);
+  const selectedVaultUser = useAuthSessionStore((s) => s.selectedVaultUser);
+  const setUsername = useAuthSessionStore((s) => s.setUsername);
+  const addKeychainAccount = useAuthSessionStore((s) => s.addKeychainAccount);
+
+  const { handleSearch, fetchPosts, fetchFavoriteCorePosts } = feed;
 
   const effectiveAccount = authType === 'VAULT' ? (selectedVaultUser || currentUser) : currentUser;
   const voteEstimate = useUpvoteEstimate(effectiveAccount, voteWeight);
@@ -81,7 +63,7 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
           .filter(Boolean)
       )
     );
-    if (parsed.length > 0 && config && setConfig) {
+    if (parsed.length > 0 && config) {
       const merged = Array.from(new Set([...(config.favoriteTags || []), ...parsed]));
       setConfig((c) => ({
         ...c,
@@ -97,7 +79,7 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
 
   const handleRemoveFavoriteTag = (tagToRemove: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (config && setConfig) {
+    if (config) {
       setConfig((c) => ({
         ...c,
         favoriteTags: (c.favoriteTags || []).filter((tag) => tag !== tagToRemove),
@@ -260,11 +242,11 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
               keychainAccounts={keychainAccounts}
               vaultAccounts={vaultAccounts}
               onSelectAccount={onSelectAccount}
-              onAddKeychainAccount={onAddKeychainAccount}
+              onAddKeychainAccount={addKeychainAccount}
               onOpenVaultManager={onOpenVaultManager}
               t={t}
             />
-          ) : onUserUpdate ? (
+          ) : (
             <div className="flex items-center surface-card rounded-lg border border-token overflow-hidden h-[34px]">
               {currentUser ? (
                 <>
@@ -275,7 +257,7 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
                     </span>
                   </div>
                   <button
-                    onClick={() => onUserUpdate('')}
+                    onClick={() => setUsername('')}
                     className="p-2 hover:surface-card-hover text-muted-token hover:text-red-400 transition-colors border-l border-token"
                     title={t('changeAccount')}
                   >
@@ -293,17 +275,17 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
                     className="bg-transparent border-none outline-none px-2 text-xs w-24 text-cyan-400 placeholder:text-[var(--text-muted)]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        onUserUpdate((e.target as HTMLInputElement).value);
+                        setUsername((e.target as HTMLInputElement).value);
                       }
                     }}
                     onBlur={(e) => {
-                      if (e.target.value) onUserUpdate(e.target.value);
+                      if (e.target.value) setUsername(e.target.value);
                     }}
                   />
                 </>
               )}
             </div>
-          ) : null}
+          )}
 
           <div className="flex items-center gap-1.5 p-1 surface-card rounded-lg border border-token">
             <button
@@ -338,7 +320,7 @@ export const ReaderTopHeaderControlsRow: React.FC<ReaderTopHeaderControlsRowProp
               max="10000"
               step="100"
               value={voteWeight}
-              onChange={(e) => setVoteWeight(parseInt(e.target.value))}
+              onChange={(e) => setVoteWeight(parseInt(e.target.value, 10))}
               className="w-16 h-1 accent-cyan-500"
             />
             <span className="text-[10px] font-mono text-cyan-400 min-w-[2rem] text-right tabular-nums">

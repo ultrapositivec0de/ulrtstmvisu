@@ -1,243 +1,213 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
-import { cn } from '../../lib/utils';
-import { SteemNotification } from '../../types';
-import { type TranslationKey } from '../../locales';
+import React, { useMemo } from 'react';
+import { APP_CHANGELOG, getChangelogText } from '../../data/changelog';
+import { useWorkspaceContext } from '../../hooks/useWorkspaceContext';
+import { useModalStore } from '../../store/modalStore';
 import { AppModals, type AppModalsProps } from './AppModals';
-import { AccountPromptModal } from './AccountPromptModal';
-import { NotificationToast } from '../common/NotificationToast';
-import { TableSelectorPopup } from '../editor/TableSelectorPopup';
-import { SystemDialogModal } from './SystemDialogModal';
-import { ImageLightboxModal } from '../common/ImageLightboxModal';
-import { ImageFormatGuardModal } from '../gallery/ImageFormatGuardModal';
-import { useImageOptimizerStore } from '../../store/imageOptimizerStore';
+import { GlobalOverlaysHost, type TableSelectorOverlayProps } from './GlobalOverlaysHost';
 
-import { ModalSuspenseBoundary } from './ModalSuspenseBoundary';
-import { loadAudioPresetsModal, loadImageOptimizerModal } from './modalLoaders';
+export type { TableSelectorOverlayProps };
 
-const LazyAudioPresetsModal = React.lazy(loadAudioPresetsModal);
-const LazyImageOptimizerModal = React.lazy(loadImageOptimizerModal);
+export const AppModalsHost: React.FC = () => {
+  const {
+    auth,
+    services,
+    draftsManager,
+    editorCore,
+    pwa,
+    themeAndStyles,
+    appUI,
+    domRefs,
+    editorState,
+    typingSound,
+    getMarked,
+  } = useWorkspaceContext();
 
-export interface AppModalsHostProps {
-  // AppModals Suite Props
-  modalsProps: AppModalsProps;
+  const showTableSelector = useModalStore((s) => s.isTableSelectorOpen);
+  const setShowTableSelector = useModalStore((s) => s.setIsTableSelectorOpen);
 
-  // Account Prompt Modal
-  showAccountPrompt: boolean;
-  setShowAccountPrompt: (show: boolean) => void;
-  username: string;
-  setUsername: (u: string) => void;
-  autoInbox: boolean;
-  setAutoInbox: (auto: boolean) => void;
+  const {
+    postSettings,
+    publishingQueue,
+    publishingManager,
+    publishingSuite,
+    appBackup,
+    appPublishing,
+    gallery,
+  } = services;
 
-  // Status Notification Toast (pubLog)
-  pubLog: { msg: string; type: 'success' | 'error' | 'loading' | null };
-  setPubLog: (log: { msg: string; type: 'success' | 'error' | 'loading' | null }) => void;
-  clearPubLogTimer: () => void;
+  const modalsProps = useMemo<AppModalsProps>(
+    () => ({
+      vaultPin: auth.vaultPin,
+      setVaultPin: auth.setVaultPin,
+      initVault: auth.initVault,
+      pexelsApiKey: auth.pexelsApiKey,
+      setPexelsApiKey: auth.setPexelsApiKey,
+      pixabayApiKey: auth.pixabayApiKey,
+      setPixabayApiKey: auth.setPixabayApiKey,
+      unsplashAccessKey: auth.unsplashAccessKey,
+      setUnsplashAccessKey: auth.setUnsplashAccessKey,
+      performanceMode: editorState.performanceMode,
+      setPerformanceMode: editorState.setPerformanceMode,
+      rewardType: postSettings.rewardType,
+      setRewardType: postSettings.setRewardType,
+      removeTitleLine: postSettings.removeTitleLine,
+      setRemoveTitleLine: postSettings.setRemoveTitleLine,
+      beneficiaries: postSettings.beneficiaries,
+      setBeneficiaries: postSettings.setBeneficiaries,
+      benName: postSettings.benName,
+      setBenName: postSettings.setBenName,
+      benWeight: postSettings.benWeight,
+      setBenWeight: postSettings.setBenWeight,
+      showAdvancedPublish: postSettings.showAdvancedPublish,
+      setShowAdvancedPublish: postSettings.setShowAdvancedPublish,
+      scheduledTime: publishingQueue.scheduledTime,
+      setScheduledTime: publishingQueue.setScheduledTime,
+      setScheduleReason: publishingQueue.setScheduleReason,
+      mentions: editorState.mentions,
+      extractMentions: publishingManager?.extractMentions ?? (() => []),
+      addToQueue: publishingManager?.handleAddToQueue ?? publishingQueue.addToQueue ?? (() => {}),
+      handlePublish: publishingManager?.handlePublish ?? (() => {}),
+      tagGroups: postSettings.tagGroups,
+      setTagGroups: postSettings.setTagGroups,
+      templates: draftsManager.templates,
+      setTemplates: draftsManager.setTemplates,
+      insertAtCursor: editorCore.insertAtCursor,
+      toggleTag: appPublishing?.toggleTag ?? (() => {}),
+      splitWords: editorState.splitWords,
+      setSplitWords: editorState.setSplitWords,
+      handleSplitPost: publishingManager?.handleSplitPost ?? (() => {}),
+      currentDraftId: draftsManager.currentDraftId,
+      setCurrentDraftId: draftsManager.setCurrentDraftId,
+      editorMode: editorCore.editorMode,
+      wysiwygRef: domRefs.wysiwygRef,
+      isSyncingRef: domRefs.isSyncingRef,
+      getMarked,
+      exportBackup: appBackup?.handleExportBackup ?? (() => {}),
+      importBackup: appBackup?.handleImportBackup ?? (() => {}),
+      drafts: draftsManager.drafts,
+      deleteDraft: draftsManager.deleteDraft,
+      toggleDraftStatus: draftsManager.toggleDraftStatus,
+      setMentions: editorState.setMentions,
+      newMention: editorState.newMention,
+      setNewMention: editorState.setNewMention,
+      addMention: appPublishing?.addMention ?? (() => {}),
+      themeColor: themeAndStyles.themeColor,
+      setThemeColor: themeAndStyles.setThemeColor,
+      activeAssortment: themeAndStyles.activeAssortment,
+      editorFont: themeAndStyles.editorFont,
+      setEditorFont: themeAndStyles.setEditorFont,
+      fontOptions: themeAndStyles.fontOptions,
+      beautifyEnabled: editorState.beautifyEnabled,
+      setBeautifyEnabled: editorState.setBeautifyEnabled,
+      isDarkMode: themeAndStyles.isDarkMode,
+      setIsDarkMode: themeAndStyles.setIsDarkMode,
+      visualStyle: themeAndStyles.visualStyle,
+      setVisualStyle: themeAndStyles.setVisualStyle,
+      isTauriEnv: appUI.isTauriEnv,
+      isNeutralinoEnv: appUI.isNeutralinoEnv,
+      handleInstallPwa: pwa.handleInstallPwa,
+      appAgent: postSettings.appAgent,
+      setAppAgent: postSettings.setAppAgent,
+      appChangelog: APP_CHANGELOG,
+      getChangelogText,
+      queue: publishingQueue.queue,
+      setQueue: publishingQueue.setQueue,
+      publishFromQueue: publishingQueue.publishFromQueue,
+      removeFromQueue: publishingQueue.removeFromQueue,
+      rescheduleQueueItem: publishingQueue.rescheduleQueueItem,
+      awaitingVaultIds: publishingQueue.awaitingVaultIds,
+      tableImportText: editorCore.tableOps.tableImportText,
+      setTableImportText: editorCore.tableOps.setTableImportText,
+      tableImportFormat: editorCore.tableOps.tableImportFormat,
+      setTableImportFormat: editorCore.tableOps.setTableImportFormat,
+      processTableImport: editorCore.tableOps.processTableImport,
+      neonTextColored: themeAndStyles.neonTextColored,
+      setNeonTextColored: themeAndStyles.setNeonTextColored,
+      editorFontSize: themeAndStyles.editorFontSize,
+      setEditorFontSize: themeAndStyles.setEditorFontSize,
+      toolbarIconSize: themeAndStyles.toolbarIconSize,
+      setToolbarIconSize: themeAndStyles.setToolbarIconSize,
+      uiScalePreset: themeAndStyles.uiScalePreset,
+      setUiScalePreset: themeAndStyles.setUiScalePreset,
+      applyUiScalePreset: themeAndStyles.applyUiScalePreset,
+      headerIconSize: themeAndStyles.headerIconSize,
+      setHeaderIconSize: themeAndStyles.setHeaderIconSize,
+      headerHeight: themeAndStyles.headerHeight,
+      setHeaderHeight: themeAndStyles.setHeaderHeight,
+      headerHeightAuto: themeAndStyles.headerHeightAuto,
+      setHeaderHeightAuto: themeAndStyles.setHeaderHeightAuto,
+      galleryIconSize: themeAndStyles.galleryIconSize,
+      setGalleryIconSize: themeAndStyles.setGalleryIconSize,
+      wysiwygSpacing: themeAndStyles.wysiwygSpacing,
+      setWysiwygSpacing: themeAndStyles.setWysiwygSpacing,
+      isTrafficOptimized: gallery.isTrafficOptimized,
+      setIsTrafficOptimized: gallery.setIsTrafficOptimized,
+      syncScrollEnabled: editorState.syncScrollEnabled,
+      setSyncScrollEnabled: editorState.setSyncScrollEnabled,
+      showAdvancedSettings: postSettings.showAdvancedSettings,
+      setShowAdvancedSettings: postSettings.setShowAdvancedSettings,
+      imageInsertFormat: gallery.imageInsertFormat,
+      setImageInsertFormat: gallery.setImageInsertFormat,
+      pexelsSettings: gallery.pexelsSettings,
+      setPexelsSettings: gallery.setPexelsSettings,
+      images: gallery.images,
+      handleClearCache: appBackup?.handleClearCache ?? (() => {}),
+      editingPermlink: editorState.editingPermlink ?? null,
+      setEditingPermlink: editorState.setEditingPermlink,
+      editingOriginalTitle: editorState.editingOriginalTitle ?? null,
+      setEditingOriginalTitle: editorState.setEditingOriginalTitle,
+      isPubTitleManuallyEdited: publishingSuite?.isPubTitleManuallyEdited ?? false,
+      setIsPubTitleManuallyEdited: publishingSuite?.setIsPubTitleManuallyEdited,
+      allowTitleChangeInEdit: publishingSuite?.allowTitleChangeInEdit ?? false,
+      setAllowTitleChangeInEdit: publishingSuite?.setAllowTitleChangeInEdit,
+    }),
+    [
+      appBackup,
+      appPublishing,
+      appUI.isNeutralinoEnv,
+      appUI.isTauriEnv,
+      auth,
+      domRefs.isSyncingRef,
+      domRefs.wysiwygRef,
+      draftsManager,
+      editorCore.editorMode,
+      editorCore.insertAtCursor,
+      editorCore.tableOps,
+      editorState,
+      gallery,
+      getMarked,
+      postSettings,
+      publishingManager,
+      publishingQueue,
+      publishingSuite,
+      pwa.handleInstallPwa,
+      themeAndStyles,
+    ],
+  );
 
-  // Notification Toast (Inbox / mentions)
-  showNotificationPopup: SteemNotification | null;
-  setShowNotificationPopup: (notif: SteemNotification | null) => void;
-  setActiveView: (view: 'editor' | 'reader') => void;
-  setNotifications: React.Dispatch<React.SetStateAction<SteemNotification[]>>;
-  setTargetReaderPost: (post: { author: string; permlink: string; commentAuthor?: string; commentPermlink?: string } | null) => void;
-
-  // Table Selector Popup
-  showTableSelector: boolean;
-  setShowTableSelector: (show: boolean) => void;
-  tableSelectorPos: { x: number; y: number; direction: 'up' | 'down' } | null;
-  tableImportFormat: 'markdown' | 'html';
-  setTableImportFormat: (format: 'markdown' | 'html') => void;
-  insertAtCursor: (text: string, selectionMode?: 'end' | 'select') => void;
-
-  // Audio Presets Modal
-  isAudioPresetsModalOpen: boolean;
-  setIsAudioPresetsModalOpen: (open: boolean) => void;
-  typingSound: {
-    settings: any;
-    activePreset: any;
-    allPresets: any[];
-    volume: number;
-    favoritePresetIds: string[];
-    toggleEnabled: () => void;
-    setVolume: (v: number) => void;
-    setActivePreset: (id: string) => void;
-    toggleFavoritePreset: (id: string) => void;
-    addCustomPreset: (json: unknown) => { success: boolean; error?: string; preset?: any };
-    deleteCustomPreset: (id: string) => void;
-    previewPreset: (preset: any) => void;
-    updateSettings: (updater: (prev: any) => any) => void;
-  };
-
-  // System Dialog (confirm/prompt)
-  systemDialog: any;
-  setSystemDialog: (dialog: any) => void;
-
-  // Translation Function
-  t: (key: TranslationKey) => string;
-}
-
-export const AppModalsHost: React.FC<AppModalsHostProps> = ({
-  modalsProps,
-  showAccountPrompt,
-  setShowAccountPrompt,
-  username,
-  setUsername,
-  autoInbox,
-  setAutoInbox,
-  pubLog,
-  setPubLog,
-  clearPubLogTimer,
-  showNotificationPopup,
-  setShowNotificationPopup,
-  setActiveView,
-  setNotifications,
-  setTargetReaderPost,
-  showTableSelector,
-  setShowTableSelector,
-  tableSelectorPos,
-  tableImportFormat,
-  setTableImportFormat,
-  insertAtCursor,
-  isAudioPresetsModalOpen,
-  setIsAudioPresetsModalOpen,
-  typingSound,
-  systemDialog,
-  setSystemDialog,
-  t,
-}) => {
-  const isOptimizerOpen = useImageOptimizerStore((s) => s.isOpen);
+  const tableSelector = useMemo<TableSelectorOverlayProps>(
+    () => ({
+      showTableSelector,
+      setShowTableSelector,
+      tableSelectorPos: editorCore.tableSelectorPos,
+      tableImportFormat: editorCore.tableImportFormat,
+      setTableImportFormat: editorCore.setTableImportFormat,
+      insertAtCursor: editorCore.insertAtCursor,
+    }),
+    [
+      editorCore.insertAtCursor,
+      editorCore.setTableImportFormat,
+      editorCore.tableImportFormat,
+      editorCore.tableSelectorPos,
+      setShowTableSelector,
+      showTableSelector,
+    ],
+  );
 
   return (
     <>
-      {/* Primary Application Modals Suite */}
-      <AppModals {...modalsProps} suppressFloatingBanners={showAccountPrompt} />
-
-      {/* Account Prompt Modal */}
-      <AccountPromptModal
-        showAccountPrompt={showAccountPrompt}
-        setShowAccountPrompt={setShowAccountPrompt}
-        username={username}
-        setUsername={setUsername}
-        autoInbox={autoInbox}
-        setAutoInbox={setAutoInbox}
-        t={t}
-      />
-
-      {/* Operation Status Toast (Published, Uploaded, Saved, Error, Loading) */}
-      <AnimatePresence>
-        {pubLog.msg && modalsProps.activeModal !== 'publish' && (
-          <motion.div
-            key="pub-log-status-toast"
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className={cn(
-              "fixed z-[260] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-3 shrink-0 pointer-events-auto shadow-2xl backdrop-blur-dynamic",
-              "left-3 right-3 sm:left-auto sm:right-6 max-w-sm sm:max-w-md w-auto",
-              pubLog.type === 'success' && "bg-[var(--modal-bg)] border-emerald-500 text-emerald-500 shadow-emerald-950/30",
-              pubLog.type === 'error' && "bg-[var(--modal-bg)] border-rose-500 text-rose-500 shadow-rose-950/30",
-              pubLog.type === 'loading' && "bg-[var(--modal-bg)] border-cyan-500 text-cyan-500 shadow-cyan-950/30"
-            )}
-            style={{
-              top: 'calc(var(--header-height, 3.5rem) + env(safe-area-inset-top, 0px) + 0.75rem)',
-            }}
-          >
-            {pubLog.type === 'loading' && (
-              <Loader2 size={16} className="animate-spin text-cyan-400 shrink-0" />
-            )}
-            {pubLog.type === 'success' && (
-              <CheckCircle size={16} className="text-emerald-400 shrink-0" />
-            )}
-            {pubLog.type === 'error' && (
-              <AlertCircle size={16} className="text-rose-400 shrink-0" />
-            )}
-            <span className="flex-1 min-w-0 break-words leading-tight">{pubLog.msg}</span>
-            <button
-              type="button"
-              onClick={() => {
-                clearPubLogTimer();
-                setPubLog({ msg: '', type: null });
-              }}
-              className="p-1 hover:bg-[var(--bg-card)] rounded-full transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0 cursor-pointer"
-              aria-label={t("closeNotificationAria")}
-              title={t("closeNotificationAria")}
-            >
-              <X size={15} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Inbox Notification Toast */}
-      <NotificationToast
-        showNotificationPopup={showNotificationPopup}
-        setShowNotificationPopup={setShowNotificationPopup}
-        setActiveView={setActiveView}
-        setNotifications={setNotifications}
-        setTargetReaderPost={setTargetReaderPost}
-      />
-
-      {/* Table Dimension Selector Popup */}
-      <TableSelectorPopup
-        showTableSelector={showTableSelector}
-        setShowTableSelector={setShowTableSelector}
-        tableSelectorPos={tableSelectorPos}
-        tableImportFormat={tableImportFormat}
-        setTableImportFormat={setTableImportFormat}
-        insertAtCursor={insertAtCursor}
-        t={t}
-      />
-
-      {/* Audio Typing Synth Presets Modal */}
-      {isAudioPresetsModalOpen && (
-        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
-          <LazyAudioPresetsModal
-            isOpen={isAudioPresetsModalOpen}
-            onClose={() => setIsAudioPresetsModalOpen(false)}
-            settings={typingSound.settings}
-            activePreset={typingSound.activePreset}
-            allPresets={typingSound.allPresets}
-            volume={typingSound.volume}
-            favoritePresetIds={typingSound.favoritePresetIds}
-            toggleEnabled={typingSound.toggleEnabled}
-            setVolume={typingSound.setVolume}
-            setActivePreset={typingSound.setActivePreset}
-            toggleFavoritePreset={typingSound.toggleFavoritePreset}
-            addCustomPreset={typingSound.addCustomPreset}
-            deleteCustomPreset={typingSound.deleteCustomPreset}
-            previewPreset={typingSound.previewPreset}
-            updateSettings={typingSound.updateSettings}
-          />
-        </ModalSuspenseBoundary>
-      )}
-
-      {/* System Dialog Confirmation / Input */}
-      <AnimatePresence>
-        {systemDialog && (
-          <SystemDialogModal
-            key="system-dialog-modal"
-            systemDialog={systemDialog}
-            setSystemDialog={setSystemDialog}
-            t={t}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Global Image Lightbox Modal */}
-      <ImageLightboxModal />
-
-      {/* Pre-Upload Server Image Format Guard Modal */}
-      <ImageFormatGuardModal />
-
-      {/* Opt-In Image Compression & Crop Modal */}
-      {isOptimizerOpen && (
-        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
-          <LazyImageOptimizerModal />
-        </ModalSuspenseBoundary>
-      )}
+      <AppModals {...modalsProps} />
+      <GlobalOverlaysHost tableSelector={tableSelector} typingSound={typingSound} />
     </>
   );
 };

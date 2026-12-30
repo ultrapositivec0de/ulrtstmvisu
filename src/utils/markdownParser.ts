@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { convertBareImageUrlsToMarkdown } from '../lib/editorSync';
+import { escapeHtml, isSafeImageUrl, isSafeLinkHref } from './urlSafety';
 
 export const DOM_PURIFY_CONFIG = {
   ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'sup', 'sub', 'center', 'details', 'summary'],
@@ -14,6 +15,108 @@ export const DOM_PURIFY_CONFIG = {
     summary: ['steem-code-summary']
   }
 };
+
+const ALLOWED_INLINE_STYLE_PROPS = new Set([
+  'width', 'height', 'max-width', 'max-height', 'min-width', 'min-height',
+  'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'text-align', 'vertical-align', 'color', 'background-color',
+  'font-size', 'font-weight', 'font-style', 'font-family',
+  'line-height', 'letter-spacing', 'text-decoration',
+  'border', 'border-top', 'border-right', 'border-bottom', 'border-left',
+  'border-color', 'border-width', 'border-style', 'border-collapse', 'border-radius',
+  'float', 'clear',
+]);
+
+const UNSAFE_STYLE_VALUE_RE = /(url\s*\(|expression\s*\(|javascript:|vbscript:|@import|behavior\s*:|-moz-binding)/i;
+
+function sanitizeInlineStyleValue(rawStyle: string): string {
+  if (!rawStyle) return '';
+  const safeDeclarations: string[] = [];
+  for (const decl of rawStyle.split(';')) {
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx <= 0) continue;
+    const prop = decl.slice(0, colonIdx).trim().toLowerCase();
+    const val = decl.slice(colonIdx + 1).trim();
+    if (!prop || !val) continue;
+    if (!ALLOWED_INLINE_STYLE_PROPS.has(prop)) continue;
+    if (UNSAFE_STYLE_VALUE_RE.test(val)) continue;
+    safeDeclarations.push(`${prop}: ${val}`);
+  }
+  return safeDeclarations.join('; ');
+}
+
+const hookedPurifyInstances = new WeakSet<object>();
+
+function getPurifyInstance(): typeof DOMPurify | null {
+  if (!DOMPurify) return null;
+  const candidate = (DOMPurify as any).sanitize
+    ? DOMPurify
+    : (typeof (DOMPurify as any) === 'function'
+      ? (DOMPurify as any)(typeof window !== 'undefined' ? window : undefined)
+      : null);
+
+  if (!candidate || typeof candidate.sanitize !== 'function') return null;
+
+  if (!hookedPurifyInstances.has(candidate) && typeof candidate.addHook === 'function') {
+    hookedPurifyInstances.add(candidate);
+
+    candidate.addHook('uponSanitizeAttribute', (_node: Element, data: { attrName: string; attrValue: string; keepAttr: boolean }) => {
+      const attrName = (data.attrName || '').toLowerCase();
+      if (attrName === 'style') {
+        const cleaned = sanitizeInlineStyleValue(data.attrValue || '');
+        if (!cleaned) {
+          data.keepAttr = false;
+        } else {
+          data.attrValue = cleaned;
+        }
+      } else if (attrName === 'id') {
+        const cleanId = (data.attrValue || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!cleanId) {
+          data.keepAttr = false;
+        } else if (cleanId.startsWith('heading-') || cleanId.startsWith('post-id-')) {
+          data.attrValue = cleanId;
+        } else {
+          data.attrValue = `post-id-${cleanId}`;
+        }
+      }
+    });
+
+    candidate.addHook('afterSanitizeAttributes', (node: Element) => {
+      const tag = (node.tagName || '').toUpperCase();
+      if (tag === 'A') {
+        const href = node.getAttribute('href');
+        if (href && !isSafeLinkHref(href)) {
+          node.removeAttribute('href');
+        }
+        if (node.getAttribute('target') === '_blank') {
+          node.setAttribute('rel', 'noopener noreferrer');
+        }
+      } else if (tag === 'IMG') {
+        const src = node.getAttribute('src');
+        if (src && !isSafeImageUrl(src)) {
+          node.removeAttribute('src');
+        }
+        const canonical = node.getAttribute('data-canonical-src');
+        if (canonical && !isSafeImageUrl(canonical)) {
+          node.removeAttribute('data-canonical-src');
+        }
+        node.setAttribute('referrerpolicy', 'no-referrer');
+      }
+    });
+  }
+
+  return candidate;
+}
+
+export function sanitizeHtmlSafe(html: string): string {
+  if (!html) return '';
+  const purify = getPurifyInstance();
+  if (!purify) {
+    return escapeHtml(html);
+  }
+  return purify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown as string;
+}
 
 function sanitizeTaskListCheckboxesOnly(html: string): string {
   if (!html || !html.toLowerCase().includes('<input')) return html;
@@ -231,19 +334,11 @@ export const getMarked = () => {
           return m;
         });
 
-        if (DOMPurify) {
-          const purify = (DOMPurify as any).sanitize 
-            ? DOMPurify 
-            : (typeof (DOMPurify as any) === 'function' ? (DOMPurify as any)(typeof window !== 'undefined' ? window : undefined) : DOMPurify);
-          if (purify && typeof purify.sanitize === 'function') {
-            const sanitized = purify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown as string;
-            return sanitizeTaskListCheckboxesOnly(sanitized);
-          }
-        }
-        return sanitizeTaskListCheckboxesOnly(html);
+        const sanitized = sanitizeHtmlSafe(html);
+        return sanitizeTaskListCheckboxesOnly(sanitized);
       } catch (e) {
         console.error('Markdown parse error:', e);
-        return text;
+        return escapeHtml(text);
       }
     }
   };

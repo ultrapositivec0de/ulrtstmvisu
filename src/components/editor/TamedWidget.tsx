@@ -17,151 +17,118 @@ import {
 import { cn } from '../../lib/utils';
 import { getFloatingWidgetStyles } from '../../lib/viewportLayout';
 import { useDeviceStore } from '../../store/deviceStore';
+import { useEditorStore } from '../../store';
+import { useAppUIStore } from '../../store/appUIStore';
+import { useModalStore } from '../../store/modalStore';
+import { useEditorUiStore } from '../../store/editorUiStore';
+import { useUiOverlayStore } from '../../store/uiOverlayStore';
+import { useTranslation } from '../../hooks/useTranslation';
 import type { ToolItem } from './toolsMap';
 import { TamedWidgetSettingsMenu } from './TamedWidgetSettingsMenu';
 
 export interface TamedWidgetProps {
   toolsMap?: Record<string, ToolItem>;
-  widgetPos: 'bottom' | 'floating' | 'hidden';
-  setWidgetPos: (pos: 'bottom' | 'floating' | 'hidden') => void;
-  isWidgetVisible: boolean;
-  setIsWidgetVisible: (v: boolean) => void;
-  isWidgetMenuOpen: boolean;
-  setIsWidgetMenuOpen: (o: any) => void;
-  editorMode: string;
-  activeFormats: any;
   fmt: (prefix: string, suffix?: string) => void;
   fmtLine: (prefix: string) => void;
   handleIndent: (dir: 'in' | 'out') => void;
   handleLink: () => void;
   importTable: () => void;
-  showMobileTools1: boolean;
-  setShowMobileTools1: (s: boolean) => void;
-  showMobileTools2: boolean;
-  setShowMobileTools2: (s: boolean) => void;
-  setShowMobileToolsOpen: (s: boolean) => void;
-  showMobileToolsOpen: boolean;
-  setActiveModal: (modal: any) => void;
-  setSettingsTab: (tab: any) => void;
   insertAtCursor: (text: string, selectionMode?: 'end' | 'select') => void;
-  editorRef: React.RefObject<any>;
-  wysiwygRef: React.RefObject<any>;
-  isSyncingRef: React.MutableRefObject<boolean>;
-  getMarked: () => any;
-  setContent: (content: string) => void;
-  confirmDialog: (options: any) => Promise<boolean>;
-  updateWysiwygEmptyStatus: (ref: any) => void;
-  activeModal: string | null;
-  isEditorFullScreen: boolean;
-  isFullScreen: boolean;
-  widgetNoBorder?: boolean;
   performanceMode?: boolean;
-  floatingPos?: any;
   editorPaneRef?: any;
   widgetRef?: any;
   toolbarIconSize?: any;
   offsetTop?: any;
   viewportHeight?: any;
   isKeyboardOpen?: boolean;
-  isSidebarOpen?: boolean;
   scrollRef?: any;
-  lockedToolsWidth?: any;
-  setLockedToolsWidth?: any;
-  enabledTools?: any;
-  setEnabledTools?: any;
   handleWidgetAction?: any;
-  menuDirection?: any;
-  widgetOpacity?: any;
-  setWidgetOpacity?: any;
-  setWidgetNoBorder?: any;
-  lang?: string;
-  moveTool?: any;
-  toggleTool?: any;
-  t: (key: any) => string;
 }
 
 export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
+  const { t } = useTranslation();
+  const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
+  const activeFormats = useEditorStore((s) => s.activeFormats);
+  const activeModal = useModalStore((s) => s.activeModal);
+  const setActiveModal = useModalStore((s) => s.setActiveModal);
+  const isEditorFullScreen = useAppUIStore((s) => s.isEditorFullScreen);
+  const isFullScreen = useAppUIStore((s) => s.isFullScreen);
+  const isSidebarOpen = useAppUIStore((s) => s.isSidebarOpen);
+  const setSettingsTab = useAppUIStore((s) => s.setSettingsTab);
+  const isWidgetMenuOpen = useEditorUiStore((s) => s.isWidgetMenuOpen);
+  const setIsWidgetMenuOpen = useEditorUiStore((s) => s.setIsWidgetMenuOpen);
+
+  const widgetPos = useUiOverlayStore((s) => s.widgetPos);
+  const setWidgetPos = useUiOverlayStore((s) => s.setWidgetPos);
+  const isWidgetVisible = useUiOverlayStore((s) => s.isWidgetVisible);
+  const setIsWidgetVisible = useUiOverlayStore((s) => s.setIsWidgetVisible);
+  const widgetNoBorder = useUiOverlayStore((s) => s.widgetNoBorder);
+  const setWidgetNoBorder = useUiOverlayStore((s) => s.setWidgetNoBorder);
+  const floatingPos = useUiOverlayStore((s) => s.floatingPos);
+  const lockedToolsWidth = useUiOverlayStore((s) => s.lockedToolsWidth);
+  const setLockedToolsWidth = useUiOverlayStore((s) => s.setLockedToolsWidth);
+  const enabledTools = useUiOverlayStore((s) => s.enabledTools);
+  const setEnabledTools = useUiOverlayStore((s) => s.setEnabledTools);
+  const menuDirection = useUiOverlayStore((s) => s.menuDirection);
+  const widgetOpacity = useUiOverlayStore((s) => s.widgetOpacity);
+  const setWidgetOpacity = useUiOverlayStore((s) => s.setWidgetOpacity);
+  const moveTool = useUiOverlayStore((s) => s.moveTool);
+  const toggleTool = useUiOverlayStore((s) => s.toggleTool);
+
   const {
-    widgetPos,
-    setWidgetPos,
-    isWidgetVisible,
-    setIsWidgetVisible,
-    isWidgetMenuOpen,
-    setIsWidgetMenuOpen,
-    activeFormats,
     fmt,
     fmtLine,
     handleIndent,
     handleLink,
     importTable,
-    setActiveModal,
-    setSettingsTab,
     insertAtCursor,
-    activeModal,
-    isEditorFullScreen = false,
-    isFullScreen = false,
-    widgetNoBorder,
     performanceMode,
-    floatingPos,
     editorPaneRef,
     widgetRef,
     toolbarIconSize,
     offsetTop,
     viewportHeight,
     isKeyboardOpen = false,
-    isSidebarOpen = false,
     scrollRef,
-    lockedToolsWidth,
-    setLockedToolsWidth,
-    enabledTools = [],
-    setEnabledTools,
     handleWidgetAction = (fn: any) => fn(),
-    menuDirection = 'up',
-    widgetOpacity = 1.0,
-    setWidgetOpacity,
-    setWidgetNoBorder,
-    moveTool,
-    toggleTool,
-    t
   } = props;
 
   const fallbackToolsMap: Record<string, { id: string; title: string; label: string | React.ReactNode; action: (e?: React.MouseEvent) => void }> = {
-    'B': { id: 'B', title: t('bold'), label: 'B', action: () => fmt('**') },
-    'I': { id: 'I', title: t('italic'), label: 'I', action: () => fmt('*') },
-    'S': { id: 'S', title: t('strike'), label: '~~', action: () => fmt('~~') },
-    'sub': { id: 'sub', title: t('subscript'), label: 'sub', action: () => fmt('<sub>', '</sub>') },
-    'sup': { id: 'sup', title: t('superscript'), label: 'sup', action: () => fmt('<sup>', '</sup>') },
-    'H1': { id: 'H1', title: t('h1'), label: 'H1', action: () => fmtLine('# ') },
-    'H2': { id: 'H2', title: t('h2'), label: 'H2', action: () => fmtLine('## ') },
-    'H3': { id: 'H3', title: t('h3'), label: 'H3', action: () => fmtLine('### ') },
-    'Link': { id: 'Link', title: t('link'), label: <LinkIcon size={20} />, action: handleLink },
-    'Quote': { id: 'Quote', title: t('quote'), label: <Quote size={20} />, action: () => fmtLine('> ') },
-    'List': { id: 'List', title: t('listBullet'), label: '•', action: () => fmtLine('- ') },
-    'Num': { id: 'Num', title: t('listOrdered'), label: '1.', action: () => fmtLine('1. ') },
-    'Task': { id: 'Task', title: t('listTask'), label: '☑', action: () => fmtLine('- [ ] ') },
-    'Table': { id: 'Table', title: t('table'), label: <LayoutGrid size={20} />, action: importTable },
-    'Separator': { id: 'Separator', title: t('tableSelector1ColSep'), label: <Minus size={20} />, action: () => insertAtCursor('| Head |\n| --- |\n', 'end') },
-    'Import': { id: 'Import', title: t('importTable'), label: <TableIcon size={20} />, action: importTable },
-    'Code': { id: 'Code', title: t('codeBlock'), label: <Code size={20} />, action: () => fmt('```\n', '\n```') },
-    'Inline': { id: 'Inline', title: t('inlineCode'), label: '</>', action: () => fmt('`') },
-    'Indent': { id: 'Indent', title: t('indent'), label: 'Tab →', action: () => handleIndent('in') },
-    'Esc': { id: 'Esc', title: t('escapeChar'), label: '\\', action: () => fmt('\\', '') },
-    'HR': { id: 'HR', title: t('hr'), label: '—', action: () => insertAtCursor('\n\n---\n\n') },
-    'Color': { id: 'Color', title: t('redText'), label: 'A', action: () => fmt('<div class="phishy">', '</div>') },
-    'Caption': { id: 'Caption', title: t('captionShort'), label: 'Caption', action: () => fmt('<center>\n<sub>', '</sub>\n</center>') },
-    'Left': { id: 'Left', title: t('leftText'), label: '⬅', action: () => fmt('<div class="text-left">\n', '\n</div>') },
-    'Center': { id: 'Center', title: t('center'), label: t('center'), action: () => fmt('<center>\n', '\n</center>') },
-    'Right': { id: 'Right', title: t('rightText'), label: '➡', action: () => fmt('<div class="text-right">\n', '\n</div>') },
-    'Justify': { id: 'Justify', title: t('justify'), label: t('justify'), action: () => fmt('<div class="text-justify">\n', '\n</div>') },
-    'Templates': { id: 'Templates', title: t('templates'), label: <FileText size={20} />, action: () => setActiveModal('templates') },
-    'Mentions': { id: 'Mentions', title: t('mentions'), label: 'Mentions', action: () => insertAtCursor('@') },
-    'Img': { id: 'Img', title: t('insertLocalImage'), label: <ImageIcon size={20} />, action: () => (document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement | null)?.click() },
-    'Gallery': { id: 'Gallery', title: t('miniGallery'), label: 'Gallery', action: () => { setSettingsTab('gallery'); setActiveModal('settings'); } },
-    'Video': { id: 'Video', title: t('videoEmbedTitle'), label: <Video size={20} />, action: () => setActiveModal('videoEmbed') }
+    B: { id: 'B', title: t('bold'), label: 'B', action: () => fmt('**') },
+    I: { id: 'I', title: t('italic'), label: 'I', action: () => fmt('*') },
+    S: { id: 'S', title: t('strike'), label: '~~', action: () => fmt('~~') },
+    sub: { id: 'sub', title: t('subscript'), label: 'sub', action: () => fmt('<sub>', '</sub>') },
+    sup: { id: 'sup', title: t('superscript'), label: 'sup', action: () => fmt('<sup>', '</sup>') },
+    H1: { id: 'H1', title: t('h1'), label: 'H1', action: () => fmtLine('# ') },
+    H2: { id: 'H2', title: t('h2'), label: 'H2', action: () => fmtLine('## ') },
+    H3: { id: 'H3', title: t('h3'), label: 'H3', action: () => fmtLine('### ') },
+    Link: { id: 'Link', title: t('link'), label: <LinkIcon size={20} />, action: handleLink },
+    Quote: { id: 'Quote', title: t('quote'), label: <Quote size={20} />, action: () => fmtLine('> ') },
+    List: { id: 'List', title: t('listBullet'), label: '•', action: () => fmtLine('- ') },
+    Num: { id: 'Num', title: t('listOrdered'), label: '1.', action: () => fmtLine('1. ') },
+    Task: { id: 'Task', title: t('listTask'), label: '☑', action: () => fmtLine('- [ ] ') },
+    Table: { id: 'Table', title: t('table'), label: <LayoutGrid size={20} />, action: importTable },
+    Separator: { id: 'Separator', title: t('tableSelector1ColSep'), label: <Minus size={20} />, action: () => insertAtCursor('| Head |\n| --- |\n', 'end') },
+    Import: { id: 'Import', title: t('importTable'), label: <TableIcon size={20} />, action: importTable },
+    Code: { id: 'Code', title: t('codeBlock'), label: <Code size={20} />, action: () => fmt('```\n', '\n```') },
+    Inline: { id: 'Inline', title: t('inlineCode'), label: '</>', action: () => fmt('`') },
+    Indent: { id: 'Indent', title: t('indent'), label: 'Tab →', action: () => handleIndent('in') },
+    Esc: { id: 'Esc', title: t('escapeChar'), label: '\\', action: () => fmt('\\', '') },
+    HR: { id: 'HR', title: t('hr'), label: '—', action: () => insertAtCursor('\n\n---\n\n') },
+    Color: { id: 'Color', title: t('redText'), label: 'A', action: () => fmt('<div class="phishy">', '</div>') },
+    Caption: { id: 'Caption', title: t('captionShort'), label: 'Caption', action: () => fmt('<center>\n<sub>', '</sub>\n</center>') },
+    Left: { id: 'Left', title: t('leftText'), label: '⬅', action: () => fmt('<div class="text-left">\n', '\n</div>') },
+    Center: { id: 'Center', title: t('center'), label: t('center'), action: () => fmt('<center>\n', '\n</center>') },
+    Right: { id: 'Right', title: t('rightText'), label: '➡', action: () => fmt('<div class="text-right">\n', '\n</div>') },
+    Justify: { id: 'Justify', title: t('justify'), label: t('justify'), action: () => fmt('<div class="text-justify">\n', '\n</div>') },
+    Templates: { id: 'Templates', title: t('templates'), label: <FileText size={20} />, action: () => setActiveModal('templates') },
+    Mentions: { id: 'Mentions', title: t('mentions'), label: 'Mentions', action: () => insertAtCursor('@') },
+    Img: { id: 'Img', title: t('insertLocalImage'), label: <ImageIcon size={20} />, action: () => (document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement | null)?.click() },
+    Gallery: { id: 'Gallery', title: t('miniGallery'), label: 'Gallery', action: () => { setSettingsTab('gallery'); setActiveModal('settings'); } },
+    Video: { id: 'Video', title: t('videoEmbedTitle'), label: <Video size={20} />, action: () => setActiveModal('videoEmbed') },
   };
 
   const TOOLS_MAP: Record<string, ToolItem> = (props.toolsMap || fallbackToolsMap) as Record<string, ToolItem>;
-  const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
 
   return (
     <>
@@ -183,16 +150,16 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
             isEditorFullScreen,
           })}
           className={cn(
-            "steem-widget-container z-[150] p-1 items-center gap-1",
+            'steem-widget-container z-[150] p-1 items-center gap-1',
             widgetNoBorder
-              ? "shadow-none border-none border-transparent py-0 px-0 surface-sidebar"
-              : "surface-sidebar border border-token rounded-3xl p-1 shadow-none",
+              ? 'shadow-none border-none border-transparent py-0 px-0 surface-sidebar'
+              : 'surface-sidebar border border-token rounded-3xl p-1 shadow-none',
             widgetPos === 'floating'
-              ? "fixed"
+              ? 'fixed'
               : isMobileLayout
-                ? "fixed left-2 right-2 rounded-3xl mx-auto max-w-2xl"
-                : "absolute bottom-4 left-4 right-4 rounded-3xl mx-auto max-w-2xl",
-            (isSidebarOpen && isMobileLayout) ? "hidden" : "flex"
+              ? 'fixed left-2 right-2 rounded-3xl mx-auto max-w-2xl'
+              : 'absolute bottom-4 left-4 right-4 rounded-3xl mx-auto max-w-2xl',
+            isSidebarOpen && isMobileLayout ? 'hidden' : 'flex',
           )}
         >
           <button
@@ -201,8 +168,8 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => scrollRef.current?.scrollBy({ left: -100, behavior: 'smooth' })}
             className={cn(
-              "h-[var(--toolbar-btn-size,3rem)] px-1.5 items-center justify-center text-muted-token hover:text-cyan-400 transition-colors",
-              isMobileLayout ? "hidden" : "flex"
+              'h-[var(--toolbar-btn-size,3rem)] px-1.5 items-center justify-center text-muted-token hover:text-cyan-400 transition-colors',
+              isMobileLayout ? 'hidden' : 'flex',
             )}
           >
             <ChevronLeft size={20} className="w-[var(--toolbar-icon-size,1.25rem)] h-[var(--toolbar-icon-size,1.25rem)]" />
@@ -221,7 +188,7 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
             style={{
               scrollbarWidth: 'none',
               minWidth: isWidgetMenuOpen && lockedToolsWidth ? `${lockedToolsWidth}px` : undefined,
-              width: isWidgetMenuOpen && lockedToolsWidth ? `${lockedToolsWidth}px` : undefined
+              width: isWidgetMenuOpen && lockedToolsWidth ? `${lockedToolsWidth}px` : undefined,
             }}
           >
             {Array.from(new Set<string>(enabledTools.filter((k: any) => Boolean(k && TOOLS_MAP[k])))).map((key: string, idx: number) => {
@@ -249,12 +216,12 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={(e) => handleWidgetAction(tool.action, e)}
                   className={cn(
-                    "toolbar-btn flex-shrink-0 flex items-center justify-center rounded-xl transition-colors font-bold",
+                    'toolbar-btn flex-shrink-0 flex items-center justify-center rounded-xl transition-colors font-bold',
                     isToolActive
-                      ? "bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border border-[rgb(var(--accent-color)/0.35)] shadow-none"
+                      ? 'bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border border-[rgb(var(--accent-color)/0.35)] shadow-none'
                       : !widgetNoBorder
-                        ? "surface-card hover:surface-card-hover border border-token text-secondary shadow-none"
-                        : "bg-transparent text-muted-token hover:surface-card"
+                      ? 'surface-card hover:surface-card-hover border border-token text-secondary shadow-none'
+                      : 'bg-transparent text-muted-token hover:surface-card',
                   )}
                 >
                   {tool.label}
@@ -269,14 +236,14 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => scrollRef.current?.scrollBy({ left: 100, behavior: 'smooth' })}
             className={cn(
-              "h-[var(--toolbar-btn-size,3rem)] px-1.5 items-center justify-center text-muted-token hover:text-cyan-400 transition-colors",
-              isMobileLayout ? "hidden" : "flex"
+              'h-[var(--toolbar-btn-size,3rem)] px-1.5 items-center justify-center text-muted-token hover:text-cyan-400 transition-colors',
+              isMobileLayout ? 'hidden' : 'flex',
             )}
           >
             <ChevronRight size={20} className="w-[var(--toolbar-icon-size,1.25rem)] h-[var(--toolbar-icon-size,1.25rem)]" />
           </button>
 
-          <div className={cn("w-px h-[calc(var(--toolbar-btn-size,3rem)-8px)] bg-[var(--border-color)] mx-1 flex-shrink-0", isMobileLayout ? "hidden" : "block")} />
+          <div className={cn('w-px h-[calc(var(--toolbar-btn-size,3rem)-8px)] bg-[var(--border-color)] mx-1 flex-shrink-0', isMobileLayout ? 'hidden' : 'block')} />
 
           <div className="relative widget-settings-container">
             <button
@@ -306,9 +273,12 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
                 setIsWidgetMenuOpen((prev: any) => !prev);
               }}
               className={cn(
-                "toolbar-btn flex-shrink-0 flex items-center justify-center rounded-xl transition-all",
-                isWidgetMenuOpen ? "bg-cyan-600 text-on-accent" :
-                !widgetNoBorder ? "surface-card-hover hover:bg-cyan-600 hover:text-on-accent border border-token" : "bg-transparent text-muted-token hover:bg-[var(--text-main)]/10"
+                'toolbar-btn flex-shrink-0 flex items-center justify-center rounded-xl transition-all',
+                isWidgetMenuOpen
+                  ? 'bg-cyan-600 text-on-accent'
+                  : !widgetNoBorder
+                  ? 'surface-card-hover hover:bg-cyan-600 hover:text-on-accent border border-token'
+                  : 'bg-transparent text-muted-token hover:bg-[var(--text-main)]/10',
               )}
             >
               <Settings size={20} />
@@ -337,7 +307,10 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
 
           <button
             type="button"
-            onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
             onMouseDown={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -348,8 +321,12 @@ export const TamedWidget: React.FC<TamedWidgetProps> = (props) => {
               setIsWidgetVisible(false);
             }}
             className={cn(
-              "w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl transition-all lg:hidden",
-              !widgetNoBorder ? (performanceMode ? "surface-card-hover hover:bg-red-600 hover:text-on-accent border border-token" : "bg-[var(--bg-card-hover)]/50 hover:bg-red-600 hover:text-on-accent border border-token") : "bg-transparent text-muted-token hover:bg-red-600/20 hover:text-red-400"
+              'w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl transition-all lg:hidden',
+              !widgetNoBorder
+                ? performanceMode
+                  ? 'surface-card-hover hover:bg-red-600 hover:text-on-accent border border-token'
+                  : 'bg-[var(--bg-card-hover)]/50 hover:bg-red-600 hover:text-on-accent border border-token'
+                : 'bg-transparent text-muted-token hover:bg-red-600/20 hover:text-red-400',
             )}
           >
             <X size={20} />

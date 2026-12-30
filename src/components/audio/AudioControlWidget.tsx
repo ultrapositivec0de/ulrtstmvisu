@@ -14,7 +14,7 @@ import {
 import { cn } from '../../lib/utils';
 import { useTypingSound } from '../../services/audio/useTypingSound';
 import { soundSynthEngine } from '../../services/audio/SoundSynthEngine';
-import { getPresetDisplayName } from '../../services/audio/presets';
+import { getPresetDisplayName } from '../../services/audio/audioSettings';
 import { useEditorStore } from '../../store';
 import { getTranslation, TranslationKey } from '../../locales';
 
@@ -108,6 +108,9 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
           onClick={(e) => {
             e.stopPropagation();
             const nextOpen = !isOpen;
+            if (nextOpen) {
+              void sound.ensurePresetsLoaded();
+            }
             if (nextOpen && typeof document !== 'undefined') {
               const activeEl = document.activeElement as HTMLElement | null;
               if (activeEl && (activeEl.id === 'main-editor' || activeEl.classList.contains('wysiwyg-editor') || activeEl.isContentEditable)) {
@@ -133,6 +136,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
             {/* Click-away backdrop */}
             <div
               key="audio-widget-backdrop"
+              aria-hidden="true"
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setIsOpen(false)}
             />
@@ -246,40 +250,43 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
                     return (
                       <div
                         key={preset.id}
-                        onClick={() => setActivePreset(preset.id)}
                         className={cn(
-                          "flex items-center justify-between p-1.5 rounded-lg cursor-pointer transition-all text-xs",
+                          "flex items-center justify-between gap-1 p-1.5 rounded-lg transition-all text-xs",
                           isActive
                             ? "bg-[rgb(var(--accent-color)/0.15)] text-[rgb(var(--accent-color))] font-semibold border border-[rgb(var(--accent-color)/0.35)]"
                             : "hover:bg-[var(--bg-card)] text-[var(--text-main)]"
                         )}
                       >
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center gap-1 min-w-0 flex-1">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavoritePreset(preset.id);
-                            }}
-                            className="p-0.5 text-[var(--text-muted)] hover:text-amber-400 transition-colors"
+                            onClick={() => toggleFavoritePreset(preset.id)}
+                            aria-label={isFav ? t('audioFavRemoveTitle') : t('audioFavAddTitle')}
+                            aria-pressed={isFav}
+                            className="p-0.5 text-[var(--text-muted)] hover:text-amber-400 transition-colors cursor-pointer shrink-0"
                           >
                             <Star
                               size={11}
                               className={cn(isFav && "fill-amber-400 text-amber-400")}
                             />
                           </button>
-                          <span className="truncate">{getPresetDisplayName(preset, currentLang)}</span>
+                          <button
+                            type="button"
+                            onClick={() => setActivePreset(preset.id)}
+                            aria-pressed={isActive}
+                            className="truncate text-left flex-1 min-w-0 cursor-pointer rounded"
+                          >
+                            {getPresetDisplayName(preset, currentLang)}
+                          </button>
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              previewPreset(preset);
-                            }}
-                            className="p-1 rounded hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors"
+                            onClick={() => previewPreset(preset)}
+                            className="p-1 rounded hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
                             title={t('audioPreviewBtnTitle')}
+                            aria-label={t('audioPreviewBtnTitle')}
                           >
                             <Play size={10} className="fill-current" />
                           </button>

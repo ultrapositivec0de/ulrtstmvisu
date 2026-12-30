@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { saveFileNatively } from '../utils/fileSaver';
-import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 import { transliterateUkrainian } from '../utils/ukrainianTranslit';
 import { parseMarkdownDocument, serializeYamlFrontmatter } from '../utils/yamlFrontmatter';
 import { type Beneficiary } from '../types';
@@ -87,6 +86,7 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
         return;
       }
 
+      const { zipSync, strToU8 } = await import('fflate');
       const zipData: Record<string, Uint8Array> = {};
       drafts.forEach((d: any) => {
         const safeTitle = (d.title || `draft-${d.id}`).replace(/[/\\?%*:|"<>]/g, '-');
@@ -127,7 +127,10 @@ export function useImportExport({ t, setContent, setPubTitle, setPubTags, setSys
       let importedDrafts: any[] = [];
       
       if (file.name.endsWith('.zip')) {
-        const buffer = await file.arrayBuffer();
+        const [{ unzipSync, strFromU8 }, buffer] = await Promise.all([
+          import('fflate'),
+          file.arrayBuffer(),
+        ]);
         const unzipped = unzipSync(new Uint8Array(buffer));
         
         if (unzipped['backup.json']) {

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { useDeviceStore } from '../store/deviceStore';
+import { useDeviceStore } from './deviceStore';
 
 export type AppView = 'editor' | 'reader';
 export type SettingsTab = 'general' | 'gallery' | 'vault' | 'keys' | 'about' | 'pwa';

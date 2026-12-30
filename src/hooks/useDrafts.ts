@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { Draft, Template } from '../types';
-import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 
 export const STORAGE_KEY_DRAFTS = 'steem_drafts_v2';
 export const STORAGE_KEY_TEMPLATES = 'steem_templates_v2';

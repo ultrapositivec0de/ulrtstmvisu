@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { ReaderConfig } from '../../../types';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { POPULAR_COMMUNITIES } from '../../../data/communities';
 import { saveFileNatively } from '../../../utils/fileSaver';
 import {
@@ -22,23 +25,12 @@ import {
   parseMuteListJson,
 } from '../../../utils/reader/postFilters';
 
-interface ReaderCurationFiltersAndMuteBarProps {
-  currentUser?: string | null;
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  mutedUsers?: string[];
-  onRefilterAll?: (nextConfig: ReaderConfig) => void;
-  t: (key: any) => string;
-}
+export const ReaderCurationFiltersAndMuteBar: React.FC = () => {
+  const { t } = useTranslation();
+  const config = useReaderStore((s) => s.config);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const { currentUser, mutedUsers, refilterAll } = useReaderActionsContext();
 
-export const ReaderCurationFiltersAndMuteBar: React.FC<ReaderCurationFiltersAndMuteBarProps> = ({
-  currentUser,
-  config,
-  setConfig,
-  mutedUsers = [],
-  onRefilterAll,
-  t,
-}) => {
   const [priorityInput, setPriorityInput] = useState('');
   const [muteImportMode, setMuteImportMode] = useState<'merge' | 'replace'>('merge');
   const [muteStatus, setMuteStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
@@ -50,7 +42,7 @@ export const ReaderCurationFiltersAndMuteBar: React.FC<ReaderCurationFiltersAndM
   const applyConfigUpdate = (updater: (prev: ReaderConfig) => ReaderConfig) => {
     setConfig((prev) => {
       const next = updater(prev);
-      onRefilterAll?.(next);
+      refilterAll(next);
       return next;
     });
   };

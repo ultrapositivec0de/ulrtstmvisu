@@ -84,7 +84,7 @@ export function preloadFrequentModals(): void {
 }
 
 export function scheduleFrequentModalPreload(): () => void {
-  if (typeof window === 'undefined' || hasScheduledPreload) {
+  if (import.meta.env.DEV || typeof window === 'undefined' || hasScheduledPreload) {
     return () => {};
   }
 

@@ -1,4 +1,3 @@
-import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { type CachedImageSource } from '../imageCacheDb';
 import { getCurrentAppVersion } from '../updateCheckService';
 
@@ -215,19 +214,20 @@ function buildPreviewFromBundle(
   };
 }
 
-export function parseBatchBackupPayload(
+export async function parseBatchBackupPayload(
   filename: string,
   payload: Uint8Array | string
-): ParsedBackupPreview {
+): Promise<ParsedBackupPreview> {
   const lower = filename.toLowerCase();
 
   if (lower.endsWith('.zip') || payload instanceof Uint8Array) {
+    const { strFromU8, strToU8, unzipSync } = await import('fflate');
     const bytes = payload instanceof Uint8Array ? payload : strToU8(payload);
     if (lower.endsWith('.zip') || (bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const unzipped = unzipSync(bytes);
       const bundleEntry = unzipped['settings-bundle.json'];
       if (bundleEntry) {
-        const parsed = parseBatchBackupPayload('settings-bundle.json', strFromU8(bundleEntry));
+        const parsed = await parseBatchBackupPayload('settings-bundle.json', strFromU8(bundleEntry));
         if (unzipped['cached-gallery-links.json'] && parsed.bundle.cachedGalleryLinks.length === 0) {
           const linksArr = JSON.parse(strFromU8(unzipped['cached-gallery-links.json']));
           if (Array.isArray(linksArr)) {
@@ -242,7 +242,7 @@ export function parseBatchBackupPayload(
         return buildPreviewFromBundle(parsed.bundle, 'zip');
       }
       if (unzipped['cached-gallery-links.json']) {
-        const parsedLinks = parseBatchBackupPayload('cached-gallery-links.json', strFromU8(unzipped['cached-gallery-links.json']));
+        const parsedLinks = await parseBatchBackupPayload('cached-gallery-links.json', strFromU8(unzipped['cached-gallery-links.json']));
         return buildPreviewFromBundle(parsedLinks.bundle, 'zip');
       }
       throw new Error('ZIP archive does not contain settings-bundle.json or cached-gallery-links.json');

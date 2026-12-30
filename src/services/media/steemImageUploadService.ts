@@ -7,6 +7,7 @@ import {
   sanitizeImageFilename,
 } from '../../utils/steemImagePrediction';
 import { AuthType } from '../../types';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
 
 export interface UploadSingleFileParams {
   file: File;
@@ -95,7 +96,7 @@ function uploadViaXhr(
     };
     xhr.onerror = async () => {
       try {
-        await fetch(uploadUrl, { method: 'POST', body: formData, mode: 'no-cors' });
+        await fetchWithTimeout(uploadUrl, { method: 'POST', body: formData, mode: 'no-cors' }, 30000);
         const predicted = await findWorkingPredictedImageUrl(file, file.name);
         if (predicted) {
           safeResolve({ url: predicted });
@@ -213,7 +214,7 @@ export async function uploadSingleImageToSteem({
     const formData = new FormData();
     formData.append('file', file);
     try {
-      const resp = await fetch(uploadEndpoint, { method: 'POST', body: formData });
+      const resp = await fetchWithTimeout(uploadEndpoint, { method: 'POST', body: formData }, 60000);
       if (resp.ok) {
         try {
           const data = await resp.json();
@@ -224,7 +225,7 @@ export async function uploadSingleImageToSteem({
       }
     } catch {
       try {
-        await fetch(uploadEndpoint, { method: 'POST', body: formData, mode: 'no-cors' });
+        await fetchWithTimeout(uploadEndpoint, { method: 'POST', body: formData, mode: 'no-cors' }, 30000);
       } catch {
         // ignore transport errors
       }

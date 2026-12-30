@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
 import { useDeviceStore } from '../../store/deviceStore';
 import { getTranslation, TranslationKey } from '../../locales';
+import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
 
 export type ModalSize = 'pin' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'fit';
 export type ModalPriority = 'standard' | 'critical';
@@ -24,6 +25,8 @@ export interface BaseModalProps {
   bodyClassName?: string;
   hideHeader?: boolean;
   closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  ariaLabel?: string;
   backdropClassName?: string;
   modalKey?: string;
 }
@@ -53,6 +56,8 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   bodyClassName,
   hideHeader = false,
   closeOnBackdropClick = true,
+  closeOnEscape = true,
+  ariaLabel,
   backdropClassName,
   modalKey,
 }) => {
@@ -61,10 +66,14 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   const viewportHeight = useDeviceStore(s => s.viewportHeight);
   const offsetTop = useDeviceStore(s => s.offsetTop);
   const t = (key: TranslationKey) => getTranslation(currentLang, key);
+  const titleId = useId();
+  const modalCardRef = useRef<HTMLDivElement | null>(null);
 
-  // Close on Escape key press
+  useModalFocusTrap(modalCardRef, isOpen);
+
+  // Close on Escape key press (decoupled from backdrop clicks)
   useEffect(() => {
-    if (!isOpen || !onClose || !closeOnBackdropClick) return;
+    if (!isOpen || !onClose || !closeOnEscape) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -72,7 +81,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, closeOnBackdropClick]);
+  }, [isOpen, onClose, closeOnEscape]);
 
   // Lock and reset window scroll to prevent viewport/header shifting on virtual keyboard focus or drag
   useEffect(() => {
@@ -143,6 +152,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     >
       {/* Universal Backdrop: Transparent overlay to keep application workspace fully visible as a pure window */}
       <motion.div
+        aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, pointerEvents: 'none' }}
@@ -156,12 +166,18 @@ export const BaseModal: React.FC<BaseModalProps> = ({
 
       {/* Universal Modal Card: Pure floating window above the workspace */}
       <motion.div
+        ref={modalCardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title && !hideHeader ? titleId : undefined}
+        aria-label={!title || hideHeader ? (ariaLabel || t('closeModalAria')) : undefined}
+        tabIndex={-1}
         initial={{ scale: 0.96, opacity: 0, y: 10 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.96, opacity: 0, y: 8, transition: { duration: 0.11, ease: 'easeIn' } }}
         transition={{ duration: 0.16, ease: 'easeOut' }}
         className={cn(
-          'relative w-full bg-[var(--modal-bg)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-[var(--text-main)] select-text',
+          'relative w-full bg-[var(--modal-bg)] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-[var(--text-main)] select-text focus:outline-none',
           isCompactKeyboard
             ? 'max-h-[calc(var(--vv-height,100dvh)-0.75rem)]'
             : 'max-h-[calc(var(--vv-height,100dvh)-1.5rem)] sm:max-h-[90vh]',
@@ -189,7 +205,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
               )}
               <div className="min-w-0">
                 {title && (
-                  <h3 className="text-base font-semibold text-[var(--text-main)] truncate">
+                  <h3 id={titleId} className="text-base font-semibold text-[var(--text-main)] truncate">
                     {title}
                   </h3>
                 )}

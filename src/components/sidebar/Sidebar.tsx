@@ -1,8 +1,13 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { ImageItem, AuthType } from '../../types';
+import { ImageItem } from '../../types';
 import { useDeviceStore } from '../../store/deviceStore';
+import { useAppUIStore } from '../../store/appUIStore';
+import { useAuthSessionStore } from '../../store/authSessionStore';
+import { useModalStore } from '../../store/modalStore';
+import { useFeedbackStore } from '../../store/feedbackStore';
+import { useTranslation } from '../../hooks/useTranslation';
 import { type CachedImageFilter, type CachedImageSortOrder } from '../gallery/CachedImagesPanel';
 import { type CachedImageRecord } from '../../services/imageCacheDb';
 import { type LocalImageSortOrder } from '../../hooks/useSteemGallery';
@@ -14,22 +19,13 @@ import { SidebarMediaResultsList } from './SidebarMediaResultsList';
 export { TextWrapIcon, ImageCaptionIcon };
 
 export interface SidebarProps {
-  isSidebarOpen: boolean;
-  setIsSidebarOpen: (open: boolean) => void;
   isGalleryCollapsed: boolean;
   setIsGalleryCollapsed: (collapsed: boolean) => void;
   getSidebarMotionConfig: () => any;
-  // Auth and Vault
-  username: string;
-  vaultAccounts: string[];
-  selectedVaultUser: string;
+  // Upload account / identity selection callbacks
   imageUploadAccount: string;
   setImageUploadAccount: (acc: string) => void;
-  authType?: AuthType | 'VAULT';
-  keychainAccounts?: string[];
   onSelectAccount?: (user: string, type: 'KEYCHAIN' | 'VAULT') => void;
-  onAddKeychainAccount?: (user: string) => void;
-  onOpenVaultManager?: () => void;
   // Gallery state
   galleryMode: SidebarGalleryMode;
   toggleGalleryMode: (mode: SidebarGalleryMode) => void;
@@ -96,29 +92,29 @@ export interface SidebarProps {
   sourceInput: string;
   setSourceInput: React.Dispatch<React.SetStateAction<string>>;
   parseImages: (input: string) => void;
-  // Modal / Actions
-  setActiveModal: (modal: any) => void;
-  notify: (msg: string, type?: any) => void;
-  t: (key: any) => string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = (props) => {
-  const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
+  const { t } = useTranslation();
+  const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
+  const isSidebarOpen = useAppUIStore((s) => s.isSidebarOpen);
+  const setActiveModal = useModalStore((s) => s.setActiveModal);
+  const notify = useFeedbackStore((s) => s.notify);
+
+  const username = useAuthSessionStore((s) => s.username);
+  const vaultAccounts = useAuthSessionStore((s) => s.vaultAccounts);
+  const selectedVaultUser = useAuthSessionStore((s) => s.selectedVaultUser);
+  const authType = useAuthSessionStore((s) => s.authType);
+  const keychainAccounts = useAuthSessionStore((s) => s.keychainAccounts);
+  const addKeychainAccount = useAuthSessionStore((s) => s.addKeychainAccount);
+
   const {
-    isSidebarOpen,
     isGalleryCollapsed,
     setIsGalleryCollapsed,
     getSidebarMotionConfig,
-    username,
-    vaultAccounts,
-    selectedVaultUser,
     imageUploadAccount,
     setImageUploadAccount,
-    authType,
-    keychainAccounts,
     onSelectAccount,
-    onAddKeychainAccount,
-    onOpenVaultManager,
     galleryMode,
     toggleGalleryMode,
     galleryView,
@@ -181,9 +177,6 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
     sourceInput,
     setSourceInput,
     parseImages,
-    setActiveModal,
-    notify,
-    t
   } = props;
 
   return (
@@ -194,13 +187,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           data-tour="drafts-media"
           {...getSidebarMotionConfig()}
           className={cn(
-            "border-r border-token surface-sidebar flex flex-col h-full transition-all duration-300 overflow-visible",
-            isMobileLayout ? "z-40 absolute pb-16 shadow-2xl" : "z-30 relative pb-0 shadow-none",
-            isGalleryCollapsed ? "w-16" : "w-[clamp(20rem,25vw,30rem)]"
+            'border-r border-token surface-sidebar flex flex-col h-full transition-all duration-300 overflow-visible',
+            isMobileLayout ? 'z-40 absolute pb-16 shadow-2xl' : 'z-30 relative pb-0 shadow-none',
+            isGalleryCollapsed ? 'w-16' : 'w-[clamp(20rem,25vw,30rem)]',
           )}
         >
           <div className="flex flex-col flex-1 overflow-hidden custom-scrollbar">
-            <section className={cn("flex flex-col flex-1 min-h-0 overflow-hidden py-2", isGalleryCollapsed ? "px-1" : "px-4")}>
+            <section className={cn('flex flex-col flex-1 min-h-0 overflow-hidden py-2', isGalleryCollapsed ? 'px-1' : 'px-4')}>
               <SidebarGalleryTabsHeader
                 isGalleryCollapsed={isGalleryCollapsed}
                 setIsGalleryCollapsed={setIsGalleryCollapsed}
@@ -233,8 +226,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                   keychainAccounts={keychainAccounts}
                   vaultAccounts={vaultAccounts}
                   onSelectAccount={onSelectAccount}
-                  onAddKeychainAccount={onAddKeychainAccount}
-                  onOpenVaultManager={onOpenVaultManager}
+                  onAddKeychainAccount={addKeychainAccount}
+                  onOpenVaultManager={() => setActiveModal('keys')}
                   setActiveModal={setActiveModal}
                   pexelsResults={pexelsResults}
                   setPexelsResults={setPexelsResults}

@@ -110,15 +110,48 @@ function loadInitialViewMode(): 'feed' | 'curation' | 'profile' | 'settings' {
   return 'feed';
 }
 
+export type ReaderFeedMode = 'trending' | 'created' | 'hot' | 'feed' | 'blog';
+export type ReaderViewTab = 'feed' | 'curation' | 'profile' | 'settings';
+
 export interface ReaderStoreState {
   // Config & Preferences
   config: ReaderConfig;
   updateConfig: (patch: Partial<ReaderConfig> | ((prev: ReaderConfig) => Partial<ReaderConfig>)) => void;
   setConfig: (configOrFn: ReaderConfig | ((prev: ReaderConfig) => ReaderConfig)) => void;
 
+  // Feed & Selection
+  selectedPost: SteemPost | null;
+  setSelectedPost: (post: SteemPost | null) => void;
+  activeTag: string;
+  setActiveTag: (tag: string) => void;
+  feedMode: ReaderFeedMode;
+  setFeedMode: (mode: ReaderFeedMode) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  searchTag: string;
+  setSearchTag: (tag: string) => void;
+  isDetailView: boolean;
+  setIsDetailView: (isDetail: boolean) => void;
+  showInbox: boolean;
+  setShowInbox: (show: boolean | ((prev: boolean) => boolean)) => void;
+  expandedPosts: Set<string>;
+  setExpandedPosts: (postsOrFn: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
+  postComments: Record<string, SteemPost[]>;
+  setPostComments: (
+    commentsOrFn:
+      | Record<string, SteemPost[]>
+      | ((prev: Record<string, SteemPost[]>) => Record<string, SteemPost[]>),
+  ) => void;
+  loadingComments: Set<string>;
+  setLoadingComments: (loadingOrFn: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
+  commentingPost: SteemPost | null;
+  setCommentingPost: (post: SteemPost | null) => void;
+  commentBody: string;
+  setCommentBody: (bodyOrFn: string | ((prev: string) => string)) => void;
+
   // View Navigation & Panels
-  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
-  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
+  viewMode: ReaderViewTab;
+  setViewMode: (mode: ReaderViewTab) => void;
   profileTargetUser: string | null;
   setProfileTargetUser: (username: string | null) => void;
   openProfile: (username?: string | null) => void;
@@ -133,6 +166,8 @@ export interface ReaderStoreState {
   revealedImages: Set<string>;
   setRevealedImages: (images: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   revealImage: (permlink: string) => void;
+  toggleRevealImage: (permlink: string) => void;
+  resetReaderState: () => void;
 
   // Replies & History
   respondedReplies: Record<string, string>;
@@ -172,8 +207,46 @@ export interface ReaderStoreState {
   ) => Record<string, SteemPost[]>;
 }
 
-export const useReaderStore = create<ReaderStoreState>((set) => ({
-  config: loadInitialReaderConfig(),
+export const useReaderStore = create<ReaderStoreState>((set) => {
+  const initialConfig = loadInitialReaderConfig();
+  return {
+    config: initialConfig,
+    selectedPost: null,
+    setSelectedPost: (selectedPost) => set({ selectedPost, isDetailView: !!selectedPost }),
+    activeTag: '',
+    setActiveTag: (activeTag) => set({ activeTag }),
+    feedMode: 'created',
+    setFeedMode: (feedMode) => set({ feedMode }),
+    searchQuery: '',
+    setSearchQuery: (searchQuery) => set({ searchQuery }),
+    searchTag: (initialConfig.tags || []).join(' '),
+    setSearchTag: (searchTag) => set({ searchTag }),
+    isDetailView: false,
+    setIsDetailView: (isDetailView) => set({ isDetailView }),
+    showInbox: false,
+    setShowInbox: (showOrFn) => set((state) => ({ showInbox: typeof showOrFn === 'function' ? showOrFn(state.showInbox) : showOrFn })),
+    expandedPosts: new Set<string>(),
+    setExpandedPosts: (postsOrFn) =>
+      set((state) => ({
+        expandedPosts: typeof postsOrFn === 'function' ? postsOrFn(state.expandedPosts) : postsOrFn,
+      })),
+    postComments: {},
+    setPostComments: (commentsOrFn) =>
+      set((state) => ({
+        postComments: typeof commentsOrFn === 'function' ? commentsOrFn(state.postComments) : commentsOrFn,
+      })),
+    loadingComments: new Set<string>(),
+    setLoadingComments: (loadingOrFn) =>
+      set((state) => ({
+        loadingComments: typeof loadingOrFn === 'function' ? loadingOrFn(state.loadingComments) : loadingOrFn,
+      })),
+    commentingPost: null,
+    setCommentingPost: (commentingPost) => set({ commentingPost }),
+    commentBody: '',
+    setCommentBody: (bodyOrFn) =>
+      set((state) => ({
+        commentBody: typeof bodyOrFn === 'function' ? bodyOrFn(state.commentBody) : bodyOrFn,
+      })),
   updateConfig: (patch) => {
     set((state) => {
       const resolvedPatch = typeof patch === 'function' ? patch(state.config) : patch;
@@ -248,6 +321,30 @@ export const useReaderStore = create<ReaderStoreState>((set) => ({
       const next = new Set(state.revealedImages);
       next.add(permlink);
       return { revealedImages: next };
+    });
+  },
+  toggleRevealImage: (permlink) => {
+    set((state) => {
+      const next = new Set(state.revealedImages);
+      if (next.has(permlink)) {
+        next.delete(permlink);
+      } else {
+        next.add(permlink);
+      }
+      return { revealedImages: next };
+    });
+  },
+  resetReaderState: () => {
+    set({
+      selectedPost: null,
+      activeTag: '',
+      feedMode: 'created',
+      searchQuery: '',
+      searchTag: '',
+      isDetailView: false,
+      viewMode: 'feed',
+      showInbox: false,
+      showQuickPanel: false,
     });
   },
 
@@ -346,4 +443,5 @@ export const useReaderStore = create<ReaderStoreState>((set) => ({
     });
     return hasChanged ? next : commentsMap;
   },
-}));
+  };
+});

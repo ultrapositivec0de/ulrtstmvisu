@@ -3,39 +3,20 @@ import { Layout, Briefcase, Inbox, Sliders, Settings, User } from 'lucide-react'
 import { cn } from '../../lib/utils';
 import { useDeviceStore } from '../../store/deviceStore';
 import { useReaderStore } from '../../store/readerStore';
-import { type TranslationKey } from '../../locales';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 
-export interface ReaderMobileBottomBarProps {
-  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
-  onSelectViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
-  currentUser?: string | null;
-  showInbox: boolean;
-  onToggleInbox: () => void;
-  inboxCount?: number;
-  unreadCount?: number;
-  onRefresh: () => void;
-  isLoading?: boolean;
-  onScrollToTop?: () => void;
-  showQuickPanel?: boolean;
-  onToggleQuickPanel?: () => void;
-  t: (key: TranslationKey) => string;
-}
+export const ReaderMobileBottomBar: React.FC = () => {
+  const { t } = useTranslation();
+  const { currentUser, inboxHook: inbox, scrollToTop } = useReaderActionsContext();
 
-export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
-  viewMode,
-  onSelectViewMode,
-  currentUser,
-  showInbox,
-  onToggleInbox,
-  inboxCount = 0,
-  unreadCount = 0,
-  onRefresh,
-  isLoading = false,
-  onScrollToTop,
-  showQuickPanel = false,
-  onToggleQuickPanel,
-  t,
-}) => {
+  const viewMode = useReaderStore((s) => s.viewMode);
+  const setViewMode = useReaderStore((s) => s.setViewMode);
+  const showInbox = useReaderStore((s) => s.showInbox);
+  const setShowInbox = useReaderStore((s) => s.setShowInbox);
+  const showQuickPanel = useReaderStore((s) => s.showQuickPanel);
+  const setShowQuickPanel = useReaderStore((s) => s.setShowQuickPanel);
+
   const showMobileBottomBar = useDeviceStore((s) => s.showMobileBottomBar);
   const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
   const isKeyboardOpen = useDeviceStore((s) => s.isKeyboardOpen);
@@ -44,11 +25,13 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
     return null;
   }
 
+  const unreadCount = inbox.unreadRepliesCount;
+
   const handleFeedClick = () => {
     if (viewMode === 'feed') {
-      onScrollToTop?.();
+      scrollToTop();
     } else {
-      onSelectViewMode('feed');
+      setViewMode('feed');
     }
   };
 
@@ -91,7 +74,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
       {/* 2. Curation Tab */}
       <button
         type="button"
-        onClick={() => onSelectViewMode('curation')}
+        onClick={() => setViewMode('curation')}
         className={cn(
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           viewMode === 'curation'
@@ -133,7 +116,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
       {/* 3. Quick Controls Panel Toggle */}
       <button
         type="button"
-        onClick={onToggleQuickPanel}
+        onClick={() => setShowQuickPanel((prev) => !prev)}
         className={cn(
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           showQuickPanel
@@ -154,7 +137,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
       {/* 4. Inbox Toggle Button */}
       <button
         type="button"
-        onClick={onToggleInbox}
+        onClick={() => setShowInbox((prev) => !prev)}
         className={cn(
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           showInbox
@@ -180,13 +163,7 @@ export const ReaderMobileBottomBar: React.FC<ReaderMobileBottomBarProps> = ({
       {/* 5. Settings Tab */}
       <button
         type="button"
-        onClick={() => {
-          if (viewMode === 'settings') {
-            onSelectViewMode('feed');
-          } else {
-            onSelectViewMode('settings');
-          }
-        }}
+        onClick={() => setViewMode(viewMode === 'settings' ? 'feed' : 'settings')}
         className={cn(
           "flex flex-col items-center justify-center py-1 rounded-xl transition-all relative group",
           viewMode === 'settings'

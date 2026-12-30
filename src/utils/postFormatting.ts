@@ -1,5 +1,4 @@
-import { getMarked, DOM_PURIFY_CONFIG } from './markdownParser';
-import DOMPurify from 'dompurify';
+import { getMarked, sanitizeHtmlSafe } from './markdownParser';
 
 export interface PostFormatOptions {
   loadImages?: boolean;
@@ -206,8 +205,8 @@ export async function formatPostHtml(
     // Secure referrerpolicy on all external images
     html = html.replace(/<img /gi, '<img referrerpolicy="no-referrer" ');
 
-    // Sanitize with strict whitelist
-    const sanitized = (DOMPurify.sanitize(html, DOM_PURIFY_CONFIG as any) as unknown) as string;
+    // Sanitize with strict whitelist and hooks
+    const sanitized = sanitizeHtmlSafe(html);
     const enhanced = enhanceCodeBlocksInHtml(sanitized);
 
     // Cache management
@@ -220,7 +219,7 @@ export async function formatPostHtml(
     return enhanced;
   } catch (err) {
     console.warn('formatPostHtml error:', err);
-    const fallback = (DOMPurify.sanitize(textToParse, DOM_PURIFY_CONFIG as any) as unknown) as string;
+    const fallback = sanitizeHtmlSafe(textToParse);
     return enhanceCodeBlocksInHtml(fallback);
   }
 }
@@ -243,7 +242,7 @@ export function formatPostHtmlSync(
   }
 
   // Basic fallback sanitization
-  return (DOMPurify.sanitize(textToParse, DOM_PURIFY_CONFIG as any) as unknown) as string;
+  return sanitizeHtmlSafe(textToParse);
 }
 
 export function getWordCounts(body: string): { clean: number; dirty: number } {

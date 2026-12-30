@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../store';
-import { useAppUIStore, type SettingsTab } from '../stores/useAppUIStore';
-import { useModalStore } from '../stores/useModalStore';
-import { usePerformanceStore } from '../stores/usePerformanceStore';
-import { useEditorUiStore, type TargetReaderPost } from '../stores/useEditorUiStore';
+import { useAppUIStore, type SettingsTab } from '../store/appUIStore';
+import { useModalStore } from '../store/modalStore';
+import { usePerformanceStore } from '../store/performanceStore';
+import { useEditorUiStore, type TargetReaderPost } from '../store/editorUiStore';
 
 export interface UseWorkspaceEditorStateParams {
   authType: string;

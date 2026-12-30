@@ -1,8 +1,8 @@
 import { useEffect, useCallback } from 'react';
 import { useDeviceStore } from '../store/deviceStore';
-import { useModalStore } from '../stores/useModalStore';
-import { useAppUIStore } from '../stores/useAppUIStore';
-import { useEditorUiStore } from '../stores/useEditorUiStore';
+import { useModalStore } from '../store/modalStore';
+import { useAppUIStore } from '../store/appUIStore';
+import { useEditorUiStore } from '../store/editorUiStore';
 
 export const isTauriEnv = () =>
   typeof window !== 'undefined' && (!!(window as any).__TAURI_INTERNALS__ || !!(window as any).__TAURI__);

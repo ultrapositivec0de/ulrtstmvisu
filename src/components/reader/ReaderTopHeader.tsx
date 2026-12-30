@@ -14,127 +14,36 @@ import {
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { SteemPost, ReaderConfig, AuthType } from '../../types';
 import { useReaderStore } from '../../store/readerStore';
-import { useModalStore } from '../../stores/useModalStore';
+import { useDeviceStore } from '../../store/deviceStore';
+import { useModalStore } from '../../store/modalStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { ReaderTopHeaderControlsRow } from './header/ReaderTopHeaderControlsRow';
 
-export interface ReaderTopHeaderProps {
-  isReaderHeaderOpen: boolean;
-  setIsReaderHeaderOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
-  searchTag: string;
-  setSearchTag: (tag: string) => void;
-  handleSearch: () => void;
-  currentUser?: string | null;
-  onUserUpdate?: (user: string) => void;
-  authType?: AuthType | 'VAULT';
-  keychainAccounts?: string[];
-  vaultAccounts?: string[];
-  onSelectAccount?: (user: string, type: 'KEYCHAIN' | 'VAULT') => void;
-  onAddKeychainAccount?: (user: string) => void;
-  onOpenVaultManager?: () => void;
-  selectedVaultUser?: string;
-  currentFontSize: number;
-  handleDecreaseFontSize: () => void;
-  handleIncreaseFontSize: () => void;
-  voteWeight: number;
-  setVoteWeight: (w: number) => void;
-  viewMode: 'feed' | 'curation' | 'profile' | 'settings';
-  setViewMode: (mode: 'feed' | 'curation' | 'profile' | 'settings') => void;
-  posts: SteemPost[];
-  curationPosts: any[];
-  setExpandedPosts: (posts: Set<string>) => void;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  fetchFavoriteCorePosts?: () => void;
-  loading: boolean;
-  curationTagInput: string;
-  setCurationTagInput: (val: string) => void;
-  fetchCurationFeed: (tag: string) => void;
-  isCurationLoading: boolean;
-  autoShowInbox?: boolean;
-  toggleAutoShowInbox: () => void;
-  showInbox: boolean;
-  setShowInbox: (show: boolean | ((prev: boolean) => boolean)) => void;
-  hasUnreadInbox: boolean;
-  showMobileBottomBar?: boolean;
-  isMobileLayout?: boolean;
-  config?: ReaderConfig;
-  setConfig?: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  t: (key: any) => string;
-}
+export const ReaderTopHeader: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const { currentUser, feedHook: feed, curationHook: curation, inboxHook: inbox } = useReaderActionsContext();
 
-export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
-  isReaderHeaderOpen,
-  setIsReaderHeaderOpen,
-  searchTag,
-  setSearchTag,
-  handleSearch,
-  currentUser,
-  onUserUpdate,
-  authType,
-  keychainAccounts = [],
-  vaultAccounts = [],
-  onSelectAccount,
-  onAddKeychainAccount,
-  onOpenVaultManager,
-  selectedVaultUser,
-  currentFontSize,
-  handleDecreaseFontSize,
-  handleIncreaseFontSize,
-  voteWeight,
-  setVoteWeight,
-  viewMode,
-  setViewMode,
-  posts,
-  curationPosts,
-  setExpandedPosts,
-  fetchPosts,
-  fetchFavoriteCorePosts,
-  loading,
-  curationTagInput,
-  setCurationTagInput,
-  fetchCurationFeed,
-  isCurationLoading,
-  autoShowInbox,
-  toggleAutoShowInbox,
-  showInbox,
-  setShowInbox,
-  hasUnreadInbox,
-  showMobileBottomBar,
-  isMobileLayout,
-  config,
-  setConfig,
-  t,
-}) => {
+  const isReaderHeaderOpen = useReaderStore((s) => s.isReaderHeaderOpen);
+  const setIsReaderHeaderOpen = useReaderStore((s) => s.setIsReaderHeaderOpen);
+  const viewMode = useReaderStore((s) => s.viewMode);
+  const setViewMode = useReaderStore((s) => s.setViewMode);
+  const setExpandedPosts = useReaderStore((s) => s.setExpandedPosts);
+  const autoShowInbox = useReaderStore((s) => s.config.autoShowInbox);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const showInbox = useReaderStore((s) => s.showInbox);
+  const setShowInbox = useReaderStore((s) => s.setShowInbox);
+
+  const showMobileBottomBar = useDeviceStore((s) => s.showMobileBottomBar);
+  const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
+
+  const hasUnreadInbox = inbox.inbox.some((r) => !inbox.hiddenReplies.has(r.permlink));
+
   return (
     <div className={cn('border-b border-[var(--border-color)] bg-[var(--bg-card)]', (showMobileBottomBar || isMobileLayout) && 'hidden')}>
       <AnimatePresence initial={false}>
-        {isReaderHeaderOpen && (
-          <ReaderTopHeaderControlsRow
-            searchTag={searchTag}
-            setSearchTag={setSearchTag}
-            handleSearch={handleSearch}
-            fetchPosts={fetchPosts}
-            fetchFavoriteCorePosts={fetchFavoriteCorePosts}
-            config={config}
-            setConfig={setConfig}
-            currentUser={currentUser}
-            onUserUpdate={onUserUpdate}
-            authType={authType}
-            keychainAccounts={keychainAccounts}
-            vaultAccounts={vaultAccounts}
-            onSelectAccount={onSelectAccount}
-            onAddKeychainAccount={onAddKeychainAccount}
-            onOpenVaultManager={onOpenVaultManager}
-            selectedVaultUser={selectedVaultUser}
-            currentFontSize={currentFontSize}
-            handleDecreaseFontSize={handleDecreaseFontSize}
-            handleIncreaseFontSize={handleIncreaseFontSize}
-            voteWeight={voteWeight}
-            setVoteWeight={setVoteWeight}
-            t={t}
-          />
-        )}
+        {isReaderHeaderOpen && <ReaderTopHeaderControlsRow />}
       </AnimatePresence>
 
       <div className="px-2 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-4 overflow-x-auto custom-scrollbar scroll-smooth bg-[var(--bg-sidebar)]/90 border-t border-token shadow-inner">
@@ -152,9 +61,7 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             <span className="text-[11px] sm:text-xs">{t('feed')}</span>
           </button>
           <button
-            onClick={() => {
-              setViewMode('curation');
-            }}
+            onClick={() => setViewMode('curation')}
             className={cn(
               'px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0',
               viewMode === 'curation'
@@ -167,9 +74,7 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             <span className="inline lg:hidden text-[11px] sm:text-xs">{t('curation')}</span>
           </button>
           <button
-            onClick={() => {
-              useReaderStore.getState().openProfile(currentUser || null);
-            }}
+            onClick={() => useReaderStore.getState().openProfile(currentUser || null)}
             className={cn(
               'px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0 whitespace-nowrap',
               viewMode === 'profile'
@@ -181,9 +86,7 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             <span className="text-[11px] sm:text-xs">{t('readerNavProfile')}</span>
           </button>
           <button
-            onClick={() => {
-              setViewMode('settings');
-            }}
+            onClick={() => setViewMode('settings')}
             className={cn(
               'px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0',
               viewMode === 'settings'
@@ -196,9 +99,7 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
           </button>
           <button
             type="button"
-            onClick={() => {
-              useModalStore.getState().setActiveModal('hiddenWallet');
-            }}
+            onClick={() => useModalStore.getState().setActiveModal('hiddenWallet')}
             className="px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0 border-token bg-[var(--bg-card)]/40 text-secondary hover:text-primary hover:surface-card cursor-pointer"
             title={t('wallet')}
           >
@@ -225,14 +126,14 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             <div className="flex items-center gap-0.5 bg-[var(--bg-card)]/80 rounded-xl border border-subtle-token p-0.5 shrink-0">
               <button
                 onClick={() => {
-                  const postList = viewMode === 'feed' ? posts : curationPosts;
+                  const postList = viewMode === 'feed' ? feed.displayedPosts : curation.curationPosts;
                   setExpandedPosts(new Set(postList.map((p) => `${p.author}/${p.permlink}`)));
                 }}
                 className="px-2 py-1 surface-card hover:surface-card-hover text-secondary hover:text-primary rounded-lg text-[10px] font-bold transition-colors flex items-center gap-1"
                 title={t('expandAll')}
               >
                 <ChevronDown size={16} className="text-cyan-400" />
-                <span className="hidden md:inline">Expand All</span>
+                <span className="hidden md:inline">{t('expandAll')}</span>
               </button>
               <div className="w-px h-3.5 bg-[var(--border-subtle)] mx-0.5" />
               <button
@@ -241,20 +142,20 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
                 title={t('collapseAll')}
               >
                 <ChevronUp size={16} className="text-muted-token" />
-                <span className="hidden md:inline">Collapse All</span>
+                <span className="hidden md:inline">{t('collapseAll')}</span>
               </button>
             </div>
           )}
 
           {viewMode === 'feed' && (
             <button
-              onClick={() => fetchPosts(undefined, { forceRefresh: true })}
-              disabled={loading}
+              onClick={() => feed.fetchPosts(undefined, { forceRefresh: true })}
+              disabled={feed.loading}
               className="p-1.5 bg-[var(--bg-card)]/60 border border-subtle-token text-secondary hover:surface-card rounded-xl hover:text-primary transition-colors shrink-0"
             >
               <RefreshCw
                 size={18}
-                className={cn(loading && 'animate-spin text-cyan-400')}
+                className={cn(feed.loading && 'animate-spin text-cyan-400')}
               />
             </button>
           )}
@@ -265,22 +166,22 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
                 <Hash size={15} className="text-purple-400" />
                 <input
                   className="bg-transparent border-none outline-none text-xs text-primary p-0.5 w-24 placeholder:text-[var(--text-muted)]"
-                  value={curationTagInput || ''}
-                  onChange={(e) => setCurationTagInput(e.target.value)}
+                  value={curation.curationTagInput || ''}
+                  onChange={(e) => curation.setCurationTagInput(e.target.value)}
                   onKeyDown={(e) =>
-                    e.key === 'Enter' && fetchCurationFeed(curationTagInput.trim())
+                    e.key === 'Enter' && curation.fetchCurationFeed(curation.curationTagInput.trim())
                   }
                   placeholder="#hive-145157"
                 />
               </div>
               <button
-                onClick={() => fetchCurationFeed(curationTagInput.trim())}
-                disabled={isCurationLoading}
+                onClick={() => curation.fetchCurationFeed(curation.curationTagInput.trim())}
+                disabled={curation.isCurationLoading}
                 className="p-1.5 bg-[var(--bg-card)]/60 text-secondary hover:surface-card rounded-xl transition-all border border-subtle-token"
               >
                 <RefreshCw
                   size={18}
-                  className={cn(isCurationLoading && 'animate-spin text-purple-400')}
+                  className={cn(curation.isCurationLoading && 'animate-spin text-purple-400')}
                 />
               </button>
             </div>
@@ -288,7 +189,7 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
 
           <div className="w-px h-4 bg-[var(--border-subtle)] shrink-0" />
           <button
-            onClick={toggleAutoShowInbox}
+            onClick={() => setConfig((c) => ({ ...c, autoShowInbox: !c.autoShowInbox }))}
             className={cn(
               'px-2.5 py-1.5 flex items-center gap-1.5 rounded-xl text-[10px] font-bold transition-all border shrink-0',
               autoShowInbox
@@ -298,7 +199,9 @@ export const ReaderTopHeader: React.FC<ReaderTopHeaderProps> = React.memo(({
             title={t('autoShowInboxTitle')}
           >
             <BellRing size={15} className={cn(autoShowInbox ? 'text-cyan-400' : 'opacity-60')} />
-            <span className="hidden sm:inline">Auto-Inbox: {autoShowInbox ? 'ON' : 'OFF'}</span>
+            <span className="hidden sm:inline">
+              {t('autoInboxActive')}: {autoShowInbox ? t('on') : t('off')}
+            </span>
           </button>
           <button
             onClick={() => setShowInbox(!showInbox)}

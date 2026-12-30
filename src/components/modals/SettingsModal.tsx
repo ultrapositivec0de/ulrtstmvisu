@@ -4,7 +4,7 @@ import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
 import { Template, ImageItem } from '../../types';
 import { UiScalePreset } from '../../hooks/useThemeAndStyles';
-import { usePerformanceStore } from '../../stores/usePerformanceStore';
+import { usePerformanceStore } from '../../store/performanceStore';
 import {
   type CacheBreakdown,
   type CacheClearSelection,

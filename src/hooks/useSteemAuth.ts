@@ -1,186 +1,36 @@
 import { useState, useEffect, useCallback } from 'react';
 import { SecurityService } from '../services/securityService';
-import { AuthType } from '../types';
+import {
+  ACCOUNT_PROMPT_SEEN_KEY,
+  useAuthSessionStore,
+} from '../store/authSessionStore';
 
-const ACCOUNT_PROMPT_SEEN_KEY = 'steem_account_prompt_seen';
-
+/**
+ * Auth orchestrator combining non-secret session state (`useAuthSessionStore`)
+ * with isolated credential/API-key operations in `SecurityService`.
+ */
 export function useSteemAuth() {
-  const [authType, setAuthTypeState] = useState<AuthType | 'VAULT'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('steem_auth_type');
-      if (saved === 'VAULT' || saved === 'KEYCHAIN') {
-        return saved;
-      }
-      if (!(window as any).steem_keychain) {
-        return 'VAULT';
-      }
-      return 'KEYCHAIN';
-    }
-    return 'KEYCHAIN';
-  });
+  const authType = useAuthSessionStore((s) => s.authType);
+  const setAuthType = useAuthSessionStore((s) => s.setAuthType);
+  const keychainAccounts = useAuthSessionStore((s) => s.keychainAccounts);
+  const addKeychainAccount = useAuthSessionStore((s) => s.addKeychainAccount);
+  const removeKeychainAccount = useAuthSessionStore((s) => s.removeKeychainAccount);
+  const username = useAuthSessionStore((s) => s.username);
+  const setUsername = useAuthSessionStore((s) => s.setUsername);
+  const selectedVaultUser = useAuthSessionStore((s) => s.selectedVaultUser);
+  const setSelectedVaultUser = useAuthSessionStore((s) => s.setSelectedVaultUser);
+  const showAccountPrompt = useAuthSessionStore((s) => s.showAccountPrompt);
+  const setShowAccountPrompt = useAuthSessionStore((s) => s.setShowAccountPrompt);
+  const isVaultInitialized = useAuthSessionStore((s) => s.isVaultInitialized);
+  const setIsVaultInitialized = useAuthSessionStore((s) => s.setIsVaultInitialized);
+  const vaultAccounts = useAuthSessionStore((s) => s.vaultAccounts);
+  const setVaultAccounts = useAuthSessionStore((s) => s.setVaultAccounts);
+  const isUnlocked = useAuthSessionStore((s) => s.isUnlocked);
+  const setIsUnlocked = useAuthSessionStore((s) => s.setIsUnlocked);
+  const switchIdentity = useAuthSessionStore((s) => s.switchIdentity);
 
-  const setAuthType = useCallback((typeOrFn: (AuthType | 'VAULT') | ((prev: AuthType | 'VAULT') => AuthType | 'VAULT')) => {
-    setAuthTypeState(prev => {
-      const next = typeof typeOrFn === 'function' ? typeOrFn(prev) : typeOrFn;
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('steem_auth_type', next);
-      }
-      return next;
-    });
-  }, []);
-
-  const [keychainAccounts, setKeychainAccounts] = useState<string[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('steem_keychain_accounts');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return Array.from(new Set(parsed.map((a: string) => (a || '').trim().replace(/^@/, '').toLowerCase()).filter(Boolean)));
-          }
-        }
-      } catch {
-        // ignore JSON parse error
-      }
-      const cur = (localStorage.getItem('steem_username') || '').trim().replace(/^@/, '').toLowerCase();
-      return cur ? [cur] : [];
-    }
-    return [];
-  });
-
-  const addKeychainAccount = useCallback((newAcc: string) => {
-    const clean = newAcc.trim().replace(/^@/, '').toLowerCase();
-    if (!clean) return;
-    setKeychainAccounts(prev => {
-      if (prev.includes(clean)) return prev;
-      const next = [...prev, clean];
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('steem_keychain_accounts', JSON.stringify(next));
-      }
-      return next;
-    });
-  }, []);
-
-  const removeKeychainAccount = useCallback((accToRemove: string) => {
-    const clean = accToRemove.trim().replace(/^@/, '').toLowerCase();
-    setKeychainAccounts(prev => {
-      const next = prev.filter(a => a !== clean);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('steem_keychain_accounts', JSON.stringify(next));
-      }
-      return next;
-    });
-    setUsernameState(prev => {
-      if (prev === clean) {
-        let nextUser = '';
-        if (typeof window !== 'undefined') {
-          try {
-            const saved = localStorage.getItem('steem_keychain_accounts');
-            if (saved) {
-              const parsed = JSON.parse(saved);
-              const remaining = parsed.filter((a: string) => a !== clean);
-              nextUser = remaining[0] || '';
-            }
-          } catch {
-            // ignore JSON parse error
-          }
-          if (nextUser) {
-            localStorage.setItem('steem_username', nextUser);
-          } else {
-            localStorage.removeItem('steem_username');
-          }
-          localStorage.setItem(ACCOUNT_PROMPT_SEEN_KEY, 'true');
-        }
-        return nextUser;
-      }
-      return prev;
-    });
-  }, []);
-
-  const [username, setUsernameState] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('steem_username') || '').trim().replace(/^@/, '').toLowerCase();
-    }
-    return '';
-  });
-
-  const setUsername = useCallback((name: string | ((prev: string) => string)) => {
-    setUsernameState(prev => {
-      const nextVal = typeof name === 'function' ? name(prev) : name;
-      const cleanVal = (nextVal || '').trim().replace(/^@/, '').toLowerCase();
-      if (typeof window !== 'undefined') {
-        if (cleanVal) {
-          localStorage.setItem('steem_username', cleanVal);
-        }
-      }
-      if (cleanVal) {
-        addKeychainAccount(cleanVal);
-      }
-      return cleanVal;
-    });
-  }, [addKeychainAccount]);
-
-  const [selectedVaultUser, setSelectedVaultUser] = useState('');
-  const [showAccountPrompt, setShowAccountPromptState] = useState(() => {
-    if (typeof window !== 'undefined') {
-      if (localStorage.getItem(ACCOUNT_PROMPT_SEEN_KEY) === 'true') return false;
-      if (localStorage.getItem('steem_username')) return false;
-      try {
-        const saved = localStorage.getItem('steem_keychain_accounts');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return false;
-        }
-      } catch {
-        // ignore JSON parse error
-      }
-      return true;
-    }
-    return true;
-  });
-
-  const setShowAccountPrompt = useCallback((show: boolean | ((prev: boolean) => boolean)) => {
-    setShowAccountPromptState(prev => {
-      const next = typeof show === 'function' ? show(prev) : show;
-      if (!next && typeof window !== 'undefined') {
-        localStorage.setItem(ACCOUNT_PROMPT_SEEN_KEY, 'true');
-      }
-      return next;
-    });
-  }, []);
-
+  // Sensitive ephemeral values stay strictly local (never placed in global UI stores).
   const [vaultPin, setVaultPin] = useState('');
-  const [isVaultInitialized, setIsVaultInitialized] = useState(false);
-  const [vaultAccounts, setVaultAccounts] = useState<string[]>([]);
-
-  const switchIdentity = useCallback((user: string, type: 'KEYCHAIN' | 'VAULT') => {
-    const clean = (user || '').trim().replace(/^@/, '').toLowerCase();
-    if (type === 'KEYCHAIN') {
-      setAuthType('KEYCHAIN');
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('steem_prefer_vault');
-        localStorage.setItem('steem_auth_type', 'KEYCHAIN');
-      }
-      if (clean) {
-        setUsername(clean);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('steem_username', clean);
-        }
-        addKeychainAccount(clean);
-      }
-    } else {
-      setAuthType('VAULT');
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('steem_prefer_vault', 'true');
-        localStorage.setItem('steem_auth_type', 'VAULT');
-      }
-      if (clean) {
-        setSelectedVaultUser(clean);
-      }
-    }
-  }, [setAuthType, setUsername, addKeychainAccount]);
-  const [isUnlocked, setIsUnlocked] = useState(!SecurityService.isLocked());
-
   const [pexelsApiKey, setPexelsApiKey] = useState<string | null>(null);
   const [pixabayApiKey, setPixabayApiKey] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
@@ -199,21 +49,23 @@ export function useSteemAuth() {
 
   const initVault = useCallback(async () => {
     const initialized = await SecurityService.isInitialized();
-    setIsVaultInitialized(initialized);
-    
+    const session = useAuthSessionStore.getState();
+    session.setIsVaultInitialized(initialized);
+    session.setIsUnlocked(!SecurityService.isLocked());
+
     const accounts = await SecurityService.getAccounts();
-    const usernames = Array.from(new Set(accounts.map(a => a.username)));
-    setVaultAccounts(usernames);
-    
+    const usernames = Array.from(new Set(accounts.map((a) => a.username)));
+    session.setVaultAccounts(usernames);
+
     if (usernames.length > 0) {
       const firstUser = usernames[0];
-      setSelectedVaultUser(prev => prev || firstUser);
+      session.setSelectedVaultUser((prev) => prev || firstUser);
       if (typeof window !== 'undefined') {
         localStorage.setItem(ACCOUNT_PROMPT_SEEN_KEY, 'true');
       }
-      setShowAccountPromptState(false);
+      session.setShowAccountPrompt(false);
     }
-    
+
     const rawPxKey = localStorage.getItem('steem_pexels_key_raw');
     if (rawPxKey) {
       setPexelsApiKey(rawPxKey);
@@ -228,13 +80,18 @@ export function useSteemAuth() {
   }, []);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      initVault();
-    });
+    useAuthSessionStore.getState().setIsUnlocked(!SecurityService.isLocked());
+    Promise.resolve()
+      .then(() => initVault())
+      .catch((err) => {
+        console.warn('Vault initialization skipped:', err);
+      });
 
     const handleKeychainReady = () => {
       if ((window as any).steem_keychain) {
-        setAuthType(prev => (prev === 'VAULT' && !localStorage.getItem('steem_prefer_vault') ? 'KEYCHAIN' : prev));
+        useAuthSessionStore.getState().setAuthType((prev) =>
+          prev === 'VAULT' && !localStorage.getItem('steem_prefer_vault') ? 'KEYCHAIN' : prev,
+        );
       }
     };
 
@@ -251,7 +108,7 @@ export function useSteemAuth() {
     }, 100);
 
     SecurityService.setStatusCallback((unlocked) => {
-      setIsUnlocked(unlocked);
+      useAuthSessionStore.getState().setIsUnlocked(unlocked);
     });
 
     return () => {
@@ -262,7 +119,7 @@ export function useSteemAuth() {
       }
       SecurityService.setStatusCallback(() => {});
     };
-  }, [initVault, setAuthType]);
+  }, [initVault]);
 
   return {
     authType,

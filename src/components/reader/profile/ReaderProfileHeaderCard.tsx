@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SteemProfileData, cleanSteemUsername } from '../../../services/steem/profileService';
+import { getSafeHttpHref, isSafeImageUrl } from '../../../utils/urlSafety';
 
 interface ReaderProfileHeaderCardProps {
   profile: SteemProfileData | null;
@@ -217,7 +218,7 @@ export const ReaderProfileHeaderCard: React.FC<ReaderProfileHeaderCardProps> = (
         <div>
           {/* Banner */}
           <div className="relative h-32 sm:h-44 w-full bg-[var(--bg-sidebar)] overflow-hidden border-b border-token">
-            {coverSrc ? (
+            {coverSrc && isSafeImageUrl(coverSrc) ? (
               <img
                 src={coverSrc}
                 alt={`@${profile.username} cover`}
@@ -236,7 +237,7 @@ export const ReaderProfileHeaderCard: React.FC<ReaderProfileHeaderCardProps> = (
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 sm:-mt-12 relative z-10">
               <div className="flex items-end gap-4 min-w-0">
                 <div className="size-20 sm:size-24 rounded-2xl border-4 border-[var(--bg-card)] bg-[var(--bg-sidebar)] overflow-hidden shadow-lg shrink-0 flex items-center justify-center">
-                  {avatarSrc && !avatarFailed ? (
+                  {avatarSrc && !avatarFailed && isSafeImageUrl(avatarSrc) ? (
                     <img
                       src={avatarSrc}
                       alt={`@${profile.username}`}
@@ -337,15 +338,15 @@ export const ReaderProfileHeaderCard: React.FC<ReaderProfileHeaderCardProps> = (
                     <span>{profile.location}</span>
                   </span>
                 )}
-                {profile.website && (
+                {getSafeHttpHref(profile.website) && (
                   <a
-                    href={profile.website}
+                    href={getSafeHttpHref(profile.website)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-cyan-400 hover:underline break-all"
                   >
                     <Globe size={13} />
-                    <span>{profile.website.replace(/^https?:\/\//, '')}</span>
+                    <span>{profile.website!.replace(/^https?:\/\//, '')}</span>
                     <ExternalLink size={11} />
                   </a>
                 )}

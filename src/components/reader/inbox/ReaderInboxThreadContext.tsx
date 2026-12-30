@@ -1,34 +1,35 @@
 import React from 'react';
 import { GitBranch, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { SteemPost } from '../../../types';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 
 interface ReaderInboxThreadContextProps {
   threadKey: string;
   threadReplies: SteemPost[];
   firstReply: SteemPost;
-  parentContext: Record<string, SteemPost>;
-  fetchParentContext: (author: string, permlink: string) => void;
-  setHiddenReplies: React.Dispatch<React.SetStateAction<Set<string>>>;
   hiddenCount: number;
   isThreadExpanded: boolean;
   totalRepliesCount: number;
-  setExpandedInboxThreads: React.Dispatch<React.SetStateAction<Set<string>>>;
-  t: (key: any) => string;
 }
 
 export const ReaderInboxThreadContext: React.FC<ReaderInboxThreadContextProps> = ({
   threadKey,
   threadReplies,
   firstReply,
-  parentContext,
-  fetchParentContext,
-  setHiddenReplies,
   hiddenCount,
   isThreadExpanded,
   totalRepliesCount,
-  setExpandedInboxThreads,
-  t,
 }) => {
+  const { t } = useTranslation();
+  const { inboxHook } = useReaderActionsContext();
+  const {
+    parentContext,
+    fetchParentContext,
+    setHiddenReplies,
+    setExpandedInboxThreads,
+  } = inboxHook;
+
   const chains: React.ReactNode[] = [];
   let currentParentKey = threadKey;
   let currentParent = parentContext[currentParentKey];
@@ -65,7 +66,7 @@ export const ReaderInboxThreadContext: React.FC<ReaderInboxThreadContextProps> =
           {p.body.replace(/[#*`>_-]/g, '').substring(0, 160)}
           {p.body.length > 160 ? '...' : ''}
         </div>
-      </div>
+      </div>,
     );
 
     if (!p.parent_author || p.parent_author === '') break;

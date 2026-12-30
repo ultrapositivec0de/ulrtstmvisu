@@ -2,6 +2,13 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
 import { useDeviceStore } from '../../store/deviceStore';
+import { useAppUIStore } from '../../store/appUIStore';
+import { useModalStore } from '../../store/modalStore';
+import { useEditorUiStore } from '../../store/editorUiStore';
+import { usePublishStore } from '../../store/publishStore';
+import { useFeedbackStore } from '../../store/feedbackStore';
+import { useUiOverlayStore } from '../../store/uiOverlayStore';
+import { useTranslation } from '../../hooks/useTranslation';
 import { CodeEditor } from '../CodeEditor';
 import { MobileStatsBar } from './StatusBar';
 import { EditorTopBar } from './EditorTopBar';
@@ -29,16 +36,12 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   wysiwygRef,
   isSyncingRef,
   fileInputRef,
-  isEditorFullScreen,
+  widgetRef,
+  scrollRef,
   vvHeight,
-  activeMobileTab,
   visualStyle,
   isDarkMode,
-  t,
   editorMode,
-  isLivePreviewEnabled,
-  onDemandSyncEnabled,
-  beautifyEnabled,
   neonTextColored,
   isSpacingMenuOpen,
   wysiwygSpacing,
@@ -48,45 +51,17 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   tableRect,
   isTableMenuExpanded,
   isTableMenuPinned,
-  isMiniGalleryOpen,
   images,
   keyboardOffset,
-  isFullScreen,
-  widgetPos,
-  isWidgetVisible,
-  isWidgetMenuOpen,
-  activeFormats,
-  showMobileTools1,
-  showMobileTools2,
-  showMobileToolsOpen,
-  activeModal,
-  widgetNoBorder,
   performanceMode,
-  floatingPos,
-  widgetRef,
   offsetTop,
   viewportHeight,
   isKeyboardOpen,
-  isSidebarOpen,
-  scrollRef,
-  lockedToolsWidth,
-  enabledTools,
-  menuDirection,
-  widgetOpacity,
-  lang,
-  pubTitle,
-  setPubTitle,
-  pubTags,
-  setPubTags,
   drafts,
   saveDraft,
   handleSetEditorMode,
   handleExitReadingMode,
   toggleEditorFullScreen,
-  setOnDemandSyncEnabled,
-  notify,
-  toggleLivePreview,
-  setBeautifyEnabled,
   setNeonTextColored,
   setIsSpacingMenuOpen,
   setWysiwygSpacing,
@@ -94,21 +69,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   setToolbarIconSize,
   setIsTableMenuExpanded,
   setIsTableMenuPinned,
-  setIsMiniGalleryOpen,
-  setWidgetPos,
-  setIsWidgetVisible,
-  setIsWidgetMenuOpen,
-  setShowMobileTools1,
-  setShowMobileTools2,
-  setShowMobileToolsOpen,
-  setActiveModal,
-  setSettingsTab,
-  setLockedToolsWidth,
-  setEnabledTools,
-  setWidgetOpacity,
-  setWidgetNoBorder,
   saveCursorPosition,
-  setIsEditorFocused,
   handleEditorKeyDown,
   handleEditorScroll,
   showWidget,
@@ -120,7 +81,6 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   htmlToMarkdown,
   convertBareImageUrlsToMarkdown,
   getMarked,
-  setContent,
   saveVisualSelection,
   updateWysiwygEmptyStatus,
   deleteActiveTableRow,
@@ -128,18 +88,45 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   deleteActiveTable,
   insertImage,
   insertAtCursor,
-  confirmDialog,
   handleWidgetAction,
-  moveTool,
-  toggleTool,
   fmt,
   fmtLine,
   handleIndent,
   handleLink,
   importTable,
-  TOOLS_MAP
+  TOOLS_MAP,
 }) => {
-  const isMobileLayout = useDeviceStore(s => s.isMobileLayout);
+  const { t } = useTranslation();
+  const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
+
+  const isEditorFullScreen = useAppUIStore((s) => s.isEditorFullScreen);
+  const isFullScreen = useAppUIStore((s) => s.isFullScreen);
+  const isSidebarOpen = useAppUIStore((s) => s.isSidebarOpen);
+  const activeModal = useModalStore((s) => s.activeModal);
+
+  const activeMobileTab = useEditorUiStore((s) => s.activeMobileTab);
+  const onDemandSyncEnabled = useEditorUiStore((s) => s.onDemandSyncEnabled);
+  const setOnDemandSyncEnabled = useEditorUiStore((s) => s.setOnDemandSyncEnabled);
+  const isMiniGalleryOpen = useEditorUiStore((s) => s.isMiniGalleryOpen);
+  const setIsMiniGalleryOpen = useEditorUiStore((s) => s.setIsMiniGalleryOpen);
+  const setIsEditorFocused = useEditorUiStore((s) => s.setIsEditorFocused);
+
+  const pubTitle = usePublishStore((s) => s.pubTitle);
+  const setPubTitle = usePublishStore((s) => s.setPubTitle);
+  const pubTags = usePublishStore((s) => s.pubTags);
+  const setPubTags = usePublishStore((s) => s.setPubTags);
+
+  const notify = useFeedbackStore((s) => s.notify);
+  const confirmDialog = useFeedbackStore((s) => s.confirmDialog);
+
+  const widgetPos = useUiOverlayStore((s) => s.widgetPos);
+  const setIsWidgetVisible = useUiOverlayStore((s) => s.setIsWidgetVisible);
+
+  const isLivePreviewEnabled = useEditorStore((s) => s.isLivePreviewEnabled);
+  const toggleLivePreview = useEditorStore((s) => s.toggleLivePreview);
+  const beautifyEnabled = useEditorStore((s) => s.beautifyEnabled);
+  const setBeautifyEnabled = useEditorStore((s) => s.setBeautifyEnabled);
+
   const [isTOCOpen, setIsTOCOpen] = React.useState(false);
   const [isSourceDrawerOpen, setIsSourceDrawerOpen] = React.useState(false);
 
@@ -157,17 +144,6 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     }, 250);
   }, [wysiwygRef]);
 
-  const storeIsLivePreviewEnabled = useEditorStore(s => s.isLivePreviewEnabled);
-  const storeToggleLivePreview = useEditorStore(s => s.toggleLivePreview);
-  const storeBeautifyEnabled = useEditorStore(s => s.beautifyEnabled);
-  const storeSetBeautifyEnabled = useEditorStore(s => s.setBeautifyEnabled);
-  const storeActiveFormats = useEditorStore(s => s.activeFormats);
-
-  const effectiveIsLivePreview = isLivePreviewEnabled ?? storeIsLivePreviewEnabled;
-  const effectiveToggleLivePreview = toggleLivePreview ?? storeToggleLivePreview;
-  const effectiveBeautify = beautifyEnabled ?? storeBeautifyEnabled;
-  const effectiveSetBeautify = setBeautifyEnabled ?? storeSetBeautifyEnabled;
-  const effectiveActiveFormats = activeFormats ?? storeActiveFormats;
   const bottomSpacingClass = getEditorBottomSpacingClass(isKeyboardOpen, widgetPos, isEditorFullScreen, isFullScreen);
 
   const {
@@ -193,17 +169,21 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={isEditorFullScreen ? {
-        height: vvHeight ? `${vvHeight}px` : '100dvh',
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingLeft: 'env(safe-area-inset-left, 0px)',
-        paddingRight: 'env(safe-area-inset-right, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)'
-      } : {}}
+      style={
+        isEditorFullScreen
+          ? {
+              height: vvHeight ? `${vvHeight}px` : '100dvh',
+              paddingTop: 'env(safe-area-inset-top, 0px)',
+              paddingLeft: 'env(safe-area-inset-left, 0px)',
+              paddingRight: 'env(safe-area-inset-right, 0px)',
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            }
+          : {}
+      }
       className={cn(
-        "flex-1 flex flex-col min-w-0 border-r border-[var(--border-color)] transition-all relative",
-        (isMobileLayout && activeMobileTab !== 'editor' && editorMode !== 'reading') ? "hidden" : "flex",
-        isEditorFullScreen && "bg-[var(--bg-main)] p-0 fixed inset-0 z-[250]"
+        'flex-1 flex flex-col min-w-0 border-r border-[var(--border-color)] transition-all relative',
+        isMobileLayout && activeMobileTab !== 'editor' && editorMode !== 'reading' ? 'hidden' : 'flex',
+        isEditorFullScreen && 'bg-[var(--bg-main)] p-0 fixed inset-0 z-[250]',
       )}
     >
       {isDragOverEditor && editorMode !== 'reading' && (
@@ -226,10 +206,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         toggleEditorFullScreen={toggleEditorFullScreen}
         onDemandSyncEnabled={onDemandSyncEnabled}
         setOnDemandSyncEnabled={setOnDemandSyncEnabled}
-        isLivePreviewEnabled={effectiveIsLivePreview}
-        toggleLivePreview={effectiveToggleLivePreview}
-        beautifyEnabled={effectiveBeautify}
-        setBeautifyEnabled={effectiveSetBeautify}
+        isLivePreviewEnabled={isLivePreviewEnabled}
+        toggleLivePreview={toggleLivePreview}
+        beautifyEnabled={beautifyEnabled}
+        setBeautifyEnabled={setBeautifyEnabled}
         neonTextColored={neonTextColored}
         setNeonTextColored={setNeonTextColored}
         typingSound={typingSound}
@@ -277,10 +257,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             showWidget(e.clientX, e.clientY);
           }}
           className={cn(
-            "flex-1 w-full bg-transparent text-base outline-none resize-none custom-scrollbar editor-font overscroll-contain",
-            (visualStyle === 'neon' && neonTextColored) ? "text-cyan-400 font-normal" : "text-[var(--text-secondary)]",
-            effectiveBeautify ? "px-4 lg:px-8 pt-4 lg:pt-6 max-w-[min(100%,var(--read-measure,72ch))] mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]" : "px-3 pt-3 lg:px-6 lg:pt-6",
-            bottomSpacingClass
+            'flex-1 w-full bg-transparent text-base outline-none resize-none custom-scrollbar editor-font overscroll-contain',
+            visualStyle === 'neon' && neonTextColored ? 'text-cyan-400 font-normal' : 'text-[var(--text-secondary)]',
+            beautifyEnabled ? 'px-4 lg:px-8 pt-4 lg:pt-6 max-w-[min(100%,var(--read-measure,72ch))] mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]' : 'px-3 pt-3 lg:px-6 lg:pt-6',
+            bottomSpacingClass,
           )}
           placeholder={t('placeholder')}
         />
@@ -296,22 +276,22 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               if (currentContent.trim() && currentContent !== newContent) {
                 const shouldSave = await confirmDialog(
                   t('docReaderSaveCurrentPrompt'),
-                  t('docReaderSaveCurrentTitle')
+                  t('docReaderSaveCurrentTitle'),
                 );
                 if (shouldSave) {
                   if (saveDraft) saveDraft('working');
-                  notify(t('docReaderSavedToDraftsNotify'), "success");
+                  notify(t('docReaderSavedToDraftsNotify'), 'success');
                 } else {
                   const confirmOverwrite = await confirmDialog(
                     t('docReaderConfirmOverwritePrompt'),
-                    t('docReaderConfirmOverwriteTitle')
+                    t('docReaderConfirmOverwriteTitle'),
                   );
                   if (!confirmOverwrite) return;
                 }
               }
 
-              if (setPubTitle) setPubTitle(newTitle);
-              if (setPubTags) setPubTags(newTags);
+              setPubTitle(newTitle);
+              setPubTags(newTags);
               useEditorStore.getState().setContent(newContent);
               if (handleExitReadingMode) handleExitReadingMode();
               else handleSetEditorMode('visual');
@@ -333,7 +313,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             visualStyle={visualStyle}
             editorFontSize={editorFontSize}
             wysiwygSpacing={wysiwygSpacing}
-            beautifyEnabled={effectiveBeautify}
+            beautifyEnabled={beautifyEnabled}
           />
         </React.Suspense>
       ) : (
@@ -359,7 +339,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           visualStyle={visualStyle}
           isDarkMode={isDarkMode}
           neonTextColored={neonTextColored}
-          beautifyEnabled={effectiveBeautify}
+          beautifyEnabled={beautifyEnabled}
           bottomSpacingClass={bottomSpacingClass}
           t={t}
         />
@@ -403,62 +383,21 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       {editorMode !== 'reading' && (
         <TamedWidget
           toolsMap={TOOLS_MAP}
-          widgetPos={widgetPos}
-          setWidgetPos={setWidgetPos}
-          isWidgetVisible={isWidgetVisible}
-          setIsWidgetVisible={setIsWidgetVisible}
-          isWidgetMenuOpen={isWidgetMenuOpen}
-          setIsWidgetMenuOpen={setIsWidgetMenuOpen}
-          editorMode={editorMode}
-          activeFormats={effectiveActiveFormats}
           fmt={fmt}
           fmtLine={fmtLine}
           handleIndent={handleIndent}
           handleLink={handleLink}
           importTable={importTable}
-          showMobileTools1={showMobileTools1}
-          setShowMobileTools1={setShowMobileTools1}
-          showMobileTools2={showMobileTools2}
-          setShowMobileTools2={setShowMobileTools2}
-          setShowMobileToolsOpen={setShowMobileToolsOpen}
-          showMobileToolsOpen={showMobileToolsOpen}
-          setActiveModal={setActiveModal}
-          setSettingsTab={setSettingsTab}
           insertAtCursor={insertAtCursor}
-          editorRef={editorRef}
-          wysiwygRef={wysiwygRef}
-          isSyncingRef={isSyncingRef}
-          getMarked={getMarked}
-          setContent={setContent}
-          confirmDialog={confirmDialog}
-          updateWysiwygEmptyStatus={updateWysiwygEmptyStatus}
-          activeModal={activeModal}
-          isEditorFullScreen={isEditorFullScreen}
-          isFullScreen={isFullScreen}
-          widgetNoBorder={widgetNoBorder}
           performanceMode={performanceMode}
-          floatingPos={floatingPos}
           editorPaneRef={editorPaneRef}
           widgetRef={widgetRef}
           toolbarIconSize={toolbarIconSize}
           offsetTop={offsetTop}
           viewportHeight={viewportHeight}
           isKeyboardOpen={isKeyboardOpen}
-          isSidebarOpen={isSidebarOpen}
           scrollRef={scrollRef}
-          lockedToolsWidth={lockedToolsWidth}
-          setLockedToolsWidth={setLockedToolsWidth}
-          enabledTools={enabledTools}
-          setEnabledTools={setEnabledTools}
           handleWidgetAction={handleWidgetAction}
-          menuDirection={menuDirection}
-          widgetOpacity={widgetOpacity}
-          setWidgetOpacity={setWidgetOpacity}
-          setWidgetNoBorder={setWidgetNoBorder}
-          lang={lang}
-          moveTool={moveTool}
-          toggleTool={toggleTool}
-          t={t}
         />
       )}
     </div>

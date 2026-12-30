@@ -1,0 +1,6 @@
+- [x] [Етап 1: Критична безпека та безпечне відновлення](./STAGE_01_CRITICAL_SECURITY_AND_RECOVERY.md)
+- [x] [Етап 2: Посилення безпеки платформ і мережі](./STAGE_02_PLATFORM_SECURITY_HARDENING.md)
+- [x] [Етап 3: Доступність (WCAG 2.2) та закони юзабіліті](./STAGE_03_ACCESSIBILITY_AND_UX_LAWS.md)
+- [x] [Етап 4: Автоматизоване тестування та перевірки в CI](./STAGE_04_TESTING_AND_CI_QUALITY_GATES.md)
+- [x] [Етап 5: Оптимізація продуктивності та розміру бандлу](./STAGE_05_PERFORMANCE_AND_BUNDLE_OPTIMIZATION.md)
+- [x] [Етап 6: Модульність, семантичні токени та фінальний аудит](./STAGE_06_MODULARITY_TOKENS_AND_FINAL_AUDIT.md)

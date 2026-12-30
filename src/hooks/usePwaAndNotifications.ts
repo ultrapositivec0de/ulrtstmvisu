@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useEffect, useRef, useMemo, useCallback } from 'react';
 import { SteemNotification } from '../types';
 import { callWithFallback } from '../lib/steem';
-import { usePerformanceStore } from '../stores/usePerformanceStore';
+import { usePerformanceStore } from '../store/performanceStore';
+import { useNotificationsStore } from '../store/notificationsStore';
 
 interface UsePwaAndNotificationsProps {
   t: (key: any) => string;
@@ -14,44 +15,53 @@ export function usePwaAndNotifications({
   notify,
   currentUser,
 }: UsePwaAndNotificationsProps) {
-  // --- Notifications State ---
-  const [notifEnabled, setNotifEnabled] = useState(() => localStorage.getItem('steem_notif_enabled') !== 'false');
-  const [notifications, setNotifications] = useState<SteemNotification[]>([]);
-  const [rawNotifications, setRawNotifications] = useState<any[]>([]);
-  const [showNotificationPopup, setShowNotificationPopup] = useState<SteemNotification | null>(null);
-  const [showNotificationList, setShowNotificationList] = useState(false);
+  const notifEnabled = useNotificationsStore((s) => s.notifEnabled);
+  const setNotifEnabled = useNotificationsStore((s) => s.setNotifEnabled);
+  const notifications = useNotificationsStore((s) => s.notifications);
+  const setNotifications = useNotificationsStore((s) => s.setNotifications);
+  const rawNotifications = useNotificationsStore((s) => s.rawNotifications);
+  const setRawNotifications = useNotificationsStore((s) => s.setRawNotifications);
+  const showNotificationPopup = useNotificationsStore((s) => s.showNotificationPopup);
+  const setShowNotificationPopup = useNotificationsStore((s) => s.setShowNotificationPopup);
+  const showNotificationList = useNotificationsStore((s) => s.showNotificationList);
+  const setShowNotificationList = useNotificationsStore((s) => s.setShowNotificationList);
+  const mutedUsers = useNotificationsStore((s) => s.mutedUsers);
+  const setMutedUsers = useNotificationsStore((s) => s.setMutedUsers);
 
-  const [mutedUsers, setMutedUsers] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('steem_muted_users');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const deferredPrompt = useNotificationsStore((s) => s.deferredPrompt);
+  const setDeferredPrompt = useNotificationsStore((s) => s.setDeferredPrompt);
+  const isPwaInstalled = useNotificationsStore((s) => s.isPwaInstalled);
+  const setIsPwaInstalled = useNotificationsStore((s) => s.setIsPwaInstalled);
+  const showPwaBanner = useNotificationsStore((s) => s.showPwaBanner);
+  const setShowPwaBanner = useNotificationsStore((s) => s.setShowPwaBanner);
+  const showPwaInstructionsModal = useNotificationsStore((s) => s.showPwaInstructionsModal);
+  const setShowPwaInstructionsModal = useNotificationsStore((s) => s.setShowPwaInstructionsModal);
 
   const visibleNotifications = useMemo(() => {
     return notifications.filter(
-      n => !mutedUsers.includes(n.author) && (!n.parent_author || !mutedUsers.includes(n.parent_author))
+      (n) => !mutedUsers.includes(n.author) && (!n.parent_author || !mutedUsers.includes(n.parent_author)),
     );
   }, [notifications, mutedUsers]);
 
-  const lastFetchedNotificationTime = useRef<string | null>(localStorage.getItem('steem_last_notif_time'));
+  const lastFetchedNotificationTime = useRef<string | null>(
+    typeof localStorage !== 'undefined' ? localStorage.getItem('steem_last_notif_time') : null,
+  );
 
   const markAllAsRead = useCallback(() => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-    
+    const store = useNotificationsStore.getState();
+    store.setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+
     try {
       const saved = localStorage.getItem('steem_hidden_replies');
       const hiddenSet = new Set<string>(saved ? JSON.parse(saved) : []);
-      rawNotifications.forEach(r => hiddenSet.add(r.permlink));
+      store.rawNotifications.forEach((r) => hiddenSet.add(r.permlink));
       localStorage.setItem('steem_hidden_replies', JSON.stringify(Array.from(hiddenSet).slice(-200)));
     } catch (e) {
-      console.error("Failed to mark all as read", e);
+      console.error('Failed to mark all as read', e);
     }
 
     window.dispatchEvent(new Event('steem_mark_all_read'));
-  }, [rawNotifications]);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('steem_notif_enabled', String(notifEnabled));
@@ -60,7 +70,7 @@ export function usePwaAndNotifications({
   // Fetch muted users globally
   useEffect(() => {
     if (!currentUser) {
-      setMutedUsers([]);
+      useNotificationsStore.getState().setMutedUsers([]);
       return;
     }
 
@@ -69,16 +79,16 @@ export function usePwaAndNotifications({
         const result = await callWithFallback('condenser_api.get_following', [currentUser, '', 'ignore', 1000]);
         if (result && Array.isArray(result)) {
           const fetched = result.map((f: any) => f.following);
-          setMutedUsers(fetched);
+          useNotificationsStore.getState().setMutedUsers(fetched);
           localStorage.setItem('steem_muted_users', JSON.stringify(fetched));
         }
       } catch (err) {
-        console.warn("Failed to fetch muted users globally:", err);
+        console.warn('Failed to fetch muted users globally:', err);
       }
     };
 
     fetchMuted();
-    const interval = setInterval(fetchMuted, 300000); // 5 mins
+    const interval = setInterval(fetchMuted, 300000);
     return () => clearInterval(interval);
   }, [currentUser]);
 
@@ -95,7 +105,7 @@ export function usePwaAndNotifications({
         } catch {
           // ignore
         }
-        
+
         if (!readerConfig || !readerConfig.autoShowInbox) {
           return;
         }
@@ -103,15 +113,14 @@ export function usePwaAndNotifications({
         let results: any[] = await callWithFallback('bridge.get_account_posts', {
           sort: 'replies',
           account: currentUser,
-          limit: 50
+          limit: 50,
         }).catch(() => null);
 
         if (results && Array.isArray(results)) {
-          results = results.filter(p => p.author !== currentUser && p.parent_author === currentUser);
+          results = results.filter((p) => p.author !== currentUser && p.parent_author === currentUser);
         }
 
         if (!results) {
-          // Fallback if bridge is not available
           const state: any = await callWithFallback('condenser_api.get_state', [`/@${currentUser}/recent-replies`]).catch(() => null);
           if (state && state.content) {
             results = Object.values(state.content);
@@ -122,8 +131,8 @@ export function usePwaAndNotifications({
         }
 
         if (results && Array.isArray(results) && results.length > 0) {
-          let filteredResults = results.filter(r => !mutedUsers.includes(r.author));
-          
+          let filteredResults = results.filter((r) => !mutedUsers.includes(r.author));
+
           if (readerConfig) {
             if (readerConfig.onlyWhitelist && readerConfig.whiteList && readerConfig.whiteList.length > 0) {
               filteredResults = filteredResults.filter((r: any) => readerConfig.whiteList.includes(r.author));
@@ -134,12 +143,13 @@ export function usePwaAndNotifications({
               filteredResults = filteredResults.filter((r: any) => !readerConfig.mutedUsers.includes(r.author));
             }
           }
-          
-          setRawNotifications(filteredResults);
-          
+
+          const store = useNotificationsStore.getState();
+          store.setRawNotifications(filteredResults);
+
           if (filteredResults.length === 0) return;
 
-          const newNotifs: SteemNotification[] = filteredResults.map(r => ({
+          const newNotifs: SteemNotification[] = filteredResults.map((r) => ({
             id: r.permlink,
             type: 'reply',
             author: r.author,
@@ -148,28 +158,27 @@ export function usePwaAndNotifications({
             parent_permlink: r.parent_permlink,
             body: r.body,
             timestamp: r.created,
-            isRead: false
+            isRead: false,
           }));
 
           const newest = newNotifs[0];
           if (lastFetchedNotificationTime.current && newest.timestamp > lastFetchedNotificationTime.current) {
-            // Save state for persistence across reloads
             localStorage.setItem('steem_last_notif_time', newest.timestamp);
-            setShowNotificationPopup(newest);
-            setTimeout(() => setShowNotificationPopup(null), 10000);
+            store.setShowNotificationPopup(newest);
+            setTimeout(() => useNotificationsStore.getState().setShowNotificationPopup(null), 10000);
           }
           lastFetchedNotificationTime.current = newest.timestamp;
-          setNotifications(prev => {
-            const existingIds = new Set(prev.map(n => n.id));
+          store.setNotifications((prev) => {
+            const existingIds = new Set(prev.map((n) => n.id));
             const batch = [...prev];
-            newNotifs.forEach(n => {
+            newNotifs.forEach((n) => {
               if (!existingIds.has(n.id)) batch.unshift(n);
             });
             return batch.slice(0, 50);
           });
         }
       } catch (err) {
-        console.warn("Notification poll failed:", err);
+        console.warn('Notification poll failed:', err);
       }
     };
 
@@ -189,45 +198,19 @@ export function usePwaAndNotifications({
     return () => clearInterval(interval);
   }, [currentUser, notifEnabled, mutedUsers]);
 
-  // --- PWA States & Logic ---
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(() => {
-    if (typeof window !== 'undefined') {
-      return (window as any).__steemDeferredInstallPrompt || null;
-    }
-    return null;
-  });
-  const [isPwaInstalled, setIsPwaInstalled] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return (
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: window-controls-overlay)').matches ||
-        (navigator as any).standalone === true
-      );
-    }
-    return false;
-  });
-  const [showPwaBanner, setShowPwaBanner] = useState(() => {
-    try {
-      return localStorage.getItem('steem_pwa_banner_dismissed') !== 'true';
-    } catch {
-      return true;
-    }
-  });
-  const [showPwaInstructionsModal, setShowPwaInstructionsModal] = useState(false);
-
   useEffect(() => {
     const standaloneMedia = window.matchMedia('(display-mode: standalone)');
     const wcoMedia = window.matchMedia('(display-mode: window-controls-overlay)');
+    const store = useNotificationsStore.getState();
 
-    // Check standalone mode dynamically
     const checkStandalone = () => {
       const isStandalone =
         standaloneMedia.matches ||
         wcoMedia.matches ||
         (navigator as any).standalone === true;
       if (isStandalone) {
-        setIsPwaInstalled(true);
-        setShowPwaBanner(false);
+        store.setIsPwaInstalled(true);
+        store.setShowPwaBanner(false);
       }
     };
     checkStandalone();
@@ -235,45 +218,57 @@ export function usePwaAndNotifications({
     standaloneMedia.addEventListener?.('change', checkStandalone);
     wcoMedia.addEventListener?.('change', checkStandalone);
 
-    // Sync any prompt captured before React mounted
     if ((window as any).__steemDeferredInstallPrompt) {
-      setDeferredPrompt((window as any).__steemDeferredInstallPrompt);
+      store.setDeferredPrompt((window as any).__steemDeferredInstallPrompt);
     }
 
-    // Register Service Worker
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      // Resolve sw.js relative to current page base so it works on GitHub Pages subdirectories, root domains, and previews
-      const baseHref = document.baseURI || window.location.href;
-      const baseDir = baseHref.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
-      const swUrl = new URL('sw.js', baseDir).href;
+      if (import.meta.env.PROD) {
+        const baseHref = document.baseURI || window.location.href;
+        const baseDir = baseHref.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
+        const swUrl = new URL('sw.js', baseDir).href;
 
-      navigator.serviceWorker.register(swUrl, { scope: baseDir })
-        .then((reg) => {
-          console.log('PWA Service Worker registered successfully:', reg.scope);
-        })
-        .catch((err) => {
-          console.warn('PWA Service Worker registration skipped/unavailable:', err);
-        });
+        navigator.serviceWorker
+          .register(swUrl, { scope: baseDir })
+          .then((reg) => {
+            console.log('PWA Service Worker registered successfully:', reg.scope);
+          })
+          .catch((err) => {
+            console.warn('PWA Service Worker registration skipped/unavailable:', err);
+          });
+      } else {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => {
+            regs.forEach((reg) => {
+              void reg.unregister();
+            });
+          })
+          .catch(() => {
+            // ignore SW cleanup errors in restricted contexts
+          });
+      }
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       (window as any).__steemDeferredInstallPrompt = e;
-      setDeferredPrompt(e);
+      useNotificationsStore.getState().setDeferredPrompt(e);
     };
 
     const handleEarlyPromptReady = (e: Event) => {
       const detail = (e as CustomEvent).detail || (window as any).__steemDeferredInstallPrompt;
       if (detail) {
-        setDeferredPrompt(detail);
+        useNotificationsStore.getState().setDeferredPrompt(detail);
       }
     };
 
     const handleAppInstalled = () => {
       (window as any).__steemDeferredInstallPrompt = null;
-      setIsPwaInstalled(true);
-      setDeferredPrompt(null);
-      setShowPwaBanner(false);
+      const s = useNotificationsStore.getState();
+      s.setIsPwaInstalled(true);
+      s.setDeferredPrompt(null);
+      s.setShowPwaBanner(false);
       notify(t('pwaInstalled'), 'success');
     };
 
@@ -293,42 +288,43 @@ export function usePwaAndNotifications({
   }, [t, notify]);
 
   const handleInstallPwa = useCallback(async () => {
-    const promptEvent = deferredPrompt || (typeof window !== 'undefined' ? (window as any).__steemDeferredInstallPrompt : null);
+    const store = useNotificationsStore.getState();
+    const promptEvent =
+      store.deferredPrompt ||
+      (typeof window !== 'undefined' ? (window as any).__steemDeferredInstallPrompt : null);
 
     if (promptEvent && typeof promptEvent.prompt === 'function') {
       try {
         await promptEvent.prompt();
         const { outcome } = await promptEvent.userChoice;
         console.log(`PWA installation user outcome: ${outcome}`);
-        // A BeforeInstallPromptEvent can only be consumed once per spec, even if dismissed
-        setDeferredPrompt(null);
+        store.setDeferredPrompt(null);
         if (typeof window !== 'undefined') {
           (window as any).__steemDeferredInstallPrompt = null;
         }
         if (outcome === 'accepted') {
-          setIsPwaInstalled(true);
-          setShowPwaBanner(false);
+          store.setIsPwaInstalled(true);
+          store.setShowPwaBanner(false);
           notify(t('pwaInstalled'), 'success');
         }
         return;
       } catch (err) {
         console.warn('Failed to trigger native PWA prompt, falling back to manual guide:', err);
-        setDeferredPrompt(null);
+        store.setDeferredPrompt(null);
         if (typeof window !== 'undefined') {
           (window as any).__steemDeferredInstallPrompt = null;
         }
       }
     }
 
-    if (isPwaInstalled) {
+    if (store.isPwaInstalled) {
       notify(t('pwaAlreadyInstalled'), 'success');
     } else {
-      setShowPwaInstructionsModal(true);
+      store.setShowPwaInstructionsModal(true);
     }
-  }, [deferredPrompt, isPwaInstalled, notify, t]);
+  }, [notify, t]);
 
   return {
-    // PWA
     deferredPrompt,
     setDeferredPrompt,
     isPwaInstalled,
@@ -338,8 +334,6 @@ export function usePwaAndNotifications({
     showPwaInstructionsModal,
     setShowPwaInstructionsModal,
     handleInstallPwa,
-
-    // Notifications
     notifEnabled,
     setNotifEnabled,
     notifications,

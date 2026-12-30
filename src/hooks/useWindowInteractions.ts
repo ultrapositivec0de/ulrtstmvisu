@@ -1,5 +1,6 @@
-import { useState, useCallback, useEffect } from 'react';
-import { usePerformanceStore } from '../stores/usePerformanceStore';
+import { useCallback, useEffect } from 'react';
+import { usePerformanceStore } from '../store/performanceStore';
+import { useUiOverlayStore } from '../store/uiOverlayStore';
 
 export interface UseWindowInteractionsProps {
   performanceMode: boolean;
@@ -14,13 +15,16 @@ export function useWindowInteractions({
 }: UseWindowInteractionsProps) {
   const lowGpuMode = usePerformanceStore((s) => s.lowGpuMode);
   const reduceMotion = performanceMode || lowGpuMode;
-  // 1. Mobile & Header Dropdown States
-  const [showMobileToolsOpen, setShowMobileToolsOpen] = useState(false);
-  const [showLangMenu, setShowLangMenu] = useState(false);
-  const [showMobileTools1, setShowMobileTools1] = useState(false);
-  const [showMobileTools2, setShowMobileTools2] = useState(false);
 
-  // 2. Click Outside Listener for Popovers and Dropdowns
+  const showMobileToolsOpen = useUiOverlayStore((s) => s.showMobileToolsOpen);
+  const setShowMobileToolsOpen = useUiOverlayStore((s) => s.setShowMobileToolsOpen);
+  const showLangMenu = useUiOverlayStore((s) => s.showLangMenu);
+  const setShowLangMenu = useUiOverlayStore((s) => s.setShowLangMenu);
+  const showMobileTools1 = useUiOverlayStore((s) => s.showMobileTools1);
+  const setShowMobileTools1 = useUiOverlayStore((s) => s.setShowMobileTools1);
+  const showMobileTools2 = useUiOverlayStore((s) => s.showMobileTools2);
+  const setShowMobileTools2 = useUiOverlayStore((s) => s.setShowMobileTools2);
+
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -32,13 +36,10 @@ export function useWindowInteractions({
         !target.closest('.widget-settings-container') &&
         !target.closest('.steem-widget-container')
       ) {
-        setShowMobileTools1(false);
-        setShowMobileTools2(false);
-        setShowMobileToolsOpen(false);
+        useUiOverlayStore.getState().closeAllHeaderPopovers();
         if (setShowNotificationList) {
           setShowNotificationList(false);
         }
-        setShowLangMenu(false);
       }
     };
 
@@ -50,9 +51,7 @@ export function useWindowInteractions({
     };
   }, [showMobileTools1, showMobileTools2, showMobileToolsOpen, showLangMenu, setShowNotificationList]);
 
-  // 3. Storage Safety & Fallback Pipeline
   const saveLargeStorage = useCallback((key: string, val: string) => {
-    // Safety: Prevent clearing storage during the initial loading window
     if (!val && hasLoadedRef && !hasLoadedRef.current) {
       console.warn(`Prevented clearing ${key} during initial load window.`);
       return;
@@ -69,7 +68,6 @@ export function useWindowInteractions({
     }
   }, [hasLoadedRef]);
 
-  // 4. Performance-Adaptive Motion Animation Configurations
   const getMotionConfig = useCallback((custom?: { initial?: any; animate?: any; exit?: any }) => {
     if (reduceMotion) {
       return {

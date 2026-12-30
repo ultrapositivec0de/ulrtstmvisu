@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '../utils/fetchWithTimeout';
+
 export interface PexelsPhoto {
   id: number;
   width: number;
@@ -22,14 +24,25 @@ export interface PexelsPhoto {
 export class PexelsService {
   private static BASE_URL = 'https://api.pexels.com/v1';
 
-  static async searchPhotos(query: string, apiKey: string, page: number = 1, perPage: number = 20): Promise<PexelsPhoto[]> {
+  static async searchPhotos(
+    query: string,
+    apiKey: string,
+    page: number = 1,
+    perPage: number = 20,
+    signal?: AbortSignal,
+  ): Promise<PexelsPhoto[]> {
     const url = `${this.BASE_URL}/search?query=${encodeURIComponent(query)}&per_page=${perPage}&page=${page}`;
     try {
-      const response = await fetch(url, {
-        headers: {
-          Authorization: apiKey,
+      const response = await fetchWithTimeout(
+        url,
+        {
+          headers: {
+            Authorization: apiKey,
+          },
+          signal,
         },
-      });
+        15000,
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP Error ${response.status}`);
@@ -43,12 +56,21 @@ export class PexelsService {
     }
   }
 
-  static async getCuratedPhotos(apiKey: string, perPage: number = 20): Promise<PexelsPhoto[]> {
-    const response = await fetch(`${this.BASE_URL}/curated?per_page=${perPage}`, {
-      headers: {
-        Authorization: apiKey,
+  static async getCuratedPhotos(
+    apiKey: string,
+    perPage: number = 20,
+    signal?: AbortSignal,
+  ): Promise<PexelsPhoto[]> {
+    const response = await fetchWithTimeout(
+      `${this.BASE_URL}/curated?per_page=${perPage}`,
+      {
+        headers: {
+          Authorization: apiKey,
+        },
+        signal,
       },
-    });
+      15000,
+    );
 
     if (!response.ok) {
       throw new Error('Pexels API Error');

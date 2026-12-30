@@ -6,40 +6,30 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../../../lib/utils';
-import { SteemPost } from '../../../types';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
 import { formatUsdVoteValue, formatSteemVoteValue } from '../../../services/steem/voteCalculatorService';
 
-interface ReaderCurationActionBarProps {
-  currentUser?: string | null;
-  voteWeight?: number;
-  curationError: string | null;
-  curationPosts: SteemPost[];
-  curationColumns: number;
-  setCurationColumns: React.Dispatch<React.SetStateAction<number>>;
-  selectedForVote: Set<string>;
-  setSelectedForVote: React.Dispatch<React.SetStateAction<Set<string>>>;
-  batchVotingStatus: { active: boolean; current: number; total: number };
-  fetchCurationFeed: (overrideTag?: string | React.MouseEvent) => Promise<void>;
-  processBatchVotes: () => Promise<void>;
-  t: (key: any) => string;
-}
+export const ReaderCurationActionBar: React.FC = () => {
+  const { t } = useTranslation();
+  const voteWeight = useReaderStore((s) => s.voteWeight);
+  const { currentUser, curationHook } = useReaderActionsContext();
+  const {
+    curationError,
+    curationPosts,
+    curationColumns,
+    setCurationColumns,
+    selectedForVote,
+    setSelectedForVote,
+    batchVotingStatus,
+    fetchCurationFeed,
+    processBatchVotes,
+  } = curationHook;
 
-export const ReaderCurationActionBar: React.FC<ReaderCurationActionBarProps> = ({
-  currentUser,
-  voteWeight = 10000,
-  curationError,
-  curationPosts,
-  curationColumns,
-  setCurationColumns,
-  selectedForVote,
-  setSelectedForVote,
-  batchVotingStatus,
-  fetchCurationFeed,
-  processBatchVotes,
-  t,
-}) => {
   const voteEstimate = useUpvoteEstimate(currentUser, voteWeight);
+
   return (
     <>
       {curationError && (

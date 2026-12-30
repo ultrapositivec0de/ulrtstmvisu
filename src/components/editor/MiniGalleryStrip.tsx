@@ -3,7 +3,7 @@ import { Images, Plus, X, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { getMiniGalleryBottomStyle } from '../../lib/viewportLayout';
-import { usePerformanceStore } from '../../stores/usePerformanceStore';
+import { usePerformanceStore } from '../../store/performanceStore';
 import { useCachedImageUrl } from '../../hooks/useCachedImageUrl';
 
 const MiniGalleryThumb: React.FC<{ url: string; alt: string }> = ({ url, alt }) => {

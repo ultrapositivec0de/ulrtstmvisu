@@ -1,0 +1,7 @@
+- [x] [Етап 1: Локалізація (`useTranslation`) та уніфікація сторів](./STAGE_01_TRANSLATION_AND_STORE_UNIFICATION.md)
+- [x] [Етап 2: Доменні Zustand-стори замість стану в `App.tsx`](./STAGE_02_CORE_DOMAIN_STORES.md)
+- [x] [Етап 3: Декомпозиція `AppModals` та `AppModalsHost` (170 → ≤5 пропсів)](./STAGE_03_APP_MODALS_DECOMPOSITION.md)
+- [x] [Етап 4: Розвантаження `Header` та `Sidebar` (64 / 80 → ≤5 пропсів)](./STAGE_04_HEADER_AND_SIDEBAR.md)
+- [x] [Етап 5: Розвантаження `EditorPane` та `TamedWidget` (123 / 57 → ≤10 пропсів)](./STAGE_05_EDITOR_PANE_AND_WIDGET.md)
+- [x] [Етап 6: Розвантаження модуля `Reader` (54 / 50 / 41 → локальні дані)](./STAGE_06_READER_DOMAIN.md)
+- [x] [Етап 7: Прибирання хуків-пакувальників та фінальна перевірка](./STAGE_07_RETIRE_PROPS_BUNDLERS_AND_VERIFY.md)

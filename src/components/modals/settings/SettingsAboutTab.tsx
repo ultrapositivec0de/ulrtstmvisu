@@ -15,6 +15,7 @@ import {
   setConfiguredUpdateRepo,
   type UpdateCheckResult,
 } from '../../../services/updateCheckService';
+import { getSafeHttpHref } from '../../../utils/urlSafety';
 
 export interface SettingsAboutTabProps {
   showAdvancedSettings: boolean;
@@ -116,9 +117,9 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
                     : t('updateUpToDateStatus').replace('{version}', `v${updateResult.currentVersion}`)}
                 </span>
               </div>
-              {updateResult.releaseUrl && (
+              {getSafeHttpHref(updateResult.releaseUrl) && (
                 <a
-                  href={updateResult.releaseUrl}
+                  href={getSafeHttpHref(updateResult.releaseUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400 hover:text-cyan-300 underline-offset-2 hover:underline shrink-0"

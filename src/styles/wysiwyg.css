@@ -26,9 +26,9 @@
 }
 
 .wysiwyg-editor sub, .markdown-body sub {
-  vertical-align: sub !important;
-  font-size: 0.75em !important;
-  line-height: 0 !important;
+  vertical-align: sub;
+  font-size: 0.75em;
+  line-height: 0;
 }
 .wysiwyg-editor table {
   width: 100%;
@@ -161,8 +161,8 @@
 }
 .wysiwyg-editor .table-spacer[data-empty="true"]:focus,
 .wysiwyg-editor .table-spacer[data-empty="true"]:focus-within {
-  background-color: rgba(6, 182, 212, 0.12) !important;
-  border-color: rgba(6, 182, 212, 0.8) !important;
+  background-color: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.8);
   box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
   outline: none;
 }
@@ -184,7 +184,7 @@
 }
 .theme-light .wysiwyg-editor .table-spacer[data-empty="true"]:focus,
 .theme-light .wysiwyg-editor .table-spacer[data-empty="true"]:focus-within {
-  background-color: rgba(8, 145, 178, 0.1) !important;
-  border-color: rgba(8, 145, 178, 0.8) !important;
+  background-color: rgba(8, 145, 178, 0.1);
+  border-color: rgba(8, 145, 178, 0.8);
   box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2);
 }

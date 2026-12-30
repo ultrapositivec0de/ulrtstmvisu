@@ -1,21 +1,15 @@
 import type { LocaleMeta } from './types';
-import { meta as ukMeta, translations as ukTranslations } from './uk';
-import { meta as enMeta, translations as enTranslations } from './en';
-import { meta as esMeta, translations as esTranslations } from './es';
-import { meta as koMeta, translations as koTranslations } from './ko';
+import type { translations as UkTranslations } from './uk';
 
-export const translations: Record<string, Record<string, string>> = {
-  uk: ukTranslations as Record<string, string>,
-  en: enTranslations as Record<string, string>,
-  es: esTranslations as Record<string, string>,
-  ko: koTranslations as Record<string, string>,
-};
+export type TranslationKey = keyof typeof UkTranslations;
+export type Language = string;
+type TranslationDict = Record<string, string>;
 
 export const AVAILABLE_LANGUAGES: LocaleMeta[] = [
-  ukMeta,
-  enMeta,
-  esMeta,
-  koMeta,
+  { code: 'uk', label: 'UK', nativeName: 'Українська', flag: '🇺🇦' },
+  { code: 'en', label: 'EN', nativeName: 'English', flag: '🇬🇧' },
+  { code: 'es', label: 'ES', nativeName: 'Español', flag: '🇪🇸' },
+  { code: 'ko', label: 'KO', nativeName: '한국어', flag: '🇰🇷' },
 ];
 
 // Sort languages: Ukrainian (uk) first, then alphabetical by label
@@ -25,12 +19,70 @@ AVAILABLE_LANGUAGES.sort((a, b) => {
   return a.label.localeCompare(b.label);
 });
 
-export type TranslationKey = keyof typeof ukTranslations;
-export type Language = string;
+const localeLoaders: Record<string, () => Promise<{ translations: TranslationDict }>> = {
+  uk: () => import('./uk'),
+  en: () => import('./en'),
+  es: () => import('./es'),
+  ko: () => import('./ko'),
+};
+
+export const translations: Record<string, TranslationDict> = {};
+
+const inflightLoads = new Map<string, Promise<TranslationDict>>();
+const localeListeners = new Set<() => void>();
+let localeRevision = 0;
+
+function notifyLocaleListeners(): void {
+  localeRevision += 1;
+  localeListeners.forEach((listener) => listener());
+}
+
+export function subscribeLocaleLoaded(listener: () => void): () => void {
+  localeListeners.add(listener);
+  return () => {
+    localeListeners.delete(listener);
+  };
+}
+
+export function getLocaleRevision(): number {
+  return localeRevision;
+}
+
+export function isLocaleLoaded(lang: string): boolean {
+  return Boolean(translations[lang]);
+}
+
+export function loadLocale(lang: string): Promise<TranslationDict> {
+  const target = localeLoaders[lang] ? lang : 'uk';
+  if (translations[target]) {
+    return Promise.resolve(translations[target]);
+  }
+  const existing = inflightLoads.get(target);
+  if (existing) return existing;
+
+  const loaderPromise = localeLoaders[target]()
+    .then((mod) => {
+      translations[target] = mod.translations as TranslationDict;
+      inflightLoads.delete(target);
+      notifyLocaleListeners();
+      return translations[target];
+    })
+    .catch((err) => {
+      inflightLoads.delete(target);
+      throw err;
+    });
+
+  inflightLoads.set(target, loaderPromise);
+  return loaderPromise;
+}
 
 export function getTranslation(lang: string, key: TranslationKey): string {
   const dict = translations[lang] || translations['uk'];
-  return dict?.[key] || (translations['uk'] as any)?.[key] || key;
+  if (dict && dict[key]) return dict[key];
+  const fallback = translations['uk'];
+  if (fallback && fallback[key]) return fallback[key];
+  const firstLoaded = Object.values(translations)[0];
+  return firstLoaded?.[key] || key;
 }
 
 export * from './types';

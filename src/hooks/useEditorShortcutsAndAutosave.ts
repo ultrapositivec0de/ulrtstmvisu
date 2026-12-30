@@ -2,10 +2,9 @@ import { useEffect } from 'react';
 import { useEditorStore } from '../store';
 import { htmlToMarkdown } from '../lib/editorSync';
 import { Idiomorph } from 'idiomorph';
-import DOMPurify from 'dompurify';
-import { DOM_PURIFY_CONFIG } from '../utils/markdownParser';
+import { sanitizeHtmlSafe } from '../utils/markdownParser';
 import { processContentForSteem } from './useSteemQueue';
-import { usePerformanceStore } from '../stores/usePerformanceStore';
+import { usePerformanceStore } from '../store/performanceStore';
 
 export interface UseEditorShortcutsAndAutosaveProps {
   editorMode: 'visual' | 'markdown' | 'reading';
@@ -237,7 +236,7 @@ export function useEditorShortcutsAndAutosave({
           isAtBottom = preview.scrollHeight > 0 && preview.scrollHeight - preview.scrollTop - preview.clientHeight <= 20;
         }
         
-        const purifiedHtml = DOMPurify ? (DOMPurify.sanitize(finalHtml, DOM_PURIFY_CONFIG as any) as unknown as string) : (finalHtml as unknown as string);
+        const purifiedHtml = sanitizeHtmlSafe(finalHtml);
         
         if (preview) {
           Idiomorph.morph(preview, purifiedHtml, { morphStyle: 'innerHTML' });

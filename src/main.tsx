@@ -11,11 +11,12 @@ if (typeof (window as any).process === 'undefined') {
   (window as any).process = { env: {} };
 }
 
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { installBrowserAutofillGuard } from './utils/disableBrowserAutofill';
+import { loadLocale, resolveInitialLanguage } from './locales';
 
 import './index.css';
 
@@ -32,10 +33,16 @@ if (typeof window !== 'undefined') {
   });
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+const initialLocale = resolveInitialLanguage().lang;
+
+void loadLocale(initialLocale)
+  .catch(() => loadLocale('uk').catch(() => ({})))
+  .finally(() => {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </StrictMode>,
+    );
+  });

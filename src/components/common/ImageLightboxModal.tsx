@@ -7,6 +7,7 @@ import { getTranslation, TranslationKey } from '../../locales';
 import { getCanonicalImageUrl, copyTextWithFallback } from '../../utils/postFormatting';
 import { restoreCanonicalUrl } from '../../services/imageCacheDb';
 import { useCachedImageUrl } from '../../hooks/useCachedImageUrl';
+import { isSafeImageUrl } from '../../utils/urlSafety';
 
 export const ImageLightboxModal: React.FC = () => {
   const { isOpen, imageSrc, imageAlt, closeLightbox } = useLightboxStore();
@@ -182,15 +183,15 @@ export const ImageLightboxModal: React.FC = () => {
     <AnimatePresence>
       <motion.div
         key="image-lightbox-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={imageAlt || decodedFilename || 'Image preview'}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
-        className="fixed inset-0 z-[400] flex flex-col justify-between select-none"
+        className="fixed inset-0 z-[400] flex flex-col justify-between select-none bg-[var(--bg-main)]/95 backdrop-blur-md"
         style={{
-          backgroundColor: 'rgba(5, 10, 20, 0.94)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
           overscrollBehavior: 'contain',
           touchAction: scale > 1 ? 'none' : 'pan-y',
         }}
@@ -201,19 +202,19 @@ export const ImageLightboxModal: React.FC = () => {
         }}
       >
         {/* Top Control Bar */}
-        <div 
-          className="w-full flex items-center justify-between px-3 sm:px-6 py-3 z-10 shrink-0 border-b border-neutral-800 bg-neutral-950/75"
+        <div
+          className="w-full flex items-center justify-between px-3 sm:px-6 py-3 z-10 shrink-0 border-b border-token bg-[var(--bg-sidebar)]/85"
           style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
         >
           {/* Left info */}
           <div className="flex items-center gap-2 max-w-[55%] min-w-0">
             <span
-              className="text-xs font-semibold text-neutral-300 truncate tracking-tight select-text"
+              className="text-xs font-semibold text-secondary truncate tracking-tight select-text"
               title={decodedFilename || imageAlt || canonicalSrc}
             >
               {imageAlt || decodedFilename || 'Image'}
             </span>
-            <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/50 px-1.5 py-0.5 rounded border border-cyan-500/20 shrink-0">
+            <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/25 shrink-0">
               {Math.round(scale * 100)}%
             </span>
           </div>
@@ -223,50 +224,58 @@ export const ImageLightboxModal: React.FC = () => {
             <button
               type="button"
               onClick={handleZoomIn}
+              aria-label={t('lightboxZoomIn')}
               title={t('lightboxZoomIn')}
-              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
+              className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
             >
               <ZoomIn size={18} />
             </button>
             <button
               type="button"
               onClick={handleZoomOut}
+              aria-label={t('lightboxZoomOut')}
               title={t('lightboxZoomOut')}
-              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
+              className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
             >
               <ZoomOut size={18} />
             </button>
             <button
               type="button"
               onClick={handleResetZoom}
+              aria-label={t('lightboxResetZoom')}
               title={t('lightboxResetZoom')}
-              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
+              className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
             >
               <RotateCcw size={18} />
             </button>
             <button
               type="button"
               onClick={handleCopyLink}
+              aria-label={copied ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
               title={copied ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
-              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
+              className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
             >
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} />}
             </button>
-            <a
-              href={canonicalSrc || imageSrc}
-              download={decodedFilename || undefined}
-              target="_blank"
-              rel="noreferrer noopener"
-              title="Download image"
-              className="p-2 rounded-xl bg-neutral-800/85 hover:bg-neutral-700 text-neutral-200 transition-colors cursor-pointer border border-neutral-700/60 active:scale-95"
-            >
-              <Download size={18} />
-            </a>
+            {isSafeImageUrl(canonicalSrc || imageSrc) && (
+              <a
+                href={canonicalSrc || imageSrc}
+                download={decodedFilename || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Download image"
+                title="Download image"
+                className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
+              >
+                <Download size={18} />
+              </a>
+            )}
             <button
               type="button"
               onClick={closeLightbox}
+              aria-label={t('lightboxClose')}
               title={t('lightboxClose')}
-              className="p-2 rounded-xl bg-red-600/85 hover:bg-red-500 text-white transition-colors cursor-pointer border border-red-500/40 active:scale-95 ml-1"
+              className="p-2 rounded-xl bg-red-600/85 hover:bg-red-500 text-on-accent transition-colors cursor-pointer border border-red-500/40 active:scale-95 ml-1"
             >
               <X size={18} />
             </button>
@@ -309,17 +318,17 @@ export const ImageLightboxModal: React.FC = () => {
         {/* Bottom Full Selectable URL & Caption Bar */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full py-2 px-3 sm:px-6 bg-neutral-950/85 border-t border-neutral-800 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-300"
+          className="w-full py-2 px-3 sm:px-6 bg-[var(--bg-sidebar)]/90 border-t border-token shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-secondary"
           style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
         >
           {imageAlt && (
-            <div className="text-neutral-200 font-medium truncate max-w-full sm:max-w-[30%] select-text">
+            <div className="text-primary font-medium truncate max-w-full sm:max-w-[30%] select-text">
               {imageAlt}
             </div>
           )}
           <div className="flex items-center gap-2 w-full sm:flex-1 min-w-0 justify-center sm:justify-end">
             <code
-              className="text-[11px] font-mono text-cyan-300/90 bg-neutral-900/90 border border-neutral-800 rounded-lg px-2.5 py-1 break-all select-text max-h-24 overflow-y-auto flex-1 min-w-0"
+              className="text-[11px] font-mono text-cyan-400 bg-[var(--bg-input)] border border-token rounded-lg px-2.5 py-1 break-all select-text max-h-24 overflow-y-auto flex-1 min-w-0"
               title={canonicalSrc}
             >
               {canonicalSrc}
@@ -327,7 +336,7 @@ export const ImageLightboxModal: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="px-2.5 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/30 text-[11px] font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/35 text-[11px] font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
               title={copied ? t('lightboxUrlCopied') : t('lightboxCopyUrl')}
             >
               {copied ? <Check size={13} className="text-green-400" /> : <Copy size={13} />}

@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
-import ExifReader from 'exifreader';
 import { SecurityService } from '../../services/securityService';
 import { sanitizeImageFilename } from '../../utils/steemImagePrediction';
 import { ImageItem, AuthType } from '../../types';
@@ -17,6 +16,8 @@ import {
   resolveUploadAuthContext,
   uploadSingleImageToSteem,
 } from '../../services/media/steemImageUploadService';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
+import { isSafeImageUrl } from '../../utils/urlSafety';
 
 export const sanitizeFilename = sanitizeImageFilename;
 
@@ -88,7 +89,10 @@ export function useImageUploadPipeline({
   const getExifTableFromBlob = useCallback(async (file: File | Blob): Promise<string> => {
     if (!isExifEnabled) return '';
     try {
-      const arrayBuffer = await file.arrayBuffer();
+      const [{ default: ExifReader }, arrayBuffer] = await Promise.all([
+        import('exifreader'),
+        file.arrayBuffer(),
+      ]);
       const tags = ExifReader.load(arrayBuffer);
       if (!tags) return '';
 
@@ -178,7 +182,10 @@ export function useImageUploadPipeline({
     setPubLog({ msg: t('preparingUpload').replace('{name}', fileName), type: 'loading' });
 
     try {
-      const res = await fetch(url);
+      if (!isSafeImageUrl(url)) {
+        throw new Error('Unsupported image URL scheme');
+      }
+      const res = await fetchWithTimeout(url, {}, 30000);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }

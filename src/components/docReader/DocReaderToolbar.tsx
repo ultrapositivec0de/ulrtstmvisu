@@ -45,9 +45,9 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
       isSepia
         ? "bg-[#f4ecd8]/90 text-[#433422] border-[#dfd2be]"
         : isLight
-        ? "bg-[#fdfdfd]/90 text-neutral-800 border-neutral-200"
+        ? "bg-[#fdfdfd]/90 text-[#262626] border-[#e5e5e5]"
         : settings.theme === 'oled'
-        ? "bg-black/90 text-neutral-100 border-zinc-800"
+        ? "bg-black/90 text-[#f5f5f5] border-[#27272a]"
         : "bg-[var(--bg-sidebar)]/90 text-primary border-token"
     )}>
       {/* Top Scroll Progress Line */}
@@ -65,6 +65,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
         {/* Left: Source Selector Badge */}
         <div className="flex items-center gap-2 min-w-0">
           <button
+            type="button"
             data-drawer-trigger="source"
             onClick={onOpenSourceDrawer}
             className={cn(
@@ -72,7 +73,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
               isSepia
                 ? "bg-[#ebdeca] border-[#dfd2be] hover:bg-[#e4d5be] text-[#433422]"
                 : isLight
-                ? "bg-neutral-100 border-neutral-200 hover:bg-neutral-200/70 text-neutral-700"
+                ? "bg-[#f5f5f5] border-[#e5e5e5] hover:bg-[#e5e5e5]/70 text-[#404040]"
                 : "bg-[var(--bg-card)]/80 border-token hover:surface-card-hover text-primary"
             )}
             title={t('readerChangeSourceTitle')}
@@ -89,6 +90,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
           {/* TOC Button */}
           {headingsCount > 0 && (
             <button
+              type="button"
               data-drawer-trigger="toc"
               onClick={onOpenTOC}
               className={cn(
@@ -96,7 +98,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
                 isSepia
                   ? "hover:bg-[#e6d8be] text-[#6e583c]"
                   : isLight
-                  ? "hover:bg-neutral-100 text-neutral-600"
+                  ? "hover:bg-[#f5f5f5] text-[#525252]"
                   : "hover:surface-card text-secondary"
               )}
               title={t('readerTocHeader')}
@@ -110,13 +112,14 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
 
           {/* Settings Menu Button */}
           <button
+            type="button"
             onClick={onOpenSettings}
             className={cn(
               "p-2 rounded-xl transition-colors",
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-neutral-100 text-neutral-600"
+                ? "hover:bg-[#f5f5f5] text-[#525252]"
                 : "hover:surface-card text-secondary"
             )}
             title={t('readerAppearanceTitle')}
@@ -126,13 +129,14 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
 
           {/* Fullscreen Toggle */}
           <button
+            type="button"
             onClick={onToggleFullScreen}
             className={cn(
               "p-2 rounded-xl transition-colors hidden sm:flex",
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-neutral-100 text-neutral-600"
+                ? "hover:bg-[#f5f5f5] text-[#525252]"
                 : "hover:surface-card text-secondary"
             )}
             title={isFullScreen ? t('readerFullscreenExit') : t('readerFullscreenEnter')}
@@ -144,6 +148,7 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
 
           {/* Primary Action: Edit Document */}
           <button
+            type="button"
             onClick={() => onEditDocument('visual')}
             className="py-1.5 px-3 bg-cyan-600 hover:bg-cyan-500 active:scale-98 text-on-accent rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
             title={t('readerEditDocTitle')}
@@ -154,13 +159,14 @@ export const DocReaderToolbar: React.FC<DocReaderToolbarProps> = ({
 
           {/* Close Reading Mode */}
           <button
+            type="button"
             onClick={onExitReadingMode}
             className={cn(
               "p-2 rounded-xl transition-colors",
               isSepia
                 ? "hover:bg-[#e6d8be] text-[#6e583c]"
                 : isLight
-                ? "hover:bg-neutral-100 text-neutral-600"
+                ? "hover:bg-[#f5f5f5] text-[#525252]"
                 : "hover:surface-card text-secondary"
             )}
             title={t('readerCloseModeTitle')}

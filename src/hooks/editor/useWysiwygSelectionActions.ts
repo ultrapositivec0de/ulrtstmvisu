@@ -81,7 +81,7 @@ export function useWysiwygSelectionActions(options: UseWysiwygSelectionActionsOp
             const isWysiwygFocused =
               document.activeElement &&
               (document.activeElement === wysiwygRef.current || wysiwygRef.current.contains(document.activeElement));
-            if (isWysiwygFocused) {
+            if (isWysiwygFocused && typeof document.queryCommandState === 'function') {
               try {
                 queryBold = document.queryCommandState('bold');
                 queryItalic = document.queryCommandState('italic');

@@ -23,11 +23,11 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
 
   if (!isOpen) return null;
 
-  const themes: { id: DocReaderTheme; label: string; icon: any; bg: string; text: string }[] = [
-    { id: 'paper', label: t('readerThemePaper'), icon: Sun, bg: 'bg-[#fafafa]', text: 'text-neutral-900 border-neutral-300' },
-    { id: 'sepia', label: t('readerThemeSepia'), icon: Eye, bg: 'bg-[#f4ecd8]', text: 'text-[#433422] border-[#dfd2be]' },
-    { id: 'dark', label: t('readerThemeDark'), icon: Moon, bg: 'bg-[#0f172a]', text: 'text-neutral-100 border-zinc-700' },
-    { id: 'oled', label: t('readerThemeOled'), icon: Moon, bg: 'bg-black', text: 'text-neutral-200 border-zinc-800' }
+  const themes: { id: DocReaderTheme; label: string; icon: React.ComponentType<{ size?: number }>; surfaceClass: string }[] = [
+    { id: 'paper', label: t('readerThemePaper'), icon: Sun, surfaceClass: 'bg-[#fafafa] text-[#171717] border-[#d4d4d4]' },
+    { id: 'sepia', label: t('readerThemeSepia'), icon: Eye, surfaceClass: 'bg-[#f4ecd8] text-[#433422] border-[#dfd2be]' },
+    { id: 'dark', label: t('readerThemeDark'), icon: Moon, surfaceClass: 'bg-[#0f172a] text-[#f1f5f9] border-[#334155]' },
+    { id: 'oled', label: t('readerThemeOled'), icon: Moon, surfaceClass: 'bg-black text-[#e5e5e5] border-[#27272a]' },
   ];
 
   const widths: { id: DocReaderWidth; label: string; desc: string }[] = [
@@ -46,43 +46,46 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
   const isSepia = settings.theme === 'sepia';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('readerSettingsTitle')}>
       {/* Backdrop */}
-      <div 
+      <div
+        aria-hidden="true"
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
-      <div 
+      <div
         className={cn(
           "relative w-full max-w-md rounded-2xl shadow-2xl z-10 border overflow-hidden flex flex-col transition-all",
           isSepia
             ? "bg-[#f4ecd8] text-[#433422] border-[#dfd2be]"
             : isLight
-            ? "bg-[#fdfdfd] text-neutral-800 border-neutral-200"
+            ? "bg-[#fdfdfd] text-[#262626] border-[#e5e5e5]"
             : settings.theme === 'oled'
-            ? "bg-black text-neutral-100 border-zinc-800"
+            ? "bg-black text-[#f5f5f5] border-[#27272a]"
             : "surface-sidebar text-primary border-token"
         )}
       >
         {/* Header */}
         <div className={cn(
           "p-4 border-b flex items-center justify-between",
-          isSepia ? "border-[#dfd2be]" : isLight ? "border-neutral-200" : "border-token"
+          isSepia ? "border-[#dfd2be]" : isLight ? "border-[#e5e5e5]" : "border-token"
         )}>
           <div className="flex items-center gap-2 font-medium">
             <Sliders size={18} className={isSepia ? "text-[#8c6d37]" : isLight ? "text-cyan-600" : "text-cyan-400"} />
             <span>{t('readerSettingsTitle')}</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t('readerClosePanel')}
             className={cn(
               "p-1.5 rounded-lg transition-colors",
-              isSepia 
-                ? "hover:bg-[#e6d8be] text-[#6e583c]" 
-                : isLight 
-                ? "hover:bg-neutral-100 text-neutral-500" 
+              isSepia
+                ? "hover:bg-[#e6d8be] text-[#6e583c]"
+                : isLight
+                ? "hover:bg-[#f5f5f5] text-[#737373]"
                 : "hover:surface-card text-muted-token"
             )}
           >
@@ -98,25 +101,25 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
               {t('readerColorTheme')}
             </label>
             <div className="grid grid-cols-4 gap-2">
-              {themes.map((t, idx) => {
-                const isActive = settings.theme === t.id;
+              {themes.map((item, idx) => {
+                const isActive = settings.theme === item.id;
+                const Icon = item.icon;
                 return (
                   <button
-                    key={`theme-${t.id}-${idx}`}
+                    key={`theme-${item.id}-${idx}`}
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => onUpdateSettings({ theme: t.id })}
+                    onClick={() => onUpdateSettings({ theme: item.id })}
                     className={cn(
                       "p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all text-xs font-medium",
-                      t.bg,
-                      t.text,
-                      isActive 
-                        ? "ring-2 ring-cyan-500 ring-offset-2 ring-offset-transparent shadow-md scale-102" 
+                      item.surfaceClass,
+                      isActive
+                        ? "ring-2 ring-cyan-500 ring-offset-2 ring-offset-transparent shadow-md scale-102"
                         : "opacity-80 hover:opacity-100"
                     )}
                   >
-                    <t.icon size={16} />
-                    <span>{t.label}</span>
+                    <Icon size={16} />
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
@@ -149,7 +152,7 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
                         : isSepia
                         ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                         : isLight
-                        ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                        ? "bg-[#fdfdfd] border-[#e5e5e5] hover:bg-[#fafafa]"
                         : "bg-[var(--bg-card)]/40 border-token hover:surface-card"
                     )}
                   >
@@ -188,7 +191,7 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
                         : isSepia
                         ? "bg-[#f8f2e4] border-[#dfd2be] hover:bg-[#ebe0cc]"
                         : isLight
-                        ? "bg-[#fdfdfd] border-neutral-200 hover:bg-neutral-50"
+                        ? "bg-[#fdfdfd] border-[#e5e5e5] hover:bg-[#fafafa]"
                         : "bg-[var(--bg-card)]/40 border-token hover:surface-card"
                     )}
                   >
@@ -204,11 +207,12 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
             {/* Font Size */}
             <div className={cn(
               "p-3 rounded-xl border flex flex-col justify-between gap-2",
-              isSepia ? "bg-[#f8f2e4] border-[#dfd2be]" : isLight ? "bg-[#fdfdfd] border-neutral-200" : "bg-[var(--bg-card)]/40 border-token"
+              isSepia ? "bg-[#f8f2e4] border-[#dfd2be]" : isLight ? "bg-[#fdfdfd] border-[#e5e5e5]" : "bg-[var(--bg-card)]/40 border-token"
             )}>
               <div className="text-xs font-medium opacity-70">{t('readerFontSize')}</div>
               <div className="flex items-center justify-between">
                 <button
+                  type="button"
                   onClick={() => onUpdateSettings({ fontSize: Math.max(14, settings.fontSize - 1) })}
                   className="p-1.5 rounded-lg border hover:opacity-80 transition-opacity"
                   title={t('readerDecrease')}
@@ -217,6 +221,7 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
                 </button>
                 <span className="font-semibold text-sm">{settings.fontSize}px</span>
                 <button
+                  type="button"
                   onClick={() => onUpdateSettings({ fontSize: Math.min(28, settings.fontSize + 1) })}
                   className="p-1.5 rounded-lg border hover:opacity-80 transition-opacity"
                   title={t('readerIncrease')}
@@ -229,11 +234,12 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
             {/* Line Height */}
             <div className={cn(
               "p-3 rounded-xl border flex flex-col justify-between gap-2",
-              isSepia ? "bg-[#f8f2e4] border-[#dfd2be]" : isLight ? "bg-[#fdfdfd] border-neutral-200" : "bg-[var(--bg-card)]/40 border-token"
+              isSepia ? "bg-[#f8f2e4] border-[#dfd2be]" : isLight ? "bg-[#fdfdfd] border-[#e5e5e5]" : "bg-[var(--bg-card)]/40 border-token"
             )}>
               <div className="text-xs font-medium opacity-70">{t('readerLineHeight')}</div>
               <div className="flex items-center justify-between">
                 <button
+                  type="button"
                   onClick={() => onUpdateSettings({ lineHeight: Math.max(1.4, Number((settings.lineHeight - 0.1).toFixed(2))) })}
                   className="p-1.5 rounded-lg border hover:opacity-80 transition-opacity"
                   title={t('readerDecrease')}
@@ -242,6 +248,7 @@ export const DocReaderSettingsMenu: React.FC<DocReaderSettingsMenuProps> = ({
                 </button>
                 <span className="font-semibold text-sm">{settings.lineHeight}</span>
                 <button
+                  type="button"
                   onClick={() => onUpdateSettings({ lineHeight: Math.min(2.4, Number((settings.lineHeight + 0.1).toFixed(2))) })}
                   className="p-1.5 rounded-lg border hover:opacity-80 transition-opacity"
                   title={t('readerIncrease')}

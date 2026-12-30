@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { SteemPost, ReaderConfig } from "../../types";
 import { callWithFallback } from "../../lib/steem";
-import { usePerformanceStore } from "../../stores/usePerformanceStore";
+import { usePerformanceStore } from "../../store/performanceStore";
+import { useReaderStore } from "../../store/readerStore";
 
 interface UseReaderInboxProps {
   currentUser?: string | null;
@@ -25,7 +26,8 @@ export function useReaderInbox({
   targetReaderPost,
   setRespondedReplies,
 }: UseReaderInboxProps) {
-  const [showInbox, setShowInbox] = useState(false);
+  const showInbox = useReaderStore((s) => s.showInbox);
+  const setShowInbox = useReaderStore((s) => s.setShowInbox);
   const [inbox, setInbox] = useState<SteemPost[]>([]);
   const [hiddenReplies, setHiddenReplies] = useState<Set<string>>(() => {
     try {

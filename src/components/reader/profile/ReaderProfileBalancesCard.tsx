@@ -1,7 +1,7 @@
 import React from 'react';
 import { Wallet, Shield, ArrowDownCircle, UserCheck, KeyRound } from 'lucide-react';
 import { SteemProfileData, cleanSteemUsername } from '../../../services/steem/profileService';
-import { useModalStore } from '../../../stores/useModalStore';
+import { useModalStore } from '../../../store/modalStore';
 
 interface ReaderProfileBalancesCardProps {
   profile: SteemProfileData;

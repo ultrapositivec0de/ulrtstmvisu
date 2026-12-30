@@ -9,77 +9,41 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { ReaderConfig, SteemPost, AuthType } from '../../types';
-import { TranslationKey } from '../../locales';
 import { AccountSelector } from '../common/AccountSelector';
+import { useReaderStore } from '../../store/readerStore';
+import { useAuthSessionStore } from '../../store/authSessionStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 
-export interface ReaderQuickPanelProps {
-  showQuickPanel: boolean;
-  setShowQuickPanel: (show: boolean | ((prev: boolean) => boolean)) => void;
-  viewMode: 'feed' | 'curation' | 'settings' | string;
-  searchTag: string;
-  setSearchTag: (tag: string) => void;
-  curationTagInput: string;
-  setCurationTagInput: (tag: string) => void;
-  handleSearch: () => void;
-  fetchCurationFeed: (tag?: string) => void;
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  handleDecreaseFontSize: () => void;
-  handleIncreaseFontSize: () => void;
-  currentFontSize: number;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  fetchFavoriteCorePosts?: () => void;
-  loading: boolean;
-  isCurationLoading: boolean;
-  posts: SteemPost[];
-  curationPosts: SteemPost[];
-  expandedPosts: Set<string>;
-  setExpandedPosts: React.Dispatch<React.SetStateAction<Set<string>>>;
-  authType?: AuthType | 'VAULT';
-  currentUser?: string | null;
-  keychainAccounts?: string[];
-  vaultAccounts?: string[];
-  onSelectAccount?: (user: string, type: 'KEYCHAIN' | 'VAULT') => void;
-  onAddKeychainAccount?: (user: string) => void;
-  onOpenVaultManager?: () => void;
-  selectedVaultUser?: string;
-  t: (key: any) => string;
-}
+export const ReaderQuickPanel: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const {
+    currentUser,
+    feedHook: feed,
+    curationHook: curation,
+    currentFontSize,
+    handleDecreaseFontSize,
+    handleIncreaseFontSize,
+    onSelectAccount,
+    onOpenVaultManager,
+  } = useReaderActionsContext();
 
-export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
-  showQuickPanel,
-  setShowQuickPanel,
-  viewMode,
-  searchTag,
-  setSearchTag,
-  curationTagInput,
-  setCurationTagInput,
-  handleSearch,
-  fetchCurationFeed,
-  config,
-  setConfig,
-  handleDecreaseFontSize,
-  handleIncreaseFontSize,
-  currentFontSize,
-  fetchPosts,
-  fetchFavoriteCorePosts,
-  loading,
-  isCurationLoading,
-  posts,
-  curationPosts,
-  expandedPosts,
-  setExpandedPosts,
-  authType,
-  currentUser,
-  keychainAccounts = [],
-  vaultAccounts = [],
-  onSelectAccount,
-  onAddKeychainAccount,
-  onOpenVaultManager,
-  selectedVaultUser,
-  t,
-}) => {
+  const showQuickPanel = useReaderStore((s) => s.showQuickPanel);
+  const setShowQuickPanel = useReaderStore((s) => s.setShowQuickPanel);
+  const viewMode = useReaderStore((s) => s.viewMode);
+  const searchTag = useReaderStore((s) => s.searchTag);
+  const setSearchTag = useReaderStore((s) => s.setSearchTag);
+  const config = useReaderStore((s) => s.config);
+  const setConfig = useReaderStore((s) => s.setConfig);
+  const expandedPosts = useReaderStore((s) => s.expandedPosts);
+  const setExpandedPosts = useReaderStore((s) => s.setExpandedPosts);
+
+  const authType = useAuthSessionStore((s) => s.authType);
+  const keychainAccounts = useAuthSessionStore((s) => s.keychainAccounts);
+  const vaultAccounts = useAuthSessionStore((s) => s.vaultAccounts);
+  const selectedVaultUser = useAuthSessionStore((s) => s.selectedVaultUser);
+  const addKeychainAccount = useAuthSessionStore((s) => s.addKeychainAccount);
+
   return (
     <AnimatePresence>
       {showQuickPanel && (
@@ -125,7 +89,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                 keychainAccounts={keychainAccounts}
                 vaultAccounts={vaultAccounts}
                 onSelectAccount={onSelectAccount}
-                onAddKeychainAccount={onAddKeychainAccount}
+                onAddKeychainAccount={addKeychainAccount}
                 onOpenVaultManager={onOpenVaultManager}
                 t={t}
               />
@@ -145,10 +109,10 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                 />
                 <input
                   type="text"
-                  value={viewMode === 'curation' ? curationTagInput || '' : searchTag || ''}
+                  value={viewMode === 'curation' ? curation.curationTagInput || '' : searchTag || ''}
                   onChange={(e) => {
                     if (viewMode === 'curation') {
-                      setCurationTagInput(e.target.value);
+                      curation.setCurationTagInput(e.target.value);
                     } else {
                       setSearchTag(e.target.value);
                     }
@@ -158,9 +122,9 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       if (viewMode === 'curation') {
-                        fetchCurationFeed(curationTagInput.trim());
+                        curation.fetchCurationFeed(curation.curationTagInput.trim());
                       } else {
-                        handleSearch();
+                        feed.handleSearch();
                       }
                       setShowQuickPanel(false);
                     }
@@ -171,9 +135,9 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                 type="button"
                 onClick={() => {
                   if (viewMode === 'curation') {
-                    fetchCurationFeed(curationTagInput.trim());
+                    curation.fetchCurationFeed(curation.curationTagInput.trim());
                   } else {
-                    handleSearch();
+                    feed.handleSearch();
                   }
                   setShowQuickPanel(false);
                 }}
@@ -186,22 +150,22 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
             {/* Quick Favorite Tag Chips for Mobile */}
             {viewMode === 'feed' && (
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-                {(config.favoriteTags || []).length > 1 && fetchFavoriteCorePosts && (() => {
-                  const favsJoined = (config.favoriteTags || []).map(ft => ft.replace(/^[#@]+/, '').toLowerCase()).join(' ');
+                {(config.favoriteTags || []).length > 1 && feed.fetchFavoriteCorePosts && (() => {
+                  const favsJoined = (config.favoriteTags || []).map((ft) => ft.replace(/^[#@]+/, '').toLowerCase()).join(' ');
                   const isCoreActive = (searchTag || '').trim().toLowerCase() === favsJoined;
                   return (
                     <button
                       type="button"
                       onClick={() => {
-                        fetchFavoriteCorePosts();
+                        feed.fetchFavoriteCorePosts();
                         setShowQuickPanel(false);
                       }}
                       title={t('loadAllFavoriteTagsTitle')}
                       className={cn(
-                        "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all shrink-0 border flex items-center gap-1 cursor-pointer",
+                        'px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all shrink-0 border flex items-center gap-1 cursor-pointer',
                         isCoreActive
-                          ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm"
-                          : "surface-main text-amber-300/90 border-amber-500/30 hover:bg-amber-500/15"
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm'
+                          : 'surface-main text-amber-300/90 border-amber-500/30 hover:bg-amber-500/15'
                       )}
                     >
                       <Layers size={12} />
@@ -218,14 +182,14 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
                       type="button"
                       onClick={() => {
                         setSearchTag(cleanTag);
-                        fetchPosts(cleanTag);
+                        feed.fetchPosts(cleanTag);
                         setShowQuickPanel(false);
                       }}
                       className={cn(
-                        "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all shrink-0 border cursor-pointer",
+                        'px-2.5 py-1 rounded-full text-[11px] font-medium transition-all shrink-0 border cursor-pointer',
                         isActive
-                          ? "bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border-[rgb(var(--accent-color)/0.5)] shadow-sm"
-                          : "surface-main text-muted-token border-token hover:text-primary"
+                          ? 'bg-[rgb(var(--accent-color)/0.16)] text-cyan-400 border-[rgb(var(--accent-color)/0.5)] shadow-sm'
+                          : 'surface-main text-muted-token border-token hover:text-primary'
                       )}
                     >
                       #{cleanTag}
@@ -289,9 +253,9 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
               type="button"
               onClick={() => {
                 if (viewMode === 'feed') {
-                  fetchPosts(undefined, { forceRefresh: true });
+                  feed.fetchPosts(undefined, { forceRefresh: true });
                 } else if (viewMode === 'curation') {
-                  fetchCurationFeed();
+                  curation.fetchCurationFeed();
                 }
                 setShowQuickPanel(false);
               }}
@@ -299,7 +263,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
             >
               <RefreshCw
                 size={14}
-                className={cn((loading || isCurationLoading) && 'animate-spin text-cyan-400')}
+                className={cn((feed.loading || curation.isCurationLoading) && 'animate-spin text-cyan-400')}
               />
               <span>{t('refresh')}</span>
             </button>
@@ -308,7 +272,7 @@ export const ReaderQuickPanel: React.FC<ReaderQuickPanelProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => {
-                  const postList = viewMode === 'feed' ? posts : curationPosts;
+                  const postList = viewMode === 'feed' ? feed.displayedPosts : curation.curationPosts;
                   if (expandedPosts.size > 0) {
                     setExpandedPosts(new Set());
                   } else {

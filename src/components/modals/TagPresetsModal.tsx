@@ -54,28 +54,34 @@ export const TagPresetsModal: React.FC<TagPresetsModalProps> = ({
               return (
                 <div 
                   key={comm.id || `comm-${cIdx}`}
-                  onClick={() => {
-                    if (allSelected) {
-                      setPubTags(prev => {
-                        const tags = prev.split(' ').filter(t => t.trim());
-                        return tags.filter(t => !comm.tags.includes(t)).join(' ');
-                      });
-                    } else {
-                      setPubTags(prev => {
-                        const tags = prev.split(' ').filter(t => t.trim());
-                        comm.tags.forEach(t => {
-                          if (!tags.includes(t)) tags.push(t);
-                        });
-                        return tags.join(' ');
-                      });
-                    }
-                  }}
                   className={cn(
-                    "flex flex-col items-start p-3.5 border rounded-xl transition-all bg-[var(--bg-main)]/60 border-[var(--border-color)] cursor-pointer hover:border-cyan-500/50",
+                    "flex flex-col items-start p-3.5 border rounded-xl transition-all bg-[var(--bg-main)]/60 border-[var(--border-color)] hover:border-cyan-500/50",
                     allSelected ? "border-cyan-500 bg-cyan-500/10" : (someSelected && "border-cyan-500/50 bg-cyan-500/5")
                   )}
                 >
-                  <span className="font-bold text-xs sm:text-sm text-[var(--text-main)] mb-2">{comm.name}</span>
+                  <button
+                    type="button"
+                    aria-pressed={allSelected}
+                    onClick={() => {
+                      if (allSelected) {
+                        setPubTags(prev => {
+                          const tags = prev.split(' ').filter(t => t.trim());
+                          return tags.filter(t => !comm.tags.includes(t)).join(' ');
+                        });
+                      } else {
+                        setPubTags(prev => {
+                          const tags = prev.split(' ').filter(t => t.trim());
+                          comm.tags.forEach(t => {
+                            if (!tags.includes(t)) tags.push(t);
+                          });
+                          return tags.join(' ');
+                        });
+                      }
+                    }}
+                    className="w-full text-left font-bold text-xs sm:text-sm text-[var(--text-main)] mb-2 cursor-pointer rounded hover:text-cyan-400 transition-colors"
+                  >
+                    {comm.name}
+                  </button>
                   <div className="flex flex-wrap gap-1.5">
                     {comm.tags.filter(Boolean).map((tag, tIdx) => (
                       <div 

@@ -1,5 +1,6 @@
 import { APP_CHANGELOG } from '../data/changelog';
 import { isTauri, isNeutralino } from './nativeService';
+import { fetchWithTimeout, isAbortError } from '../utils/fetchWithTimeout';
 
 export const DEFAULT_GITHUB_UPDATE_REPO = 'ultrapositivec0de/ulrtstmvisu';
 const UPDATE_REPO_STORAGE_KEY = 'steem_update_repo_slug';
@@ -170,16 +171,15 @@ export async function checkForAppUpdates(repoOverride?: string): Promise<UpdateC
 
   const repo = normalizeRepoSlug(repoOverride || getConfiguredUpdateRepo());
   const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
   try {
-    const res = await fetch(apiUrl, {
-      method: 'GET',
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+    const res = await fetchWithTimeout(
+      apiUrl,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/vnd.github+json' },
+      },
+      10000,
+    );
 
     if (!res.ok) {
       return {
@@ -220,13 +220,12 @@ export async function checkForAppUpdates(repoOverride?: string): Promise<UpdateC
     saveLastUpdateCheck(result);
     return result;
   } catch (err: any) {
-    clearTimeout(timeoutId);
     return {
       status: 'error',
       currentVersion,
       source: 'github-releases',
       checkedAt: Date.now(),
-      errorMessage: err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Network error'),
+      errorMessage: isAbortError(err) ? 'Timeout' : (err?.message || 'Network error'),
     };
   }
 }

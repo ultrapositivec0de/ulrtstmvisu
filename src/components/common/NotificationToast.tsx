@@ -18,6 +18,34 @@ export interface NotificationToastProps {
   } | null) => void;
 }
 
+const MAX_PREVIEW_LENGTH = 120;
+
+function toPlainNotificationPreview(raw: string, maxLen = MAX_PREVIEW_LENGTH): string {
+  if (!raw) return '';
+  let text = raw
+    // Drop script/style blocks completely before stripping remaining tags
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    // Simplify common Markdown tokens for readable toast preview
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_~>#]+/g, ' ')
+    // Decode common HTML entities after tag stripping (React still escapes on render)
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#(?:39|x27);|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (text.length > maxLen) {
+    text = text.slice(0, maxLen).trimEnd() + '…';
+  }
+  return text;
+}
+
 export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
   showNotificationPopup,
   setShowNotificationPopup,
@@ -30,10 +58,14 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
 
   if (!showNotificationPopup) return null;
 
+  const previewText = toPlainNotificationPreview(showNotificationPopup.body || '');
+
   return (
     <AnimatePresence>
       <motion.div 
         key={showNotificationPopup.id}
+        role="status"
+        aria-live="polite"
         initial={{ opacity: 0, scale: 0.9, y: 50, x: 50 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 50, x: 50 }}
@@ -59,10 +91,9 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-black text-lime-400 uppercase tracking-widest mb-1">{t('newReplyLabel')}</p>
             <p className="text-sm font-bold text-primary mb-1 truncate">@{showNotificationPopup.author}</p>
-            <div 
-              className="text-xs text-muted-token line-clamp-2 italic mb-4 bg-[var(--bg-main)]/50 p-2 rounded-xl border border-subtle-token"
-              dangerouslySetInnerHTML={{ __html: showNotificationPopup.body.substring(0, 100) }}
-            />
+            <p className="text-xs text-muted-token line-clamp-2 break-words italic mb-4 bg-[var(--bg-main)]/50 p-2 rounded-xl border border-subtle-token">
+              {previewText}
+            </p>
             <div className="flex gap-2">
               <button 
                 type="button"

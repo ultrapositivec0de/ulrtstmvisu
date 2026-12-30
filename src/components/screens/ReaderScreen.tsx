@@ -1,21 +1,37 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { preloadReaderTagCache } from '../../services/readerCacheDb';
 import { useReaderProfileStore } from '../../store/readerProfileStore';
-import type { ReaderProps } from '../Reader';
+import { useWorkspaceContext } from '../../hooks/useWorkspaceContext';
 
 const loadReaderChunk = () => import('../Reader');
 const LazyReader = React.lazy(loadReaderChunk);
 
 let idlePreloadScheduled = false;
 
-export interface ReaderScreenProps extends ReaderProps {
+export interface ReaderScreenProps {
   isVisible: boolean;
 }
 
-export const ReaderScreen: React.FC<ReaderScreenProps> = ({ isVisible, ...readerProps }) => {
+export const ReaderScreen: React.FC<ReaderScreenProps> = ({ isVisible }) => {
+  const { themeAndStyles, services, auth } = useWorkspaceContext();
+  const { editorFontSize, setEditorFontSize } = themeAndStyles;
+  const { readerBlockchainActions, gallery, appPublishing } = services;
+
   const [hasOpened, setHasOpened] = useState(isVisible);
+
+  const handleSelectAccount = useCallback(
+    (user: string, type: 'KEYCHAIN' | 'VAULT') => {
+      auth.switchIdentity(user, type);
+      if (type === 'VAULT') {
+        gallery.setImageUploadAccount(user);
+      } else {
+        gallery.setImageUploadAccount('');
+      }
+    },
+    [auth, gallery],
+  );
 
   useEffect(() => {
     if (isVisible && !hasOpened) {
@@ -24,7 +40,7 @@ export const ReaderScreen: React.FC<ReaderScreenProps> = ({ isVisible, ...reader
   }, [isVisible, hasOpened]);
 
   useEffect(() => {
-    if (idlePreloadScheduled || typeof window === 'undefined') return;
+    if (import.meta.env.DEV || idlePreloadScheduled || typeof window === 'undefined') return;
 
     const runPreload = () => {
       if (idlePreloadScheduled) return;
@@ -53,7 +69,7 @@ export const ReaderScreen: React.FC<ReaderScreenProps> = ({ isVisible, ...reader
   }, []);
 
   return (
-    <div className={cn("flex-1 overflow-hidden surface-sidebar flex flex-col", !isVisible && "hidden")}>
+    <div className={cn('flex-1 overflow-hidden surface-sidebar flex flex-col', !isVisible && 'hidden')}>
       {hasOpened && (
         <Suspense
           fallback={
@@ -62,7 +78,19 @@ export const ReaderScreen: React.FC<ReaderScreenProps> = ({ isVisible, ...reader
             </div>
           }
         >
-          <LazyReader {...readerProps} />
+          <LazyReader
+            editorFontSize={editorFontSize}
+            setEditorFontSize={setEditorFontSize}
+            onEditPost={appPublishing.handleEditPost}
+            onVote={readerBlockchainActions.handleReaderVote}
+            onComment={readerBlockchainActions.handleReaderComment}
+            onDeleteComment={readerBlockchainActions.handleDeleteComment}
+            onUploadImage={readerBlockchainActions.handleUploadImageForReader}
+            onMuteUser={readerBlockchainActions.handleMuteUser}
+            onFollowUser={readerBlockchainActions.handleFollowUser}
+            onClaimRewards={readerBlockchainActions.handleClaimRewards}
+            onSelectAccount={handleSelectAccount}
+          />
         </Suspense>
       )}
     </div>

@@ -14,7 +14,7 @@ import {
   KeySoundModifier,
   KeySoundTriggerOptions,
 } from './types';
-import { loadAudioSettings } from './presets';
+import { loadAudioSettings } from './audioSettings';
 import {
   resolveSynthesisMode,
   resolveKeyParams,

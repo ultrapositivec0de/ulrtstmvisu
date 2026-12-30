@@ -140,22 +140,21 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
     <>
       <div className="flex flex-col gap-2 mb-2 shrink-0">
         {isGallerySettingsCollapsed && (
-          <div
+          <button
+            type="button"
             onClick={() => setIsGallerySettingsCollapsed(false)}
-            className="flex items-center justify-between mb-0.5 cursor-pointer group"
+            aria-expanded={false}
+            aria-label={t('settings')}
+            className="flex items-center justify-between mb-0.5 cursor-pointer group w-full text-left"
           >
             <span className="text-[9px] font-bold text-muted-token uppercase tracking-widest leading-none group-hover:text-cyan-400 transition-colors">{t('editorTools')}</span>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsGallerySettingsCollapsed(false);
-              }}
-              className="p-1 rounded bg-[var(--bg-card)]/50 hover:surface-card text-muted-token transition-all"
-              title={t('settings')}
+            <span
+              className="p-1 rounded bg-[var(--bg-card)]/50 group-hover:surface-card text-muted-token transition-all"
+              aria-hidden="true"
             >
               <ChevronDown className="shrink-0" style={{ width: 'var(--gallery-icon-size, 16px)', height: 'var(--gallery-icon-size, 16px)' }} />
-            </button>
-          </div>
+            </span>
+          </button>
         )}
 
         <AnimatePresence>

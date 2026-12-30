@@ -1,8 +1,12 @@
 import React, { useEffect, useCallback, useRef } from 'react';
 import { SteemPost } from '../../types';
-import { getTranslation, type TranslationKey } from '../../locales';
 import { useDeviceStore } from '../../store/deviceStore';
 import { useReaderStore } from '../../store/readerStore';
+import { useAuthSessionStore } from '../../store/authSessionStore';
+import { useNotificationsStore } from '../../store/notificationsStore';
+import { useEditorUiStore } from '../../store/editorUiStore';
+import { useModalStore } from '../../store/modalStore';
+import { useTranslation } from '../useTranslation';
 import { renderReaderContent } from '../../utils/reader/renderReaderContent';
 import { useReaderFeedData } from './useReaderFeedData';
 import { useReaderCuration } from './useReaderCuration';
@@ -11,8 +15,6 @@ import { useReaderInteraction } from './useReaderInteraction';
 import { useReaderActions, ReaderInboxSliceRef, ReaderCurationSliceRef } from './useReaderActions';
 
 export interface UseReaderOrchestrationParams {
-  lang?: string;
-  t?: (key: TranslationKey) => string;
   editorFontSize?: number;
   setEditorFontSize?: (size: number | ((prev: number) => number)) => void;
   onEditPost: (post: SteemPost) => void;
@@ -23,40 +25,38 @@ export interface UseReaderOrchestrationParams {
     editPermlink?: string
   ) => Promise<void>;
   onVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  currentUser?: string | null;
-  mutedUsers?: string[];
-  targetReaderPost?: {
-    author: string;
-    permlink: string;
-    commentAuthor?: string;
-    commentPermlink?: string;
-  } | null;
-  rawInboxData?: SteemPost[];
+  onUploadImage?: (file: File) => Promise<string>;
+  onDeleteComment?: (author: string, permlink: string) => Promise<void>;
+  onMuteUser?: (author: string, mute?: boolean) => Promise<void>;
+  onFollowUser?: (author: string, follow?: boolean) => Promise<void>;
+  onClaimRewards?: (rewardSteem: string, rewardSbd: string, rewardVests: string) => Promise<void>;
+  onSelectAccount?: (user: string, type: 'KEYCHAIN' | 'VAULT') => void;
 }
 
 export function useReaderOrchestration({
-  lang: propLang,
-  t: propT,
   editorFontSize,
   setEditorFontSize,
   onEditPost,
   onComment,
   onVote,
-  currentUser,
-  mutedUsers = [],
-  targetReaderPost,
-  rawInboxData,
+  onUploadImage,
+  onDeleteComment,
+  onMuteUser,
+  onFollowUser,
+  onClaimRewards,
+  onSelectAccount,
 }: UseReaderOrchestrationParams) {
   const mainScrollRef = useRef<HTMLDivElement>(null);
+  const { t, lang } = useTranslation();
 
-  const t = useCallback((k: TranslationKey) => {
-    if (propT) return propT(k);
-    const currentLang =
-      propLang ||
-      (typeof localStorage !== 'undefined' ? localStorage.getItem('steem_lang') : null) ||
-      'uk';
-    return getTranslation(currentLang, k);
-  }, [propT, propLang]);
+  const authType = useAuthSessionStore((s) => s.authType);
+  const username = useAuthSessionStore((s) => s.username);
+  const selectedVaultUser = useAuthSessionStore((s) => s.selectedVaultUser);
+  const currentUser = authType === 'VAULT' ? (selectedVaultUser || username) : username;
+
+  const mutedUsers = useNotificationsStore((s) => s.mutedUsers);
+  const rawInboxData = useNotificationsStore((s) => s.rawNotifications);
+  const targetReaderPost = useEditorUiStore((s) => s.targetReaderPost);
 
   const config = useReaderStore((s) => s.config);
   const setConfig = useReaderStore((s) => s.setConfig);
@@ -222,9 +222,25 @@ export function useReaderOrchestration({
     });
   }, [config.loadImages, revealedImages, t]);
 
+  const scrollToTop = useCallback(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const onOpenVaultManager = useCallback(() => {
+    useModalStore.getState().setActiveModal('keys');
+  }, []);
+
+  const refilterAll = useCallback((nextCfg: typeof config) => {
+    feedHook.refilterExistingFeed(nextCfg, mutedUsersRef.current);
+    curationHook.refilterCurationPosts(nextCfg, mutedUsersRef.current);
+  }, [feedHook, curationHook]);
+
   return {
     mainScrollRef,
+    lang,
     t,
+    currentUser,
+    mutedUsers,
     config,
     setConfig,
     respondedReplies,
@@ -258,5 +274,14 @@ export function useReaderOrchestration({
     handleLocalComment,
     handleEdit,
     renderContent,
+    scrollToTop,
+    onUploadImage,
+    onDeleteComment,
+    onMuteUser,
+    onFollowUser,
+    onClaimRewards,
+    onSelectAccount,
+    onOpenVaultManager,
+    refilterAll,
   };
 }

@@ -1,4 +1,4 @@
-/* Registry of 12 Semantic Themes (3 Base + 9 Comfort Palettes) — Zero !important overrides */
+/* Registry of 12 Semantic Themes (3 Base + 9 Comfort Palettes) — Clean specificity overrides */
 
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -294,7 +294,7 @@
   --modal-shadow: 0 20px 48px rgba(10, 6, 4, 0.72), 0 0 0 1px rgba(99, 70, 58, 0.35);
 }
 
-/* Soft Peak Contrast Filter (reduces harsh #000/#fff edges cleanly without !important) */
+/* Soft Peak Contrast Filter (reduces harsh #000/#fff edges cleanly via theme tokens) */
 :root[data-soft-contrast="true"][data-theme-tone="dark"] {
   --text-main: #cdd5e0;
   --text-secondary: #aeb8c7;

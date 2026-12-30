@@ -1,122 +1,35 @@
 import React, { useState, useMemo } from 'react';
 import { RefreshCw, ChevronUp, ChevronDown, Pin } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { ReaderConfig, SteemPost } from '../../types';
+import { SteemPost } from '../../types';
 import { useReaderStore } from '../../store/readerStore';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { ReaderTagCacheBucket } from '../../services/readerCacheDb';
-import { FetchProgressState, filterPostsForTag } from '../../hooks/reader/useReaderFeedData';
+import { filterPostsForTag } from '../../hooks/reader/useReaderFeedData';
 import { ReaderFeedPostCard } from './feed/ReaderFeedPostCard';
 import {
   ReaderFeedCachedTagsBar,
   ReaderFeedEmptyStates,
 } from './feed/ReaderFeedStatusAndCacheBanners';
 
-export interface ReaderFeedViewProps {
-  posts: SteemPost[];
-  loading: boolean;
-  loadingMore?: boolean;
-  hasMoreFeed?: boolean;
-  loadMorePosts?: () => void;
-  hasInitiatedFeed: boolean;
-  fetchPosts: (customTag?: string, options?: { forceRefresh?: boolean }) => void;
-  fetchFavoriteCorePosts?: () => void;
-  fetchProgress?: FetchProgressState | null;
-  cachedTagBuckets?: Record<string, ReaderTagCacheBucket>;
-  selectedCacheTags?: string[];
-  onToggleCacheTag?: (tagKey: string) => void;
-  onClearSelectedCacheTags?: () => void;
-  onClearAllTagCache?: () => void;
-  searchTag?: string;
-  expandedPosts: Set<string>;
-  togglePost: (post: SteemPost) => void;
-  currentUser?: string | null;
-  postComments: Record<string, SteemPost[]>;
-  respondedReplies: Record<string, string>;
-  config: ReaderConfig;
-  setConfig: React.Dispatch<React.SetStateAction<ReaderConfig>>;
-  renderContent: (body: string, permlink?: string) => string;
-  handleMouseUp: (post: SteemPost, e?: React.MouseEvent | MouseEvent) => void;
-  quotePosition?: { x: number; y: number } | null;
-  setQuotePosition?: (pos: { x: number; y: number } | null) => void;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  handleLocalVote: (author: string, permlink: string, weight: number) => Promise<void>;
-  voteWeight: number;
-  onMuteUser?: (username: string, mute: boolean) => Promise<void>;
-  setSearchTag: (tag: string) => void;
-  commentingPost: SteemPost | null;
-  setCommentingPost: (post: SteemPost | null) => void;
-  commentBody: string;
-  setCommentBody: (b: string) => void;
-  handleLocalComment: (
-    parentAuthor: string,
-    parentPermlink: string,
-    body: string,
-    editPermlink?: string,
-  ) => Promise<void>;
-  handleEdit: (post: SteemPost) => void;
-  fetchComments: (author: string, permlink: string) => Promise<void>;
-  loadingComments: Set<string>;
-  onDeleteComment?: (author: string, permlink: string) => Promise<void>;
-  onUploadImage?: (file: File) => Promise<string>;
-  currentFontSize: number;
-  currentFontWeight: number;
-  mutedUsers: string[];
-  t: (key: any) => string;
-}
-
-export const ReaderFeedView: React.FC<ReaderFeedViewProps> = React.memo(({
-  posts,
-  loading,
-  loadingMore = false,
-  hasMoreFeed = false,
-  loadMorePosts,
-  hasInitiatedFeed,
-  fetchPosts,
-  fetchFavoriteCorePosts,
-  fetchProgress = null,
-  cachedTagBuckets,
-  selectedCacheTags = [],
-  onToggleCacheTag,
-  onClearSelectedCacheTags,
-  onClearAllTagCache,
-  expandedPosts,
-  togglePost,
-  currentUser,
-  postComments,
-  respondedReplies,
-  config,
-  setConfig,
-  renderContent,
-  handleMouseUp,
-  quotePosition,
-  setQuotePosition,
-  revealedImages,
-  setRevealedImages,
-  handleLocalVote,
-  voteWeight,
-  onMuteUser,
-  searchTag,
-  setSearchTag,
-  commentingPost,
-  setCommentingPost,
-  commentBody,
-  setCommentBody,
-  handleLocalComment,
-  handleEdit,
-  fetchComments,
-  loadingComments,
-  onDeleteComment,
-  onUploadImage,
-  currentFontSize,
-  mutedUsers,
-  t,
-}) => {
-  const [showPreview, setShowPreview] = useState(false);
+export const ReaderFeedView: React.FC = React.memo(() => {
+  const { t } = useTranslation();
   const [showPinnedSection, setShowPinnedSection] = useState(true);
 
   const pinnedPosts = useReaderStore((s) => s.pinnedPosts);
-  const togglePinPost = useReaderStore((s) => s.togglePinPost);
+  const config = useReaderStore((s) => s.config);
+  const searchTag = useReaderStore((s) => s.searchTag);
+
+  const { feedHook, mutedUsers } = useReaderActionsContext();
+  const {
+    displayedPosts,
+    loadingMore,
+    hasMoreFeed,
+    loadMorePosts,
+    cachedTagBuckets,
+    selectedCacheTags,
+  } = feedHook;
 
   const pinnedKeys = useMemo(
     () => new Set(pinnedPosts.map((p) => `${p.author}/${p.permlink}`)),
@@ -126,9 +39,9 @@ export const ReaderFeedView: React.FC<ReaderFeedViewProps> = React.memo(({
   const feedPosts = useMemo(
     () =>
       pinnedKeys.size === 0
-        ? posts
-        : posts.filter((p) => !pinnedKeys.has(`${p.author}/${p.permlink}`)),
-    [posts, pinnedKeys],
+        ? displayedPosts
+        : displayedPosts.filter((p) => !pinnedKeys.has(`${p.author}/${p.permlink}`)),
+    [displayedPosts, pinnedKeys],
   );
 
   const cachedTagEntries = useMemo(() => {
@@ -155,52 +68,16 @@ export const ReaderFeedView: React.FC<ReaderFeedViewProps> = React.memo(({
   const hasActiveTag = Boolean(
     (searchTag || (config.tags && config.tags.length > 0 ? config.tags.join(' ') : '')).trim(),
   );
-  const isNoTagAndDisabled = !hasActiveTag && !config.loadFeedWithoutTag && selectedCacheTags.length === 0;
+  const isNoTagAndDisabled =
+    !hasActiveTag && !config.loadFeedWithoutTag && selectedCacheTags.length === 0;
 
-  const renderCard = (post: SteemPost, variant: 'pinned' | 'feed') => {
-    const postKey = `${post.author}/${post.permlink}`;
-    return (
-      <ReaderFeedPostCard
-        key={`${variant}-${postKey}`}
-        post={post}
-        variant={variant}
-        isPinned={pinnedKeys.has(postKey)}
-        isExpanded={expandedPosts.has(postKey)}
-        currentUser={currentUser}
-        config={config}
-        setConfig={setConfig}
-        postComments={postComments}
-        respondedReplies={respondedReplies}
-        revealedImages={revealedImages}
-        setRevealedImages={setRevealedImages}
-        voteWeight={voteWeight}
-        commentingPost={commentingPost}
-        setCommentingPost={setCommentingPost}
-        commentBody={commentBody}
-        setCommentBody={setCommentBody}
-        showPreview={showPreview}
-        setShowPreview={setShowPreview}
-        quotePosition={quotePosition}
-        setQuotePosition={setQuotePosition}
-        loadingComments={loadingComments}
-        currentFontSize={currentFontSize}
-        mutedUsers={mutedUsers}
-        togglePost={togglePost}
-        togglePinPost={togglePinPost}
-        handleMouseUp={handleMouseUp}
-        handleLocalVote={handleLocalVote}
-        onMuteUser={onMuteUser}
-        setSearchTag={setSearchTag}
-        fetchComments={fetchComments}
-        handleEdit={handleEdit}
-        handleLocalComment={handleLocalComment}
-        renderContent={renderContent}
-        onDeleteComment={onDeleteComment}
-        onUploadImage={onUploadImage}
-        t={t}
-      />
-    );
-  };
+  const renderCard = (post: SteemPost, variant: 'pinned' | 'feed') => (
+    <ReaderFeedPostCard
+      key={`${variant}-${post.author}/${post.permlink}`}
+      post={post}
+      variant={variant}
+    />
+  );
 
   return (
     <div key="reader-view-feed" className="space-y-6 min-w-0 max-w-full">
@@ -232,34 +109,16 @@ export const ReaderFeedView: React.FC<ReaderFeedViewProps> = React.memo(({
         </div>
       )}
 
-      {onToggleCacheTag && onClearSelectedCacheTags && (
-        <ReaderFeedCachedTagsBar
-          cachedTagEntries={cachedTagEntries}
-          selectedCacheTags={selectedCacheTags}
-          feedPostsCount={feedPosts.length}
-          onToggleCacheTag={onToggleCacheTag}
-          onClearSelectedCacheTags={onClearSelectedCacheTags}
-          onClearAllTagCache={onClearAllTagCache}
-          t={t}
-        />
-      )}
-
-      <ReaderFeedEmptyStates
-        loading={loading}
-        fetchProgress={fetchProgress}
-        isNoTagAndDisabled={isNoTagAndDisabled}
-        postsCount={posts.length}
-        hasInitiatedFeed={hasInitiatedFeed}
-        config={config}
-        fetchFavoriteCorePosts={fetchFavoriteCorePosts}
-        setSearchTag={setSearchTag}
-        fetchPosts={fetchPosts}
-        t={t}
+      <ReaderFeedCachedTagsBar
+        cachedTagEntries={cachedTagEntries}
+        feedPostsCount={feedPosts.length}
       />
+
+      <ReaderFeedEmptyStates isNoTagAndDisabled={isNoTagAndDisabled} />
 
       {feedPosts.map((post) => renderCard(post, 'feed'))}
 
-      {hasMoreFeed && loadMorePosts && posts.length > 0 && selectedCacheTags.length === 0 && (
+      {hasMoreFeed && displayedPosts.length > 0 && selectedCacheTags.length === 0 && (
         <div className="flex justify-center pt-2 pb-4">
           <button
             type="button"
@@ -275,3 +134,5 @@ export const ReaderFeedView: React.FC<ReaderFeedViewProps> = React.memo(({
     </div>
   );
 });
+
+ReaderFeedView.displayName = 'ReaderFeedView';

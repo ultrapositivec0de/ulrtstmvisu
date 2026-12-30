@@ -8,43 +8,33 @@ import {
   Eye,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { ReaderConfig, SteemPost } from '../../../types';
+import { SteemPost } from '../../../types';
+import { useReaderStore } from '../../../store/readerStore';
+import { useTranslation } from '../../../hooks/useTranslation';
+import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { ReplyBox } from '../ReplyBox';
 
 interface ReaderFeedInlineReplyProps {
   post: SteemPost;
-  commentBody: string;
-  setCommentBody: (b: string) => void;
   showPreview: boolean;
   setShowPreview: (val: boolean) => void;
-  renderContent: (body: string, permlink?: string) => string;
-  config: ReaderConfig;
-  revealedImages: Set<string>;
-  setRevealedImages: React.Dispatch<React.SetStateAction<Set<string>>>;
-  handleLocalComment: (
-    parentAuthor: string,
-    parentPermlink: string,
-    body: string,
-    editPermlink?: string,
-  ) => Promise<void>;
-  setCommentingPost: (post: SteemPost | null) => void;
-  t: (key: any) => string;
 }
 
 export const ReaderFeedInlineReply: React.FC<ReaderFeedInlineReplyProps> = ({
   post,
-  commentBody,
-  setCommentBody,
   showPreview,
   setShowPreview,
-  renderContent,
-  config,
-  revealedImages,
-  setRevealedImages,
-  handleLocalComment,
-  setCommentingPost,
-  t,
 }) => {
+  const { t } = useTranslation();
+  const commentBody = useReaderStore((s) => s.commentBody);
+  const setCommentBody = useReaderStore((s) => s.setCommentBody);
+  const setCommentingPost = useReaderStore((s) => s.setCommentingPost);
+  const loadImagesConfig = useReaderStore((s) => s.config.loadImages !== false);
+  const isImageRevealed = useReaderStore((s) => s.revealedImages.has(post.permlink));
+  const revealImage = useReaderStore((s) => s.revealImage);
+
+  const { renderContent, handleLocalComment, onUploadImage } = useReaderActionsContext();
+
   const insertText = (before: string, after: string = '') => {
     const textarea = document.getElementById('inline-comment-editor') as HTMLTextAreaElement;
     if (!textarea) return;
@@ -133,12 +123,12 @@ export const ReaderFeedInlineReply: React.FC<ReaderFeedInlineReplyProps> = ({
               __html: renderContent(commentBody, post.permlink),
             }}
           />
-          {config.loadImages === false && !revealedImages.has(post.permlink) && (
+          {!loadImagesConfig && !isImageRevealed && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setRevealedImages((prev) => new Set(prev).add(post.permlink));
+                revealImage(post.permlink);
               }}
               className="mt-2 flex items-center gap-2 px-3 py-1.5 surface-card hover:surface-card-hover rounded-lg text-xs text-cyan-400 font-bold transition-all border border-cyan-500/10"
             >
@@ -152,6 +142,7 @@ export const ReaderFeedInlineReply: React.FC<ReaderFeedInlineReplyProps> = ({
           draftKey={`post-comment-${post.permlink}`}
           value={commentBody}
           onChange={setCommentBody}
+          onUploadImage={onUploadImage}
           placeholder={t('constructiveFeedbackPlaceholder')}
           onSend={async (body) => {
             await handleLocalComment(post.author, post.permlink, body);
