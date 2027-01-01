@@ -292,7 +292,7 @@ export const SteemDexPanel: React.FC<SteemDexPanelProps> = ({
                 onChange={(e) => setFillOrKill(e.target.checked)}
                 className="accent-[var(--accent)]"
               />
-              <span>Fill-or-Kill</span>
+              <span>{t('walletDexFillOrKill')}</span>
             </label>
 
             <select

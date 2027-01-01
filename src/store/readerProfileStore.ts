@@ -346,18 +346,26 @@ export const useReaderProfileStore = create<ReaderProfileStoreState>((set, get) 
     const cleanVoter = cleanSteemUsername(voter);
     if (!cleanVoter) return;
     get().patchPost(author, permlink, (post) => {
-      const hasVoted = (post.active_votes || []).some(
+      const existing = post.active_votes || [];
+      if (weight === 0) {
+        const filtered = existing.filter((v) => cleanSteemUsername(v.voter || '') !== cleanVoter);
+        if (filtered.length === existing.length) return post;
+        return { ...post, active_votes: filtered };
+      }
+      const existingIdx = existing.findIndex(
         (v) => cleanSteemUsername(v.voter || '') === cleanVoter,
       );
-      if (hasVoted) return post;
+      if (existingIdx !== -1) {
+        const prevVote = existing[existingIdx] || {};
+        if (prevVote.weight === weight && prevVote.percent === weight) return post;
+        const updated = [...existing];
+        updated[existingIdx] = { ...prevVote, weight, percent: weight };
+        return { ...post, active_votes: updated };
+      }
       return {
         ...post,
-        active_votes: [...(post.active_votes || []), { voter: cleanVoter, weight }],
+        active_votes: [...existing, { voter: cleanVoter, weight, percent: weight }],
       };
     });
   },
 }));
-
-if (typeof window !== 'undefined') {
-  void useReaderProfileStore.getState().hydrateFromDb();
-}

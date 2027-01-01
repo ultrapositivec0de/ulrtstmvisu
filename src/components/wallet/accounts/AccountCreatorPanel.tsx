@@ -30,6 +30,8 @@ import {
   formatKeyBundleAsJson,
 } from '../../../services/steem/accountKeygenService';
 
+import type { TranslationKey } from '../../../locales';
+
 interface AccountCreatorPanelProps {
   snapshot: ActiveWalletSnapshot;
   isUnlocked: boolean;
@@ -37,7 +39,7 @@ interface AccountCreatorPanelProps {
   onRefresh: () => Promise<void>;
   confirmDialog: (msg: string) => Promise<boolean>;
   notify: (msg: string, type?: 'success' | 'error' | 'loading') => void;
-  t: (key: any) => string;
+  t: (key: TranslationKey) => string;
 }
 
 export const AccountCreatorPanel: React.FC<AccountCreatorPanelProps> = ({

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   X, 
   Shield, 
@@ -27,8 +27,6 @@ interface AboutModalProps {
   onClose: () => void;
   appAgent: string;
   setAppAgent: (val: string) => void;
-  changelog: ChangelogEntry[];
-  getChangelogText: () => string;
   t: (key: any) => string;
 }
 
@@ -37,10 +35,28 @@ export const AboutModal: React.FC<AboutModalProps> = ({
   onClose,
   appAgent,
   setAppAgent,
-  changelog,
-  getChangelogText,
   t
 }) => {
+  const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
+  const [getChangelogTextFn, setGetChangelogTextFn] = useState<(() => string) | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    import('../../data/changelog')
+      .then((mod) => {
+        if (!active) return;
+        setChangelog(mod.APP_CHANGELOG);
+        setGetChangelogTextFn(() => mod.getChangelogText);
+      })
+      .catch(() => {
+        // Ignore transient chunk load failures in offline view
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
@@ -124,7 +140,6 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                       type="button"
                       onClick={() => {
                         setAppAgent(DEFAULT_APP_AGENT);
-                        localStorage.setItem('steem_app_agent', DEFAULT_APP_AGENT);
                       }}
                       className="text-[9px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-mono transition-colors"
                       title={DEFAULT_APP_AGENT}
@@ -139,7 +154,6 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                     value={appAgent} 
                     onChange={(e) => {
                       setAppAgent(e.target.value);
-                      localStorage.setItem('steem_app_agent', e.target.value);
                     }}
                     className="flex-1 surface-input border rounded-lg px-3 py-2 text-xs font-mono text-cyan-400 focus:outline-none focus:border-cyan-500/50"
                   />
@@ -200,8 +214,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                  <FileText size={18} /> Changelog & Updates
                </h3>
                <button 
+                 disabled={!getChangelogTextFn}
                  onClick={() => {
-                   navigator.clipboard.writeText(getChangelogText());
+                   if (!getChangelogTextFn) return;
+                   navigator.clipboard.writeText(getChangelogTextFn());
                    const btn = document.getElementById('copy-log-btn');
                    if (btn) {
                      const orig = btn.innerText;
@@ -212,26 +228,30 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                    }
                  }}
                  id="copy-log-btn"
-                 className="text-[9px] font-bold text-muted-token hover:text-cyan-400 transition-colors uppercase tracking-widest px-2 py-1 bg-[var(--bg-card)]/50 rounded flex gap-1 items-center"
+                 className="text-[9px] font-bold text-muted-token hover:text-cyan-400 transition-colors uppercase tracking-widest px-2 py-1 bg-[var(--bg-card)]/50 rounded flex gap-1 items-center disabled:opacity-50"
                >
                  <Copy size={10} /> COPY LOG
                </button>
             </div>
             
             <div className="space-y-4 max-h-48 overflow-y-auto custom-scrollbar surface-sidebar border border-token rounded-xl p-4">
-               {changelog.map((log, index) => (
-                 <div key={`${log.version}-${index}`} className={cn("space-y-2", index > 0 && "pt-3 border-t border-subtle-token")}>
-                   <div className="flex items-center gap-2">
-                     <span className={cn("text-xs font-bold px-2 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-muted-token surface-card")}>{log.version}</span>
-                     <span className="text-[10px] text-muted-token">{log.date}</span>
+               {changelog.length === 0 ? (
+                 <p className="text-xs text-muted-token animate-pulse">{t('loadingModal')}</p>
+               ) : (
+                 changelog.map((log, index) => (
+                   <div key={`${log.version}-${index}`} className={cn("space-y-2", index > 0 && "pt-3 border-t border-subtle-token")}>
+                     <div className="flex items-center gap-2">
+                       <span className={cn("text-xs font-bold px-2 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-muted-token surface-card")}>{log.version}</span>
+                       <span className="text-[10px] text-muted-token">{log.date}</span>
+                     </div>
+                     <ul className={cn("text-sm list-inside list-disc space-y-2 pl-1", index === 0 ? "text-secondary" : "text-muted-token space-y-1")}>
+                       {log.changes.map((change, i) => (
+                         <li key={i}>{change}</li>
+                       ))}
+                     </ul>
                    </div>
-                   <ul className={cn("text-sm list-inside list-disc space-y-2 pl-1", index === 0 ? "text-secondary" : "text-muted-token space-y-1")}>
-                     {log.changes.map((change, i) => (
-                       <li key={i}>{change}</li>
-                     ))}
-                   </ul>
-                 </div>
-               ))}
+                 ))
+               )}
              </div>
           </div>
         </div>

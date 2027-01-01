@@ -3,6 +3,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { SteemPost, ReaderConfig } from '../../types';
 import {
   ReaderTagCacheBucket,
+  clearLegacyFeedPostsStorage,
   normalizeCacheTagKey,
   getAllTagBuckets,
   hasTagCacheHydrated,
@@ -54,13 +55,7 @@ export function useReaderFeedCacheSync({
   mutedRef.current = mutedUsers;
 
   useEffect(() => {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.removeItem('steem_cached_posts');
-      }
-    } catch {
-      // Ignore storage cleanup error
-    }
+    clearLegacyFeedPostsStorage();
 
     let cancelled = false;
     if (!hasTagCacheHydrated() || Object.keys(tagBucketsRef.current).length === 0) {

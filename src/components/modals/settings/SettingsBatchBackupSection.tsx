@@ -10,13 +10,14 @@ import {
   type ParsedBackupPreview,
 } from '../../../services/backup/batchSettingsBackupService';
 import { cn } from '../../../lib/utils';
+import type { TranslationKey } from '../../../locales';
 
 export interface SettingsBatchBackupSectionProps {
   notify: (msg: string, type?: any) => void;
   t: (key: any) => string;
 }
 
-const CATEGORY_LABEL_KEY: Record<BackupCategory, string> = {
+const CATEGORY_LABEL_KEY: Record<BackupCategory, TranslationKey> = {
   appearance: 'backupCatAppearance',
   editorAndAudio: 'backupCatEditorAudio',
   readerFiltersAndLists: 'backupCatReaderFilters',

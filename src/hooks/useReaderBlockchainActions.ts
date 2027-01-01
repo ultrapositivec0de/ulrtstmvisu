@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Buffer } from 'buffer';
-import { getClient, verifyPostOnChain, probeNodes, getActiveNode } from '../lib/steem';
+import { getClientAsync, verifyPostOnChain, probeNodes, getActiveNode } from '../lib/steem';
+import { loadBuffer } from '../services/steem/dsteemLoader';
 import { SecurityService } from '../services/securityService';
 import { AuthType } from '../types';
 import { findWorkingPredictedImageUrl, ensureCompleteSteemImageUrl, sanitizeImageFilename } from '../utils/steemImagePrediction';
@@ -118,7 +118,7 @@ export function useReaderBlockchainActions({
     try {
       await ensureVaultUnlocked();
       setPubLog({ msg: t('deletingStatus'), type: 'loading' });
-      const client = getClient();
+      const client = await getClientAsync();
       if (!client) throw new Error("Steem client failed to initialize.");
       
       if (authType === 'VAULT') {
@@ -158,7 +158,6 @@ export function useReaderBlockchainActions({
         if (!inputUser) throw new Error("No username");
         activeUser = inputUser.replace('@', '');
         setUsername(activeUser);
-        localStorage.setItem('steem_username', activeUser);
       } else {
          throw new Error("No Vault user selected.");
       }
@@ -175,10 +174,10 @@ export function useReaderBlockchainActions({
       const safeFile = new File([file], safeNameWithExt, { type: file.type });
       let signature = '';
       if (uploadAuthType === 'VAULT') {
-        const arrayBuffer = await safeFile.arrayBuffer();
-        const fileBuffer = Buffer.from(arrayBuffer);
-        const prefix = Buffer.from("ImageSigningChallenge", 'utf8');
-        const dataToSign = Buffer.concat([prefix, fileBuffer]);
+        const [Buf, arrayBuffer] = await Promise.all([loadBuffer(), safeFile.arrayBuffer()]);
+        const fileBuffer = Buf.from(arrayBuffer);
+        const prefix = Buf.from("ImageSigningChallenge", 'utf8');
+        const dataToSign = Buf.concat([prefix, fileBuffer]);
         signature = await SecurityService.signBuffer(dataToSign, activeUser);
       } else {
         signature = await SecurityService.signImageChallengeWithKeychain(safeFile, activeUser);
@@ -286,7 +285,7 @@ export function useReaderBlockchainActions({
         const permlink = editPermlink || `re-${parentAuthor.replace(/\./g, '')}-${Date.now()}`;
         const meta = JSON.stringify({ tags: [], app: appAgent, format: 'markdown' });
         
-        const client = getClient();
+        const client = await getClientAsync();
         if (!client) throw new Error("Steem client failed to initialize.");
         const comment = {
           author: activeUser,
@@ -369,7 +368,7 @@ export function useReaderBlockchainActions({
 
     try {
       await ensureVaultUnlocked();
-      const client = getClient();
+      const client = await getClientAsync();
       if (!client) throw new Error("Steem client failed to initialize.");
       
       const json = JSON.stringify(['follow', { follower: activeUser, following: targetUser, what: mute ? ['ignore'] : [''] }]);
@@ -394,11 +393,8 @@ export function useReaderBlockchainActions({
       }
       notify(mute ? t('userMutedSuccess').replace('{user}', targetUser) : t('userUnmutedSuccess').replace('{user}', targetUser), 'success');
       setMutedUsers(prev => {
-        let next;
-        if (mute) next = Array.from(new Set([...prev, targetUser]));
-        else next = prev.filter(u => u !== targetUser);
-        localStorage.setItem('steem_muted_users', JSON.stringify(next));
-        return next;
+        if (mute) return Array.from(new Set([...prev, targetUser]));
+        return prev.filter(u => u !== targetUser);
       });
     } catch (err: any) {
       notify(err.message || String(err), 'error');
@@ -425,7 +421,7 @@ export function useReaderBlockchainActions({
         await ensureVaultUnlocked();
       }
 
-      const client = getClient();
+      const client = await getClientAsync();
       if (!client) throw new Error("Steem client failed to initialize.");
       const vote = { voter: activeUser, author, permlink, weight };
 
@@ -465,7 +461,7 @@ export function useReaderBlockchainActions({
 
     try {
       await ensureVaultUnlocked();
-      const client = getClient();
+      const client = await getClientAsync();
       if (!client) throw new Error('Steem client failed to initialize.');
 
       const json = JSON.stringify([

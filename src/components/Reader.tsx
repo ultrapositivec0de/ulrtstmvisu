@@ -1,18 +1,27 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { cn } from '../lib/utils';
 import { SteemPost } from '../types';
 import { ReaderMobileBottomBar } from './reader/ReaderMobileBottomBar';
 import { ReaderTopHeader } from './reader/ReaderTopHeader';
-import { ReaderInboxDrawer } from './reader/ReaderInboxDrawer';
 import { ReaderQuoteTooltip } from './reader/ReaderQuoteTooltip';
 import { ReaderQuickPanel } from './reader/ReaderQuickPanel';
-import { ReaderSettingsView } from './reader/ReaderSettingsView';
 import { ReaderFeedView } from './reader/ReaderFeedView';
-import { ReaderCurationView } from './reader/ReaderCurationView';
-import { ReaderProfileView } from './reader/profile/ReaderProfileView';
 import { useReaderOrchestration } from '../hooks/reader/useReaderOrchestration';
 import { ReaderActionsProvider } from '../context/ReaderActionsContext';
 import { useReaderStore } from '../store/readerStore';
+
+const ReaderInboxDrawer = React.lazy(() =>
+  import('./reader/ReaderInboxDrawer').then((m) => ({ default: m.ReaderInboxDrawer })),
+);
+const ReaderSettingsView = React.lazy(() =>
+  import('./reader/ReaderSettingsView').then((m) => ({ default: m.ReaderSettingsView })),
+);
+const ReaderCurationView = React.lazy(() =>
+  import('./reader/ReaderCurationView').then((m) => ({ default: m.ReaderCurationView })),
+);
+const ReaderProfileView = React.lazy(() =>
+  import('./reader/profile/ReaderProfileView').then((m) => ({ default: m.ReaderProfileView })),
+);
 
 export interface ReaderProps {
   editorFontSize?: number;
@@ -67,7 +76,11 @@ export default function Reader({
     <ReaderActionsProvider value={orchestration}>
       <div className="flex flex-col h-full bg-[var(--bg-main)] text-[var(--text-main)] overflow-hidden font-sans">
         <ReaderTopHeader />
-        <ReaderInboxDrawer />
+        {showInbox && (
+          <Suspense fallback={null}>
+            <ReaderInboxDrawer />
+          </Suspense>
+        )}
 
         <div
           ref={orchestration.mainScrollRef}
@@ -82,13 +95,23 @@ export default function Reader({
           <div className="max-w-6xl mx-auto w-full space-y-4">
             {viewMode === 'feed' ? (
               <ReaderFeedView />
-            ) : viewMode === 'curation' ? (
-              <ReaderCurationView />
-            ) : viewMode === 'profile' ? (
-              <ReaderProfileView />
-            ) : viewMode === 'settings' ? (
-              <ReaderSettingsView />
-            ) : null}
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)] animate-pulse">
+                    ...
+                  </div>
+                }
+              >
+                {viewMode === 'curation' ? (
+                  <ReaderCurationView />
+                ) : viewMode === 'profile' ? (
+                  <ReaderProfileView />
+                ) : viewMode === 'settings' ? (
+                  <ReaderSettingsView />
+                ) : null}
+              </Suspense>
+            )}
           </div>
         </div>
 

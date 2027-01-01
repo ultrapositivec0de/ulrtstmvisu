@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Rocket, Calendar, ChevronDown, ChevronUp, List as ListIcon } from 'lucide-react';
 import { BaseModal } from './BaseModal';
 import { Beneficiary, TagGroup, AuthType } from '../../types';
@@ -330,7 +330,7 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
 
           <AnimatePresence>
             {showAdvancedPublish && (
-              <motion.div
+              <m.div
                 key="publish-advanced-section"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -363,7 +363,7 @@ export const PublishModal: React.FC<PublishModalProps> = (props) => {
                   setActiveModal={setActiveModal}
                   t={t}
                 />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

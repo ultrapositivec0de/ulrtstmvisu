@@ -186,19 +186,22 @@ export function htmlToMarkdown(html: string): string {
         if (id === 'steem_cursor_end') return '\x02';
 
         const className = el.className || '';
-        if (className.includes('phishy')) {
+        const colorClass = className.includes('phishy')
+          ? 'phishy'
+          : className.includes('text-blue')
+          ? 'text-blue'
+          : className.includes('text-green')
+          ? 'text-green'
+          : null;
+        if (colorClass) {
           const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="phishy">\n\n${content}\n</div>\n\n`;
-        } else if (className.includes('text-blue')) {
-          const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="text-blue">\n\n${content}\n</div>\n\n`;
-        } else if (className.includes('text-green')) {
-          const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="text-green">\n\n${content}\n</div>\n\n`;
+          return insideTable
+            ? `<div class="${colorClass}">${content}</div>`
+            : `\n\n<div class="${colorClass}">\n\n${content}\n\n</div>\n\n`;
         }
         return inner;
       }
-      case 'center': return `\n<center>\n${inner.trim()}\n</center>\n`;
+      case 'center': return insideTable ? `<center>${inner.trim()}</center>` : `\n\n<center>\n\n${inner.trim()}\n\n</center>\n\n`;
       case 'blockquote': {
         const processedInner = inner.replace(/^\n+|\n+$/g, '');
         if (!processedInner) return '';
@@ -336,27 +339,41 @@ export function htmlToMarkdown(html: string): string {
       case 'div':
       case 'p': {
         const className = el.className || '';
+        const colorClass = className.includes('phishy')
+          ? 'phishy'
+          : className.includes('text-blue')
+          ? 'text-blue'
+          : className.includes('text-green')
+          ? 'text-green'
+          : null;
+        if (colorClass) {
+          const content = inner.replace(/^\n+|\n+$/g, '');
+          return insideTable
+            ? `<div class="${colorClass}">${content}</div>`
+            : `\n\n<div class="${colorClass}">\n\n${content}\n\n</div>\n\n`;
+        }
         if (className.includes('pull-left')) {
-          return `\n<div class="pull-left">\n${inner.trim()}\n</div>\n`;
+          return `\n\n<div class="pull-left">\n\n${inner.trim()}\n\n</div>\n\n`;
         } else if (className.includes('pull-right')) {
-          return `\n<div class="pull-right">\n${inner.trim()}\n</div>\n`;
+          return `\n\n<div class="pull-right">\n\n${inner.trim()}\n\n</div>\n\n`;
         } else if (className.includes('clearfix')) {
           return `\n<div class="clearfix"></div>\n`;
         } else if (className.includes('text-justify')) {
-          return `\n<div class="text-justify">\n${inner.trim()}\n</div>\n`;
+          return `\n\n<div class="text-justify">\n\n${inner.trim()}\n\n</div>\n\n`;
+        } else if (className.includes('text-left')) {
+          return `\n\n<div class="text-left">\n\n${inner.trim()}\n\n</div>\n\n`;
         } else if (className.includes('text-right')) {
-          return `\n<div class="text-right">\n${inner.trim()}\n</div>\n`;
+          return `\n\n<div class="text-right">\n\n${inner.trim()}\n\n</div>\n\n`;
         } else if (className.includes('text-center')) {
-          return `\n<div class="text-center">\n${inner.trim()}\n</div>\n`;
-        } else if (className.includes('phishy')) {
+          return `\n\n<div class="text-center">\n\n${inner.trim()}\n\n</div>\n\n`;
+        }
+
+        const alignAttr = (el.getAttribute('align') || '').toLowerCase();
+        if (alignAttr && ['left', 'center', 'right', 'justify'].includes(alignAttr)) {
           const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="phishy">\n\n${content}\n</div>\n\n`;
-        } else if (className.includes('text-blue')) {
-          const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="text-blue">\n\n${content}\n</div>\n\n`;
-        } else if (className.includes('text-green')) {
-          const content = inner.replace(/^\n+|\n+$/g, '');
-          return `\n\n<div class="text-green">\n\n${content}\n</div>\n\n`;
+          return insideTable
+            ? `<div align="${alignAttr}">${content}</div>`
+            : `\n<div align="${alignAttr}">${content}</div>\n`;
         }
 
         if (el.hasAttribute('data-block-sep')) {
@@ -364,9 +381,12 @@ export function htmlToMarkdown(html: string): string {
         }
 
         if (className.includes('table-spacer') || el.hasAttribute('data-placeholder') || el.hasAttribute('data-empty')) {
-          const cleanVisible = (el.textContent || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0]/g, '');
+          // eslint-disable-next-line no-control-regex
+          const markers = inner.match(/[\x01\x02]/g)?.join('') || '';
+          // eslint-disable-next-line no-control-regex
+          const cleanVisible = (el.textContent || '').replace(/[\u200B-\u200D\uFEFF\r\n\t\s\u00A0\x01\x02]/g, '');
           if (el.getAttribute('data-empty') === 'true' || cleanVisible === '') {
-            return '';
+            return markers;
           }
         }
 

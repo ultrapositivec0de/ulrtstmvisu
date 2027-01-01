@@ -1,0 +1,18 @@
+{
+  "scannedFiles": 387,
+  "srcFiles": 379,
+  "runtimeDependenciesCount": 27,
+  "unusedRuntimeDependencies": [
+    "@tailwindcss/typography",
+    "@tauri-apps/plugin-os",
+    "@tauri-apps/plugin-shell",
+    "long"
+  ],
+  "unreferencedSrcFiles": [
+    "src/components/audio/index.ts",
+    "src/components/docReader/index.ts",
+    "src/components/modals/index.ts",
+    "src/services/audio/index.ts",
+    "src/types/index.ts"
+  ]
+}

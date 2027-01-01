@@ -339,7 +339,7 @@ export const WysiwygCanvas: React.FC<WysiwygCanvasProps> = React.memo(({
       data-is-empty={isStoreContentEmpty ? 'true' : undefined}
       data-placeholder-title={t('visualTitlePlaceholder')}
       data-placeholder-body={t('visualBodyPlaceholder')}
-      style={{ minHeight: '200px' }}
+      style={{ minHeight: '200px', paddingBottom: 'var(--editor-bottom-clearance, 5rem)' }}
     />
   );
 });

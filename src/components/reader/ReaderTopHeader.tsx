@@ -20,6 +20,7 @@ import { useModalStore } from '../../store/modalStore';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useReaderActionsContext } from '../../context/readerActionsContextCore';
 import { ReaderTopHeaderControlsRow } from './header/ReaderTopHeaderControlsRow';
+import { getModalPreloadHandlers, loadHiddenWalletModal } from '../modals/modalLoaders';
 
 export const ReaderTopHeader: React.FC = React.memo(() => {
   const { t } = useTranslation();
@@ -99,6 +100,7 @@ export const ReaderTopHeader: React.FC = React.memo(() => {
           </button>
           <button
             type="button"
+            {...getModalPreloadHandlers(loadHiddenWalletModal)}
             onClick={() => useModalStore.getState().setActiveModal('hiddenWallet')}
             className="px-2.5 sm:px-4 py-1.5 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 sm:gap-2 border shrink-0 border-token bg-[var(--bg-card)]/40 text-secondary hover:text-primary hover:surface-card cursor-pointer"
             title={t('wallet')}

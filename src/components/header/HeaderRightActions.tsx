@@ -3,7 +3,12 @@ import { Download, Settings, Rocket } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { IconButton } from '../common/IconButton';
 import { ShieldUserIcon } from '../common/ShieldUserIcon';
-import { loadKeysModal, loadSettingsModal, loadPublishModal } from '../modals/modalLoaders';
+import {
+  getModalPreloadHandlers,
+  loadKeysModal,
+  loadSettingsModal,
+  loadPublishModal,
+} from '../modals/modalLoaders';
 import { HeaderThemeAndLangMenus } from './HeaderThemeAndLangMenus';
 import { HeaderDocumentToolsMenus } from './HeaderDocumentToolsMenus';
 import type { ModalType } from '../../store/modalStore';
@@ -179,18 +184,14 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
         )}
         <IconButton
           icon={ShieldUserIcon}
-          onPointerEnter={() => { void loadKeysModal(); }}
-          onPointerDown={() => { void loadKeysModal(); }}
-          onFocus={() => { void loadKeysModal(); }}
+          {...getModalPreloadHandlers(loadKeysModal)}
           onClick={() => setActiveModal('keys')}
           title={t('keys')}
           className="shrink-0 max-[399px]:!min-w-7 max-[399px]:!min-h-7 max-[399px]:size-7 size-8 flex"
         />
         <IconButton
           icon={Settings}
-          onPointerEnter={() => { void loadSettingsModal(); }}
-          onPointerDown={() => { void loadSettingsModal(); }}
-          onFocus={() => { void loadSettingsModal(); }}
+          {...getModalPreloadHandlers(loadSettingsModal)}
           onClick={() => { setSettingsTab('general'); setActiveModal('settings'); }}
           title={t('settings')}
           className={cn('shrink-0 size-8', isMobileLayout ? 'hidden' : 'flex')}
@@ -200,9 +201,7 @@ export const HeaderRightActions: React.FC<HeaderRightActionsProps> = ({
           <IconButton
             data-tour="publish-preflight"
             icon={Rocket}
-            onPointerEnter={() => { void loadPublishModal(); }}
-            onPointerDown={() => { void loadPublishModal(); }}
-            onFocus={() => { void loadPublishModal(); }}
+            {...getModalPreloadHandlers(loadPublishModal)}
             onClick={() => setActiveModal('publish')}
             title={t('publish')}
             className={cn(

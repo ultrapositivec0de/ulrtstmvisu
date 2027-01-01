@@ -4,7 +4,7 @@ import {
   CheckCheck,
   AlertTriangle,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { useReaderStore } from '../../../store/readerStore';
 import { useTranslation } from '../../../hooks/useTranslation';
@@ -33,7 +33,7 @@ export const ReaderCurationActionBar: React.FC = () => {
   return (
     <>
       {curationError && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-start gap-3"
@@ -49,7 +49,7 @@ export const ReaderCurationActionBar: React.FC = () => {
               {t('tryAgain')}
             </button>
           </div>
-        </motion.div>
+        </m.div>
       )}
 
       {curationPosts.length > 0 && (
@@ -136,7 +136,7 @@ export const ReaderCurationActionBar: React.FC = () => {
                 </span>
               </div>
               <div className="w-32 h-1.5 surface-card rounded-full overflow-hidden">
-                <motion.div
+                <m.div
                   className="h-full bg-purple-500"
                   initial={{ width: 0 }}
                   animate={{

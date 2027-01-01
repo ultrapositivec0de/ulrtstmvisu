@@ -144,7 +144,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           isFullScreen && "h-full max-w-4xl mx-auto"
         )}
         style={{
-          paddingBottom: widgetPos === 'bottom' ? 'calc(5rem + env(safe-area-inset-bottom, 0px))' : 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
+          paddingBottom:
+            widgetPos === 'bottom'
+              ? 'var(--editor-bottom-clearance, calc(var(--widget-actual-height, 3rem) + 1rem + var(--editor-widget-gap, 1rem)))'
+              : 'calc(var(--active-footer-height, 0px) + env(safe-area-inset-bottom, 0px) + var(--browser-bottom-inset, 0px) + var(--editor-widget-gap, 1rem))',
         }}
       >
         <div id="steem-preview-pane" className="max-w-3xl mx-auto" />

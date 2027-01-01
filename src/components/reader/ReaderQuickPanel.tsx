@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Layers,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { AccountSelector } from '../common/AccountSelector';
 import { useReaderStore } from '../../store/readerStore';
@@ -47,7 +47,7 @@ export const ReaderQuickPanel: React.FC = React.memo(() => {
   return (
     <AnimatePresence>
       {showQuickPanel && (
-        <motion.div
+        <m.div
           key="reader-mobile-quick-panel"
           initial={{ opacity: 1, y: '100%' }}
           animate={{ opacity: 1, y: 0 }}
@@ -285,7 +285,7 @@ export const ReaderQuickPanel: React.FC = React.memo(() => {
               </button>
             )}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

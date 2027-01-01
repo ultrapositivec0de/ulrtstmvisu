@@ -1,0 +1,729 @@
+{
+  "generatedAt": "2026-12-31T14:01:15.485Z",
+  "total": {
+    "count": 68,
+    "rawKB": 3478.61,
+    "gzipKB": 1349.62,
+    "brotliKB": 1224.34
+  },
+  "jsAll": {
+    "count": 45,
+    "rawKB": 2742.77,
+    "gzipKB": 795.83,
+    "brotliKB": 678.47
+  },
+  "cssAll": {
+    "count": 1,
+    "rawKB": 213.41,
+    "gzipKB": 30.89,
+    "brotliKB": 23.53
+  },
+  "fontsAll": {
+    "count": 22,
+    "rawKB": 522.42,
+    "gzipKB": 522.89,
+    "brotliKB": 522.34
+  },
+  "modulePreloadPayload": {
+    "count": 11,
+    "rawKB": 1254.36,
+    "gzipKB": 361.95,
+    "brotliKB": 306.96,
+    "files": [
+      {
+        "name": "index-o5lskCzY.js",
+        "rawKB": 423.91,
+        "gzipKB": 110.4,
+        "brotliKB": 88.85
+      },
+      {
+        "name": "app-shared-OnPv_27H.js",
+        "rawKB": 252.55,
+        "gzipKB": 75.5,
+        "brotliKB": 63.68
+      },
+      {
+        "name": "vendor-react-D0yA8aeP.js",
+        "rawKB": 212.74,
+        "gzipKB": 65.44,
+        "brotliKB": 56.53
+      },
+      {
+        "name": "vendor-motion-Dp7b_YLL.js",
+        "rawKB": 129.87,
+        "gzipKB": 42.34,
+        "brotliKB": 37.96
+      },
+      {
+        "name": "vendor-markdown-CbtQMkt5.js",
+        "rawKB": 83.83,
+        "gzipKB": 27.88,
+        "brotliKB": 25.14
+      },
+      {
+        "name": "app-chrome-BMo3viPD.js",
+        "rawKB": 72.6,
+        "gzipKB": 14.48,
+        "brotliKB": 12.68
+      },
+      {
+        "name": "vendor-icons-C2YwCEtt.js",
+        "rawKB": 41.36,
+        "gzipKB": 12.61,
+        "brotliKB": 10.46
+      },
+      {
+        "name": "vendor-misc-CGmFWSjp.js",
+        "rawKB": 30.67,
+        "gzipKB": 10.03,
+        "brotliKB": 8.79
+      },
+      {
+        "name": "BaseModal-9qYjW0OA.js",
+        "rawKB": 4.02,
+        "gzipKB": 1.76,
+        "brotliKB": 1.58
+      },
+      {
+        "name": "preload-helper-R788qrqa.js",
+        "rawKB": 1.67,
+        "gzipKB": 0.86,
+        "brotliKB": 0.75
+      },
+      {
+        "name": "rolldown-runtime-9C0vUP4u.js",
+        "rawKB": 1.14,
+        "gzipKB": 0.63,
+        "brotliKB": 0.54
+      }
+    ]
+  },
+  "criticalInitialPath": {
+    "js": {
+      "count": 11,
+      "rawKB": 1254.36,
+      "gzipKB": 361.95,
+      "brotliKB": 306.96
+    },
+    "css": {
+      "count": 1,
+      "rawKB": 213.41,
+      "gzipKB": 30.89,
+      "brotliKB": 23.53
+    },
+    "combined": {
+      "count": 12,
+      "rawKB": 1467.77,
+      "gzipKB": 392.84,
+      "brotliKB": 330.49
+    },
+    "files": [
+      {
+        "name": "index-o5lskCzY.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 423.91,
+        "gzipKB": 110.4,
+        "brotliKB": 88.85
+      },
+      {
+        "name": "app-shared-OnPv_27H.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 252.55,
+        "gzipKB": 75.5,
+        "brotliKB": 63.68
+      },
+      {
+        "name": "index-CJ6dYO3O.css",
+        "kind": "css",
+        "modulePreload": false,
+        "rawKB": 213.41,
+        "gzipKB": 30.89,
+        "brotliKB": 23.53
+      },
+      {
+        "name": "vendor-react-D0yA8aeP.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 212.74,
+        "gzipKB": 65.44,
+        "brotliKB": 56.53
+      },
+      {
+        "name": "vendor-motion-Dp7b_YLL.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 129.87,
+        "gzipKB": 42.34,
+        "brotliKB": 37.96
+      },
+      {
+        "name": "vendor-markdown-CbtQMkt5.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 83.83,
+        "gzipKB": 27.88,
+        "brotliKB": 25.14
+      },
+      {
+        "name": "app-chrome-BMo3viPD.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 72.6,
+        "gzipKB": 14.48,
+        "brotliKB": 12.68
+      },
+      {
+        "name": "vendor-icons-C2YwCEtt.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 41.36,
+        "gzipKB": 12.61,
+        "brotliKB": 10.46
+      },
+      {
+        "name": "vendor-misc-CGmFWSjp.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 30.67,
+        "gzipKB": 10.03,
+        "brotliKB": 8.79
+      },
+      {
+        "name": "BaseModal-9qYjW0OA.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 4.02,
+        "gzipKB": 1.76,
+        "brotliKB": 1.58
+      },
+      {
+        "name": "preload-helper-R788qrqa.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 1.67,
+        "gzipKB": 0.86,
+        "brotliKB": 0.75
+      },
+      {
+        "name": "rolldown-runtime-9C0vUP4u.js",
+        "kind": "js",
+        "modulePreload": true,
+        "rawKB": 1.14,
+        "gzipKB": 0.63,
+        "brotliKB": 0.54
+      }
+    ]
+  },
+  "fontsAudit": {
+    "preloadedInIndexHtml": [],
+    "opendyslexicPreloaded": false,
+    "opendyslexicAssets": [
+      {
+        "name": "opendyslexic-latin-400-normal-nUhe5EwG.woff2",
+        "rawKB": 112.58,
+        "gzipKB": 112.62,
+        "brotliKB": 112.58
+      },
+      {
+        "name": "opendyslexic-latin-700-normal-Bnmt45Ln.woff2",
+        "rawKB": 117.54,
+        "gzipKB": 117.59,
+        "brotliKB": 117.54
+      }
+    ]
+  },
+  "topLazyJs": [
+    {
+      "name": "vendor-steem-DGATLneS.js",
+      "rawKB": 333.83,
+      "gzipKB": 99.68,
+      "brotliKB": 79.37
+    },
+    {
+      "name": "vendor-exif-CKHrqCJl.js",
+      "rawKB": 131.29,
+      "gzipKB": 41.78,
+      "brotliKB": 36.2
+    },
+    {
+      "name": "locale-uk-DW8ZJmhp.js",
+      "rawKB": 112.09,
+      "gzipKB": 33.42,
+      "brotliKB": 28.26
+    },
+    {
+      "name": "HiddenWalletModal-CHYXUR1v.js",
+      "rawKB": 94.3,
+      "gzipKB": 19.38,
+      "brotliKB": 16.79
+    },
+    {
+      "name": "locale-ko-CzXzOgVn.js",
+      "rawKB": 78.42,
+      "gzipKB": 28.73,
+      "brotliKB": 24.57
+    },
+    {
+      "name": "locale-es-BuNiSPIe.js",
+      "rawKB": 75.19,
+      "gzipKB": 27.43,
+      "brotliKB": 24.12
+    },
+    {
+      "name": "locale-en-BBQw6eWp.js",
+      "rawKB": 70.64,
+      "gzipKB": 25.62,
+      "brotliKB": 22.21
+    },
+    {
+      "name": "Reader-C6c0_FEF.js",
+      "rawKB": 69.23,
+      "gzipKB": 17.71,
+      "brotliKB": 15.74
+    },
+    {
+      "name": "SettingsModal-Z4QhAT14.js",
+      "rawKB": 56.48,
+      "gzipKB": 11.32,
+      "brotliKB": 10.1
+    },
+    {
+      "name": "PublishModal-D8mt5NHK.js",
+      "rawKB": 42.83,
+      "gzipKB": 9.92,
+      "brotliKB": 8.89
+    },
+    {
+      "name": "changelog-DfHtJzSm.js",
+      "rawKB": 35.54,
+      "gzipKB": 13.64,
+      "brotliKB": 11.27
+    },
+    {
+      "name": "ReaderProfileView-3YTlUt93.js",
+      "rawKB": 33.54,
+      "gzipKB": 7.88,
+      "brotliKB": 7.09
+    },
+    {
+      "name": "modals-editor-core-bTmaSsd-.js",
+      "rawKB": 32.45,
+      "gzipKB": 7.26,
+      "brotliKB": 6.5
+    },
+    {
+      "name": "ReaderInboxDrawer-D9Ll4p5p.js",
+      "rawKB": 31.84,
+      "gzipKB": 7.18,
+      "brotliKB": 6.48
+    },
+    {
+      "name": "vendor-fflate-B9QwBuv3.js",
+      "rawKB": 30.86,
+      "gzipKB": 11.75,
+      "brotliKB": 10.58
+    },
+    {
+      "name": "ReaderCurationView-toxNGVT9.js",
+      "rawKB": 29.5,
+      "gzipKB": 7.41,
+      "brotliKB": 6.65
+    },
+    {
+      "name": "ReaderFeedPostCard-MllNoy0K.js",
+      "rawKB": 23.65,
+      "gzipKB": 6.21,
+      "brotliKB": 5.54
+    },
+    {
+      "name": "ReaderSettingsView-CKYirWFJ.js",
+      "rawKB": 23.08,
+      "gzipKB": 5.3,
+      "brotliKB": 4.74
+    },
+    {
+      "name": "KeysModal-B2Pl6cA5.js",
+      "rawKB": 22.74,
+      "gzipKB": 4.71,
+      "brotliKB": 4.17
+    },
+    {
+      "name": "ImageOptimizerModal-BDRuCbsf.js",
+      "rawKB": 20.25,
+      "gzipKB": 6.04,
+      "brotliKB": 5.45
+    }
+  ],
+  "allChunks": [
+    {
+      "name": "index-o5lskCzY.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 423.91,
+      "gzipKB": 110.4,
+      "brotliKB": 88.85
+    },
+    {
+      "name": "vendor-steem-DGATLneS.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 333.83,
+      "gzipKB": 99.68,
+      "brotliKB": 79.37
+    },
+    {
+      "name": "app-shared-OnPv_27H.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 252.55,
+      "gzipKB": 75.5,
+      "brotliKB": 63.68
+    },
+    {
+      "name": "index-CJ6dYO3O.css",
+      "kind": "css",
+      "critical": true,
+      "rawKB": 213.41,
+      "gzipKB": 30.89,
+      "brotliKB": 23.53
+    },
+    {
+      "name": "vendor-react-D0yA8aeP.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 212.74,
+      "gzipKB": 65.44,
+      "brotliKB": 56.53
+    },
+    {
+      "name": "vendor-exif-CKHrqCJl.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 131.29,
+      "gzipKB": 41.78,
+      "brotliKB": 36.2
+    },
+    {
+      "name": "vendor-motion-Dp7b_YLL.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 129.87,
+      "gzipKB": 42.34,
+      "brotliKB": 37.96
+    },
+    {
+      "name": "locale-uk-DW8ZJmhp.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 112.09,
+      "gzipKB": 33.42,
+      "brotliKB": 28.26
+    },
+    {
+      "name": "HiddenWalletModal-CHYXUR1v.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 94.3,
+      "gzipKB": 19.38,
+      "brotliKB": 16.79
+    },
+    {
+      "name": "vendor-markdown-CbtQMkt5.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 83.83,
+      "gzipKB": 27.88,
+      "brotliKB": 25.14
+    },
+    {
+      "name": "locale-ko-CzXzOgVn.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 78.42,
+      "gzipKB": 28.73,
+      "brotliKB": 24.57
+    },
+    {
+      "name": "locale-es-BuNiSPIe.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 75.19,
+      "gzipKB": 27.43,
+      "brotliKB": 24.12
+    },
+    {
+      "name": "app-chrome-BMo3viPD.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 72.6,
+      "gzipKB": 14.48,
+      "brotliKB": 12.68
+    },
+    {
+      "name": "locale-en-BBQw6eWp.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 70.64,
+      "gzipKB": 25.62,
+      "brotliKB": 22.21
+    },
+    {
+      "name": "Reader-C6c0_FEF.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 69.23,
+      "gzipKB": 17.71,
+      "brotliKB": 15.74
+    },
+    {
+      "name": "SettingsModal-Z4QhAT14.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 56.48,
+      "gzipKB": 11.32,
+      "brotliKB": 10.1
+    },
+    {
+      "name": "PublishModal-D8mt5NHK.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 42.83,
+      "gzipKB": 9.92,
+      "brotliKB": 8.89
+    },
+    {
+      "name": "vendor-icons-C2YwCEtt.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 41.36,
+      "gzipKB": 12.61,
+      "brotliKB": 10.46
+    },
+    {
+      "name": "changelog-DfHtJzSm.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 35.54,
+      "gzipKB": 13.64,
+      "brotliKB": 11.27
+    },
+    {
+      "name": "ReaderProfileView-3YTlUt93.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 33.54,
+      "gzipKB": 7.88,
+      "brotliKB": 7.09
+    },
+    {
+      "name": "modals-editor-core-bTmaSsd-.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 32.45,
+      "gzipKB": 7.26,
+      "brotliKB": 6.5
+    },
+    {
+      "name": "ReaderInboxDrawer-D9Ll4p5p.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 31.84,
+      "gzipKB": 7.18,
+      "brotliKB": 6.48
+    },
+    {
+      "name": "vendor-fflate-B9QwBuv3.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 30.86,
+      "gzipKB": 11.75,
+      "brotliKB": 10.58
+    },
+    {
+      "name": "vendor-misc-CGmFWSjp.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 30.67,
+      "gzipKB": 10.03,
+      "brotliKB": 8.79
+    },
+    {
+      "name": "ReaderCurationView-toxNGVT9.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 29.5,
+      "gzipKB": 7.41,
+      "brotliKB": 6.65
+    },
+    {
+      "name": "ReaderFeedPostCard-MllNoy0K.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 23.65,
+      "gzipKB": 6.21,
+      "brotliKB": 5.54
+    },
+    {
+      "name": "ReaderSettingsView-CKYirWFJ.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 23.08,
+      "gzipKB": 5.3,
+      "brotliKB": 4.74
+    },
+    {
+      "name": "KeysModal-B2Pl6cA5.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 22.74,
+      "gzipKB": 4.71,
+      "brotliKB": 4.17
+    },
+    {
+      "name": "ImageOptimizerModal-BDRuCbsf.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 20.25,
+      "gzipKB": 6.04,
+      "brotliKB": 5.45
+    },
+    {
+      "name": "modals-utility-CEd7zJ6d.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 19.22,
+      "gzipKB": 4.86,
+      "brotliKB": 4.33
+    },
+    {
+      "name": "vendor-tauri-DH-pjLZf.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 17.83,
+      "gzipKB": 4.86,
+      "brotliKB": 4.3
+    },
+    {
+      "name": "DocReaderContainer-ZLm1Wctc.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 15.42,
+      "gzipKB": 4.8,
+      "brotliKB": 4.28
+    },
+    {
+      "name": "SettingsAboutTab-pvDOjNIZ.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 13.4,
+      "gzipKB": 3.5,
+      "brotliKB": 3.1
+    },
+    {
+      "name": "presets-5XJHWTcO.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 12.91,
+      "gzipKB": 3.86,
+      "brotliKB": 3.23
+    },
+    {
+      "name": "SettingsGalleryAndVaultTabs-C1jyimZl.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 11.31,
+      "gzipKB": 2.49,
+      "brotliKB": 2.24
+    },
+    {
+      "name": "ReplyBox--ZKqiCOA.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 11.07,
+      "gzipKB": 3.54,
+      "brotliKB": 3.16
+    },
+    {
+      "name": "AudioPresetsModal-BwJZe2Wv.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 9.36,
+      "gzipKB": 2.61,
+      "brotliKB": 2.36
+    },
+    {
+      "name": "TamedWidgetSettingsMenu-DFVtx79N.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 7.96,
+      "gzipKB": 2.81,
+      "brotliKB": 2.52
+    },
+    {
+      "name": "VideoEmbedModal-3g6u2zIz.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 7.54,
+      "gzipKB": 2.66,
+      "brotliKB": 2.39
+    },
+    {
+      "name": "SettingsKeysAndPwaTabs-Bu77ETXh.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 5.62,
+      "gzipKB": 1.55,
+      "brotliKB": 1.37
+    },
+    {
+      "name": "PostRenderer-B_RV77Rs.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 4.4,
+      "gzipKB": 1.96,
+      "brotliKB": 1.72
+    },
+    {
+      "name": "BaseModal-9qYjW0OA.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 4.02,
+      "gzipKB": 1.76,
+      "brotliKB": 1.58
+    },
+    {
+      "name": "KeyHashDispatcher-CUawcp9I.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 3.13,
+      "gzipKB": 1.26,
+      "brotliKB": 1.16
+    },
+    {
+      "name": "preload-helper-R788qrqa.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 1.67,
+      "gzipKB": 0.86,
+      "brotliKB": 0.75
+    },
+    {
+      "name": "editorWorker-BKCGCY7H.js",
+      "kind": "js",
+      "critical": false,
+      "rawKB": 1.5,
+      "gzipKB": 0.74,
+      "brotliKB": 0.64
+    },
+    {
+      "name": "rolldown-runtime-9C0vUP4u.js",
+      "kind": "js",
+      "critical": true,
+      "rawKB": 1.14,
+      "gzipKB": 0.63,
+      "brotliKB": 0.54
+    }
+  ]
+}

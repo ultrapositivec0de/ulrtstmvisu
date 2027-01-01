@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Settings } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ReaderConfig } from '../../types';
 import { useReaderStore } from '../../store/readerStore';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -140,7 +140,7 @@ export const ReaderSettingsView: React.FC = React.memo(() => {
       : t('settingsExitNoReloadHint');
 
   return (
-    <motion.div
+    <m.div
       key="reader-view-settings"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -180,7 +180,7 @@ export const ReaderSettingsView: React.FC = React.memo(() => {
         onApplyAndExit={handleApplyAndExit}
         t={t}
       />
-    </motion.div>
+    </m.div>
   );
 });
 

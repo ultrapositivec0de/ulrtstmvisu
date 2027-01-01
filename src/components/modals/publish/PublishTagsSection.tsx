@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info, LayoutGrid, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { getModalPreloadHandlers, loadTagGroupsModal, loadTagPresetsModal } from '../modalLoaders';
 
 export interface PublishTagsSectionProps {
   pubTags: string;
@@ -48,6 +49,7 @@ export const PublishTagsSection: React.FC<PublishTagsSectionProps> = ({
         <div className="flex gap-3">
           <button
             type="button"
+            {...getModalPreloadHandlers(loadTagPresetsModal)}
             onClick={() => setActiveModal('tagPresets')}
             className="text-[10px] text-cyan-400 hover:text-cyan-300 font-bold transition-colors flex items-center gap-1 cursor-pointer"
           >
@@ -55,6 +57,7 @@ export const PublishTagsSection: React.FC<PublishTagsSectionProps> = ({
           </button>
           <button
             type="button"
+            {...getModalPreloadHandlers(loadTagGroupsModal)}
             onClick={() => setActiveModal('tagGroups')}
             className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-main)] font-bold transition-colors cursor-pointer"
           >

@@ -94,19 +94,19 @@
       "name": "list_2blank_list",
       "in": "- a\n\n\n- b",
       "html1": "<ul><li>a</li></ul>\n<p class=\"editor-blank-line\"><br></p><ul><li>b</li></ul>\n",
-      "md2": "- a\n\n- b",
-      "md3": "- a\n\n- b",
-      "changed1": true,
+      "md2": "- a\n\n\n- b",
+      "md3": "- a\n\n\n- b",
+      "changed1": false,
       "unstable2": false
     },
     {
       "name": "list_3blank_list",
       "in": "- a\n\n\n\n- b",
       "html1": "<ul><li>a</li></ul>\n<p class=\"editor-blank-line\"><br></p><p class=\"editor-blank-line\"><br></p><ul><li>b</li></ul>\n",
-      "md2": "- a\n\n\n- b",
-      "md3": "- a\n\n- b",
-      "changed1": true,
-      "unstable2": true
+      "md2": "- a\n\n\n\n- b",
+      "md3": "- a\n\n\n\n- b",
+      "changed1": false,
+      "unstable2": false
     },
     {
       "name": "multiple_spaces_inline",
@@ -130,9 +130,9 @@
       "name": "center_div",
       "in": "<div class=\"text-center\">\n\n**bold** text\n\n</div>",
       "html1": "<div class=\"text-center\"><p><strong>bold</strong> text</p>\n</div>\n",
-      "md2": "<div class=\"text-center\">\n**bold** text\n</div>",
-      "md3": "<div class=\"text-center\">\n**bold** text\n</div>",
-      "changed1": true,
+      "md2": "<div class=\"text-center\">\n\n**bold** text\n\n</div>",
+      "md3": "<div class=\"text-center\">\n\n**bold** text\n\n</div>",
+      "changed1": false,
       "unstable2": false
     },
     {
@@ -148,9 +148,9 @@
       "name": "nested_ul",
       "in": "- item 1\n  - nested 1\n- item 2",
       "html1": "<ul><li>item 1<ul><li>nested 1</li></ul>\n</li><li>item 2</li></ul>\n",
-      "md2": "- item 1\n- nested 1\n- item 2",
-      "md3": "- item 1\n- nested 1\n- item 2",
-      "changed1": true,
+      "md2": "- item 1\n  - nested 1\n- item 2",
+      "md3": "- item 1\n  - nested 1\n- item 2",
+      "changed1": false,
       "unstable2": false
     },
     {
@@ -166,8 +166,8 @@
       "name": "table_2blank_table",
       "in": "| A | B |\n|---|---|\n| 1 | 2 |\n\n\n| C | D |\n|---|---|\n| 3 | 4 |",
       "html1": "<p class=\"table-spacer top-spacer\" data-empty=\"true\" data-placeholder=\"New paragraph\"><br></p><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>\n<p class=\"editor-blank-line\"><br></p><table><thead><tr><th>C</th><th>D</th></tr></thead><tbody><tr><td>3</td><td>4</td></tr></tbody></table>\n<p class=\"table-spacer bottom-spacer\" data-empty=\"true\" data-placeholder=\"New paragraph\"><br></p>",
-      "md2": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
-      "md3": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
+      "md2": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
+      "md3": "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n\n| C | D |\n| --- | --- |\n| 3 | 4 |",
       "changed1": true,
       "unstable2": false
     },
@@ -192,10 +192,10 @@
     {
       "name": "task_list",
       "in": "- [ ] todo\n- [x] done",
-      "html1": "<ul><li> todo</li><li> done</li></ul>\n",
-      "md2": "- todo\n- done",
-      "md3": "- todo\n- done",
-      "changed1": true,
+      "html1": "<ul><li><input disabled=\"\" type=\"checkbox\"> todo</li><li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li></ul>\n",
+      "md2": "- [ ] todo\n- [x] done",
+      "md3": "- [ ] todo\n- [x] done",
+      "changed1": false,
       "unstable2": false
     },
     {
@@ -217,12 +217,12 @@
     {
       "name": "p_then_empty_p_space",
       "html": "<p>Paragraph 1</p><p> </p>",
-      "md": "Paragraph 1"
+      "md": "Paragraph 1\n"
     },
     {
       "name": "p_then_empty_p_nbsp",
       "html": "<p>Paragraph 1</p><p>&nbsp;</p>",
-      "md": "Paragraph 1"
+      "md": "Paragraph 1\n "
     },
     {
       "name": "p_with_br_trailing",
@@ -257,17 +257,17 @@
     {
       "name": "nested_ul_in_li",
       "html": "<ul><li>Parent<ul><li>Child</li></ul></li></ul>",
-      "md": "- Parent\n- Child"
+      "md": "- Parent\n  - Child"
     },
     {
       "name": "ol_with_nested_ol",
       "html": "<ol><li>One<ol><li>Sub</li></ol></li><li>Two</li></ol>",
-      "md": "1. One\n1. Sub\n2. Two"
+      "md": "1. One\n  1. Sub\n2. Two"
     },
     {
       "name": "ul_with_empty_li_br",
       "html": "<ul><li>Item 1</li><li><br></li></ul>",
-      "md": "- Item 1\n-"
+      "md": "- Item 1\n- "
     },
     {
       "name": "p_with_nbsp_spaces",
@@ -277,7 +277,7 @@
     {
       "name": "div_lines",
       "html": "<div>Line 1</div><div>Line 2</div>",
-      "md": "Line 1\n\nLine 2"
+      "md": "Line 1\nLine 2"
     },
     {
       "name": "p_leading_trailing_spaces_bold",
@@ -501,15 +501,15 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/stores/useAppUIStore.ts:26"
+        "file": "src/store/appUIStore.ts:26"
       },
       {
         "key": "steem_app_agent",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/AboutModal.tsx:127"
+        "file": "src/hooks/usePostSettings.ts:19"
       },
       {
         "key": "steem_auth_type",
@@ -517,31 +517,29 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/useSteemAuth.ts:10"
-      },
-      {
-        "key": "steem_autosave_temp",
-        "ops": [
-          "setItem",
-          "getItem"
-        ],
-        "file": "src/hooks/editor/useCodeEditorSync.ts:293"
-      },
-      {
-        "key": "steem_autosave_temp_visual_html",
-        "ops": [
-          "removeItem",
-          "setItem"
-        ],
-        "file": "src/components/header/HeaderRightActions.tsx:523"
+        "file": "src/store/authSessionStore.ts:12"
       },
       {
         "key": "steem_beautify",
         "ops": [
-          "setItem",
+          "getItem",
+          "setItem"
+        ],
+        "file": "src/store/editorStore.ts:99"
+      },
+      {
+        "key": "steem_cached_curation_posts",
+        "ops": [
           "getItem"
         ],
-        "file": "src/components/editor/EditorSpacingPopover.tsx:108"
+        "file": "src/hooks/reader/useReaderCuration.ts:45"
+      },
+      {
+        "key": "steem_cached_posts",
+        "ops": [
+          "removeItem"
+        ],
+        "file": "src/services/readerCacheDb.ts:38"
       },
       {
         "key": "steem_dark_mode",
@@ -552,28 +550,20 @@
         "file": "src/store/themeStore.ts:154"
       },
       {
-        "key": "steem_editor_cursor",
-        "ops": [
-          "setItem",
-          "getItem"
-        ],
-        "file": "src/hooks/editor/useCodeEditorSync.ts:330"
-      },
-      {
         "key": "steem_editor_font",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/QuickStyleMenu.tsx:142"
+        "file": "src/hooks/useThemeAndStyles.ts:152"
       },
       {
         "key": "steem_editor_font_size",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/editor/EditorSpacingPopover.tsx:197"
+        "file": "src/hooks/useThemeAndStyles.ts:161"
       },
       {
         "key": "steem_editor_last_edit_mode",
@@ -581,7 +571,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/useEditorModeManager.ts:53"
+        "file": "src/hooks/useEditorModeManager.ts:61"
       },
       {
         "key": "steem_editor_mode",
@@ -589,31 +579,15 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/useEditorModeManager.ts:46"
-      },
-      {
-        "key": "steem_editor_scroll",
-        "ops": [
-          "setItem",
-          "getItem",
-          "removeItem"
-        ],
-        "file": "src/components/editor/EditorPane.tsx:152"
-      },
-      {
-        "key": "steem_enabled_tools",
-        "ops": [
-          "setItem"
-        ],
-        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:266"
+        "file": "src/hooks/useEditorModeManager.ts:54"
       },
       {
         "key": "steem_exif_enabled",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/sidebar/SidebarGalleryControlsPanel.tsx:301"
+        "file": "src/hooks/gallery/useImageUploadPipeline.ts:103"
       },
       {
         "key": "steem_gallery_collapsed",
@@ -621,7 +595,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/useSteemGallery.ts:93"
+        "file": "src/hooks/useSteemGallery.ts:105"
       },
       {
         "key": "steem_image_insert_format",
@@ -644,7 +618,7 @@
         "ops": [
           "getItem"
         ],
-        "file": "src/components/LineComponent.tsx:14"
+        "file": "src/hooks/reader/useReaderActions.ts:87"
       },
       {
         "key": "steem_last_notif_time",
@@ -652,7 +626,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/usePwaAndNotifications.ts:39"
+        "file": "src/hooks/usePwaAndNotifications.ts:57"
       },
       {
         "key": "steem_layout_preference",
@@ -660,7 +634,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/store/deviceStore.ts:66"
+        "file": "src/store/deviceStore.ts:83"
       },
       {
         "key": "steem_live_preview_enabled",
@@ -668,7 +642,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/stores/useEditorStore.ts:96"
+        "file": "src/store/editorStore.ts:89"
       },
       {
         "key": "steem_muted_users",
@@ -676,7 +650,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/usePwaAndNotifications.ts:26"
+        "file": "src/store/notificationsStore.ts:12"
       },
       {
         "key": "steem_neon_text_colored",
@@ -692,30 +666,21 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/usePwaAndNotifications.ts:18"
+        "file": "src/store/notificationsStore.ts:6"
       },
       {
         "key": "steem_onboarding_state_v1",
         "ops": [
           "getItem"
         ],
-        "file": "src/services/backup/batchSettingsBackupService.ts:216"
+        "file": "src/services/backup/batchSettingsBackupService.ts:217"
       },
       {
         "key": "steem_ondemand_sync",
         "ops": [
           "setItem"
         ],
-        "file": "src/components/editor/EditorTopBar.tsx:187"
-      },
-      {
-        "key": "steem_pexels_key_raw",
-        "ops": [
-          "setItem",
-          "removeItem",
-          "getItem"
-        ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:99"
+        "file": "src/components/editor/EditorTopBar.tsx:196"
       },
       {
         "key": "steem_pexels_settings",
@@ -730,25 +695,23 @@
         "ops": [
           "setItem"
         ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:189"
+        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:205"
       },
       {
         "key": "steem_pixabay_key",
         "ops": [
-          "setItem",
-          "removeItem",
           "getItem"
         ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:132"
+        "file": "src/hooks/useSteemAuth.ts:38"
       },
       {
         "key": "steem_prefer_vault",
         "ops": [
+          "getItem",
           "removeItem",
-          "setItem",
-          "getItem"
+          "setItem"
         ],
-        "file": "src/hooks/useSteemAuth.ts:161"
+        "file": "src/hooks/useSteemAuth.ts:94"
       },
       {
         "key": "steem_private_ops_enabled",
@@ -756,7 +719,7 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:274"
+        "file": "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:275"
       },
       {
         "key": "steem_pwa_banner_dismissed",
@@ -764,23 +727,21 @@
           "setItem",
           "getItem"
         ],
-        "file": "src/components/modals/AppModals.tsx:885"
+        "file": "src/components/modals/PwaFloatingBanner.tsx:63"
       },
       {
         "key": "steem_quick_tags_v1",
         "ops": [
-          "setItem",
-          "getItem"
+          "setItem"
         ],
         "file": "src/components/modals/PublishModal.tsx:198"
       },
       {
         "key": "steem_reader_config_v1",
         "ops": [
-          "getItem",
-          "setItem"
+          "getItem"
         ],
-        "file": "src/components/reader/CommentItem.tsx:78"
+        "file": "src/__tests__/stores.test.ts:185"
       },
       {
         "key": "steem_reader_curation_cols",
@@ -788,23 +749,23 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/hooks/reader/useReaderCuration.ts:58"
+        "file": "src/hooks/reader/useReaderCuration.ts:59"
       },
       {
         "key": "steem_remove_title_line",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/publish/PublishMetadataOptions.tsx:83"
+        "file": "src/hooks/usePostSettings.ts:14"
       },
       {
         "key": "steem_reward_type",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/publish/PublishMetadataOptions.tsx:119"
+        "file": "src/hooks/usePostSettings.ts:9"
       },
       {
         "key": "steem_save_pexels_unencrypted",
@@ -816,10 +777,10 @@
       {
         "key": "steem_sync_scroll",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx:73"
+        "file": "src/store/editorStore.ts:94"
       },
       {
         "key": "steem_table_menu_pinned",
@@ -848,10 +809,10 @@
       {
         "key": "steem_theme_color",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/modals/QuickStyleMenu.tsx:108"
+        "file": "src/hooks/useThemeAndStyles.ts:149"
       },
       {
         "key": "steem_theme_id",
@@ -859,23 +820,23 @@
           "getItem",
           "setItem"
         ],
-        "file": "src/services/backup/batchSettingsBackupService.ts:206"
+        "file": "src/services/backup/batchSettingsBackupService.ts:207"
       },
       {
         "key": "steem_toolbar_icon_size",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/editor/EditorSpacingPopover.tsx:248"
+        "file": "src/hooks/useThemeAndStyles.ts:203"
       },
       {
         "key": "steem_traffic_optimized",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/sidebar/SidebarGalleryControlsPanel.tsx:289"
+        "file": "src/hooks/gallery/useStockPhotos.ts:28"
       },
       {
         "key": "steem_ui_gallery_icon_size",
@@ -920,25 +881,9 @@
       {
         "key": "steem_unsplash_access_key",
         "ops": [
-          "setItem",
-          "removeItem",
           "getItem"
         ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:165"
-      },
-      {
-        "key": "steem_unsplash_app_id",
-        "ops": [
-          "removeItem"
-        ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:205"
-      },
-      {
-        "key": "steem_unsplash_secret_key",
-        "ops": [
-          "removeItem"
-        ],
-        "file": "src/components/modals/keys/KeysMediaApiSection.tsx:207"
+        "file": "src/hooks/useSteemAuth.ts:44"
       },
       {
         "key": "steem_username",
@@ -950,13 +895,6 @@
         "file": "src/components/wallet/HiddenWalletModal.tsx:58"
       },
       {
-        "key": "steem_visual_html_is_stale",
-        "ops": [
-          "setItem"
-        ],
-        "file": "src/components/modals/DraftsModal.tsx:161"
-      },
-      {
         "key": "steem_visual_style",
         "ops": [
           "getItem",
@@ -965,29 +903,20 @@
         "file": "src/store/themeStore.ts:152"
       },
       {
-        "key": "steem_vote_logs",
+        "key": "steem_widget_pos",
         "ops": [
-          "removeItem",
           "getItem",
           "setItem"
         ],
-        "file": "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:372"
-      },
-      {
-        "key": "steem_widget_pos",
-        "ops": [
-          "setItem",
-          "getItem"
-        ],
-        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:241"
+        "file": "src/store/uiOverlayStore.ts:36"
       },
       {
         "key": "steem_wysiwyg_spacing",
         "ops": [
-          "setItem",
-          "getItem"
+          "getItem",
+          "setItem"
         ],
-        "file": "src/components/editor/EditorSpacingPopover.tsx:145"
+        "file": "src/hooks/useThemeAndStyles.ts:219"
       },
       {
         "key": "widget_no_border",
@@ -995,7 +924,7 @@
           "setItem",
           "getItem"
         ],
-        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:209"
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:216"
       },
       {
         "key": "widget_opacity",
@@ -1003,17 +932,17 @@
           "setItem",
           "getItem"
         ],
-        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:194"
+        "file": "src/components/editor/TamedWidgetSettingsMenu.tsx:201"
       }
     ],
-    "rustChecksWindowsAppData": false,
-    "rustChecksMacLibraryCaches": false,
-    "rustChecksAppDataDir": false,
-    "rustChecksConfigDir": false,
-    "rustChecksTempDir": false,
-    "rustChecksWebkitSubdirsDeeperThan2": true,
+    "rustChecksWindowsAppData": true,
+    "rustChecksMacLibraryCaches": true,
+    "rustChecksAppDataDir": true,
+    "rustChecksConfigDir": true,
+    "rustChecksTempDir": true,
+    "rustChecksWebkitSubdirsDeeperThan2": false,
     "rustChecksImageCacheDb": true,
-    "rustClearsWebViewNative": false,
+    "rustClearsWebViewNative": true,
     "rustOnlyHardcodedEnv": true
   },
   "docReaderPlanUnchecked": [

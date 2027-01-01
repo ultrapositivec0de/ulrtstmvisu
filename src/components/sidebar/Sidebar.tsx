@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { ImageItem } from '../../types';
 import { useDeviceStore } from '../../store/deviceStore';
@@ -89,6 +89,7 @@ export interface SidebarProps {
   // Upload and parsing
   isUploading: boolean;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
+  prepareGalleryUpload?: () => void;
   sourceInput: string;
   setSourceInput: React.Dispatch<React.SetStateAction<string>>;
   parseImages: (input: string) => void;
@@ -174,6 +175,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
     setImageInsertFormat,
     isUploading,
     fileInputRef,
+    prepareGalleryUpload,
     sourceInput,
     setSourceInput,
     parseImages,
@@ -182,7 +184,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   return (
     <AnimatePresence>
       {isSidebarOpen && (
-        <motion.aside
+        <m.aside
           key="sidebar-motion-aside"
           data-tour="drafts-media"
           {...getSidebarMotionConfig()}
@@ -214,6 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                   setIsGallerySettingsCollapsed={setIsGallerySettingsCollapsed}
                   isUploading={isUploading}
                   fileInputRef={fileInputRef}
+                  prepareGalleryUpload={prepareGalleryUpload}
                   imageInsertFormat={imageInsertFormat}
                   setImageInsertFormat={setImageInsertFormat}
                   pexelsSettings={pexelsSettings}
@@ -299,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               />
             </section>
           </div>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

@@ -13,6 +13,7 @@ interface LineLinkIndentConfig {
   toggleVisualList: (type: 'ul' | 'ol') => void;
   fmt: (prefix: string, suffix?: string) => void;
   promptDialog: (message: string, defaultValue?: string, title?: string, inputType?: 'text' | 'password') => Promise<string | null>;
+  recordBeforeMutation?: (immediate?: boolean) => void;
   t: (key: any) => string;
 }
 
@@ -28,6 +29,7 @@ export function useLineLinkAndIndentActions({
   toggleVisualList,
   fmt,
   promptDialog,
+  recordBeforeMutation,
   t,
 }: LineLinkIndentConfig) {
   const fmtLine = useCallback((prefix: string) => {
@@ -42,6 +44,7 @@ export function useLineLinkAndIndentActions({
         return;
       }
       restoreVisualSelection(false);
+      recordBeforeMutation?.(true);
       if (prefix === '# ') {
         document.execCommand('formatBlock', false, '<h1>');
       } else if (prefix === '## ') {
@@ -61,6 +64,7 @@ export function useLineLinkAndIndentActions({
     }
 
     if (!editorRef.current) return;
+    recordBeforeMutation?.(true);
     const textarea = editorRef.current;
     let start = textarea.selectionStart;
     let end = textarea.selectionEnd;
@@ -152,7 +156,7 @@ export function useLineLinkAndIndentActions({
         saveCursorPosition();
       }, 0);
     }
-  }, [editorMode, editorRef, insertHtmlAtCursor, getVisualSelectionHtml, restoreVisualSelection, updateContentFromWysiwyg, saveCursorPosition, toggleVisualList]);
+  }, [editorMode, editorRef, insertHtmlAtCursor, getVisualSelectionHtml, restoreVisualSelection, updateContentFromWysiwyg, saveCursorPosition, toggleVisualList, recordBeforeMutation]);
 
   const handleLink = useCallback(async () => {
     const content = editorMode === 'markdown' ? (editorRef.current?.value ?? useEditorStore.getState().content) : useEditorStore.getState().content;
@@ -164,6 +168,7 @@ export function useLineLinkAndIndentActions({
       if (isUrl) {
         const label = await promptDialog(t('linkPrompt'), '');
         if (label !== null) {
+          recordBeforeMutation?.(true);
           restoreVisualSelection(true);
           const cleanLabel = label.trim() || selectionHtml;
           insertHtmlAtCursor(`<a href="${selectionHtml.trim()}">${cleanLabel}</a>`);
@@ -172,6 +177,7 @@ export function useLineLinkAndIndentActions({
       } else {
         const url = await promptDialog(t('urlPrompt'), 'https://');
         if (url && url.trim()) {
+          recordBeforeMutation?.(true);
           restoreVisualSelection(true);
           const trimmedUrl = url.trim();
           const sel = window.getSelection();
@@ -197,6 +203,7 @@ export function useLineLinkAndIndentActions({
     if (isUrl) {
       const label = await promptDialog(t('linkPrompt'), '');
       if (label !== null) {
+        recordBeforeMutation?.(true);
         const newText = label ? `[${label}](${trimmed})` : `[${trimmed}](${trimmed})`;
         const newContent = content.substring(0, selection.s) + newText + content.substring(selection.e);
         useEditorStore.getState().setContent(newContent);
@@ -214,6 +221,7 @@ export function useLineLinkAndIndentActions({
         if (trimmed) {
           fmt('[', `](${trimmedUrl})`);
         } else {
+          recordBeforeMutation?.(true);
           const insertText = `[${trimmedUrl}](${trimmedUrl})`;
           const newContent = content.substring(0, selection.s) + insertText + content.substring(selection.e);
           useEditorStore.getState().setContent(newContent);
@@ -226,37 +234,146 @@ export function useLineLinkAndIndentActions({
         }
       }
     }
-  }, [t, getSelectionOrWord, fmt, promptDialog, editorMode, restoreVisualSelection, getVisualSelectionHtml, insertHtmlAtCursor, updateContentFromWysiwyg, editorRef]);
+  }, [t, getSelectionOrWord, fmt, promptDialog, editorMode, restoreVisualSelection, getVisualSelectionHtml, insertHtmlAtCursor, updateContentFromWysiwyg, editorRef, recordBeforeMutation]);
 
-  const handleIndent = useCallback(() => {
+  const handleIndent = useCallback((dir: 'in' | 'out' = 'in') => {
     const content = editorMode === 'markdown' ? (editorRef.current?.value ?? useEditorStore.getState().content) : useEditorStore.getState().content;
     if (editorMode === 'visual') {
       restoreVisualSelection(false);
       const sel = window.getSelection();
-      let insideList = false;
-      if (sel && sel.rangeCount > 0) {
-        let node: Node | null = sel.getRangeAt(0).startContainer;
-        if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
-        insideList = !!(node as HTMLElement)?.closest?.('li, ul, ol');
-      }
+      if (!sel || sel.rangeCount === 0) return;
+
+      const range = sel.getRangeAt(0);
+      const startNode: Node | null = range.startContainer;
+      const elNode = startNode.nodeType === Node.TEXT_NODE ? startNode.parentElement : (startNode as HTMLElement);
+      const insideList = Boolean(elNode?.closest?.('li, ul, ol'));
 
       if (insideList) {
-        document.execCommand('indent', false);
-      } else {
-        insertHtmlAtCursor('&nbsp;&nbsp;&nbsp;&nbsp;');
+        recordBeforeMutation?.(true);
+        document.execCommand(dir === 'out' ? 'outdent' : 'indent', false);
+        updateContentFromWysiwyg();
+        return;
       }
+
+      const block = elNode?.closest?.('p, div, h1, h2, h3, h4, h5, h6, blockquote, pre') as HTMLElement | null;
+      if (dir === 'out') {
+        if (block) {
+          const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+          const firstText = walker.nextNode() as Text | null;
+          if (firstText && firstText.nodeValue) {
+            const match = firstText.nodeValue.match(/^(\t|[\u00A0 ]{1,4})/);
+            if (match) {
+              recordBeforeMutation?.(true);
+              const removedLen = match[0].length;
+              firstText.nodeValue = firstText.nodeValue.slice(removedLen);
+              const newRange = range.cloneRange();
+              if (newRange.startContainer === firstText) {
+                newRange.setStart(firstText, Math.max(0, newRange.startOffset - removedLen));
+              }
+              if (newRange.endContainer === firstText) {
+                newRange.setEnd(firstText, Math.max(0, newRange.endOffset - removedLen));
+              }
+              sel.removeAllRanges();
+              sel.addRange(newRange);
+              updateContentFromWysiwyg();
+              return;
+            }
+          }
+        }
+        recordBeforeMutation?.(true);
+        document.execCommand('outdent', false);
+        updateContentFromWysiwyg();
+        return;
+      }
+
+      // dir === 'in' outside list: insert 4 non-breaking spaces at start of current block
+      recordBeforeMutation?.(true);
+      const indentStr = '\u00A0\u00A0\u00A0\u00A0';
+      if (block) {
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        const firstText = walker.nextNode() as Text | null;
+        if (firstText) {
+          firstText.nodeValue = indentStr + (firstText.nodeValue || '');
+          const newRange = range.cloneRange();
+          if (newRange.startContainer === firstText) {
+            newRange.setStart(firstText, newRange.startOffset + indentStr.length);
+          }
+          if (newRange.endContainer === firstText) {
+            newRange.setEnd(firstText, newRange.endOffset + indentStr.length);
+          }
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+          updateContentFromWysiwyg();
+          return;
+        }
+        const newTextNode = document.createTextNode(indentStr);
+        block.insertBefore(newTextNode, block.firstChild);
+        const newRange = document.createRange();
+        newRange.setStart(newTextNode, indentStr.length);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        updateContentFromWysiwyg();
+        return;
+      }
+
+      insertHtmlAtCursor('&nbsp;&nbsp;&nbsp;&nbsp;');
       updateContentFromWysiwyg();
       return;
     }
+
     if (!editorRef.current) return;
-    const start = editorRef.current.selectionStart;
-    const end = editorRef.current.selectionEnd;
-    const selectedText = content.substring(start, end);
-    const lines = selectedText.split('\n');
-    const newText = lines.map(line => '    ' + line).join('\n');
-    const newContent = content.substring(0, start) + newText + content.substring(end);
+    const textarea = editorRef.current;
+    let start = textarea.selectionStart;
+    let end = textarea.selectionEnd;
+    const storeStart = useEditorStore.getState().selectionStart;
+    const storeEnd = useEditorStore.getState().selectionEnd;
+    if (document.activeElement !== textarea && storeStart !== null && storeEnd !== null) {
+      start = storeStart;
+      end = storeEnd;
+    }
+
+    const blockStart = content.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+    const effectiveEnd = end > start && content[end - 1] === '\n' ? end - 1 : end;
+    const lineEndIdx = content.indexOf('\n', effectiveEnd);
+    const blockEnd = lineEndIdx === -1 ? content.length : lineEndIdx;
+    const blockText = content.slice(blockStart, blockEnd);
+    const lines = blockText.split('\n');
+
+    let newLines: string[];
+    let newStart: number;
+    let newEnd: number;
+
+    if (dir === 'out') {
+      let firstRemoved = 0;
+      let totalRemoved = 0;
+      newLines = lines.map((line, idx) => {
+        const match = line.match(/^(\t| {1,4})/);
+        const removed = match ? match[0].length : 0;
+        if (idx === 0) firstRemoved = removed;
+        totalRemoved += removed;
+        return removed > 0 ? line.slice(removed) : line;
+      });
+      if (totalRemoved === 0) return;
+      newStart = Math.max(blockStart, start - firstRemoved);
+      newEnd = Math.max(newStart, end - totalRemoved);
+    } else {
+      newLines = lines.map((line) => '    ' + line);
+      newStart = start + 4;
+      newEnd = end + 4 * lines.length;
+    }
+
+    recordBeforeMutation?.(true);
+    const newBlockText = newLines.join('\n');
+    const newContent = content.slice(0, blockStart) + newBlockText + content.slice(blockEnd);
     useEditorStore.getState().setContent(newContent);
-  }, [editorMode, editorRef, restoreVisualSelection, updateContentFromWysiwyg, insertHtmlAtCursor]);
+    setTimeout(() => {
+      if (!editorRef.current) return;
+      editorRef.current.focus({ preventScroll: true });
+      editorRef.current.setSelectionRange(newStart, newEnd);
+      saveCursorPosition();
+    }, 0);
+  }, [editorMode, editorRef, restoreVisualSelection, saveCursorPosition, updateContentFromWysiwyg, insertHtmlAtCursor, recordBeforeMutation]);
 
   return {
     fmtLine,

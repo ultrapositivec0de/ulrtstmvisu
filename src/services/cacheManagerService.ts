@@ -1,7 +1,22 @@
-import { clearReaderTagCache, getAllTagBuckets } from './readerCacheDb';
+import { clearLegacyFeedPostsStorage, clearReaderTagCache, getAllTagBuckets } from './readerCacheDb';
 import { getAllProfileCacheEntries } from './profileCacheDb';
 import { clearImageCache, getImageCacheStats } from './imageCacheDb';
-import { useReaderStore, STORAGE_KEY_PINNED_POSTS } from '../store/readerStore';
+import {
+  useReaderStore,
+  STORAGE_KEY_PINNED_POSTS,
+  STORAGE_KEY_HIDDEN_REPLIES,
+} from '../store/readerStore';
+import {
+  clearCurationPostsCache,
+  STORAGE_KEY_CURATION_CACHE,
+} from './reader/curationCacheStorage';
+import {
+  clearEditorGalleryLinksStorage,
+  clearGallerySearchCache,
+  STORAGE_KEY_GALLERY_SEARCH_CACHE,
+  STORAGE_KEY_SOURCE_LINKS,
+  STORAGE_KEY_UPLOADED_IMAGES,
+} from './gallery/galleryCacheStorage';
 import {
   useReaderProfileStore,
   STORAGE_KEY_PROFILE_TARGET,
@@ -49,8 +64,8 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
   const profileBytes = (await estimateItemsByteLengthYielding(profileEntries, 4)) + profileMetaBytes;
   const profileCount = profileEntries.length;
 
-  const curationRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_cached_curation_posts') : null;
-  const hiddenRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_hidden_replies') : null;
+  const curationRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_CURATION_CACHE) : null;
+  const hiddenRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_HIDDEN_REPLIES) : null;
   const curationCount = safeJsonCount(curationRaw) + safeJsonCount(hiddenRaw);
   const curationBytes = utf8ByteLength(curationRaw) + utf8ByteLength(hiddenRaw);
 
@@ -82,7 +97,7 @@ export async function getCacheBreakdown(): Promise<CacheBreakdown> {
     stockBytes: 0,
   });
 
-  const stockRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('steem_gallery_cache_results') : null;
+  const stockRaw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_GALLERY_SEARCH_CACHE) : null;
   let stockCount = safeJsonCount(stockRaw);
   const stockBytes = utf8ByteLength(stockRaw);
   if (typeof caches !== 'undefined') {
@@ -152,7 +167,7 @@ export async function clearSelectedCacheCategories(
       const buckets = await withTimeout(getAllTagBuckets(), 3000, []);
       if (buckets.length > 0) freedBytes += await estimateItemsByteLengthYielding(buckets, 4);
       await withTimeout(clearReaderTagCache(), 4000, undefined);
-      if (typeof localStorage !== 'undefined') localStorage.removeItem('steem_cached_posts');
+      clearLegacyFeedPostsStorage();
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('steem-feed-cache-cleared'));
       clearedCategories.push('feedCache');
     } catch (e: unknown) {
@@ -178,11 +193,11 @@ export async function clearSelectedCacheCategories(
   if (selection.curationAndInbox) {
     try {
       if (typeof localStorage !== 'undefined') {
-        freedBytes += utf8ByteLength(localStorage.getItem('steem_cached_curation_posts'));
-        freedBytes += utf8ByteLength(localStorage.getItem('steem_hidden_replies'));
-        localStorage.removeItem('steem_cached_curation_posts');
-        localStorage.removeItem('steem_hidden_replies');
+        freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_CURATION_CACHE));
+        freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_HIDDEN_REPLIES));
       }
+      clearCurationPostsCache();
+      useReaderStore.getState().clearHiddenReplies();
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('steem-curation-cache-cleared'));
       clearedCategories.push('curationAndInbox');
     } catch (e: unknown) {
@@ -243,13 +258,16 @@ export async function clearSelectedCacheCategories(
       if (res.partialCleanup) partialBlobCleanup = true;
 
       if (typeof localStorage !== 'undefined') {
-        freedBytes += utf8ByteLength(localStorage.getItem('steem_gallery_cache_results'));
-        localStorage.removeItem('steem_gallery_cache_results');
+        freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_GALLERY_SEARCH_CACHE));
       }
+      clearGallerySearchCache();
       if (typeof caches !== 'undefined') {
         try {
           const cacheKeys = await withTimeout(caches.keys(), 2500, []);
-          await withTimeout(Promise.all(cacheKeys.map((k) => caches.delete(k))), 3000, []);
+          const deletableKeys = cacheKeys.filter(
+            (k) => !k.startsWith('steem-editor-pro-') && !k.startsWith('steem-editor-fonts-'),
+          );
+          await withTimeout(Promise.all(deletableKeys.map((k) => caches.delete(k))), 3000, []);
         } catch {
           // Ignore CacheStorage deletion error
         }
@@ -276,11 +294,10 @@ export async function clearSelectedCacheCategories(
 
       if (selection.alsoRemoveGalleryLinks) {
         if (typeof localStorage !== 'undefined') {
-          freedBytes += utf8ByteLength(localStorage.getItem('steem_uploaded_images_v2'));
-          freedBytes += utf8ByteLength(localStorage.getItem('steem_editor_source_links'));
-          localStorage.removeItem('steem_uploaded_images_v2');
-          localStorage.removeItem('steem_editor_source_links');
+          freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_UPLOADED_IMAGES));
+          freedBytes += utf8ByteLength(localStorage.getItem(STORAGE_KEY_SOURCE_LINKS));
         }
+        clearEditorGalleryLinksStorage();
         if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('steem-gallery-links-cleared'));
       }
       clearedCategories.push('galleryReservedImages');

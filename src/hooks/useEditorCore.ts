@@ -4,7 +4,9 @@ import { useWysiwygSync } from './useWysiwygSync';
 import { useEditorFormat } from './useEditorFormat';
 import { useEditorEvents } from './useEditorEvents';
 import { useTableOperations } from './useTableOperations';
+import { useEditorHistory } from './editor/useEditorHistory';
 import { htmlToMarkdown } from '../lib/editorSync';
+import { expandWordBounds } from '../utils/formatUtils';
 import { useEditorStore } from '../store';
 
 export interface UseEditorCoreProps {
@@ -72,7 +74,7 @@ export function useEditorCore({
   const setActiveFormatsRef = useRef<any>(null);
   const saveVisualSelectionRef = useRef<() => void>(() => {});
   const restoreVisualSelectionRef = useRef<() => void>(() => {});
-  const syncCursorMarkdownToVisualRef = useRef<(options?: { skipAutoScroll?: boolean }) => Promise<void>>(async () => {});
+  const syncCursorMarkdownToVisualRef = useRef<(options?: { skipAutoScroll?: boolean; preventFocus?: boolean }) => Promise<void>>(async () => {});
   const syncCursorVisualToMarkdownRef = useRef<() => { md: string } | null>(() => null);
 
   // 3. Editor Mode Manager
@@ -89,7 +91,7 @@ export function useEditorCore({
     setActiveFormats: storeSetActiveFormats,
     saveVisualSelection: useCallback(() => saveVisualSelectionRef.current(), []),
     restoreVisualSelection: useCallback(() => restoreVisualSelectionRef.current(), []),
-    syncCursorMarkdownToVisual: useCallback((options?: { skipAutoScroll?: boolean }) => syncCursorMarkdownToVisualRef.current(options), []),
+    syncCursorMarkdownToVisual: useCallback((options?: { skipAutoScroll?: boolean; preventFocus?: boolean }) => syncCursorMarkdownToVisualRef.current(options), []),
     syncCursorVisualToMarkdown: useCallback(() => syncCursorVisualToMarkdownRef.current(), []),
     htmlToMarkdown,
     setContent,
@@ -138,6 +140,19 @@ export function useEditorCore({
   syncCursorMarkdownToVisualRef.current = syncCursorMarkdownToVisual;
   syncCursorVisualToMarkdownRef.current = syncCursorVisualToMarkdown;
 
+  // 4b. Undo/Redo History Engine
+  const editorHistory = useEditorHistory({
+    editorRef,
+    wysiwygRef,
+    editorMode,
+    isSyncingRef,
+    lastSyncContentRef,
+    cursorPositionRef,
+    syncCursorMarkdownToVisual,
+    syncCursorVisualToMarkdown,
+    updateWysiwygEmptyStatus,
+  });
+
   // 5. Selection & Word Extractor Utility
   const getSelectionOrWord = useCallback(() => {
     const content = editorRef.current?.value ?? useEditorStore.getState().content;
@@ -146,10 +161,7 @@ export function useEditorCore({
     if (start !== end) {
       return { text: content.slice(start, end), s: start, e: end };
     }
-    const match = content.slice(0, start).match(/[a-zA-Z0-9_\u0400-\u04FF]+$/);
-    const afterMatch = content.slice(start).match(/^[a-zA-Z0-9_\u0400-\u04FF]+/);
-    const wordStart = match ? start - match[0].length : start;
-    const wordEnd = afterMatch ? start + afterMatch[0].length : start;
+    const { start: wordStart, end: wordEnd } = expandWordBounds(content, start);
     return { text: content.slice(wordStart, wordEnd), s: wordStart, e: wordEnd };
   }, [editorRef]);
 
@@ -168,6 +180,7 @@ export function useEditorCore({
     focusVisualEditorEnd,
     saveCursorPosition,
     scrollCaretIntoView,
+    recordBeforeMutation: editorHistory.recordBeforeMutation,
   });
 
   const {
@@ -209,6 +222,9 @@ export function useEditorCore({
     handleLink,
     insertHtmlAtCursor,
     handleIndent,
+    onUndo: editorHistory.performUndo,
+    onRedo: editorHistory.performRedo,
+    recordBeforeMutation: editorHistory.recordBeforeMutation,
   });
 
   scrollCaretIntoViewRef.current = editorEvents.scrollCaretIntoView;
@@ -220,6 +236,7 @@ export function useEditorCore({
     setIsWidgetVisible,
     setActiveModal,
     insertAtCursor,
+    recordBeforeMutation: editorHistory.recordBeforeMutation,
     notify,
     t,
   });
@@ -231,6 +248,7 @@ export function useEditorCore({
     editorFormat,
     editorEvents,
     tableOps,
+    editorHistory,
 
     // Direct access properties
     editorMode,
@@ -268,5 +286,8 @@ export function useEditorCore({
     tableSelectorPos: tableOps.tableSelectorPos,
     tableImportFormat: tableOps.tableImportFormat,
     setTableImportFormat: tableOps.setTableImportFormat,
+    performUndo: editorHistory.performUndo,
+    performRedo: editorHistory.performRedo,
+    recordBeforeMutation: editorHistory.recordBeforeMutation,
   };
 }

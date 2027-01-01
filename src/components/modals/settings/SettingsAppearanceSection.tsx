@@ -234,7 +234,6 @@ export const SettingsAppearanceSection: React.FC<SettingsAppearanceSectionProps>
                 type="button"
                 onClick={() => {
                   setEditorFont(f.id);
-                  localStorage.setItem('steem_editor_font', f.id);
                 }}
                 className={cn(
                   "px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2",
@@ -262,7 +261,6 @@ export const SettingsAppearanceSection: React.FC<SettingsAppearanceSectionProps>
                 type="button"
                 onClick={() => {
                   setEditorFont(f.id);
-                  localStorage.setItem('steem_editor_font', f.id);
                 }}
                 className={cn(
                   "px-2.5 py-1.5 rounded-xl border text-xs transition-colors cursor-pointer flex items-center gap-1.5",
@@ -298,7 +296,6 @@ export const SettingsAppearanceSection: React.FC<SettingsAppearanceSectionProps>
               type="button"
               onClick={() => {
                 setThemeColor(theme.id);
-                localStorage.setItem('steem_theme_color', theme.id);
               }}
               className={cn(
                 "text-[10px] p-2.5 rounded-xl border transition-all text-center flex flex-col items-center gap-1.5 cursor-pointer font-bold",

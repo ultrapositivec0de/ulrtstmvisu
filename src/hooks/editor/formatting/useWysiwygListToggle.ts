@@ -7,6 +7,7 @@ interface WysiwygListToggleConfig {
   focusVisualEditorEnd: () => void;
   updateContentFromWysiwyg: (forceImmediate?: boolean) => void;
   scrollCaretIntoView?: (block?: ScrollLogicalPosition) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useWysiwygListToggle({
@@ -16,9 +17,11 @@ export function useWysiwygListToggle({
   focusVisualEditorEnd,
   updateContentFromWysiwyg,
   scrollCaretIntoView,
+  recordBeforeMutation,
 }: WysiwygListToggleConfig) {
   const toggleVisualList = useCallback((type: 'ul' | 'ol') => {
     if (!wysiwygRef.current) return;
+    recordBeforeMutation?.(true);
     restoreVisualSelection(false);
 
     const sel = window.getSelection();
@@ -394,7 +397,7 @@ export function useWysiwygListToggle({
     wysiwyg.focus({ preventScroll: true });
     scrollCaretIntoView?.('nearest');
     updateContentFromWysiwyg();
-  }, [restoreVisualSelection, focusVisualEditorEnd, updateContentFromWysiwyg, savedVisualRangeRef, wysiwygRef, scrollCaretIntoView]);
+  }, [restoreVisualSelection, focusVisualEditorEnd, updateContentFromWysiwyg, savedVisualRangeRef, wysiwygRef, scrollCaretIntoView, recordBeforeMutation]);
 
   return {
     toggleVisualList,

@@ -10,6 +10,7 @@ interface WysiwygFormatActionsConfig {
   getVisualSelectionHtml: () => string | null;
   insertHtmlAtCursor: (html: string) => void;
   updateContentFromWysiwyg: (forceImmediate?: boolean) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useWysiwygFormatActions({
@@ -20,12 +21,14 @@ export function useWysiwygFormatActions({
   getVisualSelectionHtml,
   insertHtmlAtCursor,
   updateContentFromWysiwyg,
+  recordBeforeMutation,
 }: WysiwygFormatActionsConfig) {
   const activeFormats = useEditorStore((s) => s.activeFormats);
   const setActiveFormats = useEditorStore((s) => s.setActiveFormats);
 
   const fmtVisual = useCallback((prefix: string, suffix: string = prefix) => {
     if (!wysiwygRef.current) return;
+    recordBeforeMutation?.(true);
 
     let formatKey: 'bold' | 'italic' | 'strikethrough' | 'sub' | 'sup' | 'code' | 'phishy' | null = null;
     if (prefix === '**') formatKey = 'bold';
@@ -286,6 +289,7 @@ export function useWysiwygFormatActions({
     savedVisualRangeRef,
     setActiveFormats,
     updateContentFromWysiwyg,
+    recordBeforeMutation,
     wysiwygRef,
   ]);
 

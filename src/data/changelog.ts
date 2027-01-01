@@ -6,6 +6,20 @@ export interface ChangelogEntry {
 
 export const APP_CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v4.8.22",
+    date: "2027-01-01",
+    changes: [
+      "Cross-platform release synchronization and system improvements."
+    ]
+  },
+  {
+    version: "v4.8.21",
+    date: "2026-12-30",
+    changes: [
+      "Fixed Vite dependency pre-bundling scan, dev Service Worker request storm, caret & scroll position preservation on reload, and modal tab lazy-loading with pointer-down preloading."
+    ]
+  },
+  {
     version: "v4.8.20",
     date: "2026-12-29",
     changes: [

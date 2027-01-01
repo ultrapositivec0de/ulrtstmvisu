@@ -1,6 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { useEditorStore } from '../../../store';
 import { UploadBatchOptions } from '../../gallery/useImageUploadPipeline';
+import {
+  insertMarkdownPlaceholdersAtRange,
+  insertVisualUploadPlaceholders,
+  replaceMarkdownUploadToken,
+  replaceVisualUploadToken,
+  sanitizeAltLabel,
+} from '../../../utils/editor/uploadPlaceholderHelpers';
 
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp|gif|heic|heif|avif|bmp|tiff|tif|jfif|svg)$/i;
 
@@ -110,17 +117,6 @@ function getTextareaOffsetFromPoint(
   return textarea.selectionStart ?? value.length;
 }
 
-function escapeHtmlAttr(str: string): string {
-  return (str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function sanitizeAltLabel(name: string): string {
-  return (name || 'image').replace(/[[\]\r\n<>]/g, '').trim() || 'image';
-}
 
 export function useEditorDropUpload({
   editorMode,
@@ -171,26 +167,8 @@ export function useEditorDropUpload({
   }, [editorMode]);
 
   const replaceTokenInMarkdown = useCallback(
-    (token: string, replacement: string) => {
-      const currentText = editorRef.current?.value ?? useEditorStore.getState().content;
-      const mdPattern = new RegExp(`!?\\[[^\\]]*\\]\\(#steem-upload-${token}\\)`, 'g');
-      const nextText = currentText.replace(mdPattern, replacement);
-      if (nextText === currentText) return false;
-
-      if (editorRef.current) {
-        const prevStart = editorRef.current.selectionStart ?? nextText.length;
-        const delta = nextText.length - currentText.length;
-        editorRef.current.value = nextText;
-        const nextPos = Math.max(0, Math.min(nextText.length, prevStart + delta));
-        try {
-          editorRef.current.setSelectionRange(nextPos, nextPos);
-        } catch {
-          // ignore selection restoration errors
-        }
-      }
-      useEditorStore.getState().setContent(nextText);
-      return true;
-    },
+    (token: string, replacement: string) =>
+      replaceMarkdownUploadToken(editorRef.current, token, replacement),
     [editorRef]
   );
 
@@ -245,44 +223,20 @@ export function useEditorDropUpload({
         if (capturedMode === 'markdown' && editorRef.current) {
           const baseText = editorRef.current.value ?? useEditorStore.getState().content;
           const insertPos = Math.max(0, Math.min(baseText.length, markdownDropOffset ?? baseText.length));
-          const placeholders = resolvedFiles
-            .map((file, idx) => `![Uploading ${sanitizeAltLabel(file.name)}...](#steem-upload-${tokens[idx]})`)
-            .join('\n');
-
-          const before = baseText.slice(0, insertPos);
-          const after = baseText.slice(insertPos);
-          const padBefore = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
-          const padAfter = after.length > 0 && !after.startsWith('\n') ? '\n' : '';
-          const insertedBlock = `${padBefore}${placeholders}${padAfter}`;
-          const nextContent = before + insertedBlock + after;
-
-          editorRef.current.value = nextContent;
-          const caretAfter = insertPos + insertedBlock.length;
+          insertMarkdownPlaceholdersAtRange(
+            editorRef.current,
+            { start: insertPos, end: insertPos },
+            resolvedFiles,
+            tokens,
+            { moveCaretAfter: true }
+          );
           try {
             editorRef.current.focus({ preventScroll: true });
-            editorRef.current.setSelectionRange(caretAfter, caretAfter);
           } catch {
             // ignore
           }
-          useEditorStore.getState().setContent(nextContent);
         } else if (capturedMode === 'visual' && wysiwygRef.current) {
-          const frag = document.createDocumentFragment();
-          resolvedFiles.forEach((file, idx) => {
-            const p = document.createElement('p');
-            const a = document.createElement('a');
-            a.setAttribute('href', `#steem-upload-${tokens[idx]}`);
-            a.setAttribute('data-steem-upload-token', tokens[idx]);
-            a.textContent = `⏳ ${sanitizeAltLabel(file.name)}...`;
-            p.appendChild(a);
-            frag.appendChild(p);
-          });
-
-          if (visualDropRange && wysiwygRef.current.contains(visualDropRange.commonAncestorContainer)) {
-            visualDropRange.deleteContents();
-            visualDropRange.insertNode(frag);
-          } else {
-            wysiwygRef.current.appendChild(frag);
-          }
+          insertVisualUploadPlaceholders(wysiwygRef.current, visualDropRange, resolvedFiles, tokens);
           updateContentFromWysiwyg(true);
         }
       },
@@ -292,16 +246,9 @@ export function useEditorDropUpload({
         const altLabel = sanitizeAltLabel(file.name);
         const markdownImg = `![${altLabel}](${finalUrl})${exifTable ? `\n${exifTable}` : ''}`;
 
-        if (wysiwygRef.current) {
-          const anchor = wysiwygRef.current.querySelector(`a[href="#steem-upload-${token}"]`);
-          if (anchor) {
-            const img = document.createElement('img');
-            img.setAttribute('src', finalUrl);
-            img.setAttribute('alt', escapeHtmlAttr(altLabel));
-            anchor.replaceWith(img);
-            updateContentFromWysiwyg(true);
-            return;
-          }
+        if (replaceVisualUploadToken(wysiwygRef.current, token, { url: finalUrl, altLabel })) {
+          updateContentFromWysiwyg(true);
+          return;
         }
 
         replaceTokenInMarkdown(token, markdownImg);
@@ -310,17 +257,9 @@ export function useEditorDropUpload({
         const token = tokens[index];
         if (!token) return;
 
-        if (wysiwygRef.current) {
-          const anchor = wysiwygRef.current.querySelector(`a[href="#steem-upload-${token}"]`);
-          if (anchor) {
-            const parentP = anchor.parentElement;
-            anchor.remove();
-            if (parentP && parentP.tagName === 'P' && !parentP.textContent?.trim() && parentP.children.length === 0) {
-              parentP.remove();
-            }
-            updateContentFromWysiwyg(true);
-            return;
-          }
+        if (replaceVisualUploadToken(wysiwygRef.current, token, null)) {
+          updateContentFromWysiwyg(true);
+          return;
         }
 
         replaceTokenInMarkdown(token, '');

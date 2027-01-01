@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import {
   Volume2,
   VolumeX,
@@ -12,6 +12,7 @@ import {
   Layers
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { getModalPreloadHandlers, loadAudioPresetsModal } from '../modals/modalLoaders';
 import { useTypingSound } from '../../services/audio/useTypingSound';
 import { soundSynthEngine } from '../../services/audio/SoundSynthEngine';
 import { getPresetDisplayName } from '../../services/audio/audioSettings';
@@ -141,7 +142,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
               onClick={() => setIsOpen(false)}
             />
 
-            <motion.div
+            <m.div
               key="audio-widget-popover-content"
               initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -160,7 +161,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
                   </div>
                   <div>
                     <h4 className="text-xs font-bold leading-none text-[var(--text-main)]">{t('audioKeySoundTitle')}</h4>
-                    <span className="text-[10px] text-[var(--text-muted)] leading-none">Web Audio Synth</span>
+                    <span className="text-[10px] text-[var(--text-muted)] leading-none">{t('audioSynthSubtitle')}</span>
                   </div>
                 </div>
 
@@ -301,6 +302,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
               <div className="pt-2 border-t border-[var(--border-color)]">
                 <button
                   type="button"
+                  {...getModalPreloadHandlers(loadAudioPresetsModal)}
                   onClick={() => {
                     setIsOpen(false);
                     onOpenPresetsModal();
@@ -311,7 +313,7 @@ export const AudioControlWidget: React.FC<AudioControlWidgetProps> = ({
                   <span>{t('audioAllPresetsBtn')}</span>
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           </React.Fragment>
         )}
       </AnimatePresence>

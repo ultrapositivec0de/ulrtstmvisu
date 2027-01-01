@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import {
   LayoutGrid,
   List as ListIcon,
@@ -31,6 +31,7 @@ interface SidebarGalleryControlsPanelProps {
   setIsGallerySettingsCollapsed: (collapsed: boolean) => void;
   isUploading: boolean;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
+  prepareGalleryUpload?: () => void;
   imageInsertFormat: string;
   setImageInsertFormat: (format: any) => void;
   pexelsSettings: any;
@@ -81,6 +82,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
   setIsGallerySettingsCollapsed,
   isUploading,
   fileInputRef,
+  prepareGalleryUpload,
   imageInsertFormat,
   setImageInsertFormat,
   pexelsSettings,
@@ -159,7 +161,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
 
         <AnimatePresence>
           {!isGallerySettingsCollapsed && (
-            <motion.div
+            <m.div
               key="sidebar-gallery-settings-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -172,6 +174,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <button
                         onClick={() => {
+                          prepareGalleryUpload?.();
                           fileInputRef.current?.click();
                         }}
                         disabled={isUploading}
@@ -283,9 +286,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
 
                   <button
                     onClick={() => {
-                      const newState = !isTrafficOptimized;
-                      setIsTrafficOptimized(newState);
-                      localStorage.setItem('steem_traffic_optimized', newState.toString());
+                      setIsTrafficOptimized(!isTrafficOptimized);
                     }}
                     className={cn("flex justify-between items-center px-1.5 py-1 rounded border", isTrafficOptimized ? "bg-[rgb(var(--accent-color)/0.14)] border-[rgb(var(--accent-color)/0.45)] text-cyan-400" : "bg-[var(--bg-card)]/30 border-subtle-token text-muted-token")}
                   >
@@ -295,9 +296,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
 
                   <button
                     onClick={() => {
-                      const newState = !isExifEnabled;
-                      setIsExifEnabled(newState);
-                      localStorage.setItem('steem_exif_enabled', newState.toString());
+                      setIsExifEnabled(!isExifEnabled);
                     }}
                     className={cn("flex justify-between items-center px-1.5 py-1 rounded border", isExifEnabled ? "bg-[rgb(var(--accent-color)/0.14)] border-[rgb(var(--accent-color)/0.45)] text-cyan-400" : "bg-[var(--bg-card)]/30 border-subtle-token text-muted-token")}
                   >
@@ -405,7 +404,7 @@ export const SidebarGalleryControlsPanel: React.FC<SidebarGalleryControlsPanelPr
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

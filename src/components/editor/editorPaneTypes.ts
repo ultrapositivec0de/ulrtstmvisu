@@ -77,31 +77,58 @@ export interface EditorPaneProps {
   handleIndent: any;
   handleLink: () => void;
   importTable: () => void;
+  performUndo?: () => Promise<boolean> | boolean;
+  performRedo?: () => Promise<boolean> | boolean;
   TOOLS_MAP: any;
   scrollCaretIntoView?: (block?: ScrollLogicalPosition) => void;
   typingSound?: ReturnType<typeof useTypingSound>;
   onOpenAudioPresetsModal?: () => void;
   uploadImageFiles?: (rawFiles: File[], options?: any) => Promise<void>;
+  prepareGalleryUpload?: () => void;
 }
 
-export const getEditorBottomSpacingClass = (
-  isKeyboardOpen: boolean,
-  widgetPos: string,
-  isEditorFullScreen: boolean,
-  isFullScreen: boolean
-): string => {
-  if (isKeyboardOpen) {
-    return "pb-44 mb-2 lg:pb-20 lg:mb-2";
-  }
-  if (widgetPos === 'bottom') {
-    return "pb-44 mb-[5.5rem] lg:pb-28 lg:mb-8";
+export interface EditorBottomClearanceOptions {
+  isKeyboardOpen: boolean;
+  isMobileLayout: boolean;
+  widgetPos: string;
+  isEditorFullScreen: boolean;
+  isFullScreen: boolean;
+}
+
+export const getEditorBottomClearanceValue = ({
+  isKeyboardOpen,
+  isMobileLayout,
+  widgetPos,
+  isEditorFullScreen,
+  isFullScreen,
+}: EditorBottomClearanceOptions): string => {
+  if (widgetPos === 'hidden') {
+    return 'var(--editor-widget-gap, 1rem)';
   }
   if (widgetPos === 'floating') {
-    return isEditorFullScreen || isFullScreen
-      ? "pb-44 mb-[5rem] lg:pb-28 lg:mb-6"
-      : "pb-44 mb-[5rem] lg:pb-24 lg:mb-6";
+    return 'calc(var(--editor-widget-gap, 1rem) + 0.5rem)';
   }
-  return isEditorFullScreen || isFullScreen
-    ? "pb-44 mb-2 lg:pb-16 lg:mb-2"
-    : "pb-44 mb-[5rem] lg:pb-16 lg:mb-2";
+  if (isKeyboardOpen) {
+    return 'calc(0.5rem + var(--widget-actual-height, 3rem) + var(--editor-widget-gap, 1rem))';
+  }
+  if (isMobileLayout) {
+    if (isEditorFullScreen || isFullScreen) {
+      return 'calc(0.5rem + var(--widget-actual-height, 3rem) + var(--editor-widget-gap, 1rem))';
+    }
+    return 'calc(max(0px, var(--app-floating-widget-bottom, 0px) - var(--app-content-bottom-padding, 0px)) + var(--widget-actual-height, 3rem) + var(--editor-widget-gap, 1rem))';
+  }
+  if (isEditorFullScreen || isFullScreen) {
+    return 'calc(2rem + var(--widget-actual-height, 3rem) + 0.75rem + var(--editor-widget-gap, 1rem))';
+  }
+  return 'calc(var(--widget-actual-height, 3rem) + 1rem + var(--editor-widget-gap, 1rem))';
 };
+
+export const getEditorBottomSpacingClass = (
+  _isKeyboardOpen: boolean,
+  _widgetPos: string,
+  _isEditorFullScreen: boolean,
+  _isFullScreen: boolean
+): string => {
+  return 'mb-0 pb-[var(--editor-bottom-clearance,5rem)]';
+};
+

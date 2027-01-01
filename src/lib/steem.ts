@@ -1,4 +1,4 @@
-import * as dsteem from '@blazeapps/dsteem';
+import { getLoadedDSteem, loadDSteem } from '../services/steem/dsteemLoader';
 import {
   STEEM_NODES_LIST,
   useNodeHealthStore,
@@ -107,7 +107,8 @@ export const probeNodes = async (force = false) => {
 export const getClient = (nodeOverride?: string) => {
   const node = nodeOverride || getActiveNode();
   try {
-    const ClientClass = (dsteem as any).Client;
+    const loaded = getLoadedDSteem();
+    const ClientClass = (loaded as any)?.Client;
     if (ClientClass) {
       return new ClientClass(node, { timeout: 15000 });
     }
@@ -115,7 +116,26 @@ export const getClient = (nodeOverride?: string) => {
     console.warn("Internal dsteem failed, fallback", err);
   }
 
-  const dsteemExternal = (window as any).dsteem;
+  const dsteemExternal = typeof window !== 'undefined' ? (window as any).dsteem : null;
+  if (!dsteemExternal) return null;
+  return new dsteemExternal.Client(node, {
+    timeout: 15000
+  });
+};
+
+export const getClientAsync = async (nodeOverride?: string) => {
+  const node = nodeOverride || getActiveNode();
+  try {
+    const dsteem = await loadDSteem();
+    const ClientClass = (dsteem as any)?.Client;
+    if (ClientClass) {
+      return new ClientClass(node, { timeout: 15000 });
+    }
+  } catch (err) {
+    console.warn("Internal dsteem lazy load failed, fallback", err);
+  }
+
+  const dsteemExternal = typeof window !== 'undefined' ? (window as any).dsteem : null;
   if (!dsteemExternal) return null;
   return new dsteemExternal.Client(node, {
     timeout: 15000
@@ -180,7 +200,7 @@ export const broadcastWithFallback = async (ops: any[], privateKey: any, timeout
   for (const node of nodesToTry) {
     const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
     try {
-      const client = getClient(node);
+      const client = await getClientAsync(node);
       if (!client) continue;
 
       let timer: any = null;

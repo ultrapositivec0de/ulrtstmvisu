@@ -8,12 +8,13 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { useReaderStore } from '../../../store/readerStore';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { useReaderActionsContext } from '../../../context/readerActionsContextCore';
 import { POPULAR_COMMUNITIES, POPULAR_TAGS } from '../../../data/communities';
+import { clearVoteLogs, readVoteLogs } from '../../../services/reader/voteLogService';
 
 export const ReaderCurationSettingsPanel: React.FC = () => {
   const { t } = useTranslation();
@@ -63,18 +64,18 @@ export const ReaderCurationSettingsPanel: React.FC = () => {
           </button>
         </div>
         {isCurationSettingsOpen && (
-          <motion.p
+          <m.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="text-muted-token text-sm mb-6 max-w-xl"
           >
             {t('curationDesc')}
-          </motion.p>
+          </m.p>
         )}
 
         <AnimatePresence initial={false}>
           {isCurationSettingsOpen && (
-            <motion.div
+            <m.div
               key="reader-curation-settings-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -351,7 +352,7 @@ export const ReaderCurationSettingsPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={(e) => {
-                        localStorage.removeItem('steem_vote_logs');
+                        clearVoteLogs();
                         const btn = e.currentTarget;
                         const orig = btn.innerText;
                         btn.innerText = 'Cleared!';
@@ -365,8 +366,7 @@ export const ReaderCurationSettingsPanel: React.FC = () => {
                       type="button"
                       onClick={async (e) => {
                         try {
-                          const logsStr = localStorage.getItem('steem_vote_logs');
-                          const logs = logsStr ? JSON.parse(logsStr) : [];
+                          const logs = readVoteLogs();
                           if (logs.length === 0) {
                             const btn = e.currentTarget;
                             const orig = btn.innerText;
@@ -393,7 +393,7 @@ export const ReaderCurationSettingsPanel: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

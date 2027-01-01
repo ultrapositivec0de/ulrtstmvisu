@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Download } from 'lucide-react';
-import { ModalSuspenseBoundary } from './ModalSuspenseBoundary';
+import { m, AnimatePresence } from 'motion/react';
+import { X, Download, RefreshCw } from 'lucide-react';
+import { createRetryableLazy, ModalSuspenseBoundary } from './ModalSuspenseBoundary';
 import { loadPwaInstructionsModal } from './modalLoaders';
+import { applySwUpdate } from '../../services/pwa/swBridge';
 import { useNotificationsStore } from '../../store/notificationsStore';
 import { useModalStore } from '../../store/modalStore';
 import { useAppUIStore } from '../../store/appUIStore';
@@ -11,7 +12,7 @@ import { useOnboardingStore } from '../../store/onboardingStore';
 import { useAuthSessionStore } from '../../store/authSessionStore';
 import { useTranslation } from '../../hooks/useTranslation';
 
-const PwaInstructionsModal = React.lazy(loadPwaInstructionsModal);
+const PwaInstructionsModal = createRetryableLazy(loadPwaInstructionsModal);
 
 export interface PwaFloatingBannerProps {
   isTauriEnv: () => boolean;
@@ -31,6 +32,9 @@ export const PwaFloatingBanner: React.FC<PwaFloatingBannerProps> = ({
   const showPwaInstructionsModal = useNotificationsStore((s) => s.showPwaInstructionsModal);
   const setShowPwaInstructionsModal = useNotificationsStore((s) => s.setShowPwaInstructionsModal);
   const deferredPrompt = useNotificationsStore((s) => s.deferredPrompt);
+  const swUpdateAvailable = useNotificationsStore((s) => s.swUpdateAvailable);
+  const swWaitingWorker = useNotificationsStore((s) => s.swWaitingWorker);
+  const setSwUpdateAvailable = useNotificationsStore((s) => s.setSwUpdateAvailable);
 
   const activeModal = useModalStore((s) => s.activeModal);
   const isSidebarOpen = useAppUIStore((s) => s.isSidebarOpen);
@@ -77,7 +81,7 @@ export const PwaFloatingBanner: React.FC<PwaFloatingBannerProps> = ({
           !isNeutralinoEnv() &&
           !isEditorFullScreen &&
           !isFullScreen && (
-            <motion.div
+            <m.div
               key="pwa-floating-banner"
               initial={{ opacity: 0, y: -16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -121,12 +125,67 @@ export const PwaFloatingBanner: React.FC<PwaFloatingBannerProps> = ({
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {swUpdateAvailable && swWaitingWorker && (
+          <m.div
+            key="pwa-update-available-banner"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="fixed bottom-[calc(var(--app-bottom-total,0px)+1rem)] left-3 right-3 mx-auto sm:left-auto sm:right-6 sm:mx-0 z-[170] max-w-sm"
+          >
+            <div className="p-3.5 bg-[var(--modal-bg)] border border-[var(--modal-border)] rounded-[var(--modal-radius,1rem)] shadow-[var(--modal-shadow)] flex flex-col gap-2.5">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--accent)] shrink-0">
+                  <RefreshCw size={16} aria-hidden="true" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-bold text-[var(--text-main)] leading-tight">
+                    {t('pwaUpdateAvailableTitle')}
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                    {t('pwaUpdateAvailableDesc')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSwUpdateAvailable(false)}
+                  aria-label={t('close')}
+                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)] transition-colors cursor-pointer"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSwUpdateAvailable(false)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+                >
+                  {t('pwaBannerDismiss')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applySwUpdate(swWaitingWorker)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent)] text-on-accent hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  {t('pwaUpdateNowBtn')}
+                </button>
+              </div>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
+
       {showPwaInstructionsModal && (
-        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')} onClose={() => setShowPwaInstructionsModal(false)}>
           <PwaInstructionsModal
             isOpen={true}
             onClose={() => setShowPwaInstructionsModal(false)}

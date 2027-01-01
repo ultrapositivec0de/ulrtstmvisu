@@ -14,12 +14,17 @@ import {
 import { getCanonicalImageUrl } from '../utils/postFormatting';
 import { isImageAndProxyUrl } from '../lib/editorSync';
 import { CachedImageFilter, CachedImageSortOrder } from '../components/gallery/CachedImagesPanel';
+import {
+  readEditorSourceLinks,
+  readUploadedImages,
+  saveEditorSourceLinks,
+  saveUploadedImages,
+} from '../services/gallery/galleryCacheStorage';
 
 export { sanitizeFilename };
 
 export type LocalImageSortOrder = 'manual' | 'newest' | 'oldest';
 
-const STORAGE_KEY_IMAGES = 'steem_uploaded_images_v2';
 const STORAGE_KEY_CACHED_SORT = 'steem_cached_gallery_sort';
 const STORAGE_KEY_LOCAL_SORT = 'steem_local_gallery_sort';
 
@@ -82,6 +87,13 @@ export interface SteemGalleryConfig {
   onImageInserted?: () => void;
   setIsMiniGalleryOpen: Dispatch<SetStateAction<boolean>>;
   authType?: AuthType | 'VAULT';
+  editorMode?: 'visual' | 'markdown' | 'reading';
+  editorRef?: React.RefObject<HTMLTextAreaElement | null>;
+  wysiwygRef?: React.RefObject<HTMLDivElement | null>;
+  cursorPositionRef?: React.MutableRefObject<{ start: number; end: number } | null>;
+  savedVisualRangeRef?: React.MutableRefObject<Range | null>;
+  updateContentFromWysiwyg?: (forceImmediate?: boolean) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useSteemGallery(config: SteemGalleryConfig) {
@@ -223,29 +235,27 @@ export function useSteemGallery(config: SteemGalleryConfig) {
     initVaultRef.current();
 
     let loadTimer: ReturnType<typeof setTimeout> | null = null;
-    if (typeof localStorage !== 'undefined') {
-      const savedLinks = localStorage.getItem('steem_editor_source_links');
-      const savedImages = localStorage.getItem(STORAGE_KEY_IMAGES);
+    const savedLinks = readEditorSourceLinks();
+    const savedImages = readUploadedImages();
 
-      let restoredFromSavedImages = false;
-      if (savedImages) {
-        try {
-          const parsed = JSON.parse(savedImages);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setImages(parsed);
-            restoredFromSavedImages = true;
-          }
-        } catch (e) {
-          console.error("Failed to load images", e);
+    let restoredFromSavedImages = false;
+    if (savedImages) {
+      try {
+        const parsed = JSON.parse(savedImages);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setImages(parsed);
+          restoredFromSavedImages = true;
         }
+      } catch (e) {
+        console.error("Failed to load images", e);
       }
+    }
 
-      if (savedLinks) {
-        if (restoredFromSavedImages) {
-          setSourceInput(savedLinks);
-        } else {
-          parseImages(savedLinks);
-        }
+    if (savedLinks) {
+      if (restoredFromSavedImages) {
+        setSourceInput(savedLinks);
+      } else {
+        parseImages(savedLinks);
       }
     }
 
@@ -264,13 +274,7 @@ export function useSteemGallery(config: SteemGalleryConfig) {
       didSkipInitialImagesSaveRef.current = true;
       return;
     }
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEY_IMAGES, JSON.stringify(images));
-      } catch (e) {
-        console.error("Failed to save images", e);
-      }
-    }
+    saveUploadedImages(images);
   }, [images]);
 
   // Save source links on change (after initial mount)
@@ -279,13 +283,7 @@ export function useSteemGallery(config: SteemGalleryConfig) {
       didSkipInitialLinksSaveRef.current = true;
       return;
     }
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('steem_editor_source_links', sourceInput);
-      } catch (e) {
-        console.error("Failed to save source links", e);
-      }
-    }
+    saveEditorSourceLinks(sourceInput);
   }, [sourceInput]);
 
   // Load and sync unified image cache records
@@ -485,6 +483,14 @@ export function useSteemGallery(config: SteemGalleryConfig) {
     setImages,
     setSourceInput,
     insertImage: layoutMarkup.insertImage,
+    formatPlainImageMarkup: layoutMarkup.formatPlainImageMarkup,
+    editorMode: config.editorMode,
+    editorRef: config.editorRef,
+    wysiwygRef: config.wysiwygRef,
+    cursorPositionRef: config.cursorPositionRef,
+    savedVisualRangeRef: config.savedVisualRangeRef,
+    updateContentFromWysiwyg: config.updateContentFromWysiwyg,
+    recordBeforeMutation: config.recordBeforeMutation,
   });
 
   return {
@@ -564,6 +570,8 @@ export function useSteemGallery(config: SteemGalleryConfig) {
     getExifTableFromBlob: uploadPipeline.getExifTableFromBlob,
     uploadExternalImage: uploadPipeline.uploadExternalImage,
     uploadImageFiles: uploadPipeline.uploadImageFiles,
+    prepareWidgetUpload: uploadPipeline.prepareWidgetUpload,
+    prepareGalleryUpload: uploadPipeline.prepareGalleryUpload,
     handleFileUpload: uploadPipeline.handleFileUpload,
   };
 }

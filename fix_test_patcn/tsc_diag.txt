@@ -1,0 +1,83 @@
+src/components/audio/AudioControlWidget.tsx(163,92): error TS2345: Argument of type '"audioSynthSubtitle"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/common/ImageLightboxModal.tsx(266,31): error TS2345: Argument of type '"lightboxDownloadImage"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/common/ImageLightboxModal.tsx(267,26): error TS2345: Argument of type '"lightboxDownloadImage"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/EditorPane.tsx(235,9): error TS2322: Type '{ editorMode: "markdown" | "visual" | "reading"; handleSetEditorMode: (mode: "markdown" | "visual" | "reading") => void; isTOCOpen: boolean; setIsTOCOpen: Dispatch<SetStateAction<boolean>>; ... 27 more ...; t: (key: "auto" | ... 1772 more ... | "cacheNotScannedHint") => string; }' is not assignable to type 'IntrinsicAttributes & EditorTopBarProps'.
+  Property 'performUndo' does not exist on type 'IntrinsicAttributes & EditorTopBarProps'.
+src/components/editor/EditorTopBar.tsx(228,39): error TS2304: Cannot find name 'performUndo'.
+src/components/editor/EditorTopBar.tsx(228,54): error TS2304: Cannot find name 'performRedo'.
+src/components/editor/EditorTopBar.tsx(232,26): error TS2304: Cannot find name 'canUndo'.
+src/components/editor/EditorTopBar.tsx(235,37): error TS2304: Cannot find name 'performUndo'.
+src/components/editor/EditorTopBar.tsx(240,17): error TS2304: Cannot find name 'canUndo'.
+src/components/editor/EditorTopBar.tsx(245,16): error TS2304: Cannot find name 'Undo2'.
+src/components/editor/EditorTopBar.tsx(249,26): error TS2304: Cannot find name 'canRedo'.
+src/components/editor/EditorTopBar.tsx(252,37): error TS2304: Cannot find name 'performRedo'.
+src/components/editor/EditorTopBar.tsx(257,17): error TS2304: Cannot find name 'canRedo'.
+src/components/editor/EditorTopBar.tsx(262,16): error TS2304: Cannot find name 'Redo2'.
+src/components/editor/TamedWidget.tsx(99,5): error TS2322: Type '(dir: "in" | "out") => void' is not assignable to type '(dir?: "in" | "out" | undefined) => void'.
+  Types of parameters 'dir' and 'dir' are incompatible.
+    Type '"in" | "out" | undefined' is not assignable to type '"in" | "out"'.
+      Type 'undefined' is not assignable to type '"in" | "out"'.
+src/components/editor/TamedWidgetSettingsMenu.tsx(55,25): error TS2345: Argument of type '"dragToolToReorder"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/TamedWidgetSettingsMenu.tsx(70,20): error TS2345: Argument of type '"moveToolUp"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/TamedWidgetSettingsMenu.tsx(71,25): error TS2345: Argument of type '"moveToolUp"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/TamedWidgetSettingsMenu.tsx(84,20): error TS2345: Argument of type '"moveToolDown"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/TamedWidgetSettingsMenu.tsx(85,25): error TS2345: Argument of type '"moveToolDown"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/toolsMap.tsx(111,16): error TS2345: Argument of type '"editorUndo"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/editor/toolsMap.tsx(117,16): error TS2345: Argument of type '"editorRedo"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/gallery/ImageCropPreview.tsx(360,35): error TS2345: Argument of type '"imgWmResizeAria"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/modals/keys/KeysMediaApiSection.tsx(104,21): error TS2304: Cannot find name 'saveRawMediaApiKey'.
+src/components/modals/keys/KeysMediaApiSection.tsx(142,21): error TS2304: Cannot find name 'saveRawMediaApiKey'.
+src/components/modals/keys/KeysMediaApiSection.tsx(180,21): error TS2304: Cannot find name 'saveRawMediaApiKey'.
+src/components/modals/keys/KeysMediaApiSection.tsx(218,17): error TS2304: Cannot find name 'clearRawMediaApiKeys'.
+src/components/modals/settings/SettingsBatchBackupSection.tsx(19,50): error TS2304: Cannot find name 'TranslationKey'.
+src/components/modals/settings/SettingsKeysAndPwaTabs.tsx(45,19): error TS2304: Cannot find name 'saveRawMediaApiKey'.
+src/components/reader/ReaderInboxDrawer.tsx(159,22): error TS2345: Argument of type '"inboxLoginRequiredDesc"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/ReaderInboxDrawer.tsx(271,25): error TS2345: Argument of type '"loading"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/ReaderInboxDrawer.tsx(272,25): error TS2345: Argument of type '"inboxLoadMoreCount"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(99,18): error TS2345: Argument of type '"inboxNewBadge"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(104,41): error TS2345: Argument of type '"inboxRepliedBadge"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(278,24): error TS2345: Argument of type '"inboxVotedBadge"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(278,47): error TS2345: Argument of type '"inboxUpvoteBtn"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(297,14): error TS2345: Argument of type '"inboxQuoteReplyBtn"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/reader/inbox/ReaderInboxReplyCard.tsx(326,26): error TS2345: Argument of type '"replyToAuthorPlaceholder"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/theme/ThemeSwatchGrid.tsx(60,34): error TS2304: Cannot find name 'TranslationKey'.
+src/components/wallet/accounts/AccountCreatorPanel.tsx(364,32): error TS2345: Argument of type '"copySuccess"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/wallet/accounts/AccountCreatorPanel.tsx(369,30): error TS2345: Argument of type '"copy"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/components/wallet/ops/WalletDelegationsPanel.tsx(138,28): error TS2345: Argument of type '"walletDelegateAmountPlaceholder"' is not assignable to parameter of type '"auto" | "length" | "sort" | "keys" | "search" | "bold" | "link" | "strike" | "toggleLivePreview" | "italic" | "words" | "chars" | "clean" | "parts" | "comments" | "absent" | "days" | ... 1756 more ... | "cacheNotScannedHint"'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(45,7): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(65,5): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(157,162): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(169,11): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(178,11): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(204,9): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(222,11): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(235,166): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(250,9): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(264,15): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(281,9): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(288,7): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(364,5): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useLineLinkAndIndentActions.ts(374,120): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useMarkdownFormatActions.ts(34,5): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/editor/formatting/useMarkdownFormatActions.ts(356,18): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useEditorCore.ts(143,25): error TS2304: Cannot find name 'useEditorHistory'.
+src/hooks/useEditorCore.ts(182,5): error TS2353: Object literal may only specify known properties, and 'recordBeforeMutation' does not exist in type 'EditorFormatConfig'.
+src/hooks/useEditorCore.ts(238,5): error TS2353: Object literal may only specify known properties, and 'recordBeforeMutation' does not exist in type 'UseTableOperationsProps'.
+src/hooks/useEditorFormat.ts(40,5): error TS2339: Property 'recordBeforeMutation' does not exist on type 'EditorFormatConfig'.
+src/hooks/useEditorFormat.ts(61,5): error TS2353: Object literal may only specify known properties, and 'recordBeforeMutation' does not exist in type 'MarkdownFormatActionsConfig'.
+src/hooks/useEditorFormat.ts(142,5): error TS2353: Object literal may only specify known properties, and 'recordBeforeMutation' does not exist in type 'LineLinkIndentConfig'.
+src/hooks/useEditorShortcutsAndAutosave.ts(169,15): error TS2304: Cannot find name 'saveEditorCursor'.
+src/hooks/useEditorShortcutsAndAutosave.ts(197,11): error TS2304: Cannot find name 'saveEditorCursor'.
+src/hooks/useEditorShortcutsAndAutosave.ts(198,11): error TS2304: Cannot find name 'saveEditorScroll'.
+src/hooks/useEditorShortcutsAndAutosave.ts(204,11): error TS2304: Cannot find name 'saveEditorScroll'.
+src/hooks/useImageSearch.ts(25,67): error TS2304: Cannot find name 'readGallerySearchCache'.
+src/hooks/useImageSearch.ts(28,5): error TS2304: Cannot find name 'saveGallerySearchCache'.
+src/hooks/usePwaAndNotifications.ts(57,5): error TS2304: Cannot find name 'useReaderStore'.
+src/hooks/useTableOperations.ts(106,7): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(118,23): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(122,7): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(141,37): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(145,7): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(153,20): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(172,5): error TS2304: Cannot find name 'recordBeforeMutation'.
+src/hooks/useTableOperations.ts(177,59): error TS2304: Cannot find name 'recordBeforeMutation'.

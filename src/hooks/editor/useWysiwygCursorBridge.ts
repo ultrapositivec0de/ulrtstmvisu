@@ -13,6 +13,7 @@ import {
   prepareVisualHtmlFromMarkdown,
   cleanClonedWysiwygDom,
 } from '../../utils/editor/wysiwygDomSerializer';
+import { saveEditorCursor } from '../../services/editor/editorPersistence';
 
 export interface UseWysiwygCursorBridgeOptions {
   wysiwygRef: React.RefObject<HTMLDivElement | null>;
@@ -54,10 +55,11 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
     };
   }, [cancelPendingScroll]);
 
-  const syncCursorMarkdownToVisual = useCallback(async (syncOptions?: { skipAutoScroll?: boolean }) => {
+  const syncCursorMarkdownToVisual = useCallback(async (syncOptions?: { skipAutoScroll?: boolean; preventFocus?: boolean }) => {
     const seq = ++syncSeqRef.current;
     cancelPendingScroll();
     const skipAutoScroll = syncOptions?.skipAutoScroll === true;
+    const preventFocus = syncOptions?.preventFocus === true;
 
     try {
       if (!wysiwygRef.current) return;
@@ -143,7 +145,9 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
         }
 
         if (rangeSet) {
-          el.focus({ preventScroll: true });
+          if (!preventFocus) {
+            el.focus({ preventScroll: true });
+          }
           const sel = window.getSelection();
           if (sel) {
             sel.removeAllRanges();
@@ -213,7 +217,7 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
             }
           }
         }
-      } else {
+      } else if (!preventFocus) {
         el.focus({ preventScroll: true });
       }
     } catch (e) {
@@ -275,7 +279,7 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
                 const cleanMd = cleanMdAfterStart.replace('\x02', '');
                 const pos = { start: startIdx, end: endIdx };
                 cursorPositionRef.current = pos;
-                localStorage.setItem('steem_editor_cursor', JSON.stringify(pos));
+                saveEditorCursor(startIdx, endIdx);
 
                 const rowColPos = getRowColFromOffset(cleanMd, startIdx);
                 useEditorStore.getState().setCursor(rowColPos);
@@ -285,12 +289,12 @@ export function useWysiwygCursorBridge(options: UseWysiwygCursorBridgeOptions) {
                 const cleanMd = cleanMdAfterStart;
                 const pos = { start: startIdx, end: startIdx };
                 cursorPositionRef.current = pos;
-                localStorage.setItem('steem_editor_cursor', JSON.stringify(pos));
+                saveEditorCursor(startIdx, startIdx);
 
                 const rowColPos = getRowColFromOffset(cleanMd, startIdx);
                 useEditorStore.getState().setCursor(rowColPos);
                 useEditorStore.getState().setSelection(startIdx, startIdx);
-                return { start: startIdx, end: endIdx, md: cleanMd };
+                return { start: startIdx, end: startIdx, md: cleanMd };
               }
             } catch (e) {
               console.warn('Failed to apply range on cloned DOM', e);

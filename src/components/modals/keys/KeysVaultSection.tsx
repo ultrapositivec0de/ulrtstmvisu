@@ -1,10 +1,11 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Lock, Trash2, Plus, Shield, X, Wallet } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SecurityService } from '../../../services/securityService';
 import { useModalStore } from '../../../store/modalStore';
 import { AuthType } from '../../../types';
+import { getModalPreloadHandlers, loadHiddenWalletModal } from '../modalLoaders';
 
 export interface KeysVaultSectionProps {
   authType: AuthType | 'VAULT';
@@ -156,7 +157,7 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
 
               <AnimatePresence>
                 {showVaultSetup && (
-                  <motion.div
+                  <m.div
                     key="keys-vault-setup-form"
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
@@ -199,7 +200,7 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                         {t('saveToVault')}
                       </button>
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
 
@@ -237,6 +238,7 @@ export const KeysVaultSection: React.FC<KeysVaultSectionProps> = ({
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            {...getModalPreloadHandlers(loadHiddenWalletModal)}
                             onClick={() => {
                               useModalStore.getState().setActiveModal('hiddenWallet', { targetAccount: acc });
                             }}

@@ -32,6 +32,15 @@ export function hasTagCacheHydrated(): boolean {
   return hasHydratedTagBuckets;
 }
 
+export function clearLegacyFeedPostsStorage(): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem('steem_cached_posts');
+  } catch {
+    // Ignore storage cleanup error
+  }
+}
+
 export function getTagBucketsSnapshotMap(): Record<string, ReaderTagCacheBucket> {
   const map: Record<string, ReaderTagCacheBucket> = {};
   for (const [key, bucket] of memoryFallbackStore.entries()) {

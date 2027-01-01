@@ -89,6 +89,7 @@ const pwaFilesToRemove = [
   'manifest.json',
   'manifest.webmanifest',
   'registerSW.js',
+  'precache-manifest.json',
 ];
 for (const item of fs.readdirSync(neuResourcesDir)) {
   if (pwaFilesToRemove.includes(item) || item.startsWith('workbox-') || item.startsWith('sw-')) {

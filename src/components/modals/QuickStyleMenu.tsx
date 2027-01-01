@@ -12,6 +12,7 @@ import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
 import { ThemeSwatchGrid } from '../theme/ThemeSwatchGrid';
 import { useAccessibilityStore } from '../../store/accessibilityStore';
+import { getModalPreloadHandlers, loadAboutModal, loadSettingsModal } from './modalLoaders';
 
 interface ColorTheme {
   name: string;
@@ -105,7 +106,6 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
               type="button"
               onClick={() => {
                 setThemeColor(tItem.name);
-                localStorage.setItem('steem_theme_color', tItem.name);
               }}
               className={cn(
                 "h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer",
@@ -139,7 +139,6 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
                   type="button"
                   onClick={() => {
                     setEditorFont(f.id);
-                    localStorage.setItem('steem_editor_font', f.id);
                   }}
                   className={cn(
                     "px-2.5 py-1.5 rounded-xl border text-center transition-all flex items-center gap-1.5 cursor-pointer text-xs",
@@ -164,7 +163,6 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
               type="button"
               onClick={() => {
                 setEditorFont(f.id);
-                localStorage.setItem('steem_editor_font', f.id);
               }}
               className={cn(
                 "px-2.5 py-1.5 rounded-xl border text-center transition-all flex items-center gap-1.5 cursor-pointer text-xs",
@@ -196,9 +194,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
           <button
             type="button"
             onClick={() => {
-              const next = !beautifyEnabled;
-              setBeautifyEnabled(next);
-              localStorage.setItem('steem_beautify', next.toString());
+              setBeautifyEnabled(!beautifyEnabled);
             }}
             className={cn(
               "w-12 h-6 rounded-full transition-all duration-300 relative cursor-pointer border border-transparent",
@@ -247,6 +243,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
           </button>
         )}
         <button 
+          {...getModalPreloadHandlers(loadSettingsModal)}
           onClick={() => {
             onClose();
             setSettingsTab('general');
@@ -265,6 +262,7 @@ export const QuickStyleMenu: React.FC<QuickStyleMenuProps> = ({
           <Maximize2 size={16} /> {t('fullPreviewTesting')}
         </a>
         <button 
+          {...getModalPreloadHandlers(loadAboutModal)}
           onClick={() => {
             onClose();
             setActiveModal('about');

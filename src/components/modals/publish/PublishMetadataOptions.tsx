@@ -80,7 +80,6 @@ export const PublishTitleField: React.FC<PublishTitleFieldProps> = ({
               checked={Boolean(removeTitleLine)}
               onChange={(e) => {
                 setRemoveTitleLine(e.target.checked);
-                localStorage.setItem('steem_remove_title_line', e.target.checked.toString());
               }}
               className="sr-only"
             />
@@ -116,7 +115,6 @@ export const PublishRewardTypeSelector: React.FC<{
           key={`pub-reward-type-${type}-${idx}`}
           onClick={() => {
             setRewardType(type);
-            localStorage.setItem('steem_reward_type', type);
           }}
           className={cn(
             "text-[10px] py-2 rounded-xl border transition-all font-bold uppercase cursor-pointer",

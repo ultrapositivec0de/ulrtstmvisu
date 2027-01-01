@@ -18,6 +18,7 @@ import {
   type TranslationKey,
 } from '../locales';
 import { useEditorStore } from '../store/editorStore';
+import { cacheActiveLocaleInSw } from '../services/pwa/swBridge';
 
 const SUPPORTED_LANG_CODES = AVAILABLE_LANGUAGES.map((item) => item.code);
 
@@ -93,6 +94,7 @@ export function useLanguageSync(): void {
       void loadLocale(lang).catch(() => {});
     }
     syncDocumentLanguage(lang);
+    cacheActiveLocaleInSw(lang);
     try {
       localStorage.setItem(LANG_MODE_STORAGE_KEY, langMode);
       localStorage.setItem(LANG_LEGACY_STORAGE_KEY, lang);

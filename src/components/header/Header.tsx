@@ -16,6 +16,7 @@ import { HeaderMobileFormatMenu } from './HeaderMobileFormatMenu';
 import { HeaderFormattingToolbar } from './HeaderFormattingToolbar';
 import { HeaderNotificationsPopover } from './HeaderNotificationsPopover';
 import { HeaderRightActions } from './HeaderRightActions';
+import { getModalPreloadHandlers, loadQuickStyleMenu } from '../modals/modalLoaders';
 
 export const Header: React.FC = () => {
   const {
@@ -106,8 +107,8 @@ export const Header: React.FC = () => {
     Link: { label: 'Link', action: handleLink },
     Table: { label: 'Table', action: importTable },
     table: { label: 'Table', action: importTable },
-    indent: { label: 'Tab →', action: () => handleIndent() },
-    outdent: { label: '← ShiftTab', action: () => handleIndent() },
+    indent: { label: 'Tab →', action: () => handleIndent('in') },
+    outdent: { label: '← ShiftTab', action: () => handleIndent('out') },
   };
 
   const TOOLS_MAP = services.TOOLS_MAP || fallbackToolsMap;
@@ -151,6 +152,7 @@ export const Header: React.FC = () => {
         <div className="flex items-center gap-1 sm:gap-2">
           <button
             id="header-logo-button"
+            {...getModalPreloadHandlers(loadQuickStyleMenu)}
             onClick={() => setIsSMenuOpen(true)}
             className="w-7 h-7 min-[400px]:w-8 min-[400px]:h-8 sm:w-9 sm:h-9 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center text-on-accent font-black shrink-0 shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 transition-all text-sm min-[400px]:text-base sm:text-xl"
           >

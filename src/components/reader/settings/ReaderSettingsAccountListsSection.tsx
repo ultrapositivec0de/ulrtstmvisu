@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Filter,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { ReaderConfig } from '../../../types';
 import { callWithFallback } from '../../../lib/steem';
@@ -306,7 +306,7 @@ export const ReaderSettingsAccountListsSection: React.FC<ReaderSettingsAccountLi
 
         <AnimatePresence>
           {showMutedManager && (
-            <motion.div
+            <m.div
               key="reader-muted-manager-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -351,7 +351,7 @@ export const ReaderSettingsAccountListsSection: React.FC<ReaderSettingsAccountLi
                   )}
                 </div>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

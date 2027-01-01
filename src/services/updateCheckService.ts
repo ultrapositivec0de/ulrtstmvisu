@@ -1,14 +1,14 @@
-import { APP_CHANGELOG } from '../data/changelog';
 import { isTauri, isNeutralino } from './nativeService';
 import { fetchWithTimeout, isAbortError } from '../utils/fetchWithTimeout';
+
+const APP_VERSION = '4.8.22';
 
 export const DEFAULT_GITHUB_UPDATE_REPO = 'ultrapositivec0de/ulrtstmvisu';
 const UPDATE_REPO_STORAGE_KEY = 'steem_update_repo_slug';
 const LAST_CHECK_STORAGE_KEY = 'steem_last_update_check_v1';
 
 export function getCurrentAppVersion(): string {
-  const latestLog = APP_CHANGELOG[0]?.version || '4.8.20';
-  return latestLog.replace(/^v/i, '').trim() || '4.8.20';
+  return APP_VERSION.replace(/^v/i, '').trim() || '4.8.22';
 }
 
 export function getRuntimePlatformLabel(): 'tauri' | 'neutralino' | 'web' {

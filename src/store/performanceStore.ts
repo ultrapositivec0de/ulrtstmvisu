@@ -22,7 +22,6 @@ export function syncPerformanceClassesToRoot(performanceMode: boolean, lowGpuMod
 
 const initialPerf = getInitialPerformanceMode();
 const initialLowGpu = getInitialLowGpuMode();
-syncPerformanceClassesToRoot(initialPerf, initialLowGpu);
 
 export interface PerformanceStoreState {
   performanceMode: boolean;

@@ -63,6 +63,20 @@ export interface UsePublishingManagerOptions {
   setPubLog: (log: { msg: string; type: 'success' | 'error' | 'loading' | null }) => void;
 }
 
+export function extractMentionsFromContent(text: string): string[] {
+  const cleanText = text
+    .replace(/\[.*?\]\(.*?\)/g, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/[a-z0-9.-]+\/[a-z0-9.-]+/gi, ' ');
+
+  const matches = cleanText.match(/@([a-z0-9.-]+)/gi);
+  if (!matches) return [];
+
+  return Array.from(new Set(matches.map(m => m.substring(1).toLowerCase())))
+    .filter(m => /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/.test(m))
+    .filter(m => !m.includes('.') || m.split('.').every(p => p.length >= 1));
+}
+
 export function usePublishingManager(options: UsePublishingManagerOptions) {
   const {
     syncWysiwygToContentIfVisual,
@@ -98,19 +112,7 @@ export function usePublishingManager(options: UsePublishingManagerOptions) {
     setPubLog,
   } = options;
 
-  const extractMentions = (text: string) => {
-    const cleanText = text
-      .replace(/\[.*?\]\(.*?\)/g, ' ')
-      .replace(/https?:\/\/\S+/gi, ' ')
-      .replace(/[a-z0-9.-]+\/[a-z0-9.-]+/gi, ' ');
-      
-    const matches = cleanText.match(/@([a-z0-9.-]+)/gi);
-    if (!matches) return [];
-    
-    return Array.from(new Set(matches.map(m => m.substring(1).toLowerCase())))
-      .filter(m => /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/.test(m))
-      .filter(m => !m.includes('.') || m.split('.').every(p => p.length >= 1));
-  };
+  const extractMentions = extractMentionsFromContent;
 
   const sanitizeFilename = (name: string): string => sanitizeImageFilename(name);
 

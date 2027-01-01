@@ -151,8 +151,12 @@ export const useAuthSessionStore = create<AuthSessionStoreState>((set, get) => (
     const current = get().username;
     const rawNext = typeof nameOrFn === 'function' ? nameOrFn(current) : nameOrFn;
     const cleanVal = cleanHandle(rawNext);
-    if (typeof window !== 'undefined' && cleanVal) {
-      localStorage.setItem('steem_username', cleanVal);
+    if (typeof window !== 'undefined') {
+      if (cleanVal) {
+        localStorage.setItem('steem_username', cleanVal);
+      } else {
+        localStorage.removeItem('steem_username');
+      }
     }
     set({ username: cleanVal });
     if (cleanVal) {

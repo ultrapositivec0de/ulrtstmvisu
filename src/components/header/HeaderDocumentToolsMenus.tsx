@@ -12,9 +12,15 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { IconButton } from '../common/IconButton';
-import { useEditorStore } from '../../store';
+import { useEditorStore, useHistoryStore } from '../../store';
+import { clearVisualHtmlBackup } from '../../services/editor/editorPersistence';
 import { parseMarkdownDocument } from '../../utils/yamlFrontmatter';
-import { loadDraftsModal, loadQueueModal, loadSplitPostModal } from '../modals/modalLoaders';
+import {
+  getModalPreloadHandlers,
+  loadDraftsModal,
+  loadQueueModal,
+  loadSplitPostModal,
+} from '../modals/modalLoaders';
 import type { ModalType } from '../../store/modalStore';
 import type { TranslationKey } from '../../locales';
 import type { Beneficiary } from '../../types';
@@ -135,6 +141,17 @@ export const HeaderDocumentToolsMenus: React.FC<HeaderDocumentToolsMenusProps> =
         notify?.(t('frontmatterImportedNotify'), 'success');
       }
 
+      const prevState = useEditorStore.getState();
+      useHistoryStore.getState().pushSnapshot(
+        {
+          content: currentContent,
+          cursorStart: prevState.selectionStart ?? undefined,
+          cursorEnd: prevState.selectionEnd ?? undefined,
+          mode: editorMode === 'visual' ? 'visual' : 'markdown',
+        },
+        true,
+      );
+
       useEditorStore.setState({ content: newContent });
 
       if (editorMode === 'markdown' && editorRef.current) {
@@ -185,7 +202,8 @@ export const HeaderDocumentToolsMenus: React.FC<HeaderDocumentToolsMenusProps> =
     if (wasEditing) {
       notify?.(t('editModeExitedNotify'));
     }
-    localStorage.removeItem('steem_autosave_temp_visual_html');
+    useHistoryStore.getState().clearHistory();
+    clearVisualHtmlBackup();
     if (wysiwygRef.current) {
       wysiwygRef.current.innerHTML = '<p><br></p>';
       updateWysiwygEmptyStatus(wysiwygRef.current);
@@ -235,27 +253,21 @@ export const HeaderDocumentToolsMenus: React.FC<HeaderDocumentToolsMenusProps> =
         >
           <IconButton
             icon={Layers}
-            onPointerEnter={() => { void loadSplitPostModal(); }}
-            onPointerDown={() => { void loadSplitPostModal(); }}
-            onFocus={() => { void loadSplitPostModal(); }}
+            {...getModalPreloadHandlers(loadSplitPostModal)}
             onClick={() => { setActiveModal('splitPost'); setShowMobileTools1(false); }}
             title={t('splitPost')}
             className="shrink-0 size-8 sm:size-9"
           />
           <IconButton
             icon={ListIcon}
-            onPointerEnter={() => { void loadQueueModal(); }}
-            onPointerDown={() => { void loadQueueModal(); }}
-            onFocus={() => { void loadQueueModal(); }}
+            {...getModalPreloadHandlers(loadQueueModal)}
             onClick={() => { setActiveModal('queue'); setShowMobileTools1(false); }}
             title={t('queue')}
             className="shrink-0 size-8 sm:size-9"
           />
           <IconButton
             icon={FolderOpen}
-            onPointerEnter={() => { void loadDraftsModal(); }}
-            onPointerDown={() => { void loadDraftsModal(); }}
-            onFocus={() => { void loadDraftsModal(); }}
+            {...getModalPreloadHandlers(loadDraftsModal)}
             onClick={() => { setActiveModal('drafts'); setShowMobileTools1(false); }}
             title={t('drafts')}
             className="shrink-0 size-8 sm:size-9"

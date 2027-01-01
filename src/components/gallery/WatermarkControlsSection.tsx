@@ -246,7 +246,7 @@ export const WatermarkControlsSection: React.FC<WatermarkControlsSectionProps> =
                   type="button"
                   onClick={() => onChange({ imageDataUrl: null, imageName: null })}
                   className="p-1 rounded text-[var(--text-muted)] hover:text-rose-400 cursor-pointer"
-                  aria-label="Clear"
+                  aria-label={t('clear')}
                 >
                   <X size={14} />
                 </button>

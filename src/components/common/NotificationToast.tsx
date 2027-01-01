@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { X, Bell } from 'lucide-react';
 import { SteemNotification } from '../../types';
 import { useEditorStore } from '../../store';
@@ -62,7 +62,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
 
   return (
     <AnimatePresence>
-      <motion.div 
+      <m.div 
         key={showNotificationPopup.id}
         role="status"
         aria-live="polite"
@@ -122,7 +122,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = React.memo(({
             </div>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 });

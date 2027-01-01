@@ -11,6 +11,7 @@ interface CursorInsertionConfig {
   focusVisualEditorEnd: () => void;
   updateContentFromWysiwyg: (forceImmediate?: boolean) => void;
   scrollCaretIntoView?: (block?: ScrollLogicalPosition) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useCursorInsertionActions({
@@ -22,9 +23,11 @@ export function useCursorInsertionActions({
   focusVisualEditorEnd,
   updateContentFromWysiwyg,
   scrollCaretIntoView,
+  recordBeforeMutation,
 }: CursorInsertionConfig) {
   const insertHtmlAtCursor = useCallback((html: string) => {
     if (!wysiwygRef.current) return;
+    recordBeforeMutation?.(true);
     if (savedVisualRangeRef.current && wysiwygRef.current.contains(savedVisualRangeRef.current.commonAncestorContainer)) {
       restoreVisualSelection(false);
     } else {
@@ -153,6 +156,7 @@ export function useCursorInsertionActions({
     }
 
     if (!editorRef.current) return;
+    recordBeforeMutation?.(true);
     const start = editorRef.current.selectionStart;
     const end = editorRef.current.selectionEnd;
     const scrollTop = editorRef.current.scrollTop;
@@ -173,7 +177,7 @@ export function useCursorInsertionActions({
       editorRef.current.scrollTop = scrollTop;
       editorRef.current.scrollLeft = scrollLeft;
     }, 0);
-  }, [editorMode, editorRef, insertHtmlAtCursor]);
+  }, [editorMode, editorRef, insertHtmlAtCursor, recordBeforeMutation]);
 
   return {
     insertHtmlAtCursor,

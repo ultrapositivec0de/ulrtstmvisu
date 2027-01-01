@@ -20,6 +20,7 @@ export interface EditorFormatConfig {
   promptDialog: (message: string, defaultValue?: string, title?: string, inputType?: 'text' | 'password') => Promise<string | null>;
   t: (key: any) => string;
   scrollCaretIntoView?: (block?: ScrollLogicalPosition) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useEditorFormat(config: EditorFormatConfig) {
@@ -37,6 +38,7 @@ export function useEditorFormat(config: EditorFormatConfig) {
     focusVisualEditorEnd,
     saveCursorPosition,
     scrollCaretIntoView,
+    recordBeforeMutation,
   } = config;
 
   const activeFormats = useEditorStore((s) => s.activeFormats);
@@ -51,11 +53,13 @@ export function useEditorFormat(config: EditorFormatConfig) {
     focusVisualEditorEnd,
     updateContentFromWysiwyg,
     scrollCaretIntoView,
+    recordBeforeMutation,
   });
 
   const { handleMarkdownFormat } = useMarkdownFormatActions({
     editorRef,
     saveCursorPosition,
+    recordBeforeMutation,
     t,
   });
 
@@ -67,6 +71,7 @@ export function useEditorFormat(config: EditorFormatConfig) {
     getVisualSelectionHtml,
     insertHtmlAtCursor,
     updateContentFromWysiwyg,
+    recordBeforeMutation,
   });
 
   const { toggleVisualList } = useWysiwygListToggle({
@@ -76,6 +81,7 @@ export function useEditorFormat(config: EditorFormatConfig) {
     focusVisualEditorEnd,
     updateContentFromWysiwyg,
     scrollCaretIntoView,
+    recordBeforeMutation,
   });
 
   const fmt = useCallback((prefix: string, suffix: string = prefix) => {
@@ -93,6 +99,33 @@ export function useEditorFormat(config: EditorFormatConfig) {
 
     const range = getSelectionOrWord();
     const liveMarkdownContent = editorRef.current?.value ?? useEditorStore.getState().content;
+    recordBeforeMutation?.(true);
+
+    const isBlockWrapper =
+      prefix.startsWith('<div class="text-') ||
+      prefix.startsWith('<center>');
+
+    if (isBlockWrapper) {
+      const before = liveMarkdownContent.substring(0, range.s);
+      const after = liveMarkdownContent.substring(range.e);
+      const prefixNl = (before === '' || before.endsWith('\n\n')) ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      const suffixNl = (after === '' || after.startsWith('\n\n')) ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+      const openTag = prefix.replace(/\n+$/, '');
+      const closeTag = suffix.replace(/^\n+/, '');
+      const innerText = range.text.trim();
+      const openPart = `${prefixNl}${openTag}\n\n`;
+      const block = `${openPart}${innerText}\n\n${closeTag}${suffixNl}`;
+      const newContent = before + block + after;
+      useEditorStore.getState().setContent(newContent);
+      const selStart = range.s + openPart.length;
+      const selEnd = selStart + innerText.length;
+      setTimeout(() => {
+        if (!editorRef.current) return;
+        editorRef.current.focus({ preventScroll: true });
+        editorRef.current.setSelectionRange(selStart, selEnd);
+      }, 0);
+      return;
+    }
 
     if (range.text.length === 0) {
       const textToInsert = prefix + suffix;
@@ -119,7 +152,7 @@ export function useEditorFormat(config: EditorFormatConfig) {
         );
       }, 0);
     }
-  }, [editorMode, editorRef, fmtVisual, getSelectionOrWord, handleMarkdownFormat]);
+  }, [editorMode, editorRef, fmtVisual, getSelectionOrWord, handleMarkdownFormat, recordBeforeMutation]);
 
   const { fmtLine, handleLink, handleIndent } = useLineLinkAndIndentActions({
     editorRef,
@@ -133,6 +166,7 @@ export function useEditorFormat(config: EditorFormatConfig) {
     toggleVisualList,
     fmt,
     promptDialog,
+    recordBeforeMutation,
     t,
   });
 

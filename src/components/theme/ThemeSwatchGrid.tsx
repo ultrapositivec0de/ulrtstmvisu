@@ -8,6 +8,7 @@ import {
   type ThemeId,
   type ThemeRegistryItem,
 } from '../../store/themeStore';
+import type { TranslationKey } from '../../locales';
 
 export interface ThemeSwatchGridProps {
   compact?: boolean;
@@ -57,7 +58,7 @@ export const ThemeSwatchGrid: React.FC<ThemeSwatchGridProps> = ({
     return `${mobileSpan} ${desktopSpan} flex-col gap-1.5`;
   };
 
-  const renderGroup = (titleKey: string, items: ThemeRegistryItem[]) => (
+  const renderGroup = (titleKey: TranslationKey, items: ThemeRegistryItem[]) => (
     <div className="space-y-1.5">
       <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider px-0.5">
         {t(titleKey)}

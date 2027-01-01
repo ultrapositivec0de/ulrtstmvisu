@@ -4,13 +4,13 @@ import { convertBareImageUrlsToMarkdown } from '../lib/editorSync';
 import { escapeHtml, isSafeImageUrl, isSafeLinkHref } from './urlSafety';
 
 export const DOM_PURIFY_CONFIG = {
-  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'sup', 'sub', 'center', 'details', 'summary'],
-  ALLOWED_ATTR: ['href', 'src', 'data-canonical-src', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open', 'type', 'checked', 'disabled'],
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'input', 'blockquote', 'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'br', 'span', 'strike', 'del', 's', 'sup', 'sub', 'center', 'details', 'summary'],
+  ALLOWED_ATTR: ['href', 'src', 'data-canonical-src', 'data-block-sep', 'alt', 'class', 'className', 'style', 'title', 'target', 'rel', 'referrerpolicy', 'id', 'open', 'type', 'checked', 'disabled', 'align'],
   ADD_CLASSES: {
-    div: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green', 'steem-code-scroll'],
-    p: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green'],
+    div: ['pull-left', 'pull-right', 'text-justify', 'text-left', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green', 'steem-code-scroll'],
+    p: ['pull-left', 'pull-right', 'text-justify', 'text-left', 'text-right', 'text-center', 'clearfix', 'phishy', 'text-blue', 'text-green'],
     span: ['phishy', 'text-blue', 'text-green', 'steem-code-lang', 'steem-code-meta', 'steem-code-toggle-hint'],
-    img: ['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center'],
+    img: ['pull-left', 'pull-right', 'text-justify', 'text-left', 'text-right', 'text-center'],
     details: ['steem-code-block'],
     summary: ['steem-code-summary']
   }
@@ -323,7 +323,7 @@ export const getMarked = () => {
         
         // Map image titles representing alignment classes to actual class attributes
         html = html.replace(/<img([^>]*)title="([^"]+)"([^>]*)/gi, (m, p1, title, p2) => {
-          if (['pull-left', 'pull-right', 'text-justify', 'text-right', 'text-center'].includes(title)) {
+          if (['pull-left', 'pull-right', 'text-justify', 'text-left', 'text-right', 'text-center'].includes(title)) {
             const hasClass = p1.includes('class="') || p2.includes('class="');
             if (hasClass) {
               return m;

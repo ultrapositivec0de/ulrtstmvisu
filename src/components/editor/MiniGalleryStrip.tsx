@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Images, Plus, X, Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { getMiniGalleryBottomStyle } from '../../lib/viewportLayout';
 import { usePerformanceStore } from '../../store/performanceStore';
@@ -67,7 +67,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
   return (
     <AnimatePresence>
       {isOpen && images.length > 0 && !activeModal && editorMode !== 'reading' && (
-        <motion.div
+        <m.div
           key="mini-gallery-strip"
           initial={{ opacity: 0, y: 15, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -240,7 +240,7 @@ export const MiniGalleryStrip: React.FC<MiniGalleryStripProps> = React.memo(({
               </button>
             )}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

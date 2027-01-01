@@ -5,11 +5,20 @@ import {
   computeMobileLayoutState,
   computeBottomBarVisibility,
   computeHeaderCompactState,
-  PlatformInfo,
   FormFactor,
   LayoutMode,
   DevicePlatform,
 } from '../services/device/deviceService';
+import {
+  BrowserBottomInsetMode,
+  clampManualBrowserBottomInset,
+  computeAutoBrowserBottomInset,
+  measureViewportProbe,
+  resolveEffectiveBrowserBottomInset,
+} from '../services/device/viewportProbeService';
+
+export const STORAGE_KEY_BROWSER_INSET_MODE = 'steem_browser_bottom_inset_mode';
+export const STORAGE_KEY_MANUAL_BROWSER_INSET = 'steem_manual_browser_bottom_inset_px';
 
 export interface DeviceStoreState {
   // Platform & Environment
@@ -31,6 +40,8 @@ export interface DeviceStoreState {
   isMobileBrowser: boolean;
   isWaterfox: boolean;
   isFirefox: boolean;
+  isStandalonePwa: boolean;
+  isGeckoMobileBrowser: boolean;
   platform: DevicePlatform;
 
   // Screen & Viewport Metrics
@@ -42,11 +53,15 @@ export interface DeviceStoreState {
   pageTop: number;
   screenOrientation: 'portrait' | 'landscape';
   formFactor: FormFactor;
+  fixedBottomExceedsDvh: boolean;
 
-  // Universal Virtual Keyboard Detection (Phones, 1600x720, Full HD Tablets 1920x1080/1200)
+  // Universal Virtual Keyboard & Browser Toolbar Detection
   isKeyboardOpen: boolean;
   keyboardOffset: number;
+  autoBrowserBottomInset: number;
   browserBottomInset: number;
+  browserBottomInsetMode: BrowserBottomInsetMode;
+  manualBrowserBottomInsetPx: number;
 
   // Layout & Bar Decisions (Single Source of Truth)
   layoutPreference: LayoutMode;
@@ -57,6 +72,8 @@ export interface DeviceStoreState {
 
   // Actions
   setLayoutPreference: (pref: LayoutMode) => void;
+  setBrowserBottomInsetMode: (mode: BrowserBottomInsetMode) => void;
+  setManualBrowserBottomInsetPx: (px: number) => void;
   updateMetrics: () => void;
 }
 
@@ -69,6 +86,30 @@ const getStoredLayoutPreference = (): LayoutMode => {
     // Ignore storage errors
   }
   return 'auto';
+};
+
+const getStoredBrowserInsetMode = (): BrowserBottomInsetMode => {
+  if (typeof window === 'undefined') return 'auto';
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_BROWSER_INSET_MODE);
+    if (saved === 'auto' || saved === 'manual') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'auto';
+};
+
+const getStoredManualBrowserInsetPx = (): number => {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_MANUAL_BROWSER_INSET);
+    if (saved !== null) {
+      return clampManualBrowserBottomInset(Number(saved));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 0;
 };
 
 export const useDeviceStore = create<DeviceStoreState>((set, get) => {
@@ -86,6 +127,8 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
     platformInfo.isNativeDesktop
   );
   const layoutPref = getStoredLayoutPreference();
+  const initInsetMode = getStoredBrowserInsetMode();
+  const initManualInsetPx = getStoredManualBrowserInsetPx();
   const initOrientation = initW >= initInnerH ? 'landscape' : 'portrait';
   const isMobileLayout = computeMobileLayoutState({
     layoutPreference: layoutPref,
@@ -121,9 +164,13 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
     pageTop: 0,
     screenOrientation: initOrientation,
     formFactor,
+    fixedBottomExceedsDvh: false,
     isKeyboardOpen: false,
     keyboardOffset: 0,
-    browserBottomInset: 0,
+    autoBrowserBottomInset: 0,
+    browserBottomInset: initInsetMode === 'manual' ? initManualInsetPx : 0,
+    browserBottomInsetMode: initInsetMode,
+    manualBrowserBottomInsetPx: initManualInsetPx,
     layoutPreference: layoutPref,
     isMobileLayout,
     isSplitEditorSupported: initW >= 850 && !isMobileLayout,
@@ -137,6 +184,27 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
         // Ignore
       }
       set({ layoutPreference: pref });
+      get().updateMetrics();
+    },
+
+    setBrowserBottomInsetMode: (mode: BrowserBottomInsetMode) => {
+      try {
+        localStorage.setItem(STORAGE_KEY_BROWSER_INSET_MODE, mode);
+      } catch {
+        // Ignore
+      }
+      set({ browserBottomInsetMode: mode });
+      get().updateMetrics();
+    },
+
+    setManualBrowserBottomInsetPx: (px: number) => {
+      const clamped = clampManualBrowserBottomInset(px);
+      try {
+        localStorage.setItem(STORAGE_KEY_MANUAL_BROWSER_INSET, String(clamped));
+      } catch {
+        // Ignore
+      }
+      set({ manualBrowserBottomInsetPx: clamped });
       get().updateMetrics();
     },
 
@@ -200,7 +268,29 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
       );
 
       const effectiveKeyboardOffset = isKeyboardOpen ? Math.max(rawOverlayDiff, heightShrinkDiff) : 0;
-      const browserBottomInset = !isKeyboardOpen ? Math.max(0, currentInnerH - (visualH + offsetTop)) : 0;
+
+      // Multi-source geometric probe for Chrome, Waterfox/GeckoView, and PWA
+      const probe = measureViewportProbe();
+      const autoBrowserBottomInset = computeAutoBrowserBottomInset({
+        innerH: probe.innerH,
+        vvHeight: probe.vvHeight,
+        vvOffsetTop: probe.vvOffsetTop,
+        lvhPx: probe.lvhPx,
+        dvhPx: probe.dvhPx,
+        svhPx: probe.svhPx,
+        fixedBottomY: probe.fixedBottomY,
+        supportsDvh: probe.supportsDvh,
+        isKeyboardOpen,
+      });
+
+      const browserBottomInset = resolveEffectiveBrowserBottomInset({
+        autoInset: autoBrowserBottomInset,
+        mode: state.browserBottomInsetMode,
+        manualInsetPx: state.manualBrowserBottomInsetPx,
+        isStandalonePwa: platformInfo.isStandalonePwa,
+        isKeyboardOpen,
+      });
+
       const orientation: 'portrait' | 'landscape' = currentInnerW >= currentInnerH ? 'landscape' : 'portrait';
 
       const showMobileBottomBar = computeBottomBarVisibility({
@@ -220,6 +310,33 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
         isMobileLayout,
         viewportWidth: currentInnerW,
       });
+
+      const isSplitEditorSupported = currentInnerW >= 850 && !isMobileLayout;
+      const fixedBottomExceedsDvh = !isKeyboardOpen && probe.fixedExceedsDvh;
+
+      // Equality guard to prevent redundant DOM writes & React re-renders during scroll
+      const unchanged =
+        state.viewportWidth === visualW &&
+        state.viewportHeight === visualH &&
+        state.windowInnerWidth === currentInnerW &&
+        state.windowInnerHeight === currentInnerH &&
+        state.offsetTop === offsetTop &&
+        state.pageTop === pageTop &&
+        state.screenOrientation === orientation &&
+        state.formFactor === formFactor &&
+        state.isKeyboardOpen === isKeyboardOpen &&
+        state.keyboardOffset === effectiveKeyboardOffset &&
+        state.autoBrowserBottomInset === autoBrowserBottomInset &&
+        state.browserBottomInset === browserBottomInset &&
+        state.fixedBottomExceedsDvh === fixedBottomExceedsDvh &&
+        state.isMobileLayout === isMobileLayout &&
+        state.isSplitEditorSupported === isSplitEditorSupported &&
+        state.showMobileBottomBar === showMobileBottomBar &&
+        state.isHeaderCompact === isHeaderCompact &&
+        state.isStandalonePwa === platformInfo.isStandalonePwa &&
+        state.isGeckoMobileBrowser === platformInfo.isGeckoMobileBrowser;
+
+      if (unchanged) return;
 
       // Sync CSS custom properties for hardware-accelerated layouts
       if (document.documentElement) {
@@ -250,7 +367,9 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
         // Content area bottom padding: only needed for MobileBottomBar (DesktopStatsFooter sits in DOM flow)
         document.documentElement.style.setProperty(
           '--app-content-bottom-padding',
-          showMobileBottomBar && !isKeyboardOpen ? `calc(4rem + env(safe-area-inset-bottom, 0px))` : '0px'
+          showMobileBottomBar && !isKeyboardOpen
+            ? `calc(4rem + env(safe-area-inset-bottom, 0px) + ${browserBottomInset}px)`
+            : '0px'
         );
 
         // Floating widget position: sits 0.5rem (8px) cleanly above whichever bottom bar/footer is active
@@ -277,14 +396,17 @@ export const useDeviceStore = create<DeviceStoreState>((set, get) => {
         pageTop,
         screenOrientation: orientation,
         formFactor,
+        fixedBottomExceedsDvh,
         isKeyboardOpen,
         keyboardOffset: effectiveKeyboardOffset,
+        autoBrowserBottomInset,
         browserBottomInset,
         isMobileLayout,
-        isSplitEditorSupported: currentInnerW >= 850 && !isMobileLayout,
+        isSplitEditorSupported,
         showMobileBottomBar,
         isHeaderCompact,
       });
     },
   };
 });
+

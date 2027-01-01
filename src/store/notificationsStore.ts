@@ -56,6 +56,9 @@ export interface NotificationsStoreState {
   isPwaInstalled: boolean;
   showPwaBanner: boolean;
   showPwaInstructionsModal: boolean;
+  swUpdateAvailable: boolean;
+  swWaitingWorker: ServiceWorker | null;
+  swOfflineReady: boolean;
 
   setNotifEnabled: (val: boolean | ((prev: boolean) => boolean)) => void;
   setNotifications: (
@@ -75,6 +78,9 @@ export interface NotificationsStoreState {
   setIsPwaInstalled: (val: boolean | ((prev: boolean) => boolean)) => void;
   setShowPwaBanner: (val: boolean | ((prev: boolean) => boolean)) => void;
   setShowPwaInstructionsModal: (val: boolean | ((prev: boolean) => boolean)) => void;
+  setSwUpdateAvailable: (val: boolean) => void;
+  setSwWaitingWorker: (worker: ServiceWorker | null) => void;
+  setSwOfflineReady: (val: boolean) => void;
 }
 
 export const useNotificationsStore = create<NotificationsStoreState>((set) => ({
@@ -89,11 +95,22 @@ export const useNotificationsStore = create<NotificationsStoreState>((set) => ({
   isPwaInstalled: loadInitialIsPwaInstalled(),
   showPwaBanner: loadInitialShowPwaBanner(),
   showPwaInstructionsModal: false,
+  swUpdateAvailable: false,
+  swWaitingWorker: null,
+  swOfflineReady: false,
 
   setNotifEnabled: (val) =>
-    set((state) => ({
-      notifEnabled: typeof val === 'function' ? val(state.notifEnabled) : val,
-    })),
+    set((state) => {
+      const next = typeof val === 'function' ? val(state.notifEnabled) : val;
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem('steem_notif_enabled', String(next));
+        } catch {
+          // ignore
+        }
+      }
+      return { notifEnabled: next };
+    }),
 
   setNotifications: (val) =>
     set((state) => ({
@@ -117,9 +134,17 @@ export const useNotificationsStore = create<NotificationsStoreState>((set) => ({
     })),
 
   setMutedUsers: (val) =>
-    set((state) => ({
-      mutedUsers: typeof val === 'function' ? val(state.mutedUsers) : val,
-    })),
+    set((state) => {
+      const next = typeof val === 'function' ? val(state.mutedUsers) : val;
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem('steem_muted_users', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+      }
+      return { mutedUsers: next };
+    }),
 
   setDeferredPrompt: (deferredPrompt) => set({ deferredPrompt }),
 
@@ -138,4 +163,8 @@ export const useNotificationsStore = create<NotificationsStoreState>((set) => ({
       showPwaInstructionsModal:
         typeof val === 'function' ? val(state.showPwaInstructionsModal) : val,
     })),
+
+  setSwUpdateAvailable: (swUpdateAvailable) => set({ swUpdateAvailable }),
+  setSwWaitingWorker: (swWaitingWorker) => set({ swWaitingWorker }),
+  setSwOfflineReady: (swOfflineReady) => set({ swOfflineReady }),
 }));

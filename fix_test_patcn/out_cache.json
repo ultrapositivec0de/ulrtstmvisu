@@ -1,17 +1,16 @@
 {
   "tauriInfo": {
     "productName": "Ultra Steem Editor",
-    "version": "4.8.18",
+    "version": "4.8.21",
     "identifier": "com.ultraeditor.desktop",
     "appSecurity": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self' https: wss:; font-src 'self' data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     }
   },
   "publicFiles": [
     "public/.nojekyll",
     "public/.well-known/assetlinks.json",
     "public/apple-touch-icon.png",
-    "public/assets/aistudio/k1_1b53ac8e.png",
     "public/favicon.png",
     "public/fonts/a11y/INCLUSION-UKR-README.md",
     "public/fonts/a11y/LICENSE-e-Ukraine.txt",
@@ -24,7 +23,6 @@
     "public/icon-512.png",
     "public/icon.png",
     "public/icon.svg",
-    "public/lite.html",
     "public/manifest.json",
     "public/sw.js"
   ],
@@ -76,494 +74,644 @@
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 16,
-      "text": "const SAFE_CACHE_DIR_NAMES: &[&str] = &["
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 17,
-      "text": "\"webkitcache\","
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
       "line": 18,
-      "text": "\"networkcache\","
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 19,
-      "text": "\"mediacache\","
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 20,
-      "text": "\"cache\","
+      "text": "\"webkitgtk\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 21,
-      "text": "\"code cache\","
+      "text": "const SAFE_CACHE_DIR_NAMES: &[&str] = &["
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 22,
-      "text": "\"gpucache\","
+      "text": "\"webkitcache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 23,
-      "text": "\"dawncache\","
+      "text": "\"networkcache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 24,
-      "text": "\"fscacheddata\","
+      "text": "\"mediacache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 25,
-      "text": "\"scriptcache\","
+      "text": "\"cache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 26,
-      "text": "\"shader_cache\","
+      "text": "\"code cache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 27,
-      "text": "\"shadercache\","
+      "text": "\"gpucache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 28,
-      "text": "\"grshadercache\","
+      "text": "\"dawncache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 29,
-      "text": "\"cachestorage\","
+      "text": "\"fscacheddata\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 30,
-      "text": "\"applicationcache\","
+      "text": "\"scriptcache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 31,
+      "text": "\"shader_cache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 32,
+      "text": "\"shadercache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 33,
+      "text": "\"grshadercache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 34,
+      "text": "\"cachestorage\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 35,
+      "text": "\"applicationcache\","
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 36,
       "text": "\"offlinewebapplicationcache\","
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 38,
+      "line": 43,
       "text": "\"indexeddb\","
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 39,
+      "line": 44,
       "text": "\"localstorage\","
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 50,
+      "line": 56,
+      "text": "pub struct CachePathSize {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 64,
       "text": "pub struct LinuxCacheDirEntry {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 54,
+      "line": 68,
       "text": "pub cache_paths: Vec<String>,"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 85,
+      "line": 69,
+      "text": "pub cache_path_sizes: Vec<CachePathSize>,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 102,
       "text": "if let Ok(entries) = fs::read_dir(path) {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 109,
+      "line": 127,
       "text": "match fs::remove_file(path) {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 121,
+      "line": 143,
       "text": "if let Ok(entries) = fs::read_dir(path) {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 128,
+      "line": 151,
       "text": "if let Err(e) = fs::remove_dir(path) {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 140,
+      "line": 167,
       "text": "fn collect_safe_cache_subdirs("
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 143,
+      "line": 170,
       "text": "is_strictly_cache_root: bool,"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 150,
+      "line": 177,
       "text": "let Ok(entries) = fs::read_dir(dir) else {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 167,
+      "line": 194,
       "text": "if SAFE_CACHE_DIR_NAMES.iter().any(|c| name == *c)"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 168,
-      "text": "|| (is_strictly_cache_root && (name == \"webkit\" || name == \"webkitgtk\"))"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 175,
-      "text": "&& (name == \"ebwebview\""
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 177,
-      "text": "|| name == \"webkit\""
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 178,
-      "text": "|| name == \"webkitgtk\""
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 179,
-      "text": "|| name == \"webkitwebsitedata\")"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 181,
-      "text": "collect_safe_cache_subdirs(&child_path, depth + 1, is_strictly_cache_root, out);"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 186,
-      "text": "fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEntry> {"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 187,
-      "text": "let mut results: Vec<LinuxCacheDirEntry> = Vec::new();"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 192,
-      "text": "let xdg_cache = std::env::var_os(\"XDG_CACHE_HOME\")"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
       "line": 195,
-      "text": ".or_else(|| home_dir.as_ref().map(|h| h.join(\".cache\")));"
+      "text": "|| (is_strictly_cache_root"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 196,
-      "text": "let xdg_data = std::env::var_os(\"XDG_DATA_HOME\")"
+      "text": "&& (name == \"webkit\" || name == \"webkitgtk\" || name == \"webkitwebsitedata\"))"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 201,
-      "text": "let mut inspect_candidate = |id: &str, label: String, base: PathBuf, strictly_cache: bool, is_current: bool| {"
+      "line": 203,
+      "text": "&& (name == \"ebwebview\""
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 205,
+      "text": "|| name == \"webkit\""
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 206,
+      "text": "|| name == \"webkitgtk\""
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 207,
-      "text": "let mut cache_subdirs: Vec<PathBuf> = Vec::new();"
+      "text": "|| name == \"webkitwebsitedata\""
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 208,
-      "text": "collect_safe_cache_subdirs(&base, 0, strictly_cache, &mut cache_subdirs);"
+      "line": 212,
+      "text": "collect_safe_cache_subdirs(&child_path, depth + 1, is_strictly_cache_root, out);"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 209,
-      "text": "if cache_subdirs.is_empty() {"
+      "line": 217,
+      "text": "fn discover_native_cache_entries(app: &tauri::AppHandle) -> Vec<LinuxCacheDirEntry> {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 215,
-      "text": "let mut cache_paths = Vec::with_capacity(cache_subdirs.len());"
+      "line": 218,
+      "text": "let mut results: Vec<LinuxCacheDirEntry> = Vec::new();"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 216,
-      "text": "for sub in cache_subdirs {"
+      "line": 225,
+      "text": "let xdg_cache = std::env::var_os(\"XDG_CACHE_HOME\")"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 220,
-      "text": "cache_paths.push(sub.to_string_lossy().to_string());"
+      "line": 228,
+      "text": ".or_else(|| home_dir.as_ref().map(|h| h.join(\".cache\")));"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 223,
-      "text": "results.push(LinuxCacheDirEntry {"
+      "line": 229,
+      "text": "let xdg_data = std::env::var_os(\"XDG_DATA_HOME\")"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 227,
-      "text": "cache_paths,"
+      "line": 233,
+      "text": "let local_app_data = std::env::var_os(\"LOCALAPPDATA\")"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 235,
-      "text": "if let Ok(app_cache) = app.path().app_cache_dir() {"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 238,
-      "text": "format!(\"{} (Cache)\", current_id),"
+      "line": 236,
+      "text": "let app_data = std::env::var_os(\"APPDATA\")"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 239,
-      "text": "app_cache,"
+      "text": "let mac_caches = home_dir.as_ref().map(|h| h.join(\"Library/Caches\"));"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 244,
-      "text": "if let Ok(app_local) = app.path().app_local_data_dir() {"
+      "line": 240,
+      "text": "let mac_webkit = home_dir.as_ref().map(|h| h.join(\"Library/WebKit\"));"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 247,
-      "text": "format!(\"{} (WebView Cache)\", current_id),"
+      "line": 241,
+      "text": "let os_temp_dir = std::env::temp_dir();"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 256,
-      "text": "if let Some(ref cache_root) = xdg_cache {"
+      "line": 243,
+      "text": "let mut inspect_candidate = |id: &str, label: String, base: PathBuf, strictly_cache: bool, is_current: bool| {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 249,
+      "text": "let mut cache_subdirs: Vec<PathBuf> = Vec::new();"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 250,
+      "text": "collect_safe_cache_subdirs(&base, 0, strictly_cache, &mut cache_subdirs);"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 251,
+      "text": "if cache_subdirs.is_empty() {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 257,
+      "text": "let mut cache_paths = Vec::with_capacity(cache_subdirs.len());"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 258,
+      "text": "let mut cache_path_sizes = Vec::with_capacity(cache_subdirs.len());"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 259,
-      "text": "format!(\"~/.cache/{}\", ident),"
+      "text": "for sub in cache_subdirs {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 260,
-      "text": "cache_root.join(ident),"
+      "line": 264,
+      "text": "cache_paths.push(p_str.clone());"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 265,
-      "text": "if let Some(ref data_root) = xdg_data {"
+      "text": "cache_path_sizes.push(CachePathSize {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 280,
+      "line": 272,
       "text": "results.push(LinuxCacheDirEntry {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 284,
-      "text": "cache_paths: Vec::new(),"
+      "line": 276,
+      "text": "cache_paths,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 277,
+      "text": "cache_path_sizes,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 286,
+      "text": "if let Ok(app_cache) = app.path().app_cache_dir() {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 289,
+      "text": "format!(\"{} (Cache)\", current_id),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 290,
+      "text": "app_cache,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 295,
+      "text": "if let Ok(app_local) = app.path().app_local_data_dir() {"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 298,
-      "text": "#[tauri::command]"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 303,
-      "text": "#[tauri::command]"
+      "text": "format!(\"{} (WebView Cache)\", current_id),"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 304,
-      "text": "fn scan_linux_cache_dirs(app: tauri::AppHandle) -> Result<Vec<LinuxCacheDirEntry>, String> {"
+      "text": "if let Ok(app_data_dir) = app.path().app_data_dir() {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 305,
-      "text": "Ok(discover_native_cache_entries(&app))"
+      "line": 307,
+      "text": "format!(\"{} (App Data Cache)\", current_id),"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 308,
-      "text": "#[tauri::command]"
-    },
-    {
-      "file": "src-tauri/src/lib.rs",
-      "line": 309,
-      "text": "fn clear_linux_cache_targets("
+      "text": "app_data_dir,"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 313,
-      "text": "let entries = discover_native_cache_entries(&app);"
+      "text": "if let Ok(app_cfg_dir) = app.path().app_config_dir() {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 319,
-      "text": "for p in entry.cache_paths {"
+      "line": 316,
+      "text": "format!(\"{} (Config Cache)\", current_id),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 356,
-      "text": "#[tauri::command]"
+      "line": 325,
+      "text": "if let Some(ref cache_root) = xdg_cache {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 357,
-      "text": "fn clear_webview_browsing_data(app: tauri::AppHandle) -> Result<ClearNativeResult, String> {"
+      "line": 328,
+      "text": "format!(\"~/.cache/{}\", ident),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 358,
-      "text": "clear_linux_cache_targets(app, Vec::new())"
+      "line": 329,
+      "text": "cache_root.join(ident),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 363,
-      "text": "// Вимикаємо ВСЕ апаратне прискорення для WebKit на Linux"
+      "line": 334,
+      "text": "if let Some(ref data_root) = xdg_data {"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 366,
-      "text": "std::env::set_var(\"WEBKIT_DISABLE_COMPOSITING_MODE\", \"1\");"
+      "line": 346,
+      "text": "format!(\"%LOCALAPPDATA%\\\\{}\", ident),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 367,
-      "text": "std::env::set_var(\"WEBKIT_DISABLE_DMABUF_RENDERER\", \"1\");"
+      "line": 353,
+      "text": "format!(\"%LOCALAPPDATA%\\\\{}\\\\EBWebView\", ident),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 378,
-      "text": "scan_linux_cache_dirs,"
+      "line": 354,
+      "text": "win_local.join(ident).join(\"EBWebView\"),"
     },
     {
       "file": "src-tauri/src/lib.rs",
-      "line": 379,
-      "text": "clear_linux_cache_targets,"
+      "line": 362,
+      "text": "format!(\"%APPDATA%\\\\{}\", ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 368,
+      "text": "if let Some(ref caches_dir) = mac_caches {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 371,
+      "text": "format!(\"~/Library/Caches/{}\", ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 372,
+      "text": "caches_dir.join(ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 377,
+      "text": "if let Some(ref webkit_dir) = mac_webkit {"
     },
     {
       "file": "src-tauri/src/lib.rs",
       "line": 380,
+      "text": "format!(\"~/Library/WebKit/{}\", ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 381,
+      "text": "webkit_dir.join(ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 386,
+      "text": "// Only inspect app-scoped subdirectories inside temp_dir (never the global temp root)"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 390,
+      "text": "os_temp_dir.join(ident),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 400,
+      "text": "results.push(LinuxCacheDirEntry {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 404,
+      "text": "cache_paths: Vec::new(),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 405,
+      "text": "cache_path_sizes: Vec::new(),"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 420,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 425,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 426,
+      "text": "fn scan_linux_cache_dirs(app: tauri::AppHandle) -> Result<Vec<LinuxCacheDirEntry>, String> {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 427,
+      "text": "Ok(discover_native_cache_entries(&app))"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 430,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 431,
+      "text": "fn clear_linux_cache_targets("
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 435,
+      "text": "let entries = discover_native_cache_entries(&app);"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 441,
+      "text": "for p in entry.cache_paths {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 481,
+      "text": "#[tauri::command]"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 482,
+      "text": "fn clear_webview_browsing_data(app: tauri::AppHandle) -> Result<ClearNativeResult, String> {"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 483,
+      "text": "// Intentionally does NOT call WebviewWindow::clear_all_browsing_data(), because that also wipes"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 484,
+      "text": "// IndexedDB and localStorage (drafts, Vault keys, and reserved gallery images)."
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 485,
+      "text": "// Instead, purge only strictly whitelisted disk cache directories and report locked files."
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 486,
+      "text": "clear_linux_cache_targets(app, Vec::new())"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 491,
+      "text": "// Вимикаємо ВСЕ апаратне прискорення для WebKit на Linux"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 494,
+      "text": "std::env::set_var(\"WEBKIT_DISABLE_COMPOSITING_MODE\", \"1\");"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 495,
+      "text": "std::env::set_var(\"WEBKIT_DISABLE_DMABUF_RENDERER\", \"1\");"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 506,
+      "text": "scan_linux_cache_dirs,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 507,
+      "text": "clear_linux_cache_targets,"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "line": 508,
       "text": "clear_webview_browsing_data"
     }
   ],
   "idbDbs": [
     {
+      "file": "src/__tests__/appSmoke.test.tsx",
+      "line": 24,
+      "text": "vi.mock('idb-keyval', () => {"
+    },
+    {
       "file": "src/components/modals/AboutModal.tsx",
-      "line": 169,
+      "line": 183,
       "text": "{ n: 'idb-keyval', v: '6.2.2', d: t('pkgDesc_idb') },"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 276,
+      "line": 301,
       "text": "{ n: 'idb-keyval', v: '6.2.2', d: t('pkgDesc_idb') },"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
       "line": 3,
       "text": "const DB_NAME = 'steem_image_cache_v1';"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
       "line": 5,
       "text": "const STORE_NAME = 'images';"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 221,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 48,
       "text": "const req = indexedDB.open(DB_NAME, DB_VERSION);"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 224,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 51,
       "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 225,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 52,
       "text": "const store = db.createObjectStore(STORE_NAME, { keyPath: 'canonicalUrl' });"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 271,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 98,
       "text": "const req = indexedDB.deleteDatabase(DB_NAME);"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 302,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 124,
       "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 303,
-      "text": "const store = tx.objectStore(STORE_NAME);"
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 125,
+      "text": "const req = tx.objectStore(STORE_NAME).get(canonicalUrl);"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 342,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 160,
       "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 343,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 161,
+      "text": "const req = tx.objectStore(STORE_NAME).getAll();"
+    },
+    {
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 192,
+      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
+    },
+    {
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 193,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 446,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 221,
       "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 447,
-      "text": "const store = tx.objectStore(STORE_NAME);"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 586,
-      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 587,
-      "text": "tx.objectStore(STORE_NAME).put(updated);"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 617,
-      "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 618,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 222,
       "text": "tx.objectStore(STORE_NAME).delete(canonicalUrl);"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 701,
-      "text": "const tx = freshDb.transaction(STORE_NAME, 'readwrite');"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 702,
-      "text": "const store = tx.objectStore(STORE_NAME);"
-    },
-    {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 728,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 248,
       "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
     },
     {
-      "file": "src/services/imageCacheDb.ts",
-      "line": 729,
+      "file": "src/services/media/imageCache/imageCacheIdbStore.ts",
+      "line": 249,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
@@ -707,6 +855,11 @@
       "text": "tx.objectStore(STORE_NAME).delete(id);"
     },
     {
+      "file": "src/services/reader/pinnedPostsStorage.ts",
+      "line": 1,
+      "text": "import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';"
+    },
+    {
       "file": "src/services/readerCacheDb.ts",
       "line": 3,
       "text": "const DB_NAME = 'steem_reader_feed_cache_v1';"
@@ -718,67 +871,67 @@
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 83,
+      "line": 92,
       "text": "const request = indexedDB.open(DB_NAME, DB_VERSION);"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 86,
+      "line": 95,
       "text": "if (!db.objectStoreNames.contains(STORE_NAME)) {"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 87,
+      "line": 96,
       "text": "db.createObjectStore(STORE_NAME, { keyPath: 'tag' });"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 129,
+      "line": 138,
       "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 130,
+      "line": 139,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 173,
+      "line": 182,
       "text": "const tx = db.transaction(STORE_NAME, 'readonly');"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 174,
+      "line": 183,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 225,
+      "line": 234,
       "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 226,
+      "line": 235,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 254,
+      "line": 263,
       "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 255,
+      "line": 264,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 282,
+      "line": 291,
       "text": "const tx = db.transaction(STORE_NAME, 'readwrite');"
     },
     {
       "file": "src/services/readerCacheDb.ts",
-      "line": 283,
+      "line": 292,
       "text": "const store = tx.objectStore(STORE_NAME);"
     },
     {
@@ -802,63 +955,193 @@
       "text": "idbStoreInstance = createStore(ACTIVE_VAULT_DB_NAME, ACTIVE_VAULT_STORE_NAME);"
     },
     {
+      "file": "src/services/security/vaultApiKeys.ts",
+      "line": 1,
+      "text": "import { get, set, del } from 'idb-keyval';"
+    },
+    {
       "file": "src/services/securityService.ts",
-      "line": 3,
+      "line": 1,
       "text": "import { get, set, del } from 'idb-keyval';"
     }
   ],
   "cacheApiCalls": [
     {
+      "file": "src/components/modals/settings/SettingsKeysAndPwaTabs.tsx",
+      "line": 130,
+      "text": "if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {"
+    },
+    {
       "file": "src/hooks/usePwaAndNotifications.ts",
-      "line": 244,
+      "line": 227,
       "text": "if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {"
     },
     {
       "file": "src/hooks/usePwaAndNotifications.ts",
-      "line": 250,
-      "text": "navigator.serviceWorker.register(swUrl, { scope: baseDir })"
+      "line": 238,
+      "text": "navigator.serviceWorker.addEventListener('message', swMessageHandler);"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 240,
+      "text": "navigator.serviceWorker"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 241,
+      "text": ".register(swUrl, { scope: baseDir })"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 245,
+      "text": "const notifyWaiting = (worker: ServiceWorker | null) => {"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 252,
+      "text": "if (reg.waiting && navigator.serviceWorker.controller) {"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 260,
+      "text": "if (installing.state === 'installed' && navigator.serviceWorker.controller) {"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 297,
+      "text": "navigator.serviceWorker"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 301,
+      "text": "void reg.unregister();"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 354,
+      "text": "if (swMessageHandler && 'serviceWorker' in navigator) {"
+    },
+    {
+      "file": "src/hooks/usePwaAndNotifications.ts",
+      "line": 355,
+      "text": "navigator.serviceWorker.removeEventListener('message', swMessageHandler);"
     },
     {
       "file": "src/services/cacheManagerService.ts",
-      "line": 624,
+      "line": 105,
       "text": "const cacheNames = await withTimeout(caches.keys(), 2000, []);"
     },
     {
       "file": "src/services/cacheManagerService.ts",
-      "line": 626,
+      "line": 107,
       "text": "const cache = await withTimeout<Cache | null>(caches.open(name), 1500, null);"
     },
     {
       "file": "src/services/cacheManagerService.ts",
-      "line": 784,
+      "line": 266,
       "text": "const cacheKeys = await withTimeout(caches.keys(), 2500, []);"
     },
     {
       "file": "src/services/cacheManagerService.ts",
-      "line": 786,
-      "text": "Promise.all(cacheKeys.map((k) => caches.delete(k))),"
+      "line": 270,
+      "text": "await withTimeout(Promise.all(deletableKeys.map((k) => caches.delete(k))), 3000, []);"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 9,
+      "text": "export async function getActiveServiceWorker(): Promise<ServiceWorker | null> {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 10,
+      "text": "if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 13,
+      "text": "if (navigator.serviceWorker.controller) {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 14,
+      "text": "return navigator.serviceWorker.controller;"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 17,
+      "text": "const reg = await navigator.serviceWorker.ready;"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 25,
+      "text": "worker: ServiceWorker | null,"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 41,
+      "text": "const worker = await getActiveServiceWorker();"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 70,
+      "text": "void getActiveServiceWorker().then((worker) => {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 85,
+      "text": "export function applySwUpdate(waitingWorker: ServiceWorker | null): void {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 86,
+      "text": "if (!waitingWorker || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 94,
+      "text": "navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);"
+    },
+    {
+      "file": "src/services/pwa/swBridge.ts",
+      "line": 98,
+      "text": "navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);"
+    },
+    {
+      "file": "src/store/notificationsStore.ts",
+      "line": 60,
+      "text": "swWaitingWorker: ServiceWorker | null;"
+    },
+    {
+      "file": "src/store/notificationsStore.ts",
+      "line": 82,
+      "text": "setSwWaitingWorker: (worker: ServiceWorker | null) => void;"
     }
   ],
   "tauriInvokes": [
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 16,
-      "text": "} from './nativeService';"
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 1,
+      "text": "import { getNeutralinoBackupStats, isNeutralino, isTauri } from '../nativeService';"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 456,
-      "text": "invoke<LinuxCacheDirEntry[]>('scan_linux_cache_dirs'),"
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 330,
+      "text": "const dirs = await withTimeout<LinuxCacheDirEntry[]>(invoke<LinuxCacheDirEntry[]>('scan_linux_cache_dirs'), 5000, []);"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 481,
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 379,
       "text": "invoke<ClearNativeResult>('clear_linux_cache_targets', { paths: targetPaths }),"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 487,
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 385,
       "text": "invoke<ClearNativeResult>('clear_webview_browsing_data'),"
+    },
+    {
+      "file": "src/services/cacheManagerService.ts",
+      "line": 26,
+      "text": "import { syncNeutralinoBackupNow } from './nativeService';"
     },
     {
       "file": "src/services/nativeService.ts",
@@ -877,12 +1160,12 @@
     },
     {
       "file": "src/services/updateCheckService.ts",
-      "line": 2,
+      "line": 1,
       "text": "import { isTauri, isNeutralino } from './nativeService';"
     },
     {
       "file": "src/services/updateCheckService.ts",
-      "line": 141,
+      "line": 142,
       "text": "const nativeRes = await tauriInternals.invoke('plugin:updater|check');"
     },
     {
@@ -893,19 +1176,24 @@
   ],
   "tauriFsOps": [
     {
+      "file": "src/__tests__/appSmoke.test.tsx",
+      "line": 82,
+      "text": "container.remove();"
+    },
+    {
+      "file": "src/__tests__/viewportAndWidgetLayout.test.ts",
+      "line": 396,
+      "text": "container.remove();"
+    },
+    {
       "file": "src/components/editor/WysiwygCanvas.tsx",
-      "line": 126,
+      "line": 130,
       "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/components/editor/WysiwygCanvas.tsx",
-      "line": 187,
+      "line": 191,
       "text": "el.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
-    },
-    {
-      "file": "src/components/editor/WysiwygCanvas.tsx",
-      "line": 210,
-      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/components/editor/WysiwygCanvas.tsx",
@@ -914,42 +1202,37 @@
     },
     {
       "file": "src/components/editor/WysiwygCanvas.tsx",
-      "line": 298,
+      "line": 218,
+      "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
+    },
+    {
+      "file": "src/components/editor/WysiwygCanvas.tsx",
+      "line": 302,
       "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/hooks/editor/events/useEditorDropUpload.ts",
-      "line": 107,
+      "line": 114,
       "text": "mirror.remove();"
     },
     {
-      "file": "src/hooks/editor/events/useEditorDropUpload.ts",
-      "line": 317,
-      "text": "anchor.remove();"
-    },
-    {
-      "file": "src/hooks/editor/events/useEditorDropUpload.ts",
-      "line": 319,
-      "text": "parentP.remove();"
-    },
-    {
       "file": "src/hooks/editor/events/useEditorScrollAndCaretSync.ts",
-      "line": 77,
+      "line": 104,
       "text": "marker.remove();"
     },
     {
       "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
-      "line": 95,
+      "line": 113,
       "text": "liNode.remove();"
     },
     {
       "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
-      "line": 319,
+      "line": 299,
       "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/hooks/editor/events/useWysiwygKeyDown.ts",
-      "line": 337,
+      "line": 317,
       "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
@@ -969,52 +1252,57 @@
     },
     {
       "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
-      "line": 135,
-      "text": "liElement.remove();"
-    },
-    {
-      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
       "line": 138,
       "text": "liElement.remove();"
     },
     {
       "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
-      "line": 149,
+      "line": 141,
       "text": "liElement.remove();"
     },
     {
       "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
-      "line": 323,
+      "line": 152,
+      "text": "liElement.remove();"
+    },
+    {
+      "file": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+      "line": 347,
       "text": "block.remove();"
     },
     {
       "file": "src/hooks/reader/useReaderInbox.ts",
-      "line": 282,
+      "line": 373,
+      "text": "el.classList.remove(\"ring-2\", \"ring-cyan-500\", \"bg-cyan-500/10\");"
+    },
+    {
+      "file": "src/hooks/reader/useReaderInbox.ts",
+      "line": 457,
       "text": "el.classList.remove(\"ring-2\", \"ring-cyan-500\", \"bg-cyan-500/10\");"
     },
     {
       "file": "src/hooks/useTableOperations.ts",
-      "line": 107,
+      "line": 110,
       "text": "activeTableRow.remove();"
     },
     {
       "file": "src/hooks/useTableOperations.ts",
-      "line": 109,
+      "line": 112,
       "text": "table.remove();"
     },
     {
       "file": "src/hooks/useTableOperations.ts",
-      "line": 125,
+      "line": 129,
       "text": "row.cells[colIndex].remove();"
     },
     {
       "file": "src/hooks/useTableOperations.ts",
-      "line": 130,
+      "line": 134,
       "text": "activeTable.remove();"
     },
     {
       "file": "src/hooks/useTableOperations.ts",
-      "line": 143,
+      "line": 148,
       "text": "activeTable.remove();"
     },
     {
@@ -1024,28 +1312,33 @@
     },
     {
       "file": "src/lib/editorSync.ts",
-      "line": 208,
+      "line": 273,
       "text": "clone.classList?.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 406,
-      "text": "fsApi.remove(target).then(() => true),"
+      "file": "src/locales/locales.test.ts",
+      "line": 100,
+      "text": "const text = fs.readFileSync(file, 'utf8');"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 436,
-      "text": "fsApi.remove(childPath).then(() => true),"
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 296,
+      "text": "const directOk = await withTimeout(fsApi.remove(target).then(() => true), 6000, false);"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 444,
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 314,
+      "text": "const fileOk = await withTimeout(fsApi.remove(childPath).then(() => true), 2000, false);"
+    },
+    {
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 319,
       "text": "await withTimeout(fsApi.remove(target).then(() => true), 2000, false);"
     },
     {
-      "file": "src/services/cacheManagerService.ts",
-      "line": 537,
-      "text": "Neutralino.filesystem.remove('neutralinojs.log').then(() => true),"
+      "file": "src/services/cache/nativeLinuxCacheService.ts",
+      "line": 426,
+      "text": "await withTimeout(neu.filesystem.remove('neutralinojs.log').then(() => true), 1000, false);"
     },
     {
       "file": "src/services/nativeHttpService.ts",
@@ -1083,19 +1376,39 @@
       "text": "await writeFile(filePath, uint8Array);"
     },
     {
+      "file": "src/utils/editor/uploadPlaceholderHelpers.ts",
+      "line": 356,
+      "text": "anchor.remove();"
+    },
+    {
+      "file": "src/utils/editor/uploadPlaceholderHelpers.ts",
+      "line": 358,
+      "text": "parentP.remove();"
+    },
+    {
       "file": "src/utils/editor/wysiwygDomSerializer.ts",
-      "line": 106,
+      "line": 103,
       "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/utils/editor/wysiwygDomSerializer.ts",
-      "line": 110,
+      "line": 107,
       "text": "spacerEl.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/utils/editor/wysiwygDomSerializer.ts",
-      "line": 150,
+      "line": 147,
       "text": ".forEach((el) => el.remove());"
+    },
+    {
+      "file": "src/utils/editor/wysiwygDomSerializer.ts",
+      "line": 155,
+      "text": "spacer.remove();"
+    },
+    {
+      "file": "src/utils/editor/wysiwygDomSerializer.ts",
+      "line": 157,
+      "text": "spacer.classList.remove('table-spacer', 'top-spacer', 'bottom-spacer');"
     },
     {
       "file": "src/utils/fileSaver.ts",
@@ -1131,9 +1444,14 @@
       "file": "src/utils/fileSaver.ts",
       "line": 218,
       "text": "if (tauri?.fs?.writeFile) writeFn = tauri.fs.writeFile;"
+    },
+    {
+      "file": "src/utils/markdownParser.ts",
+      "line": 131,
+      "text": "inputEl.remove();"
     }
   ],
-  "localStorageKeysCount": 70,
+  "localStorageKeysCount": 56,
   "localStorageKeys": [
     {
       "key": "steem_app_active_view",
@@ -1142,21 +1460,17 @@
         "setItem"
       ],
       "files": [
-        "src/stores/useAppUIStore.ts:26",
-        "src/stores/useAppUIStore.ts:43"
+        "src/store/appUIStore.ts:26",
+        "src/store/appUIStore.ts:43"
       ]
     },
     {
       "key": "steem_app_agent",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/AboutModal.tsx:127",
-        "src/components/modals/AboutModal.tsx:142",
-        "src/components/modals/settings/SettingsAboutTab.tsx:322",
-        "src/components/modals/settings/SettingsAboutTab.tsx:336",
         "src/hooks/usePostSettings.ts:19",
         "src/hooks/usePostSettings.ts:22",
         "src/hooks/usePostSettings.ts:57"
@@ -1169,65 +1483,30 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/useSteemAuth.ts:10",
-        "src/hooks/useSteemAuth.ts:26",
-        "src/hooks/useSteemAuth.ts:162",
-        "src/hooks/useSteemAuth.ts:175"
-      ]
-    },
-    {
-      "key": "steem_autosave_temp",
-      "ops": [
-        "setItem",
-        "getItem"
-      ],
-      "files": [
-        "src/hooks/editor/useCodeEditorSync.ts:293",
-        "src/hooks/editor/useWysiwygSelectionActions.ts:266",
-        "src/hooks/editor/useWysiwygSelectionActions.ts:320",
-        "src/stores/useEditorStore.ts:85"
-      ]
-    },
-    {
-      "key": "steem_autosave_temp_visual_html",
-      "ops": [
-        "removeItem",
-        "setItem"
-      ],
-      "files": [
-        "src/components/header/HeaderRightActions.tsx:523",
-        "src/components/modals/DraftsModal.tsx:151",
-        "src/components/modals/DraftsModal.tsx:160",
-        "src/hooks/editor/useWysiwygSelectionActions.ts:281"
+        "src/store/authSessionStore.ts:12",
+        "src/store/authSessionStore.ts:109",
+        "src/store/authSessionStore.ts:192",
+        "src/store/authSessionStore.ts:201"
       ]
     },
     {
       "key": "steem_beautify",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/editor/EditorSpacingPopover.tsx:108",
-        "src/components/editor/EditorTopBar.tsx:234",
-        "src/components/modals/QuickStyleMenu.tsx:201",
-        "src/stores/useEditorStore.ts:106",
-        "src/stores/useEditorStore.ts:181"
+        "src/store/editorStore.ts:99",
+        "src/store/editorStore.ts:179"
       ]
     },
     {
       "key": "steem_cached_curation_posts",
       "ops": [
-        "getItem",
-        "setItem",
-        "removeItem"
+        "getItem"
       ],
       "files": [
-        "src/hooks/reader/useReaderCuration.ts:44",
-        "src/hooks/reader/useReaderCuration.ts:78",
-        "src/services/cacheManagerService.ts:591",
-        "src/services/cacheManagerService.ts:717",
-        "src/services/cacheManagerService.ts:719"
+        "src/hooks/reader/useReaderCuration.ts:45"
       ]
     },
     {
@@ -1236,8 +1515,7 @@
         "removeItem"
       ],
       "files": [
-        "src/hooks/reader/useReaderFeedData.ts:263",
-        "src/services/cacheManagerService.ts:686"
+        "src/services/readerCacheDb.ts:38"
       ]
     },
     {
@@ -1252,33 +1530,12 @@
       ]
     },
     {
-      "key": "steem_editor_cursor",
-      "ops": [
-        "setItem",
-        "getItem"
-      ],
-      "files": [
-        "src/hooks/editor/useCodeEditorSync.ts:330",
-        "src/hooks/editor/useWysiwygCursorBridge.ts:227",
-        "src/hooks/editor/useWysiwygCursorBridge.ts:237",
-        "src/hooks/useEditorModeManager.ts:74",
-        "src/hooks/useEditorModeManager.ts:227",
-        "src/hooks/useEditorModeManager.ts:323",
-        "src/hooks/useEditorModeManager.ts:472",
-        "src/hooks/useEditorShortcutsAndAutosave.ts:149"
-      ]
-    },
-    {
       "key": "steem_editor_font",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/QuickStyleMenu.tsx:142",
-        "src/components/modals/QuickStyleMenu.tsx:167",
-        "src/components/modals/settings/SettingsAppearanceSection.tsx:237",
-        "src/components/modals/settings/SettingsAppearanceSection.tsx:265",
         "src/hooks/useThemeAndStyles.ts:152",
         "src/hooks/useThemeAndStyles.ts:272"
       ]
@@ -1286,14 +1543,10 @@
     {
       "key": "steem_editor_font_size",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/editor/EditorSpacingPopover.tsx:197",
-        "src/components/editor/EditorSpacingPopover.tsx:220",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:136",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:160",
         "src/hooks/useThemeAndStyles.ts:161",
         "src/hooks/useThemeAndStyles.ts:276"
       ]
@@ -1305,9 +1558,9 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/useEditorModeManager.ts:53",
-        "src/hooks/useEditorModeManager.ts:413",
-        "src/hooks/useEditorModeManager.ts:449"
+        "src/hooks/useEditorModeManager.ts:61",
+        "src/hooks/useEditorModeManager.ts:455",
+        "src/hooks/useEditorModeManager.ts:491"
       ]
     },
     {
@@ -1317,74 +1570,20 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/useEditorModeManager.ts:46",
-        "src/hooks/useEditorModeManager.ts:51",
-        "src/hooks/useEditorModeManager.ts:396"
-      ]
-    },
-    {
-      "key": "steem_editor_scroll",
-      "ops": [
-        "setItem",
-        "getItem",
-        "removeItem"
-      ],
-      "files": [
-        "src/components/editor/EditorPane.tsx:152",
-        "src/hooks/editor/events/useEditorScrollAndCaretSync.ts:111",
-        "src/hooks/useEditorModeManager.ts:251",
-        "src/hooks/useEditorModeManager.ts:370",
-        "src/hooks/useEditorModeManager.ts:525"
-      ]
-    },
-    {
-      "key": "steem_editor_source_links",
-      "ops": [
-        "getItem",
-        "setItem",
-        "removeItem"
-      ],
-      "files": [
-        "src/hooks/useSteemGallery.ts:227",
-        "src/hooks/useSteemGallery.ts:284",
-        "src/services/cacheManagerService.ts:764"
-      ]
-    },
-    {
-      "key": "steem_enabled_tools",
-      "ops": [
-        "setItem"
-      ],
-      "files": [
-        "src/components/editor/TamedWidgetSettingsMenu.tsx:266"
+        "src/hooks/useEditorModeManager.ts:54",
+        "src/hooks/useEditorModeManager.ts:59",
+        "src/hooks/useEditorModeManager.ts:438"
       ]
     },
     {
       "key": "steem_exif_enabled",
       "ops": [
-        "setItem",
-        "getItem"
-      ],
-      "files": [
-        "src/components/sidebar/SidebarGalleryControlsPanel.tsx:301",
-        "src/hooks/gallery/useImageUploadPipeline.ts:70",
-        "src/hooks/gallery/useImageUploadPipeline.ts:75"
-      ]
-    },
-    {
-      "key": "steem_gallery_cache_results",
-      "ops": [
         "getItem",
-        "removeItem",
         "setItem"
       ],
       "files": [
-        "src/hooks/useImageSearch.ts:24",
-        "src/hooks/useImageSearch.ts:42",
-        "src/hooks/useImageSearch.ts:44",
-        "src/services/cacheManagerService.ts:619",
-        "src/services/cacheManagerService.ts:779",
-        "src/services/cacheManagerService.ts:780"
+        "src/hooks/gallery/useImageUploadPipeline.ts:103",
+        "src/hooks/gallery/useImageUploadPipeline.ts:108"
       ]
     },
     {
@@ -1394,26 +1593,8 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/useSteemGallery.ts:93",
-        "src/hooks/useSteemGallery.ts:113"
-      ]
-    },
-    {
-      "key": "steem_hidden_replies",
-      "ops": [
-        "getItem",
-        "setItem",
-        "removeItem"
-      ],
-      "files": [
-        "src/hooks/reader/useReaderInbox.ts:32",
-        "src/hooks/reader/useReaderInbox.ts:59",
-        "src/hooks/reader/useReaderInbox.ts:257",
-        "src/hooks/usePwaAndNotifications.ts:45",
-        "src/hooks/usePwaAndNotifications.ts:48",
-        "src/services/cacheManagerService.ts:592",
-        "src/services/cacheManagerService.ts:718",
-        "src/services/cacheManagerService.ts:720"
+        "src/hooks/useSteemGallery.ts:105",
+        "src/hooks/useSteemGallery.ts:125"
       ]
     },
     {
@@ -1435,11 +1616,10 @@
       ],
       "files": [
         "src/components/wallet/HiddenWalletModal.tsx:48",
-        "src/hooks/useSteemAuth.ts:35",
-        "src/hooks/useSteemAuth.ts:58",
-        "src/hooks/useSteemAuth.ts:69",
-        "src/hooks/useSteemAuth.ts:78",
-        "src/hooks/useSteemAuth.ts:129"
+        "src/store/authSessionStore.ts:27",
+        "src/store/authSessionStore.ts:55",
+        "src/store/authSessionStore.ts:121",
+        "src/store/authSessionStore.ts:132"
       ]
     },
     {
@@ -1448,10 +1628,7 @@
         "getItem"
       ],
       "files": [
-        "src/components/LineComponent.tsx:14",
-        "src/components/reader/CommentItem.tsx:55",
-        "src/components/reader/ReplyBox.tsx:30",
-        "src/hooks/reader/useReaderOrchestration.ts:56"
+        "src/hooks/reader/useReaderActions.ts:87"
       ]
     },
     {
@@ -1461,8 +1638,8 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/usePwaAndNotifications.ts:39",
-        "src/hooks/usePwaAndNotifications.ts:157"
+        "src/hooks/usePwaAndNotifications.ts:57",
+        "src/hooks/usePwaAndNotifications.ts:167"
       ]
     },
     {
@@ -1472,8 +1649,8 @@
         "setItem"
       ],
       "files": [
-        "src/store/deviceStore.ts:66",
-        "src/store/deviceStore.ts:135"
+        "src/store/deviceStore.ts:83",
+        "src/store/deviceStore.ts:182"
       ]
     },
     {
@@ -1483,9 +1660,9 @@
         "setItem"
       ],
       "files": [
-        "src/stores/useEditorStore.ts:96",
-        "src/stores/useEditorStore.ts:141",
-        "src/stores/useEditorStore.ts:153"
+        "src/store/editorStore.ts:89",
+        "src/store/editorStore.ts:139",
+        "src/store/editorStore.ts:151"
       ]
     },
     {
@@ -1495,9 +1672,8 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/usePwaAndNotifications.ts:26",
-        "src/hooks/usePwaAndNotifications.ts:73",
-        "src/hooks/useReaderBlockchainActions.ts:399"
+        "src/store/notificationsStore.ts:12",
+        "src/store/notificationsStore.ts:141"
       ]
     },
     {
@@ -1518,8 +1694,8 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/usePwaAndNotifications.ts:18",
-        "src/hooks/usePwaAndNotifications.ts:57"
+        "src/store/notificationsStore.ts:6",
+        "src/store/notificationsStore.ts:107"
       ]
     },
     {
@@ -1528,7 +1704,7 @@
         "getItem"
       ],
       "files": [
-        "src/services/backup/batchSettingsBackupService.ts:216"
+        "src/services/backup/batchSettingsBackupService.ts:217"
       ]
     },
     {
@@ -1537,21 +1713,7 @@
         "setItem"
       ],
       "files": [
-        "src/components/editor/EditorTopBar.tsx:187"
-      ]
-    },
-    {
-      "key": "steem_pexels_key_raw",
-      "ops": [
-        "setItem",
-        "removeItem",
-        "getItem"
-      ],
-      "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:99",
-        "src/components/modals/keys/KeysMediaApiSection.tsx:203",
-        "src/components/modals/settings/SettingsKeysAndPwaTabs.tsx:40",
-        "src/hooks/useSteemAuth.ts:217"
+        "src/components/editor/EditorTopBar.tsx:196"
       ]
     },
     {
@@ -1571,33 +1733,29 @@
         "setItem"
       ],
       "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:189"
+        "src/components/modals/keys/KeysMediaApiSection.tsx:205"
       ]
     },
     {
       "key": "steem_pixabay_key",
       "ops": [
-        "setItem",
-        "removeItem",
         "getItem"
       ],
       "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:132",
-        "src/components/modals/keys/KeysMediaApiSection.tsx:204",
-        "src/hooks/useSteemAuth.ts:187"
+        "src/hooks/useSteemAuth.ts:38"
       ]
     },
     {
       "key": "steem_prefer_vault",
       "ops": [
+        "getItem",
         "removeItem",
-        "setItem",
-        "getItem"
+        "setItem"
       ],
       "files": [
-        "src/hooks/useSteemAuth.ts:161",
-        "src/hooks/useSteemAuth.ts:174",
-        "src/hooks/useSteemAuth.ts:237"
+        "src/hooks/useSteemAuth.ts:94",
+        "src/store/authSessionStore.ts:191",
+        "src/store/authSessionStore.ts:200"
       ]
     },
     {
@@ -1607,8 +1765,8 @@
         "setItem"
       ],
       "files": [
-        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:274",
-        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:284"
+        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:275",
+        "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx:285"
       ]
     },
     {
@@ -1618,36 +1776,28 @@
         "getItem"
       ],
       "files": [
-        "src/components/modals/AppModals.tsx:885",
-        "src/components/modals/AppModals.tsx:907",
-        "src/hooks/usePwaAndNotifications.ts:211"
+        "src/components/modals/PwaFloatingBanner.tsx:63",
+        "src/store/notificationsStore.ts:39"
       ]
     },
     {
       "key": "steem_quick_tags_v1",
       "ops": [
-        "setItem",
-        "getItem"
+        "setItem"
       ],
       "files": [
         "src/components/modals/PublishModal.tsx:198",
-        "src/components/modals/PublishModal.tsx:205",
-        "src/hooks/useAppNotifications.ts:98",
-        "src/hooks/useAppNotifications.ts:118"
+        "src/components/modals/PublishModal.tsx:205"
       ]
     },
     {
       "key": "steem_reader_config_v1",
       "ops": [
-        "getItem",
-        "setItem"
+        "getItem"
       ],
       "files": [
-        "src/components/reader/CommentItem.tsx:78",
-        "src/hooks/useAppNotifications.ts:16",
-        "src/hooks/useAppNotifications.ts:29",
-        "src/hooks/useAppNotifications.ts:32",
-        "src/hooks/usePwaAndNotifications.ts:93"
+        "src/__tests__/stores.test.ts:185",
+        "src/hooks/usePwaAndNotifications.ts:104"
       ]
     },
     {
@@ -1657,18 +1807,17 @@
         "setItem"
       ],
       "files": [
-        "src/hooks/reader/useReaderCuration.ts:58",
-        "src/hooks/reader/useReaderCuration.ts:73"
+        "src/hooks/reader/useReaderCuration.ts:59",
+        "src/hooks/reader/useReaderCuration.ts:74"
       ]
     },
     {
       "key": "steem_remove_title_line",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/publish/PublishMetadataOptions.tsx:83",
         "src/hooks/usePostSettings.ts:14",
         "src/hooks/usePostSettings.ts:53"
       ]
@@ -1676,11 +1825,10 @@
     {
       "key": "steem_reward_type",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/publish/PublishMetadataOptions.tsx:119",
         "src/hooks/usePostSettings.ts:9",
         "src/hooks/usePostSettings.ts:49"
       ]
@@ -1697,13 +1845,12 @@
     {
       "key": "steem_sync_scroll",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:73",
-        "src/stores/useEditorStore.ts:101",
-        "src/stores/useEditorStore.ts:167"
+        "src/store/editorStore.ts:94",
+        "src/store/editorStore.ts:165"
       ]
     },
     {
@@ -1714,7 +1861,7 @@
       ],
       "files": [
         "src/components/editor/TableFloatingActionMenu.tsx:81",
-        "src/hooks/useTableOperations.ts:48"
+        "src/hooks/useTableOperations.ts:50"
       ]
     },
     {
@@ -1742,12 +1889,10 @@
     {
       "key": "steem_theme_color",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/modals/QuickStyleMenu.tsx:108",
-        "src/components/modals/settings/SettingsAppearanceSection.tsx:301",
         "src/hooks/useThemeAndStyles.ts:149",
         "src/hooks/useThemeAndStyles.ts:268"
       ]
@@ -1759,7 +1904,7 @@
         "setItem"
       ],
       "files": [
-        "src/services/backup/batchSettingsBackupService.ts:206",
+        "src/services/backup/batchSettingsBackupService.ts:207",
         "src/store/themeStore.ts:148",
         "src/store/themeStore.ts:177"
       ]
@@ -1767,13 +1912,10 @@
     {
       "key": "steem_toolbar_icon_size",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/editor/EditorSpacingPopover.tsx:248",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:187",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:211",
         "src/hooks/useThemeAndStyles.ts:203",
         "src/hooks/useThemeAndStyles.ts:300"
       ]
@@ -1781,11 +1923,10 @@
     {
       "key": "steem_traffic_optimized",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/sidebar/SidebarGalleryControlsPanel.tsx:289",
         "src/hooks/gallery/useStockPhotos.ts:28",
         "src/hooks/gallery/useStockPhotos.ts:45"
       ]
@@ -1852,41 +1993,10 @@
     {
       "key": "steem_unsplash_access_key",
       "ops": [
-        "setItem",
-        "removeItem",
         "getItem"
       ],
       "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:165",
-        "src/components/modals/keys/KeysMediaApiSection.tsx:206",
-        "src/hooks/useSteemAuth.ts:193"
-      ]
-    },
-    {
-      "key": "steem_unsplash_app_id",
-      "ops": [
-        "removeItem"
-      ],
-      "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:205"
-      ]
-    },
-    {
-      "key": "steem_unsplash_secret_key",
-      "ops": [
-        "removeItem"
-      ],
-      "files": [
-        "src/components/modals/keys/KeysMediaApiSection.tsx:207"
-      ]
-    },
-    {
-      "key": "steem_uploaded_images_v2",
-      "ops": [
-        "removeItem"
-      ],
-      "files": [
-        "src/services/cacheManagerService.ts:763"
+        "src/hooks/useSteemAuth.ts:44"
       ]
     },
     {
@@ -1898,26 +2008,13 @@
       ],
       "files": [
         "src/components/wallet/HiddenWalletModal.tsx:58",
-        "src/hooks/useReaderBlockchainActions.ts:160",
-        "src/hooks/useSteemAuth.ts:45",
-        "src/hooks/useSteemAuth.ts:88",
-        "src/hooks/useSteemAuth.ts:90",
-        "src/hooks/useSteemAuth.ts:102",
-        "src/hooks/useSteemAuth.ts:113",
-        "src/hooks/useSteemAuth.ts:127",
-        "src/hooks/useSteemAuth.ts:167",
-        "src/hooks/useWorkspaceEditorState.ts:96",
-        "src/hooks/useWorkspaceEditorState.ts:98"
-      ]
-    },
-    {
-      "key": "steem_visual_html_is_stale",
-      "ops": [
-        "setItem"
-      ],
-      "files": [
-        "src/components/modals/DraftsModal.tsx:161",
-        "src/hooks/editor/useCodeEditorSync.ts:298"
+        "src/store/authSessionStore.ts:37",
+        "src/store/authSessionStore.ts:45",
+        "src/store/authSessionStore.ts:53",
+        "src/store/authSessionStore.ts:139",
+        "src/store/authSessionStore.ts:141",
+        "src/store/authSessionStore.ts:156",
+        "src/store/authSessionStore.ts:158"
       ]
     },
     {
@@ -1932,42 +2029,23 @@
       ]
     },
     {
-      "key": "steem_vote_logs",
+      "key": "steem_widget_pos",
       "ops": [
-        "removeItem",
         "getItem",
         "setItem"
       ],
       "files": [
-        "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:372",
-        "src/components/reader/curation/ReaderCurationSettingsPanel.tsx:386",
-        "src/hooks/reader/useReaderActions.ts:86",
-        "src/hooks/reader/useReaderActions.ts:110"
-      ]
-    },
-    {
-      "key": "steem_widget_pos",
-      "ops": [
-        "setItem",
-        "getItem"
-      ],
-      "files": [
-        "src/components/editor/TamedWidgetSettingsMenu.tsx:241",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:52",
-        "src/hooks/useFloatingWidgetState.ts:20"
+        "src/store/uiOverlayStore.ts:36",
+        "src/store/uiOverlayStore.ts:213"
       ]
     },
     {
       "key": "steem_wysiwyg_spacing",
       "ops": [
-        "setItem",
-        "getItem"
+        "getItem",
+        "setItem"
       ],
       "files": [
-        "src/components/editor/EditorSpacingPopover.tsx:145",
-        "src/components/editor/EditorSpacingPopover.tsx:168",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:239",
-        "src/components/modals/settings/SettingsEditorControlsSection.tsx:263",
         "src/hooks/useThemeAndStyles.ts:219",
         "src/hooks/useThemeAndStyles.ts:304"
       ]
@@ -1979,8 +2057,8 @@
         "getItem"
       ],
       "files": [
-        "src/components/editor/TamedWidgetSettingsMenu.tsx:209",
-        "src/hooks/useFloatingWidgetState.ts:38"
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:216",
+        "src/store/uiOverlayStore.ts:51"
       ]
     },
     {
@@ -1990,40 +2068,32 @@
         "getItem"
       ],
       "files": [
-        "src/components/editor/TamedWidgetSettingsMenu.tsx:194",
-        "src/hooks/useFloatingWidgetState.ts:30"
+        "src/components/editor/TamedWidgetSettingsMenu.tsx:201",
+        "src/store/uiOverlayStore.ts:43"
       ]
     }
   ],
-  "sessionStorageKeysCount": 1,
-  "sessionStorageKeys": [
-    {
-      "key": "steem_autosave_temp",
-      "ops": [
-        "setItem",
-        "getItem"
-      ],
-      "files": [
-        "src/hooks/editor/useWysiwygSelectionActions.ts:267",
-        "src/hooks/editor/useWysiwygSelectionActions.ts:321",
-        "src/stores/useEditorStore.ts:85"
-      ]
-    }
-  ],
+  "sessionStorageKeysCount": 0,
+  "sessionStorageKeys": [],
   "imageCacheFiles": [
     "src/components/common/ImageLightboxModal.tsx",
     "src/components/gallery/CachedImagesPanel.tsx",
     "src/components/gallery/ImageCropPreview.tsx",
     "src/components/modals/settings/SettingsCacheSection.tsx",
     "src/hooks/gallery/useImageUploadPipeline.ts",
+    "src/hooks/reader/useReaderFeedCacheSync.ts",
     "src/hooks/useCachedImageUrl.ts",
+    "src/services/cache/cacheTypesAndUtils.ts",
     "src/services/cacheManagerService.ts",
     "src/services/imageCacheDb.ts",
+    "src/services/media/imageCache/imageCacheIdbStore.ts",
+    "src/services/media/imageCache/imageCacheUrlUtils.ts",
     "src/services/media/imageCompressionService.ts",
     "src/services/media/imageFormatGuard.ts",
     "src/services/media/imageWatermarkRenderer.ts",
     "src/services/nativeService.ts",
-    "src/services/profileCacheDb.ts"
+    "src/services/profileCacheDb.ts",
+    "src/services/reader/postCachePatcher.ts"
   ],
-  "imageCacheSampleCount": 101
+  "imageCacheSampleCount": 113
 }

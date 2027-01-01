@@ -63,11 +63,11 @@ export function handleCodeEditorDivBreakout(
   if (contentBeforeLine.length > 0) {
     e.preventDefault();
     const cleanBefore = val.slice(0, lineStart >= 0 ? lineStart : start).replace(/[\r\n\s]+$/, '');
-    let newVal = cleanBefore + '\n</div>\n\n';
+    let newVal = cleanBefore + '\n\n</div>\n\n';
     const newStart = newVal.length;
 
     if (textAfterCursorBeforeClose.length > 0) {
-      newVal += `${tagType}\n\n${textAfterCursorBeforeClose}\n</div>\n\n` + val.slice(nextClose + '</div>'.length).replace(/^[\r\n]+/, '');
+      newVal += `${tagType}\n\n${textAfterCursorBeforeClose}\n\n</div>\n\n` + val.slice(nextClose + '</div>'.length).replace(/^[\r\n]+/, '');
     } else {
       newVal += val.slice(nextClose + '</div>'.length).replace(/^[\r\n]+/, '');
     }

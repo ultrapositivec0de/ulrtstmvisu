@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useEditorStore } from '../../store';
@@ -151,7 +151,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
       }}
     >
       {/* Universal Backdrop: Transparent overlay to keep application workspace fully visible as a pure window */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -165,7 +165,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
       />
 
       {/* Universal Modal Card: Pure floating window above the workspace */}
-      <motion.div
+      <m.div
         ref={modalCardRef}
         role="dialog"
         aria-modal="true"
@@ -249,7 +249,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
             {footer}
           </div>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 };

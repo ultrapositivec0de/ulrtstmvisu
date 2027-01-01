@@ -2,8 +2,10 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 import {
   Eye, Terminal, BookOpen, Minimize2, Maximize2, RefreshCw, EyeOff, Sparkles, Type,
-  ListTree, FolderOpen
+  ListTree, FolderOpen, Undo2, Redo2
 } from 'lucide-react';
+import { useHistoryStore } from '../../store/historyStore';
+import { useUiOverlayStore } from '../../store/uiOverlayStore';
 import { AudioControlWidget } from '../audio/AudioControlWidget';
 import { EditorSpacingPopover } from './EditorSpacingPopover';
 
@@ -37,6 +39,8 @@ export interface EditorTopBarProps {
   visualStyle: string;
   isDarkMode: boolean;
   notify: (msg: string, type?: any) => void;
+  performUndo?: () => Promise<boolean> | boolean;
+  performRedo?: () => Promise<boolean> | boolean;
   t: (key: any) => string;
 }
 
@@ -70,8 +74,13 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
   visualStyle,
   isDarkMode,
   notify,
+  performUndo,
+  performRedo,
   t,
 }) => {
+  const canUndo = useHistoryStore((s) => s.canUndo);
+  const canRedo = useHistoryStore((s) => s.canRedo);
+  const widgetPos = useUiOverlayStore((s) => s.widgetPos);
   return (
     <div className="flex items-center justify-between px-4 py-2 border-b border-token surface-sidebar shrink-0 select-none relative transition-colors">
       <div className="flex items-center gap-2">
@@ -225,13 +234,56 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
           </span>
         </button>
 
+        {editorMode !== 'reading' && (performUndo || performRedo) && (
+          <div
+            className={cn(
+              "items-center gap-0.5 rounded-lg border border-subtle-token surface-main p-0.5 shrink-0",
+              widgetPos === 'hidden' ? "flex" : "hidden lg:flex"
+            )}
+          >
+            <button
+              type="button"
+              disabled={!canUndo}
+              onMouseDown={(e) => e.preventDefault()}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => { void performUndo?.(); }}
+              title={t('editorUndo')}
+              aria-label={t('editorUndo')}
+              className={cn(
+                "p-1.5 rounded transition-colors flex items-center justify-center",
+                canUndo
+                  ? "text-primary hover:text-cyan-400 hover:surface-card cursor-pointer"
+                  : "text-muted-token opacity-40 cursor-not-allowed"
+              )}
+            >
+              <Undo2 size={13} />
+            </button>
+            <button
+              type="button"
+              disabled={!canRedo}
+              onMouseDown={(e) => e.preventDefault()}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => { void performRedo?.(); }}
+              title={t('editorRedo')}
+              aria-label={t('editorRedo')}
+              className={cn(
+                "p-1.5 rounded transition-colors flex items-center justify-center",
+                canRedo
+                  ? "text-primary hover:text-cyan-400 hover:surface-card cursor-pointer"
+                  : "text-muted-token opacity-40 cursor-not-allowed"
+              )}
+            >
+              <Redo2 size={13} />
+            </button>
+          </div>
+        )}
+
         {/* Beautification Toggle */}
         <button
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             const next = !beautifyEnabled;
             setBeautifyEnabled(next);
-            localStorage.setItem('steem_beautify', String(next));
             notify(
               next ? t('beautifyNotifyOn') : t('beautifyNotifyOff'),
               "success"

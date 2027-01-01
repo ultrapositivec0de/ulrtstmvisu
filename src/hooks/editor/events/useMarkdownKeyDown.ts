@@ -8,6 +8,9 @@ interface MarkdownKeyDownConfig {
   saveCursorPosition: () => void;
   setActiveFormats: React.Dispatch<React.SetStateAction<ActiveFormats>>;
   scrollCaretIntoView: (block?: ScrollLogicalPosition) => void;
+  onUndo?: () => Promise<boolean> | boolean;
+  onRedo?: () => Promise<boolean> | boolean;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useMarkdownKeyDown({
@@ -15,11 +18,30 @@ export function useMarkdownKeyDown({
   saveCursorPosition,
   setActiveFormats,
   scrollCaretIntoView,
+  onUndo,
+  onRedo,
+  recordBeforeMutation,
 }: MarkdownKeyDownConfig) {
   const setContent = useEditorStore((state) => state.setContent);
 
   const handleEditorKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      const isMod = e.ctrlKey || e.metaKey;
+      const lowerKey = e.key.toLowerCase();
+
+      if (isMod && !e.altKey) {
+        if (lowerKey === 'z' && !e.shiftKey && onUndo) {
+          e.preventDefault();
+          void onUndo();
+          return;
+        }
+        if (((lowerKey === 'z' && e.shiftKey) || (lowerKey === 'y' && !e.shiftKey)) && onRedo) {
+          e.preventDefault();
+          void onRedo();
+          return;
+        }
+      }
+
       if (e.key === 'Enter') {
         if (!editorRef.current) return;
         const textarea = editorRef.current;
@@ -48,6 +70,7 @@ export function useMarkdownKeyDown({
 
         if (isEmptyUnorderedList || isEmptyOrderedList || isEmptyQuote) {
           e.preventDefault();
+          recordBeforeMutation?.(true);
           const before = text.slice(0, lineStart);
           const after = text.slice(actualLineEnd);
           const newText = before + after;
@@ -81,6 +104,7 @@ export function useMarkdownKeyDown({
 
         if (activeRange) {
           e.preventDefault();
+          recordBeforeMutation?.(true);
           const { openTag, closeTag, openIdx, closeIdx, contentStart, contentEnd, formatKey } = activeRange;
           const insideText = currentLine.slice(contentStart, contentEnd);
 
@@ -175,6 +199,7 @@ export function useMarkdownKeyDown({
         // 3. Handle default list/quote continuation
         if (listPrefix) {
           e.preventDefault();
+          recordBeforeMutation?.(true);
           const before = text.slice(0, caretPos);
           const after = text.slice(caretPos);
           const newText = before + '\n' + listPrefix + after;
@@ -194,7 +219,7 @@ export function useMarkdownKeyDown({
         scrollCaretIntoView('nearest');
       });
     },
-    [editorRef, saveCursorPosition, setContent, setActiveFormats, scrollCaretIntoView]
+    [editorRef, onRedo, onUndo, recordBeforeMutation, saveCursorPosition, setContent, setActiveFormats, scrollCaretIntoView]
   );
 
   return {

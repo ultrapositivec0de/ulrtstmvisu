@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Key, Trash2, Plus, Shield, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { AuthType } from '../../../types';
@@ -116,7 +116,7 @@ export const KeysKeychainSection: React.FC<KeysKeychainSectionProps> = ({
 
         <AnimatePresence>
           {showAddKeychain && (
-            <motion.div
+            <m.div
               key="keys-keychain-add-form"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -156,7 +156,7 @@ export const KeysKeychainSection: React.FC<KeysKeychainSectionProps> = ({
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 

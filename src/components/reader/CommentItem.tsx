@@ -5,6 +5,7 @@ import {
   Edit,
   ThumbsUp,
   MessageSquare,
+  Quote as QuoteIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { callWithFallback } from '../../lib/steem';
@@ -43,7 +44,11 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
     onUploadImage,
     mutedUsers,
     currentFontSize,
+    interactionHook,
   } = useReaderActionsContext();
+
+  const isFragmentMode =
+    interactionHook?.fragmentSelectModeFor === `${comment.author}/${comment.permlink}`;
 
   const resolvedFontSize = fontSize ?? currentFontSize;
 
@@ -58,7 +63,8 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
 
   useEffect(() => {
     setLocalComment(comment);
-  }, [comment]);
+    interactionHook?.registerSelectablePost?.(comment);
+  }, [comment, interactionHook]);
 
   const fetchReplies = async (force: boolean = false) => {
     if (!force && localComment.children === 0) return;
@@ -194,53 +200,102 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
           />
         </div>
       ) : (
-        <div
-          className="text-sm markdown-body min-w-0 max-w-full overflow-x-hidden opacity-90 leading-relaxed transition-all [&_img]:cursor-zoom-in [&_img]:transition-transform hover:[&_img]:opacity-95"
-          onClick={(e) => {
-            const target = e.target as HTMLElement | null;
-            if (!target) return;
-            const img = target.tagName === 'IMG' ? (target as HTMLImageElement) : target.closest('img');
-            const canonical = img ? resolveCanonicalImgFromElement(img) : '';
-            if (img && canonical) {
-              e.preventDefault();
-              e.stopPropagation();
-              useLightboxStore.getState().openLightbox(canonical, img.alt || '');
-            }
-          }}
-          style={resolvedFontSize ? { fontSize: `${Math.max(12, resolvedFontSize - 2)}px` } : undefined}
-          dangerouslySetInnerHTML={{ __html: renderContent(localComment.body) }}
-        />
+        <>
+          {isFragmentMode && (
+            <div className="mb-1.5 px-2 py-1 rounded-md bg-[var(--accent-hex)]/10 border border-[var(--accent-hex)]/30 text-[10px] font-medium text-[var(--accent-hex)]">
+              {t('tapParagraphToQuote')}
+            </div>
+          )}
+          <div
+            data-selectable-post-key={`${localComment.author}/${localComment.permlink}`}
+            className={cn(
+              'text-sm markdown-body min-w-0 max-w-full overflow-x-hidden opacity-90 leading-relaxed transition-all [&_img]:cursor-zoom-in [&_img]:transition-transform hover:[&_img]:opacity-95',
+              isFragmentMode &&
+                'cursor-pointer [&_p]:rounded [&_p]:px-1.5 [&_p]:py-0.5 [&_p]:border [&_p]:border-dashed [&_p]:border-[var(--accent-hex)]/40 [&_p]:hover:bg-[var(--accent-hex)]/10',
+            )}
+            onClick={(e) => {
+              const target = e.target as HTMLElement | null;
+              if (!target) return;
+              if (isFragmentMode) {
+                const block = (target.closest('p, li, blockquote, pre') as HTMLElement | null) || (e.currentTarget as HTMLElement);
+                e.preventDefault();
+                e.stopPropagation();
+                interactionHook?.selectFragmentFromElement?.(localComment, block);
+                return;
+              }
+              const img = target.tagName === 'IMG' ? (target as HTMLImageElement) : target.closest('img');
+              const canonical = img ? resolveCanonicalImgFromElement(img) : '';
+              if (img && canonical) {
+                e.preventDefault();
+                e.stopPropagation();
+                useLightboxStore.getState().openLightbox(canonical, img.alt || '');
+              }
+            }}
+            style={resolvedFontSize ? { fontSize: `${Math.max(12, resolvedFontSize - 2)}px` } : undefined}
+            dangerouslySetInnerHTML={{ __html: renderContent(localComment.body) }}
+          />
+        </>
       )}
 
       <div className="flex items-center gap-4 text-[10px]">
-        <button
-          onClick={async () => {
-            if (!localComment.active_votes.some((v) => v.voter === currentUser)) {
-              setLocalComment((prev) => ({
-                ...prev,
-                active_votes: [
-                  ...prev.active_votes,
-                  { voter: currentUser || '', weight: voteWeight },
-                ],
-              }));
-            }
-            await handleLocalVote(localComment.author, localComment.permlink, voteWeight);
-          }}
-          className={cn(
-            'flex items-center gap-1 min-h-[36px] px-2 sm:min-h-0 sm:px-0 hover:text-cyan-400 transition-colors cursor-pointer rounded',
-            localComment.active_votes.some((v) => v.voter === currentUser) &&
-              'text-cyan-400',
-          )}
-        >
-          <ThumbsUp
-            size={16}
-            className={cn(
-              localComment.active_votes.some((v) => v.voter === currentUser) &&
-                'fill-cyan-400/20',
-            )}
-          />
-          <span>{localComment.active_votes.length}</span>
-        </button>
+        {(() => {
+          const cleanCurrentUser = (currentUser || '').trim().replace(/^@+/, '').toLowerCase();
+          const hasVoted = Boolean(
+            cleanCurrentUser &&
+              localComment.active_votes.some(
+                (v) => (v?.voter || '').trim().replace(/^@+/, '').toLowerCase() === cleanCurrentUser && (v?.weight ?? v?.percent ?? 1) !== 0,
+              ),
+          );
+          return (
+            <button
+              onClick={async () => {
+                if (cleanCurrentUser) {
+                  setLocalComment((prev) => {
+                    const existing = Array.isArray(prev.active_votes) ? prev.active_votes : [];
+                    if (voteWeight === 0) {
+                      return {
+                        ...prev,
+                        active_votes: existing.filter(
+                          (v) => (v?.voter || '').trim().replace(/^@+/, '').toLowerCase() !== cleanCurrentUser,
+                        ),
+                      };
+                    }
+                    const existingIdx = existing.findIndex(
+                      (v) => (v?.voter || '').trim().replace(/^@+/, '').toLowerCase() === cleanCurrentUser,
+                    );
+                    if (existingIdx !== -1) {
+                      const updated = [...existing];
+                      updated[existingIdx] = {
+                        ...updated[existingIdx],
+                        weight: voteWeight,
+                        percent: voteWeight,
+                      };
+                      return { ...prev, active_votes: updated };
+                    }
+                    return {
+                      ...prev,
+                      active_votes: [
+                        ...existing,
+                        { voter: cleanCurrentUser, weight: voteWeight, percent: voteWeight },
+                      ],
+                    };
+                  });
+                }
+                await handleLocalVote(localComment.author, localComment.permlink, voteWeight);
+              }}
+              className={cn(
+                'flex items-center gap-1 min-h-[36px] px-2 sm:min-h-0 sm:px-0 hover:text-cyan-400 transition-colors cursor-pointer rounded',
+                hasVoted && 'text-cyan-400',
+              )}
+            >
+              <ThumbsUp
+                size={16}
+                className={cn(hasVoted && 'fill-cyan-400/20')}
+              />
+              <span>{localComment.active_votes.length}</span>
+            </button>
+          );
+        })()}
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
@@ -256,6 +311,23 @@ export const CommentItem: React.FC<CommentItemProps> = React.memo(({
         >
           <MessageSquare size={16} />
           <span>{t('reply')}</span>
+        </button>
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.stopPropagation();
+            interactionHook?.toggleFragmentSelectMode?.(localComment);
+          }}
+          className={cn(
+            'flex items-center gap-1 min-h-[36px] px-2 sm:min-h-0 sm:px-0 hover:text-[var(--accent-hex)] transition-colors post-actions cursor-pointer rounded',
+            isFragmentMode && 'text-[var(--accent-hex)]',
+          )}
+          title={t('selectFragment')}
+          aria-label={t('selectFragment')}
+        >
+          <QuoteIcon size={14} />
+          <span className="hidden sm:inline">{t('selectFragment')}</span>
         </button>
         {localComment.children > 0 && replies.length === 0 && (
           <button

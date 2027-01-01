@@ -1,6 +1,11 @@
 import React from 'react';
-import { Download, Key, CheckCircle, ExternalLink, Sparkles } from 'lucide-react';
+import { Download, Key, CheckCircle, ExternalLink, Sparkles, RefreshCw } from 'lucide-react';
 import { SecurityService } from '../../../services/securityService';
+import { saveRawMediaApiKey } from '../../../services/security/rawMediaKeysStorage';
+import { getModalPreloadHandlers, loadPwaInstructionsModal, preloadPwaOfflineEditorBundle } from '../modalLoaders';
+import { getSwOfflineStatus, warmOfflineEditorInSw } from '../../../services/pwa/swBridge';
+import { useNotificationsStore } from '../../../store/notificationsStore';
+import { useEditorStore } from '../../../store/editorStore';
 
 export interface SettingsKeysTabProps {
   isUnlocked: boolean;
@@ -42,7 +47,7 @@ export const SettingsKeysTab: React.FC<SettingsKeysTabProps> = ({
                 const val = e.target.value;
                 setPexelsApiKey(val);
                 if (!isUnlocked) {
-                  localStorage.setItem('steem_pexels_key_raw', val);
+                  saveRawMediaApiKey('pexels', val);
                 } else {
                   await SecurityService.savePexelsKey(val);
                 }
@@ -116,6 +121,39 @@ export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
 }) => {
   const isEmbeddedIframe = typeof window !== 'undefined' && window.self !== window.top;
   const standaloneHref = typeof window !== 'undefined' ? window.location.href : './';
+  const currentLang = useEditorStore((s) => s.currentLang);
+  const swOfflineReady = useNotificationsStore((s) => s.swOfflineReady);
+  const setSwOfflineReady = useNotificationsStore((s) => s.setSwOfflineReady);
+  const [isRefreshingOffline, setIsRefreshingOffline] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
+    let active = true;
+    void getSwOfflineStatus(currentLang || 'uk').then((status) => {
+      if (active && status) {
+        setSwOfflineReady(status.ready);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentLang, setSwOfflineReady]);
+
+  const handleRefreshOfflineCache = async () => {
+    if (isRefreshingOffline) return;
+    setIsRefreshingOffline(true);
+    try {
+      const res = await warmOfflineEditorInSw(currentLang || 'uk');
+      preloadPwaOfflineEditorBundle({ force: true });
+      if (res) {
+        setSwOfflineReady(res.ready);
+      }
+    } finally {
+      setIsRefreshingOffline(false);
+    }
+  };
 
   return (
     <section className="space-y-6">
@@ -170,6 +208,8 @@ export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
                 {t('installApp')}
               </button>
               <button
+                type="button"
+                {...getModalPreloadHandlers(loadPwaInstructionsModal)}
                 onClick={() => setShowPwaInstructionsModal(true)}
                 className="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-[var(--text-muted)] hover:text-cyan-400 bg-[var(--bg-card)] border border-[var(--border-color)] transition-colors cursor-pointer"
               >
@@ -178,6 +218,30 @@ export const SettingsPwaTab: React.FC<SettingsPwaTabProps> = ({
             </div>
           )}
         </div>
+
+        {import.meta.env.PROD && (
+          <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-3 text-left">
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle
+                size={15}
+                className={swOfflineReady ? 'text-[var(--accent)] shrink-0' : 'text-[var(--text-muted)] shrink-0'}
+                aria-hidden="true"
+              />
+              <span className="text-xs font-medium text-[var(--text-main)] truncate">
+                {swOfflineReady ? t('pwaOfflineReady') : t('pwaOfflinePreparing')}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={isRefreshingOffline}
+              onClick={() => void handleRefreshOfflineCache()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent)] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw size={12} className={isRefreshingOffline ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{t('pwaOfflineRefreshBtn')}</span>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

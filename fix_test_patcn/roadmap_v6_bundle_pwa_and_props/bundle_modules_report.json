@@ -1,0 +1,1410 @@
+{
+  "index": {
+    "fileName": "assets/index-o5lskCzY.js",
+    "rawBytes": 433625,
+    "moduleCount": 123,
+    "topModules": [
+      {
+        "id": "src/components/gallery/CachedImagesPanel.tsx",
+        "renderedBytes": 20158
+      },
+      {
+        "id": "src/hooks/useEditorModeManager.ts",
+        "renderedBytes": 19565
+      },
+      {
+        "id": "src/hooks/useSteemGallery.ts",
+        "renderedBytes": 16214
+      },
+      {
+        "id": "src/hooks/gallery/useGalleryLayoutMarkup.ts",
+        "renderedBytes": 15785
+      },
+      {
+        "id": "src/hooks/useReaderBlockchainActions.ts",
+        "renderedBytes": 15624
+      },
+      {
+        "id": "src/components/ImageItem.tsx",
+        "renderedBytes": 15067
+      },
+      {
+        "id": "src/hooks/editor/formatting/useMarkdownFormatActions.ts",
+        "renderedBytes": 14764
+      },
+      {
+        "id": "src/hooks/editor/formatting/useLineLinkAndIndentActions.ts",
+        "renderedBytes": 13284
+      },
+      {
+        "id": "src/hooks/gallery/useImageUploadPipeline.ts",
+        "renderedBytes": 13268
+      },
+      {
+        "id": "src/components/editor/EditorTopBar.tsx",
+        "renderedBytes": 13205
+      },
+      {
+        "id": "src/services/audio/useTypingListeners.ts",
+        "renderedBytes": 13009
+      },
+      {
+        "id": "src/components/audio/AudioControlWidget.tsx",
+        "renderedBytes": 12677
+      },
+      {
+        "id": "src/utils/editor/wysiwygOffsetMapper.ts",
+        "renderedBytes": 12649
+      },
+      {
+        "id": "src/hooks/editor/useCodeEditorSync.ts",
+        "renderedBytes": 12569
+      },
+      {
+        "id": "src/components/gallery/ImageFormatGuardModal.tsx",
+        "renderedBytes": 12138
+      },
+      {
+        "id": "src/components/common/ImageLightboxModal.tsx",
+        "renderedBytes": 11994
+      },
+      {
+        "id": "src/components/editor/EditorPane.tsx",
+        "renderedBytes": 11954
+      },
+      {
+        "id": "src/hooks/editor/formatting/useWysiwygListToggle.ts",
+        "renderedBytes": 11679
+      },
+      {
+        "id": "src/components/editor/TamedWidget.tsx",
+        "renderedBytes": 11543
+      },
+      {
+        "id": "src/utils/editor/uploadPlaceholderHelpers.ts",
+        "renderedBytes": 11410
+      }
+    ]
+  },
+  "AudioPresetsModal": {
+    "fileName": "assets/AudioPresetsModal-BwJZe2Wv.js",
+    "rawBytes": 9586,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/modals/AudioPresetsModal.tsx",
+        "renderedBytes": 15471
+      }
+    ]
+  },
+  "BaseModal": {
+    "fileName": "assets/BaseModal-9qYjW0OA.js",
+    "rawBytes": 4113,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/modals/BaseModal.tsx",
+        "renderedBytes": 6554
+      }
+    ]
+  },
+  "DocReaderContainer": {
+    "fileName": "assets/DocReaderContainer-ZLm1Wctc.js",
+    "rawBytes": 15795,
+    "moduleCount": 5,
+    "topModules": [
+      {
+        "id": "src/components/docReader/DocReaderSourceDrawer.tsx",
+        "renderedBytes": 10534
+      },
+      {
+        "id": "src/components/docReader/useDocReader.ts",
+        "renderedBytes": 7153
+      },
+      {
+        "id": "src/components/docReader/DocReaderTOC.tsx",
+        "renderedBytes": 5735
+      },
+      {
+        "id": "src/components/docReader/DocReaderContainer.tsx",
+        "renderedBytes": 2648
+      },
+      {
+        "id": "src/components/docReader/DocReaderContent.tsx",
+        "renderedBytes": 581
+      }
+    ]
+  },
+  "HiddenWalletModal": {
+    "fileName": "assets/HiddenWalletModal-CHYXUR1v.js",
+    "rawBytes": 96559,
+    "moduleCount": 15,
+    "topModules": [
+      {
+        "id": "src/components/wallet/HiddenWalletGate.tsx",
+        "renderedBytes": 20684
+      },
+      {
+        "id": "src/components/wallet/HiddenWalletModal.tsx",
+        "renderedBytes": 18571
+      },
+      {
+        "id": "src/components/wallet/accounts/AccountCreatorPanel.tsx",
+        "renderedBytes": 17266
+      },
+      {
+        "id": "src/services/steem/activeWalletService.ts",
+        "renderedBytes": 17207
+      },
+      {
+        "id": "src/components/wallet/dex/SteemDexPanel.tsx",
+        "renderedBytes": 17184
+      },
+      {
+        "id": "src/services/security/activeVaultService.ts",
+        "renderedBytes": 16411
+      },
+      {
+        "id": "src/components/wallet/dex/SteemDexOrderConfirmModal.tsx",
+        "renderedBytes": 12367
+      },
+      {
+        "id": "src/components/wallet/HiddenWalletSystemGateView.tsx",
+        "renderedBytes": 11957
+      },
+      {
+        "id": "src/components/wallet/ops/WalletPowerOpsPanel.tsx",
+        "renderedBytes": 9270
+      },
+      {
+        "id": "src/components/wallet/HiddenWalletKeychainPanel.tsx",
+        "renderedBytes": 8453
+      },
+      {
+        "id": "src/components/wallet/ops/WalletDelegationsPanel.tsx",
+        "renderedBytes": 6762
+      },
+      {
+        "id": "src/components/wallet/ops/WalletTransferForm.tsx",
+        "renderedBytes": 6515
+      },
+      {
+        "id": "src/services/steem/accountKeygenService.ts",
+        "renderedBytes": 3315
+      },
+      {
+        "id": "src/components/wallet/ops/WalletTransfersAndSpTab.tsx",
+        "renderedBytes": 2041
+      },
+      {
+        "id": "src/components/wallet/ops/useSteemAccountCheck.ts",
+        "renderedBytes": 956
+      }
+    ]
+  },
+  "ImageOptimizerModal": {
+    "fileName": "assets/ImageOptimizerModal-BDRuCbsf.js",
+    "rawBytes": 20739,
+    "moduleCount": 3,
+    "topModules": [
+      {
+        "id": "src/components/gallery/ImageOptimizerModal.tsx",
+        "renderedBytes": 15563
+      },
+      {
+        "id": "src/components/gallery/ImageCropPreview.tsx",
+        "renderedBytes": 11709
+      },
+      {
+        "id": "src/components/gallery/ImageOptimizerControlsPanel.tsx",
+        "renderedBytes": 10801
+      }
+    ]
+  },
+  "KeyHashDispatcher": {
+    "fileName": "assets/KeyHashDispatcher-CUawcp9I.js",
+    "rawBytes": 3201,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/services/audio/KeyHashDispatcher.ts",
+        "renderedBytes": 5442
+      }
+    ]
+  },
+  "KeysModal": {
+    "fileName": "assets/KeysModal-B2Pl6cA5.js",
+    "rawBytes": 23282,
+    "moduleCount": 4,
+    "topModules": [
+      {
+        "id": "src/components/modals/keys/KeysVaultSection.tsx",
+        "renderedBytes": 12591
+      },
+      {
+        "id": "src/components/modals/keys/KeysKeychainSection.tsx",
+        "renderedBytes": 10692
+      },
+      {
+        "id": "src/components/modals/keys/KeysMediaApiSection.tsx",
+        "renderedBytes": 9607
+      },
+      {
+        "id": "src/components/modals/KeysModal.tsx",
+        "renderedBytes": 4741
+      }
+    ]
+  },
+  "PostRenderer": {
+    "fileName": "assets/PostRenderer-B_RV77Rs.js",
+    "rawBytes": 4502,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/reader/PostRenderer.tsx",
+        "renderedBytes": 6587
+      }
+    ]
+  },
+  "PublishModal": {
+    "fileName": "assets/PublishModal-D8mt5NHK.js",
+    "rawBytes": 43855,
+    "moduleCount": 8,
+    "topModules": [
+      {
+        "id": "src/components/modals/publish/PublishChecklistCard.tsx",
+        "renderedBytes": 13493
+      },
+      {
+        "id": "src/components/modals/PublishModal.tsx",
+        "renderedBytes": 10741
+      },
+      {
+        "id": "src/components/modals/publish/PublishAccountSelector.tsx",
+        "renderedBytes": 10260
+      },
+      {
+        "id": "src/components/modals/publish/PublishTagsSection.tsx",
+        "renderedBytes": 9684
+      },
+      {
+        "id": "src/components/modals/publish/PublishBeneficiariesSection.tsx",
+        "renderedBytes": 7868
+      },
+      {
+        "id": "src/components/modals/publish/PublishNodeStatusSection.tsx",
+        "renderedBytes": 7718
+      },
+      {
+        "id": "src/components/modals/publish/PublishMetadataOptions.tsx",
+        "renderedBytes": 6853
+      },
+      {
+        "id": "src/components/modals/publish/PublishScheduleSection.tsx",
+        "renderedBytes": 4352
+      }
+    ]
+  },
+  "Reader": {
+    "fileName": "assets/Reader-C6c0_FEF.js",
+    "rawBytes": 70349,
+    "moduleCount": 15,
+    "topModules": [
+      {
+        "id": "src/hooks/reader/useReaderInbox.ts",
+        "renderedBytes": 13854
+      },
+      {
+        "id": "src/components/reader/header/ReaderTopHeaderControlsRow.tsx",
+        "renderedBytes": 13419
+      },
+      {
+        "id": "src/hooks/reader/useReaderInteraction.ts",
+        "renderedBytes": 12922
+      },
+      {
+        "id": "src/components/reader/ReaderQuoteTooltip.tsx",
+        "renderedBytes": 12382
+      },
+      {
+        "id": "src/components/reader/ReaderTopHeader.tsx",
+        "renderedBytes": 12182
+      },
+      {
+        "id": "src/components/reader/ReaderQuickPanel.tsx",
+        "renderedBytes": 11478
+      },
+      {
+        "id": "src/hooks/reader/useReaderCuration.ts",
+        "renderedBytes": 10759
+      },
+      {
+        "id": "src/components/reader/feed/ReaderFeedStatusAndCacheBanners.tsx",
+        "renderedBytes": 10295
+      },
+      {
+        "id": "src/hooks/reader/useReaderOrchestration.ts",
+        "renderedBytes": 9096
+      },
+      {
+        "id": "src/components/reader/ReaderMobileBottomBar.tsx",
+        "renderedBytes": 7298
+      },
+      {
+        "id": "src/hooks/reader/useReaderActions.ts",
+        "renderedBytes": 5725
+      },
+      {
+        "id": "src/components/reader/ReaderFeedView.tsx",
+        "renderedBytes": 4544
+      },
+      {
+        "id": "src/components/Reader.tsx",
+        "renderedBytes": 3307
+      },
+      {
+        "id": "src/utils/reader/renderReaderContent.ts",
+        "renderedBytes": 1121
+      },
+      {
+        "id": "src/context/ReaderActionsContext.tsx",
+        "renderedBytes": 203
+      }
+    ]
+  },
+  "ReaderCurationView": {
+    "fileName": "assets/ReaderCurationView-toxNGVT9.js",
+    "rawBytes": 30204,
+    "moduleCount": 5,
+    "topModules": [
+      {
+        "id": "src/components/reader/curation/ReaderCurationSettingsPanel.tsx",
+        "renderedBytes": 17143
+      },
+      {
+        "id": "src/components/reader/curation/ReaderCurationFiltersAndMuteBar.tsx",
+        "renderedBytes": 14698
+      },
+      {
+        "id": "src/components/reader/curation/ReaderCurationPostCard.tsx",
+        "renderedBytes": 10712
+      },
+      {
+        "id": "src/components/reader/curation/ReaderCurationActionBar.tsx",
+        "renderedBytes": 6628
+      },
+      {
+        "id": "src/components/reader/ReaderCurationView.tsx",
+        "renderedBytes": 3872
+      }
+    ]
+  },
+  "ReaderFeedPostCard": {
+    "fileName": "assets/ReaderFeedPostCard-MllNoy0K.js",
+    "rawBytes": 24218,
+    "moduleCount": 5,
+    "topModules": [
+      {
+        "id": "src/components/reader/CommentItem.tsx",
+        "renderedBytes": 13870
+      },
+      {
+        "id": "src/components/reader/feed/ReaderFeedPostHeader.tsx",
+        "renderedBytes": 9058
+      },
+      {
+        "id": "src/components/reader/feed/ReaderFeedPostActions.tsx",
+        "renderedBytes": 7818
+      },
+      {
+        "id": "src/components/reader/feed/ReaderFeedPostCard.tsx",
+        "renderedBytes": 7594
+      },
+      {
+        "id": "src/components/reader/feed/ReaderFeedInlineReply.tsx",
+        "renderedBytes": 2513
+      }
+    ]
+  },
+  "ReaderInboxDrawer": {
+    "fileName": "assets/ReaderInboxDrawer-D9Ll4p5p.js",
+    "rawBytes": 32600,
+    "moduleCount": 5,
+    "topModules": [
+      {
+        "id": "src/components/reader/inbox/ReaderInboxReplyCard.tsx",
+        "renderedBytes": 13332
+      },
+      {
+        "id": "src/components/reader/inbox/InboxThreadNode.tsx",
+        "renderedBytes": 12704
+      },
+      {
+        "id": "src/components/reader/ReaderInboxDrawer.tsx",
+        "renderedBytes": 12011
+      },
+      {
+        "id": "src/components/reader/inbox/ReaderInboxThreadContext.tsx",
+        "renderedBytes": 9660
+      },
+      {
+        "id": "src/components/reader/inbox/InboxContextModal.tsx",
+        "renderedBytes": 7352
+      }
+    ]
+  },
+  "ReaderProfileView": {
+    "fileName": "assets/ReaderProfileView-3YTlUt93.js",
+    "rawBytes": 34341,
+    "moduleCount": 6,
+    "topModules": [
+      {
+        "id": "src/components/reader/profile/ReaderProfileHeaderCard.tsx",
+        "renderedBytes": 20564
+      },
+      {
+        "id": "src/hooks/reader/useReaderProfile.ts",
+        "renderedBytes": 14439
+      },
+      {
+        "id": "src/components/reader/profile/ReaderProfileView.tsx",
+        "renderedBytes": 11888
+      },
+      {
+        "id": "src/components/reader/profile/ReaderProfileBalancesCard.tsx",
+        "renderedBytes": 7107
+      },
+      {
+        "id": "src/components/reader/profile/ReaderProfileFollowList.tsx",
+        "renderedBytes": 4727
+      },
+      {
+        "id": "src/components/reader/profile/ReaderProfileRewardsBanner.tsx",
+        "renderedBytes": 3127
+      }
+    ]
+  },
+  "ReaderSettingsView": {
+    "fileName": "assets/ReaderSettingsView-CKYirWFJ.js",
+    "rawBytes": 23630,
+    "moduleCount": 4,
+    "topModules": [
+      {
+        "id": "src/components/reader/settings/ReaderSettingsScopeAndUiSection.tsx",
+        "renderedBytes": 15669
+      },
+      {
+        "id": "src/components/reader/settings/ReaderSettingsAccountListsSection.tsx",
+        "renderedBytes": 14347
+      },
+      {
+        "id": "src/components/reader/ReaderSettingsView.tsx",
+        "renderedBytes": 6108
+      },
+      {
+        "id": "src/components/reader/settings/ReaderSettingsExitBar.tsx",
+        "renderedBytes": 4217
+      }
+    ]
+  },
+  "ReplyBox": {
+    "fileName": "assets/ReplyBox--ZKqiCOA.js",
+    "rawBytes": 11336,
+    "moduleCount": 2,
+    "topModules": [
+      {
+        "id": "src/components/reader/ReplyBox.tsx",
+        "renderedBytes": 11472
+      },
+      {
+        "id": "src/components/reader/CommentComposerToolbar.tsx",
+        "renderedBytes": 8791
+      }
+    ]
+  },
+  "SettingsAboutTab": {
+    "fileName": "assets/SettingsAboutTab-pvDOjNIZ.js",
+    "rawBytes": 13771,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/modals/settings/SettingsAboutTab.tsx",
+        "renderedBytes": 22989
+      }
+    ]
+  },
+  "SettingsGalleryAndVaultTabs": {
+    "fileName": "assets/SettingsGalleryAndVaultTabs-C1jyimZl.js",
+    "rawBytes": 11581,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/modals/settings/SettingsGalleryAndVaultTabs.tsx",
+        "renderedBytes": 18491
+      }
+    ]
+  },
+  "SettingsKeysAndPwaTabs": {
+    "fileName": "assets/SettingsKeysAndPwaTabs-Bu77ETXh.js",
+    "rawBytes": 5755,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/modals/settings/SettingsKeysAndPwaTabs.tsx",
+        "renderedBytes": 8476
+      }
+    ]
+  },
+  "SettingsModal": {
+    "fileName": "assets/SettingsModal-Z4QhAT14.js",
+    "rawBytes": 57537,
+    "moduleCount": 8,
+    "topModules": [
+      {
+        "id": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
+        "renderedBytes": 18768
+      },
+      {
+        "id": "src/components/modals/settings/SettingsCacheSection.tsx",
+        "renderedBytes": 14951
+      },
+      {
+        "id": "src/components/modals/settings/SettingsAppearanceSection.tsx",
+        "renderedBytes": 14782
+      },
+      {
+        "id": "src/components/modals/settings/SettingsUiScaleSection.tsx",
+        "renderedBytes": 10718
+      },
+      {
+        "id": "src/components/modals/settings/SettingsBatchBackupSection.tsx",
+        "renderedBytes": 10705
+      },
+      {
+        "id": "src/services/backup/batchSettingsBackupParser.ts",
+        "renderedBytes": 9451
+      },
+      {
+        "id": "src/components/modals/SettingsModal.tsx",
+        "renderedBytes": 8549
+      },
+      {
+        "id": "src/services/backup/batchSettingsBackupService.ts",
+        "renderedBytes": 5830
+      }
+    ]
+  },
+  "TamedWidgetSettingsMenu": {
+    "fileName": "assets/TamedWidgetSettingsMenu-DFVtx79N.js",
+    "rawBytes": 8008,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/components/editor/TamedWidgetSettingsMenu.tsx",
+        "renderedBytes": 12535
+      }
+    ]
+  },
+  "VideoEmbedModal": {
+    "fileName": "assets/VideoEmbedModal-3g6u2zIz.js",
+    "rawBytes": 7723,
+    "moduleCount": 2,
+    "topModules": [
+      {
+        "id": "src/components/editor/VideoEmbedModal.tsx",
+        "renderedBytes": 9217
+      },
+      {
+        "id": "src/utils/videoEmbedParser.ts",
+        "renderedBytes": 3756
+      }
+    ]
+  },
+  "app-chrome": {
+    "fileName": "assets/app-chrome-BMo3viPD.js",
+    "rawBytes": 74343,
+    "moduleCount": 12,
+    "topModules": [
+      {
+        "id": "src/components/sidebar/SidebarGalleryControlsPanel.tsx",
+        "renderedBytes": 25543
+      },
+      {
+        "id": "src/components/header/HeaderMobileFormatMenu.tsx",
+        "renderedBytes": 17869
+      },
+      {
+        "id": "src/components/header/HeaderFormattingToolbar.tsx",
+        "renderedBytes": 13481
+      },
+      {
+        "id": "src/components/header/HeaderDocumentToolsMenus.tsx",
+        "renderedBytes": 12670
+      },
+      {
+        "id": "src/components/header/Header.tsx",
+        "renderedBytes": 11536
+      },
+      {
+        "id": "src/components/header/HeaderThemeAndLangMenus.tsx",
+        "renderedBytes": 11040
+      },
+      {
+        "id": "src/components/header/HeaderNotificationsPopover.tsx",
+        "renderedBytes": 6006
+      },
+      {
+        "id": "src/components/sidebar/SidebarMediaResultsList.tsx",
+        "renderedBytes": 5470
+      },
+      {
+        "id": "src/components/sidebar/Sidebar.tsx",
+        "renderedBytes": 5371
+      },
+      {
+        "id": "src/components/sidebar/SidebarGalleryTabsHeader.tsx",
+        "renderedBytes": 4547
+      },
+      {
+        "id": "src/components/header/HeaderRightActions.tsx",
+        "renderedBytes": 4504
+      },
+      {
+        "id": "src/components/sidebar/SidebarIcons.tsx",
+        "renderedBytes": 1496
+      }
+    ]
+  },
+  "app-shared": {
+    "fileName": "assets/app-shared-OnPv_27H.js",
+    "rawBytes": 258782,
+    "moduleCount": 87,
+    "topModules": [
+      {
+        "id": "src/hooks/useThemeAndStyles.ts",
+        "renderedBytes": 16429
+      },
+      {
+        "id": "src/components/gallery/WatermarkControlsSection.tsx",
+        "renderedBytes": 15450
+      },
+      {
+        "id": "src/lib/editorSync.ts",
+        "renderedBytes": 15412
+      },
+      {
+        "id": "src/store/readerStore.ts",
+        "renderedBytes": 13279
+      },
+      {
+        "id": "src/utils/markdownParser.ts",
+        "renderedBytes": 12666
+      },
+      {
+        "id": "src/services/securityService.ts",
+        "renderedBytes": 12515
+      },
+      {
+        "id": "src/utils/formatUtils.ts",
+        "renderedBytes": 12341
+      },
+      {
+        "id": "src/lib/steem.ts",
+        "renderedBytes": 12293
+      },
+      {
+        "id": "src/services/steem/profileService.ts",
+        "renderedBytes": 11496
+      },
+      {
+        "id": "src/services/cache/nativeLinuxCacheService.ts",
+        "renderedBytes": 11402
+      },
+      {
+        "id": "src/hooks/reader/useReaderFeedData.ts",
+        "renderedBytes": 10890
+      },
+      {
+        "id": "src/services/media/imageCompressionService.ts",
+        "renderedBytes": 10648
+      },
+      {
+        "id": "src/store/deviceStore.ts",
+        "renderedBytes": 10596
+      },
+      {
+        "id": "src/utils/fileSaver.ts",
+        "renderedBytes": 10126
+      },
+      {
+        "id": "src/services/cacheManagerService.ts",
+        "renderedBytes": 9442
+      },
+      {
+        "id": "src/services/reader/postCachePatcher.ts",
+        "renderedBytes": 9372
+      },
+      {
+        "id": "src/components/accessibility/ReadabilityControls.tsx",
+        "renderedBytes": 9018
+      },
+      {
+        "id": "src/services/imageCacheDb.ts",
+        "renderedBytes": 8957
+      },
+      {
+        "id": "src/services/audio/SoundSynthEngine.ts",
+        "renderedBytes": 8822
+      },
+      {
+        "id": "src/services/media/imageFormatGuard.ts",
+        "renderedBytes": 8512
+      }
+    ]
+  },
+  "changelog": {
+    "fileName": "assets/changelog-DfHtJzSm.js",
+    "rawBytes": 36392,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/data/changelog.ts",
+        "renderedBytes": 32580
+      }
+    ]
+  },
+  "locale-en": {
+    "fileName": "assets/locale-en-BBQw6eWp.js",
+    "rawBytes": 72339,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/locales/en.ts",
+        "renderedBytes": 79858
+      }
+    ]
+  },
+  "locale-es": {
+    "fileName": "assets/locale-es-BuNiSPIe.js",
+    "rawBytes": 76996,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/locales/es.ts",
+        "renderedBytes": 83866
+      }
+    ]
+  },
+  "locale-ko": {
+    "fileName": "assets/locale-ko-CzXzOgVn.js",
+    "rawBytes": 80307,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/locales/ko.ts",
+        "renderedBytes": 66708
+      }
+    ]
+  },
+  "locale-uk": {
+    "fileName": "assets/locale-uk-DW8ZJmhp.js",
+    "rawBytes": 114780,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "src/locales/uk.ts",
+        "renderedBytes": 85980
+      }
+    ]
+  },
+  "modals-editor-core": {
+    "fileName": "assets/modals-editor-core-bTmaSsd-.js",
+    "rawBytes": 33229,
+    "moduleCount": 8,
+    "topModules": [
+      {
+        "id": "src/components/modals/TemplatesModal.tsx",
+        "renderedBytes": 12632
+      },
+      {
+        "id": "src/components/modals/QueueModal.tsx",
+        "renderedBytes": 11804
+      },
+      {
+        "id": "src/components/modals/DraftsModal.tsx",
+        "renderedBytes": 8932
+      },
+      {
+        "id": "src/components/modals/TagPresetsModal.tsx",
+        "renderedBytes": 6539
+      },
+      {
+        "id": "src/components/modals/TagGroupsModal.tsx",
+        "renderedBytes": 5140
+      },
+      {
+        "id": "src/components/modals/TableImportModal.tsx",
+        "renderedBytes": 3122
+      },
+      {
+        "id": "src/components/modals/MentionsModal.tsx",
+        "renderedBytes": 2931
+      },
+      {
+        "id": "src/components/modals/SplitPostModal.tsx",
+        "renderedBytes": 2488
+      }
+    ]
+  },
+  "modals-utility": {
+    "fileName": "assets/modals-utility-CEd7zJ6d.js",
+    "rawBytes": 19728,
+    "moduleCount": 4,
+    "topModules": [
+      {
+        "id": "src/components/modals/AboutModal.tsx",
+        "renderedBytes": 14137
+      },
+      {
+        "id": "src/components/modals/QuickStyleMenu.tsx",
+        "renderedBytes": 10635
+      },
+      {
+        "id": "src/components/modals/PwaInstructionsModal.tsx",
+        "renderedBytes": 4467
+      },
+      {
+        "id": "src/components/modals/UnlockPinModal.tsx",
+        "renderedBytes": 3066
+      }
+    ]
+  },
+  "preload-helper": {
+    "fileName": "assets/preload-helper-R788qrqa.js",
+    "rawBytes": 1715,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "\u0000vite/preload-helper.js",
+        "renderedBytes": 3558
+      }
+    ]
+  },
+  "presets": {
+    "fileName": "assets/presets-5XJHWTcO.js",
+    "rawBytes": 13219,
+    "moduleCount": 16,
+    "topModules": [
+      {
+        "id": "src/services/audio/presets/cherry-blue.ts",
+        "renderedBytes": 1466
+      },
+      {
+        "id": "src/services/audio/presets/vintage-typewriter.ts",
+        "renderedBytes": 1376
+      },
+      {
+        "id": "src/services/audio/presets/coffee-shop.ts",
+        "renderedBytes": 1306
+      },
+      {
+        "id": "src/services/audio/presets/bamboo-zen.ts",
+        "renderedBytes": 1211
+      },
+      {
+        "id": "src/services/audio/presets/lofi-chill.ts",
+        "renderedBytes": 1187
+      },
+      {
+        "id": "src/services/audio/presets/space-nebula.ts",
+        "renderedBytes": 1167
+      },
+      {
+        "id": "src/services/audio/presets/forest-rain.ts",
+        "renderedBytes": 1094
+      },
+      {
+        "id": "src/services/audio/presets/deep-thock.ts",
+        "renderedBytes": 1081
+      },
+      {
+        "id": "src/services/audio/presets/cyber-neon.ts",
+        "renderedBytes": 948
+      },
+      {
+        "id": "src/services/audio/presets/soft-minimal.ts",
+        "renderedBytes": 842
+      },
+      {
+        "id": "src/services/audio/presets/shchedryk.ts",
+        "renderedBytes": 729
+      },
+      {
+        "id": "src/services/audio/presets/cathedral-bell.ts",
+        "renderedBytes": 722
+      },
+      {
+        "id": "src/services/audio/presets/geiger-counter.ts",
+        "renderedBytes": 689
+      },
+      {
+        "id": "src/services/audio/presets/crystal-bell.ts",
+        "renderedBytes": 667
+      },
+      {
+        "id": "src/services/audio/presets/water-drops.ts",
+        "renderedBytes": 603
+      },
+      {
+        "id": "src/services/audio/presets.ts",
+        "renderedBytes": 355
+      }
+    ]
+  },
+  "rolldown-runtime": {
+    "fileName": "assets/rolldown-runtime-9C0vUP4u.js",
+    "rawBytes": 1169,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "\u0000rolldown/runtime.js",
+        "renderedBytes": 1975
+      }
+    ]
+  },
+  "vendor-exif": {
+    "fileName": "assets/vendor-exif-CKHrqCJl.js",
+    "rawBytes": 134438,
+    "moduleCount": 65,
+    "topModules": [
+      {
+        "id": "node_modules/exifreader/src/exif-reader.js",
+        "renderedBytes": 24341
+      },
+      {
+        "id": "node_modules/exifreader/src/image-header-iso-bmff.js",
+        "renderedBytes": 20733
+      },
+      {
+        "id": "node_modules/exifreader/src/xmp-tags.js",
+        "renderedBytes": 17436
+      },
+      {
+        "id": "node_modules/exifreader/src/loadview-pipeline.js",
+        "renderedBytes": 14143
+      },
+      {
+        "id": "node_modules/exifreader/src/utils.js",
+        "renderedBytes": 14133
+      },
+      {
+        "id": "node_modules/exifreader/src/iptc-tag-names.js",
+        "renderedBytes": 12006
+      },
+      {
+        "id": "node_modules/exifreader/src/image-header-jpeg.js",
+        "renderedBytes": 11586
+      },
+      {
+        "id": "node_modules/exifreader/src/tags-helpers.js",
+        "renderedBytes": 10928
+      },
+      {
+        "id": "node_modules/exifreader/src/png-text-tags.js",
+        "renderedBytes": 10878
+      },
+      {
+        "id": "node_modules/exifreader/src/tag-names-exif-ifd.js",
+        "renderedBytes": 10695
+      },
+      {
+        "id": "node_modules/exifreader/src/file-loaders.js",
+        "renderedBytes": 10688
+      },
+      {
+        "id": "node_modules/exifreader/src/tag-names-0th-ifd.js",
+        "renderedBytes": 8616
+      },
+      {
+        "id": "node_modules/exifreader/src/tag-filter.js",
+        "renderedBytes": 8420
+      },
+      {
+        "id": "node_modules/exifreader/src/load-auto.js",
+        "renderedBytes": 7734
+      },
+      {
+        "id": "node_modules/exifreader/src/icc-tags.js",
+        "renderedBytes": 7582
+      },
+      {
+        "id": "node_modules/exifreader/src/iptc-tags.js",
+        "renderedBytes": 6692
+      },
+      {
+        "id": "node_modules/exifreader/src/xmp-namespaces.js",
+        "renderedBytes": 5659
+      },
+      {
+        "id": "node_modules/exifreader/src/image-header-png.js",
+        "renderedBytes": 5298
+      },
+      {
+        "id": "node_modules/exifreader/src/image-header-iso-bmff-iloc.js",
+        "renderedBytes": 5178
+      },
+      {
+        "id": "node_modules/exifreader/src/xmp-element-depth.js",
+        "renderedBytes": 5164
+      }
+    ]
+  },
+  "vendor-fflate": {
+    "fileName": "assets/vendor-fflate-B9QwBuv3.js",
+    "rawBytes": 31605,
+    "moduleCount": 1,
+    "topModules": [
+      {
+        "id": "node_modules/fflate/esm/browser.js",
+        "renderedBytes": 54772
+      }
+    ]
+  },
+  "vendor-icons": {
+    "fileName": "assets/vendor-icons-C2YwCEtt.js",
+    "rawBytes": 42351,
+    "moduleCount": 166,
+    "topModules": [
+      {
+        "id": "node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs",
+        "renderedBytes": 2597
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/Icon.mjs",
+        "renderedBytes": 1328
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/palette.mjs",
+        "renderedBytes": 761
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/sun.mjs",
+        "renderedBytes": 733
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/sliders-vertical.mjs",
+        "renderedBytes": 721
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs",
+        "renderedBytes": 704
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/sparkles.mjs",
+        "renderedBytes": 701
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/file-braces.mjs",
+        "renderedBytes": 678
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/rocket.mjs",
+        "renderedBytes": 624
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/settings.mjs",
+        "renderedBytes": 624
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/calendar-clock.mjs",
+        "renderedBytes": 615
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/layout-grid.mjs",
+        "renderedBytes": 607
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/share-2.mjs",
+        "renderedBytes": 607
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/eye-off.mjs",
+        "renderedBytes": 606
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/layers.mjs",
+        "renderedBytes": 600
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/file-text.mjs",
+        "renderedBytes": 582
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/tags.mjs",
+        "renderedBytes": 582
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/star.mjs",
+        "renderedBytes": 581
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/bell-ring.mjs",
+        "renderedBytes": 577
+      },
+      {
+        "id": "node_modules/lucide-react/dist/esm/icons/images.mjs",
+        "renderedBytes": 577
+      }
+    ]
+  },
+  "vendor-markdown": {
+    "fileName": "assets/vendor-markdown-CbtQMkt5.js",
+    "rawBytes": 85844,
+    "moduleCount": 3,
+    "topModules": [
+      {
+        "id": "node_modules/dompurify/dist/purify.es.mjs",
+        "renderedBytes": 70003
+      },
+      {
+        "id": "node_modules/marked/lib/marked.esm.js",
+        "renderedBytes": 57466
+      },
+      {
+        "id": "node_modules/idiomorph/dist/idiomorph.esm.js",
+        "renderedBytes": 21652
+      }
+    ]
+  },
+  "vendor-misc": {
+    "fileName": "assets/vendor-misc-CGmFWSjp.js",
+    "rawBytes": 31408,
+    "moduleCount": 6,
+    "topModules": [
+      {
+        "id": "node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+        "renderedBytes": 56652
+      },
+      {
+        "id": "node_modules/zustand/esm/middleware.mjs",
+        "renderedBytes": 5560
+      },
+      {
+        "id": "node_modules/idb-keyval/dist/index.js",
+        "renderedBytes": 2054
+      },
+      {
+        "id": "node_modules/zustand/esm/vanilla.mjs",
+        "renderedBytes": 1057
+      },
+      {
+        "id": "node_modules/zustand/esm/react.mjs",
+        "renderedBytes": 673
+      },
+      {
+        "id": "node_modules/clsx/dist/clsx.mjs",
+        "renderedBytes": 511
+      }
+    ]
+  },
+  "vendor-motion": {
+    "fileName": "assets/vendor-motion-Dp7b_YLL.js",
+    "rawBytes": 132986,
+    "moduleCount": 285,
+    "topModules": [
+      {
+        "id": "node_modules/motion-dom/dist/es/projection/node/create-projection-node.mjs",
+        "renderedBytes": 39601
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/gestures/drag/VisualElementDragControls.mjs",
+        "renderedBytes": 13396
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/render/VisualElement.mjs",
+        "renderedBytes": 10292
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/generators/spring.mjs",
+        "renderedBytes": 9403
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/JSAnimation.mjs",
+        "renderedBytes": 7662
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/gestures/pan/PanSession.mjs",
+        "renderedBytes": 6752
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/render/utils/animation-state.mjs",
+        "renderedBytes": 6302
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/value/index.mjs",
+        "renderedBytes": 4640
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/keyframes/KeyframesResolver.mjs",
+        "renderedBytes": 4077
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/components/Reorder/utils/auto-scroll.mjs",
+        "renderedBytes": 3952
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs",
+        "renderedBytes": 3934
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/AsyncMotionValueAnimation.mjs",
+        "renderedBytes": 3825
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs",
+        "renderedBytes": 3384
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/NativeAnimation.mjs",
+        "renderedBytes": 3369
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/animation/keyframes/DOMKeyframesResolver.mjs",
+        "renderedBytes": 3360
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/components/Reorder/utils/check-reorder.mjs",
+        "renderedBytes": 3092
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayout.mjs",
+        "renderedBytes": 2960
+      },
+      {
+        "id": "node_modules/framer-motion/dist/es/components/AnimatePresence/PopChild.mjs",
+        "renderedBytes": 2905
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/projection/geometry/delta-apply.mjs",
+        "renderedBytes": 2722
+      },
+      {
+        "id": "node_modules/motion-dom/dist/es/value/types/complex/index.mjs",
+        "renderedBytes": 2712
+      }
+    ]
+  },
+  "vendor-react": {
+    "fileName": "assets/vendor-react-D0yA8aeP.js",
+    "rawBytes": 217841,
+    "moduleCount": 10,
+    "topModules": [
+      {
+        "id": "node_modules/react-dom/cjs/react-dom-client.production.js",
+        "renderedBytes": 529350
+      },
+      {
+        "id": "node_modules/react/cjs/react.production.js",
+        "renderedBytes": 15971
+      },
+      {
+        "id": "node_modules/scheduler/cjs/scheduler.production.js",
+        "renderedBytes": 9044
+      },
+      {
+        "id": "node_modules/react-dom/cjs/react-dom.production.js",
+        "renderedBytes": 6250
+      },
+      {
+        "id": "node_modules/react/cjs/react-jsx-runtime.production.js",
+        "renderedBytes": 851
+      },
+      {
+        "id": "node_modules/react-dom/client.js",
+        "renderedBytes": 453
+      },
+      {
+        "id": "node_modules/react-dom/index.js",
+        "renderedBytes": 448
+      },
+      {
+        "id": "node_modules/react/jsx-runtime.js",
+        "renderedBytes": 180
+      },
+      {
+        "id": "node_modules/scheduler/index.js",
+        "renderedBytes": 168
+      },
+      {
+        "id": "node_modules/react/index.js",
+        "renderedBytes": 156
+      }
+    ]
+  },
+  "vendor-steem": {
+    "fileName": "assets/vendor-steem-DGATLneS.js",
+    "rawBytes": 341843,
+    "moduleCount": 4,
+    "topModules": [
+      {
+        "id": "node_modules/@blazeapps/dsteem/dist/index.browser.mjs",
+        "renderedBytes": 609638
+      },
+      {
+        "id": "node_modules/buffer/index.js",
+        "renderedBytes": 48008
+      },
+      {
+        "id": "node_modules/base64-js/index.js",
+        "renderedBytes": 3228
+      },
+      {
+        "id": "node_modules/ieee754/index.js",
+        "renderedBytes": 2085
+      }
+    ]
+  },
+  "vendor-tauri": {
+    "fileName": "assets/vendor-tauri-DH-pjLZf.js",
+    "rawBytes": 18263,
+    "moduleCount": 9,
+    "topModules": [
+      {
+        "id": "node_modules/@tauri-apps/api/window.js",
+        "renderedBytes": 16996
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/dpi.js",
+        "renderedBytes": 3947
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/core.js",
+        "renderedBytes": 3772
+      },
+      {
+        "id": "node_modules/@tauri-apps/plugin-fs/dist-js/index.js",
+        "renderedBytes": 2913
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/event.js",
+        "renderedBytes": 2145
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/path.js",
+        "renderedBytes": 1469
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/external/tslib/tslib.es6.js",
+        "renderedBytes": 1018
+      },
+      {
+        "id": "node_modules/@tauri-apps/api/image.js",
+        "renderedBytes": 848
+      },
+      {
+        "id": "node_modules/@tauri-apps/plugin-dialog/dist-js/index.js",
+        "renderedBytes": 287
+      }
+    ]
+  }
+}

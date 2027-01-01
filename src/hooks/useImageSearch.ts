@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef, Dispatch, SetStateAction } from 'react';
 import { PexelsService } from '../services/pexelsService';
 import { fetchWithTimeout, isAbortError } from '../utils/fetchWithTimeout';
+import { readGallerySearchCache, saveGallerySearchCache } from '../services/gallery/galleryCacheStorage';
 
 export interface UseImageSearchConfig {
   t: (key: any) => string;
@@ -22,32 +23,10 @@ export function useImageSearch(config: UseImageSearchConfig) {
   const [isSearchingPexels, setIsSearchingPexels] = useState(false);
   const [pexelsPage, setPexelsPage] = useState(1);
   const activeSearchAbortRef = useRef<AbortController | null>(null);
-  const [pexelsResults, setPexelsResults] = useState<any[]>(() => {
-    const cached = localStorage.getItem('steem_gallery_cache_results');
-    if (!cached) return [];
-    try {
-      const parsed = JSON.parse(cached);
-      if (!Array.isArray(parsed)) return [];
-      const seen = new Set();
-      return parsed.filter(p => {
-        const key = p.id + p.source;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    } catch { return []; }
-  });
+  const [pexelsResults, setPexelsResults] = useState<any[]>(() => readGallerySearchCache());
 
   useEffect(() => {
-    try {
-      if (pexelsResults.length === 0) {
-        localStorage.removeItem('steem_gallery_cache_results');
-      } else {
-        localStorage.setItem('steem_gallery_cache_results', JSON.stringify(pexelsResults.slice(0, 50)));
-      }
-    } catch {
-      // ignore
-    }
+    saveGallerySearchCache(pexelsResults);
   }, [pexelsResults]);
 
   useEffect(() => {

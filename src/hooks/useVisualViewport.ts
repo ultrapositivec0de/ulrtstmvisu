@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { useDeviceStore, DeviceStoreState } from '../store/deviceStore';
+import { useDeviceStore } from '../store/deviceStore';
 import { LayoutMode, FormFactor } from '../services/device/deviceService';
+import type { BrowserBottomInsetMode } from '../services/device/viewportProbeService';
 
 export interface VisualViewportState {
   viewportHeight: number;
@@ -10,7 +11,11 @@ export interface VisualViewportState {
   offsetTop: number;
   pageTop: number;
   keyboardOffset: number;
+  autoBrowserBottomInset: number;
   browserBottomInset: number;
+  browserBottomInsetMode: BrowserBottomInsetMode;
+  manualBrowserBottomInsetPx: number;
+  fixedBottomExceedsDvh: boolean;
   isKeyboardOpen: boolean;
   isMobile: boolean;
   isMobileLayout: boolean;
@@ -20,9 +25,13 @@ export interface VisualViewportState {
   isNativeDesktop: boolean;
   isAndroid: boolean;
   isWindows: boolean;
+  isStandalonePwa: boolean;
+  isGeckoMobileBrowser: boolean;
   formFactor: FormFactor;
   layoutPreference: LayoutMode;
   setLayoutPreference: (pref: LayoutMode) => void;
+  setBrowserBottomInsetMode: (mode: BrowserBottomInsetMode) => void;
+  setManualBrowserBottomInsetPx: (px: number) => void;
   updateMetrics: () => void;
 }
 
@@ -82,6 +91,10 @@ export function useVisualViewport(): VisualViewportState {
       wasKeyboardOpenRef.current = currentKeyboardOpen;
     };
 
+    const pendingTimers: ReturnType<typeof setTimeout>[] = [];
+    let pendingRaf: number | null = null;
+    let scrollProbeRaf: number | null = null;
+
     const onWindowScroll = () => {
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
@@ -92,10 +105,13 @@ export function useVisualViewport(): VisualViewportState {
       if (document.body && document.body.scrollTop !== 0) {
         document.body.scrollTop = 0;
       }
+      if (scrollProbeRaf === null) {
+        scrollProbeRaf = requestAnimationFrame(() => {
+          scrollProbeRaf = null;
+          store.updateMetrics();
+        });
+      }
     };
-
-    const pendingTimers: ReturnType<typeof setTimeout>[] = [];
-    let pendingRaf: number | null = null;
 
     const scheduleTimer = (fn: () => void, delayMs: number) => {
       const id = setTimeout(fn, delayMs);
@@ -152,6 +168,7 @@ export function useVisualViewport(): VisualViewportState {
       window.removeEventListener('pageshow', onResumeSync);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       if (pendingRaf !== null) cancelAnimationFrame(pendingRaf);
+      if (scrollProbeRaf !== null) cancelAnimationFrame(scrollProbeRaf);
       pendingTimers.forEach((id) => clearTimeout(id));
       if (resetScrollTimerRef.current) clearTimeout(resetScrollTimerRef.current);
     };
@@ -165,7 +182,11 @@ export function useVisualViewport(): VisualViewportState {
     offsetTop: store.offsetTop,
     pageTop: store.pageTop,
     keyboardOffset: store.keyboardOffset,
+    autoBrowserBottomInset: store.autoBrowserBottomInset,
     browserBottomInset: store.browserBottomInset,
+    browserBottomInsetMode: store.browserBottomInsetMode,
+    manualBrowserBottomInsetPx: store.manualBrowserBottomInsetPx,
+    fixedBottomExceedsDvh: store.fixedBottomExceedsDvh,
     isKeyboardOpen: store.isKeyboardOpen,
     isMobile: store.isMobileLayout, // backward-compatible alias
     isMobileLayout: store.isMobileLayout,
@@ -175,9 +196,13 @@ export function useVisualViewport(): VisualViewportState {
     isNativeDesktop: store.isNativeDesktop,
     isAndroid: store.isAndroid,
     isWindows: store.isWindows,
+    isStandalonePwa: store.isStandalonePwa,
+    isGeckoMobileBrowser: store.isGeckoMobileBrowser,
     formFactor: store.formFactor,
     layoutPreference: store.layoutPreference,
     setLayoutPreference: store.setLayoutPreference,
+    setBrowserBottomInsetMode: store.setBrowserBottomInsetMode,
+    setManualBrowserBottomInsetPx: store.setManualBrowserBottomInsetPx,
     updateMetrics: store.updateMetrics,
   };
 }

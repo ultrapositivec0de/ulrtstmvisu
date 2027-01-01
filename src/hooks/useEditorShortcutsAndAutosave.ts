@@ -5,6 +5,8 @@ import { Idiomorph } from 'idiomorph';
 import { sanitizeHtmlSafe } from '../utils/markdownParser';
 import { processContentForSteem } from './useSteemQueue';
 import { usePerformanceStore } from '../store/performanceStore';
+import { isWysiwygContentEmpty } from '../utils/editor/wysiwygDomSerializer';
+import { saveEditorCursor, saveEditorScroll } from '../services/editor/editorPersistence';
 
 export interface UseEditorShortcutsAndAutosaveProps {
   editorMode: 'visual' | 'markdown' | 'reading';
@@ -165,11 +167,7 @@ export function useEditorShortcutsAndAutosave({
           if (hasLoadedRef.current) {
             saveLargeStorage(STORAGE_KEY_AUTOSAVE, state.content);
             if (cursorPositionRef.current) {
-              try {
-                localStorage.setItem('steem_editor_cursor', JSON.stringify(cursorPositionRef.current));
-              } catch (err) {
-                console.debug(err);
-              }
+              saveEditorCursor(cursorPositionRef.current.start, cursorPositionRef.current.end);
             }
           }
         }, 350);
@@ -197,18 +195,14 @@ export function useEditorShortcutsAndAutosave({
           }
           const pos = { start: ta.selectionStart ?? 0, end: ta.selectionEnd ?? 0 };
           cursorPositionRef.current = pos;
-          try {
-            localStorage.setItem('steem_editor_cursor', JSON.stringify(pos));
-            localStorage.setItem('steem_editor_scroll', String(ta.scrollTop || 0));
-          } catch {
-            // ignore storage errors
-          }
+          saveEditorCursor(pos.start, pos.end);
+          saveEditorScroll(ta.scrollTop || 0);
         } else if (editorMode === 'visual' && wysiwygRef.current) {
-          try {
-            localStorage.setItem('steem_editor_scroll', String(wysiwygRef.current.scrollTop || 0));
-          } catch {
-            // ignore storage errors
+          const storeContent = useEditorStore.getState().content;
+          if (isWysiwygContentEmpty(wysiwygRef.current) && storeContent.trim() !== '') {
+            return;
           }
+          saveEditorScroll(wysiwygRef.current.scrollTop || 0);
           const synced = syncCursorVisualToMarkdown?.();
           const md = synced?.md ?? htmlToMarkdown(wysiwygRef.current.innerHTML);
           if (md !== undefined && md !== null) {
@@ -302,14 +296,9 @@ export function useEditorShortcutsAndAutosave({
       return (performanceMode || lowGpuMode) ? 700 : 300;
     };
 
-    let timer: any;
-    if (!isLivePreviewEnabled) updatePreview(); 
-    else {
-      timer = setTimeout(updatePreview, getPreviewDelay());
-    }
+    let timer: ReturnType<typeof setTimeout> | null = setTimeout(updatePreview, getPreviewDelay());
     const unsubscribe = useEditorStore.subscribe((state, prevState) => {
       if (state.content !== prevState.content) {
-        if (editorMode === 'visual') return;
         if (timer) clearTimeout(timer);
         timer = setTimeout(updatePreview, getPreviewDelay());
       }

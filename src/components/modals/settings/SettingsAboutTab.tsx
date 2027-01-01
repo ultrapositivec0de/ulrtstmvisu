@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useEffect, useState } from 'react';
+import { m, AnimatePresence } from 'motion/react';
 import { Copy, ChevronDown, Terminal, Sparkles, User, Bot, Code, RotateCcw, RefreshCw, ExternalLink, CheckCircle2, AlertTriangle, Compass } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { APP_CHANGELOG, getChangelogText } from '../../../data/changelog';
+import type { ChangelogEntry } from '../../../data/changelog';
 import { DEFAULT_APP_AGENT } from '../../../hooks/usePostSettings';
 import { useOnboardingStore } from '../../../store/onboardingStore';
 import {
@@ -39,9 +39,27 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
   const [updateRepo, setUpdateRepo] = useState<string>(() => getConfiguredUpdateRepo());
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() => getLastCachedUpdateCheck());
+  const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
+  const [getChangelogTextFn, setGetChangelogTextFn] = useState<(() => string) | null>(null);
   const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
   const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
   const startTour = useOnboardingStore((s) => s.startTour);
+
+  useEffect(() => {
+    let active = true;
+    import('../../../data/changelog')
+      .then((mod) => {
+        if (!active) return;
+        setChangelog(mod.APP_CHANGELOG);
+        setGetChangelogTextFn(() => mod.getChangelogText);
+      })
+      .catch(() => {
+        // Ignore transient chunk load failures offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleRestartTour = () => {
     onCloseModal?.();
@@ -180,30 +198,36 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
         <label className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em] px-1 pt-2 block border-t border-[var(--border-color)]">Changelog &amp; Updates</label>
         <div className="mt-2 p-3 bg-[var(--bg-card)] border border-cyan-500/20 rounded-xl text-left">
           <p className="text-xs text-[var(--text-main)] font-medium">
-            New in {APP_CHANGELOG[0]?.version || `v${currentVersion}`}: {APP_CHANGELOG[0]?.changes[0] || ''}
+            New in {changelog[0]?.version || `v${currentVersion}`}{changelog[0]?.changes[0] ? `: ${changelog[0].changes[0]}` : ''}
           </p>
         </div>
 
         <div className="space-y-2 max-h-60 overflow-y-auto custom-scrollbar bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3">
-          {APP_CHANGELOG.map((log, index) => (
-            <div key={`${log.version}-${index}`} className={cn("space-y-1", index > 0 && "pt-2 border-t border-[var(--border-color)]/50")}>
-              <div className="flex items-center gap-2">
-                <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-[var(--text-muted)] bg-[var(--bg-main)]")}>{log.version}</span>
-                <span className="text-[9px] text-[var(--text-muted)]">{log.date}</span>
+          {changelog.length === 0 ? (
+            <p className="text-xs text-[var(--text-muted)] animate-pulse">{t('loadingModal')}</p>
+          ) : (
+            changelog.map((log, index) => (
+              <div key={`${log.version}-${index}`} className={cn("space-y-1", index > 0 && "pt-2 border-t border-[var(--border-color)]/50")}>
+                <div className="flex items-center gap-2">
+                  <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", index === 0 ? "text-cyan-400 bg-cyan-500/10" : "text-[var(--text-muted)] bg-[var(--bg-main)]")}>{log.version}</span>
+                  <span className="text-[9px] text-[var(--text-muted)]">{log.date}</span>
+                </div>
+                <ul className={cn("text-xs list-inside list-disc pl-1 leading-snug", index === 0 ? "text-[var(--text-main)] space-y-1.5" : "text-[var(--text-muted)] space-y-1")}>
+                  {log.changes.map((change, i) => (
+                    <li key={i}>{change}</li>
+                  ))}
+                </ul>
               </div>
-              <ul className={cn("text-xs list-inside list-disc pl-1 leading-snug", index === 0 ? "text-[var(--text-main)] space-y-1.5" : "text-[var(--text-muted)] space-y-1")}>
-                {log.changes.map((change, i) => (
-                  <li key={i}>{change}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
         <div className="flex justify-end pt-1">
           <button
+            disabled={!getChangelogTextFn}
             onClick={() => {
-              navigator.clipboard.writeText(getChangelogText());
+              if (!getChangelogTextFn) return;
+              navigator.clipboard.writeText(getChangelogTextFn());
               const btn = document.getElementById('copy-changelog-btn');
               if (btn) {
                 const orig = btn.innerText;
@@ -212,7 +236,7 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
               }
             }}
             id="copy-changelog-btn"
-            className="text-[9px] font-bold text-[var(--text-muted)] hover:text-cyan-400 transition-colors uppercase tracking-widest px-2.5 py-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg flex gap-1 items-center cursor-pointer"
+            className="text-[9px] font-bold text-[var(--text-muted)] hover:text-cyan-400 transition-colors uppercase tracking-widest px-2.5 py-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg flex gap-1 items-center cursor-pointer disabled:opacity-50"
           >
             <Copy size={11} /> COPY LOG
           </button>
@@ -305,7 +329,7 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
 
         <AnimatePresence>
           {showAdvancedSettings && (
-            <motion.div
+            <m.div
               key="settings-advanced-panel"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -320,7 +344,6 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
                       type="button"
                       onClick={() => {
                         setAppAgent(DEFAULT_APP_AGENT);
-                        localStorage.setItem('steem_app_agent', DEFAULT_APP_AGENT);
                       }}
                       className="text-[9px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-mono transition-colors cursor-pointer"
                       title={DEFAULT_APP_AGENT}
@@ -334,7 +357,6 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
                   value={appAgent}
                   onChange={e => {
                     setAppAgent(e.target.value);
-                    localStorage.setItem('steem_app_agent', e.target.value);
                   }}
                   className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-2.5 text-xs text-[var(--text-main)] outline-none focus:ring-1 focus:ring-cyan-500 font-mono"
                   placeholder={t('appAgentPlaceholder')}
@@ -371,7 +393,7 @@ export const SettingsAboutTab: React.FC<SettingsAboutTabProps> = ({
                   placeholder={DEFAULT_GITHUB_UPDATE_REPO}
                 />
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </section>

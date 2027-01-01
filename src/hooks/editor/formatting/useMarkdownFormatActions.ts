@@ -1,16 +1,18 @@
 import { useCallback } from 'react';
 import { useEditorStore } from '../../../store';
-import { getAllFormatRangesInLine, isOffsetInTechnicalZone } from '../../../utils/formatUtils';
+import { expandWordBounds, getAllFormatRangesInLine, isOffsetInTechnicalZone } from '../../../utils/formatUtils';
 
 interface MarkdownFormatActionsConfig {
   editorRef: React.RefObject<HTMLTextAreaElement | null>;
   saveCursorPosition: () => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
   t: (key: any) => string;
 }
 
 export function useMarkdownFormatActions({
   editorRef,
   saveCursorPosition,
+  recordBeforeMutation,
   t,
 }: MarkdownFormatActionsConfig) {
   const setActiveFormats = useEditorStore((s) => s.setActiveFormats);
@@ -31,6 +33,7 @@ export function useMarkdownFormatActions({
     else if (tag === '<div class="phishy">') formatKey = 'phishy';
 
     textarea.focus();
+    recordBeforeMutation?.(true);
 
     if (formatKey === 'phishy') {
       const before = text.slice(0, start);
@@ -119,7 +122,7 @@ export function useMarkdownFormatActions({
         const prefixNl = (before === '' || before.endsWith('\n\n')) ? '' : before.endsWith('\n') ? '\n' : '\n\n';
         const suffixNl = (after === '' || after.startsWith('\n\n')) ? '' : after.startsWith('\n') ? '\n' : '\n\n';
         const placeholder = t('redTextPlaceholder');
-        const block = `${prefixNl}<div class="phishy">\n\n${trimmed || placeholder}\n</div>${suffixNl}`;
+        const block = `${prefixNl}<div class="phishy">\n\n${trimmed || placeholder}\n\n</div>${suffixNl}`;
         const newText = before + block + after;
         useEditorStore.getState().setContent(newText);
         setActiveFormats(prev => ({ ...prev, phishy: true }));
@@ -159,15 +162,7 @@ export function useMarkdownFormatActions({
           const currentLine = text.substring(lineStart, actualLineEnd);
           const caretInLine = start - lineStart;
 
-          const wordBoundaryRegex = /[\s.,!?;:"'()[\]{}*~`<>#_]/;
-          let wStart = caretInLine;
-          let wEnd = caretInLine;
-          while (wStart > 0 && !wordBoundaryRegex.test(currentLine[wStart - 1])) {
-            wStart--;
-          }
-          while (wEnd < currentLine.length && !wordBoundaryRegex.test(currentLine[wEnd])) {
-            wEnd++;
-          }
+          const { start: wStart, end: wEnd } = expandWordBounds(currentLine, caretInLine);
 
           if (wStart < wEnd && caretInLine >= wStart && caretInLine <= wEnd) {
             const word = currentLine.substring(wStart, wEnd);
@@ -175,14 +170,18 @@ export function useMarkdownFormatActions({
             const wordGlobalEnd = lineStart + wEnd;
             const beforeWord = text.slice(0, wordGlobalStart);
             const afterWord = text.slice(wordGlobalEnd);
-            const wrappedWord = `<span class="phishy">${word}</span>`;
-            const newText = beforeWord + wrappedWord + afterWord;
+            const prefixNl = (beforeWord === '' || beforeWord.endsWith('\n\n')) ? '' : beforeWord.endsWith('\n') ? '\n' : '\n\n';
+            const suffixNl = (afterWord === '' || afterWord.startsWith('\n\n')) ? '' : afterWord.startsWith('\n') ? '\n' : '\n\n';
+            const block = `${prefixNl}<div class="phishy">\n\n${word}\n\n</div>${suffixNl}`;
+            const newText = beforeWord + block + afterWord;
+            const newStart = wordGlobalStart + prefixNl.length + '<div class="phishy">\n\n'.length;
+            const newEnd = newStart + word.length;
             useEditorStore.getState().setContent(newText);
             setActiveFormats(prev => ({ ...prev, phishy: true }));
             setTimeout(() => {
               if (!editorRef.current) return;
               editorRef.current.focus({ preventScroll: true });
-              editorRef.current.setSelectionRange(wordGlobalStart, wordGlobalStart + wrappedWord.length);
+              editorRef.current.setSelectionRange(newStart, newEnd);
               saveCursorPosition();
             }, 0);
             return;
@@ -191,7 +190,7 @@ export function useMarkdownFormatActions({
           const prefixNl = (before === '' || before.endsWith('\n\n')) ? '' : before.endsWith('\n') ? '\n' : '\n\n';
           const suffixNl = (after === '' || after.startsWith('\n\n')) ? '' : after.startsWith('\n') ? '\n' : '\n\n';
           const placeholder = t('redTextPlaceholder');
-          const block = `${prefixNl}<div class="phishy">\n\n${placeholder}\n</div>${suffixNl}`;
+          const block = `${prefixNl}<div class="phishy">\n\n${placeholder}\n\n</div>${suffixNl}`;
           const newText = before + block + after;
           const newStart = start + prefixNl.length + '<div class="phishy">\n\n'.length;
           const newEnd = newStart + placeholder.length;
@@ -325,14 +324,7 @@ export function useMarkdownFormatActions({
     }
 
     // 4. We are NOT inside this format tag. Check if caret is inside a word to wrap it.
-    let wordStart = caretInLine;
-    let wordEnd = caretInLine;
-    while (wordStart > 0 && /\w|[\u0400-\u04FF]/.test(currentLine[wordStart - 1])) {
-      wordStart--;
-    }
-    while (wordEnd < currentLine.length && /\w|[\u0400-\u04FF]/.test(currentLine[wordEnd])) {
-      wordEnd++;
-    }
+    const { start: wordStart, end: wordEnd } = expandWordBounds(currentLine, caretInLine);
     const word = currentLine.slice(wordStart, wordEnd);
 
     if (word.length > 0 && caretInLine >= wordStart && caretInLine <= wordEnd) {
@@ -367,7 +359,7 @@ export function useMarkdownFormatActions({
         saveCursorPosition();
       }, 0);
     }
-  }, [editorRef, saveCursorPosition, setActiveFormats, t]);
+  }, [editorRef, recordBeforeMutation, saveCursorPosition, setActiveFormats, t]);
 
   return {
     handleMarkdownFormat,

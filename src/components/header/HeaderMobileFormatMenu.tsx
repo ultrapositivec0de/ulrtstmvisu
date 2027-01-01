@@ -115,7 +115,7 @@ export const HeaderMobileFormatMenu: React.FC<HeaderMobileFormatMenuProps> = ({
         </div>
         {/* Group 5: Code & Links */}
         <div className="flex flex-wrap gap-1 bg-[var(--bg-card)]/40 p-1 rounded-lg items-center text-muted-token text-xs font-bold uppercase tracking-widest pl-2">
-          <span className="shrink-0 mr-auto">Code</span>
+          <span className="shrink-0 mr-auto">{t('mobileToolsCodeGroup')}</span>
           <div className="flex items-center gap-1">
             <IconButton id="mobile-tool-Link" data-tool="Link" icon={LinkIcon} onClick={() => { TOOLS_MAP['Link']?.action(); setShowMobileToolsOpen(false); }} title={t('link')} ariaLabel={t('link')} className="shrink-0 size-8" />
             <IconButton id="mobile-tool-Inline" data-tool="Inline" icon={Terminal} onClick={() => { TOOLS_MAP['Inline']?.action(); setShowMobileToolsOpen(false); }} title={t('inlineCode')} ariaLabel={t('inlineCode')} className="shrink-0 size-8" active={activeFormats.code} />

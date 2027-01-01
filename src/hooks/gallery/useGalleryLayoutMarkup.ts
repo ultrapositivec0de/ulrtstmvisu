@@ -116,6 +116,22 @@ export function useGalleryLayoutMarkup({
     if (onImageInserted) onImageInserted();
   }, [shortenName, pexelsSettings, singleCaptionAlign, imageInsertFormat, isTextWrapEnabled, insertAtCursor, onImageInserted]);
 
+  const formatPlainImageMarkup = useCallback((rawUrl: string, name: string, exifTable: string = ''): string => {
+    const url = restoreCanonicalUrl(rawUrl);
+    const sName = shortenName(name);
+    const attribution = gridWithCaptions
+      ? `<div align="${singleCaptionAlign}"><sup> ✍️ </sup></div>`
+      : '';
+
+    if (imageInsertFormat === 'markdown') {
+      const md = `![${sName}](${url})`;
+      return md + (attribution ? '\n\n' + attribution : '') + exifTable;
+    }
+
+    const imgHtml = `<img src="${url}" alt="${sName}">`;
+    return imgHtml + (attribution ? '<br/>' + attribution : '') + exifTable;
+  }, [shortenName, gridWithCaptions, singleCaptionAlign, imageInsertFormat]);
+
   const insertImage = useCallback((rawUrl: string, name: string, position: ImagePosition) => {
     const url = restoreCanonicalUrl(rawUrl);
     markCachedImageUsed(url).catch(() => {});
@@ -373,6 +389,7 @@ export function useGalleryLayoutMarkup({
     imageInsertFormat,
     setImageInsertFormat,
     shortenName,
+    formatPlainImageMarkup,
     insertExternalImage,
     insertImage,
     insertGrid,

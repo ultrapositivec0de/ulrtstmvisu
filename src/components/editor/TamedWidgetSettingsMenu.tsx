@@ -1,8 +1,12 @@
 import React from 'react';
-import { motion, AnimatePresence, Reorder, useDragControls } from 'motion/react';
+import { m, AnimatePresence, LazyMotion, Reorder, useDragControls } from 'motion/react';
 import { ChevronDown, ChevronUp, X, Zap, MoveVertical } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import type { TranslationKey } from '../../locales';
 import type { ToolItem } from './toolsMap';
+import { STORAGE_KEY_FLOAT_CONFIG } from '../../store/uiOverlayStore';
+
+const loadDomMax = () => import('motion/react').then((res) => res.domMax);
 
 interface ToolReorderRowProps {
   toolKey: string;
@@ -10,6 +14,7 @@ interface ToolReorderRowProps {
   total: number;
   toolsMap: Record<string, ToolItem>;
   moveTool: (key: string, dir: 'up' | 'down') => void;
+  t: (key: TranslationKey) => string;
 }
 
 const ToolReorderRow: React.FC<ToolReorderRowProps> = ({
@@ -18,6 +23,7 @@ const ToolReorderRow: React.FC<ToolReorderRowProps> = ({
   total,
   toolsMap,
   moveTool,
+  t,
 }) => {
   const dragControls = useDragControls();
   const tool = toolsMap[toolKey];
@@ -48,8 +54,8 @@ const ToolReorderRow: React.FC<ToolReorderRowProps> = ({
             dragControls.start(e);
           }}
           className="p-1 cursor-grab active:cursor-grabbing text-muted-token hover:text-cyan-400 touch-none flex items-center justify-center rounded-lg hover:bg-[var(--text-main)]/5"
-          title="Drag to reorder"
-          aria-label={`Drag ${toolTitle} to reorder`}
+          title={t('dragToReorder')}
+          aria-label={t('dragToolToReorder').replace('{tool}', toolTitle)}
         >
           <MoveVertical size={18} />
         </div>
@@ -64,8 +70,8 @@ const ToolReorderRow: React.FC<ToolReorderRowProps> = ({
             moveTool(toolKey, 'up');
           }}
           disabled={idx === 0}
-          title={`Move ${toolTitle} up`}
-          aria-label={`Move ${toolTitle} up`}
+          title={t('moveToolUp').replace('{tool}', toolTitle)}
+          aria-label={t('moveToolUp').replace('{tool}', toolTitle)}
           className="text-muted-token hover:text-cyan-400 disabled:opacity-0 transition-all p-1"
         >
           <ChevronUp size={20} />
@@ -78,8 +84,8 @@ const ToolReorderRow: React.FC<ToolReorderRowProps> = ({
             moveTool(toolKey, 'down');
           }}
           disabled={idx === total - 1}
-          title={`Move ${toolTitle} down`}
-          aria-label={`Move ${toolTitle} down`}
+          title={t('moveToolDown').replace('{tool}', toolTitle)}
+          aria-label={t('moveToolDown').replace('{tool}', toolTitle)}
           className="text-muted-token hover:text-cyan-400 disabled:opacity-0 transition-all p-1"
         >
           <ChevronDown size={20} />
@@ -106,7 +112,7 @@ interface TamedWidgetSettingsMenuProps {
   TOOLS_MAP: Record<string, ToolItem>;
   moveTool?: (key: string, dir: 'up' | 'down') => void;
   toggleTool?: (key: string) => void;
-  t: (key: any) => string;
+  t: (key: TranslationKey) => string;
 }
 
 const blurActiveEditorIfFocused = () => {
@@ -137,9 +143,10 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
   t
 }) => {
   return (
+    <LazyMotion features={loadDomMax}>
     <AnimatePresence mode="popLayout">
       {isWidgetMenuOpen && (
-        <motion.div
+        <m.div
           key="widget-settings-menu"
           initial={{ opacity: 0, y: menuDirection === 'down' ? -10 : 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -238,7 +245,6 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
                       onClick={() => {
                         blurActiveEditorIfFocused();
                         setWidgetPos(pos.id as any);
-                        localStorage.setItem('steem_widget_pos', pos.id);
                       }}
                       className={cn(
                         "text-[9px] py-2 px-1 rounded-xl border transition-all duration-300 text-center font-bold tracking-tighter truncate",
@@ -263,7 +269,7 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
                 values={enabledTools}
                 onReorder={(newOrder) => {
                   setEnabledTools?.(newOrder);
-                  localStorage.setItem('steem_enabled_tools', JSON.stringify(newOrder));
+                  localStorage.setItem(STORAGE_KEY_FLOAT_CONFIG, JSON.stringify(newOrder));
                 }}
                 className="space-y-2"
                 style={{ touchAction: 'pan-y' }}
@@ -276,6 +282,7 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
                     total={arr.length}
                     toolsMap={TOOLS_MAP}
                     moveTool={moveTool || (() => {})}
+                    t={t}
                   />
                 ))}
               </Reorder.Group>
@@ -308,8 +315,9 @@ export const TamedWidgetSettingsMenu: React.FC<TamedWidgetSettingsMenuProps> = (
               </div>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
+    </LazyMotion>
   );
 };

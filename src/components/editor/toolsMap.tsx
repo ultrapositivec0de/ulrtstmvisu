@@ -12,52 +12,63 @@ import {
   AtSign,
   Image as ImageIcon,
   Images,
-  Video
+  Video,
+  Undo2,
+  Redo2
 } from 'lucide-react';
+import type { TranslationKey } from '../../locales';
 import { useEditorStore } from '../../store';
+import { loadTableImportModal, loadTemplatesModal, loadVideoEmbedModal } from '../modals/modalLoaders';
 
 export interface ToolItem {
   id: string;
   title: string;
   label: string | React.ReactNode;
   action: (e?: React.MouseEvent) => void;
+  preload?: () => void;
 }
 
 export interface CreateToolsMapProps {
   fmt: (before: string, after?: string) => void;
   fmtLine: (prefix: string) => void;
   handleLink: () => void;
+  handleIndent: (dir?: 'in' | 'out') => void;
   insertAtCursor: (text: string, cursorMode?: any, customEndStr?: string) => void;
   importTable: () => void;
   setTableSelectorPos: (pos: { x: number; y: number; direction: 'up' | 'down' }) => void;
   setShowTableSelector: React.Dispatch<React.SetStateAction<boolean>>;
-  editorRef: React.RefObject<HTMLTextAreaElement | null>;
-  setContent: (content: string) => void;
+  editorRef?: React.RefObject<HTMLTextAreaElement | null>;
+  setContent?: (content: string) => void;
   promptDialog: (title: string, defaultValue?: string) => Promise<string | null>;
   setActiveModal: (modal: any) => void;
   extractMentions: (content: string) => string[];
-  contentForPublish: string;
-  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  contentForPublish?: string;
+  fileInputRef?: React.RefObject<HTMLInputElement | null>;
+  onBeforeWidgetImageUpload?: () => void;
   setIsMiniGalleryOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  t: (key: any) => string;
+  performUndo?: () => Promise<boolean> | boolean;
+  performRedo?: () => Promise<boolean> | boolean;
+  recordBeforeMutation?: (immediate?: boolean) => void;
+  t: (key: TranslationKey) => string;
 }
 
 export function createToolsMap({
   fmt,
   fmtLine,
   handleLink,
+  handleIndent,
   insertAtCursor,
   importTable,
   setTableSelectorPos,
   setShowTableSelector,
-  editorRef,
-  setContent,
   promptDialog,
   setActiveModal,
   extractMentions,
-  contentForPublish,
   fileInputRef,
+  onBeforeWidgetImageUpload,
   setIsMiniGalleryOpen,
+  performUndo,
+  performRedo,
   t,
 }: CreateToolsMapProps): Record<string, ToolItem> {
   return {
@@ -96,23 +107,26 @@ export function createToolsMap({
       }
     },
     'Separator': { id: 'Separator', title: t('tableSelector1ColSep'), label: <SplitSquareHorizontal size={20} />, action: () => insertAtCursor('| Head |\n| --- |\n', 'end') },
-    'Import': { id: 'Import', title: t('importTable'), label: <TableIcon size={20} />, action: () => importTable() },
+    'Import': { id: 'Import', title: t('importTable'), label: <TableIcon size={20} />, action: () => importTable(), preload: () => { void loadTableImportModal().catch(() => {}); } },
     'Code': { id: 'Code', title: t('codeBlock'), label: <Code size={20} />, action: () => fmt('```\n', '\n```') },
     'Inline': { id: 'Inline', title: t('inlineCode'), label: <Terminal size={20} />, action: () => fmt('`') },
+    'Undo': {
+      id: 'Undo',
+      title: t('editorUndo'),
+      label: <Undo2 size={20} />,
+      action: () => { void performUndo?.(); },
+    },
+    'Redo': {
+      id: 'Redo',
+      title: t('editorRedo'),
+      label: <Redo2 size={20} />,
+      action: () => { void performRedo?.(); },
+    },
     'Indent': {
       id: 'Indent',
       title: t('indent'),
       label: <Indent size={20} />,
-      action: () => {
-        if (!editorRef.current) return;
-        const start = editorRef.current.selectionStart;
-        const end = editorRef.current.selectionEnd;
-        const selectedText = useEditorStore.getState().content.substring(start, end);
-        const lines = selectedText.split('\n');
-        const newText = lines.map(line => '    ' + line).join('\n');
-        const newContent = useEditorStore.getState().content.substring(0, start) + newText + useEditorStore.getState().content.substring(end);
-        setContent(newContent);
-      }
+      action: () => handleIndent('in'),
     },
     'Esc': { id: 'Esc', title: t('escapeChar'), label: '\\', action: () => fmt('\\', '') },
     'HR': { id: 'HR', title: t('hr'), label: '—', action: () => insertAtCursor('\n\n---\n\n') },
@@ -132,13 +146,14 @@ export function createToolsMap({
     'Center': { id: 'Center', title: t('center'), label: t('toolAlignCenterShort'), action: () => fmt('<center>\n', '\n</center>') },
     'Right': { id: 'Right', title: t('rightText'), label: '➡', action: () => fmt('<div class="text-right">\n', '\n</div>') },
     'Justify': { id: 'Justify', title: t('justify'), label: t('toolAlignJustifyShort'), action: () => fmt('<div class="text-justify">\n', '\n</div>') },
-    'Templates': { id: 'Templates', title: t('templates'), label: <FileText size={20} />, action: () => setActiveModal('templates') },
+    'Templates': { id: 'Templates', title: t('templates'), label: <FileText size={20} />, action: () => setActiveModal('templates'), preload: () => { void loadTemplatesModal().catch(() => {}); } },
     'Mentions': {
       id: 'Mentions',
       title: t('mentions'),
       label: <AtSign size={20} />,
       action: async () => {
-        const extracted = extractMentions(contentForPublish);
+        const currentContent = useEditorStore.getState().content;
+        const extracted = extractMentions(currentContent);
         if (extracted.length === 0) {
           const name = await promptDialog(t('usernameNoAt'));
           if (name) insertAtCursor(`@${name}`);
@@ -153,7 +168,12 @@ export function createToolsMap({
       title: t('insertLocalImage'),
       label: <ImageIcon size={20} />,
       action: () => {
-        fileInputRef.current?.click();
+        onBeforeWidgetImageUpload?.();
+        if (fileInputRef?.current) {
+          fileInputRef.current.click();
+        } else {
+          (document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement | null)?.click();
+        }
       }
     },
     'Gallery': {
@@ -168,6 +188,7 @@ export function createToolsMap({
       id: 'Video',
       title: t('videoEmbedTitle'),
       label: <Video size={20} />,
+      preload: () => { void loadVideoEmbedModal().catch(() => {}); },
       action: () => {
         setActiveModal('videoEmbed');
       }

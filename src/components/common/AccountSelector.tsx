@@ -3,6 +3,7 @@ import { Shield, Key, Plus, Lock, Check, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { AuthType } from '../../types';
 import { SecurityService } from '../../services/securityService';
+import { getModalPreloadHandlers, loadKeysModal } from '../modals/modalLoaders';
 
 export interface AccountSelectorProps {
   authType: AuthType | 'VAULT';
@@ -147,6 +148,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
       <select
         value={currentValue}
         onChange={handleSelectChange}
+        {...(onOpenVaultManager ? getModalPreloadHandlers(loadKeysModal) : {})}
         className={cn(
           "bg-transparent text-xs font-semibold outline-none cursor-pointer truncate pr-1 focus:ring-0",
           authType === 'VAULT' ? "text-amber-500" : "text-cyan-500",

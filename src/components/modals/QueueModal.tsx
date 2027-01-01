@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { BaseModal } from './BaseModal';
+import { getModalPreloadHandlers, loadUnlockPinModal } from './modalLoaders';
 import { cn } from '../../lib/utils';
 import { QueueItem } from '../../types';
 
@@ -113,6 +114,7 @@ export const QueueModal: React.FC<QueueModalProps> = ({
           {onUnlockVault && (
             <button
               type="button"
+              {...getModalPreloadHandlers(loadUnlockPinModal)}
               onClick={() => {
                 onClose();
                 onUnlockVault();

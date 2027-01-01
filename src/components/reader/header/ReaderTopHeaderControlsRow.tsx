@@ -9,7 +9,7 @@ import {
   X,
   Layers,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { AccountSelector } from '../../common/AccountSelector';
 import { useUpvoteEstimate } from '../../../hooks/reader/useUpvoteEstimate';
@@ -88,7 +88,7 @@ export const ReaderTopHeaderControlsRow: React.FC = () => {
   };
 
   return (
-    <motion.div
+    <m.div
       key="reader-header-collapsible"
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
@@ -335,6 +335,6 @@ export const ReaderTopHeaderControlsRow: React.FC = () => {
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 };

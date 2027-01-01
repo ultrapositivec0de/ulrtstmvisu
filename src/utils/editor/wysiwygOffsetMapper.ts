@@ -42,6 +42,46 @@ export function insertMarkerIntoNode(node: Node, offset: number, marker: string)
   }
 }
 
+const TABLE_SEPARATOR_RE = /^\|?(\s*:?-+:?\s*\|?)+\s*$/;
+
+const hasPipeShape = (trimmed: string): boolean =>
+  trimmed.includes('|') && (trimmed.startsWith('|') || trimmed.endsWith('|'));
+
+const isTableSeparatorLine = (trimmed: string): boolean =>
+  trimmed.includes('-') && TABLE_SEPARATOR_RE.test(trimmed);
+
+const isRealMarkdownTableLine = (lines: string[], idx: number): boolean => {
+  const cur = (lines[idx] || '').trim();
+  if (!hasPipeShape(cur)) return false;
+  if (isTableSeparatorLine(cur)) return true;
+  // Walk contiguous pipe-shaped block to confirm at least one GFM separator row exists
+  let s = idx;
+  while (s > 0 && hasPipeShape(lines[s - 1].trim())) s--;
+  let e = idx;
+  while (e < lines.length - 1 && hasPipeShape(lines[e + 1].trim())) e++;
+  for (let i = s; i <= e; i++) {
+    if (isTableSeparatorLine(lines[i].trim())) return true;
+  }
+  return false;
+};
+
+const stripPairedMarkdown = (str: string): string => {
+  return str
+    .replace(/\*\*\*(.*?)\*\*\*/g, '$1')
+    .replace(/(?<![A-Za-z0-9\u0400-\u04FF])___((?:(?!___).)+?)___(?![A-Za-z0-9\u0400-\u04FF])/g, '$1')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/(?<![A-Za-z0-9\u0400-\u04FF])__((?:(?!__).)+?)__(?![A-Za-z0-9\u0400-\u04FF])/g, '$1')
+    .replace(/\*([^*\n]+?)\*/g, '$1')
+    .replace(/(?<![A-Za-z0-9\u0400-\u04FF_])_([^_\n]+?)_(?![A-Za-z0-9\u0400-\u04FF_])/g, '$1')
+    .replace(/(~~)(.*?)\1/g, '$2')
+    .replace(/(`)(.*?)\1/g, '$2')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\(.*$/g, '$1')
+    .replace(/[[\]]/g, '')
+    .replace(/<(?:[a-zA-Z][a-zA-Z0-9_-]*|\/[a-zA-Z][a-zA-Z0-9_-]*|!--)(?:\s[^<>]*)?>/g, '');
+};
+
 export const findDomPositionForMarkdownOffset = (
   container: HTMLElement,
   markdown: string,
@@ -64,8 +104,8 @@ export const findDomPositionForMarkdownOffset = (
 
   const rawLine = lines[lineIdx] || '';
 
-  // Check if current line is part of a markdown table (contains pipe separators)
-  const isTableRow = rawLine.trim().startsWith('|') || (rawLine.includes('|') && rawLine.trim().endsWith('|'));
+  // Check if current line is part of a real markdown table (block contains a separator row)
+  const isTableRow = isRealMarkdownTableLine(lines, lineIdx);
   if (isTableRow) {
     let tableIndex = 0;
     let rowInTable = 0;
@@ -74,7 +114,7 @@ export const findDomPositionForMarkdownOffset = (
 
     for (let i = 0; i <= lineIdx; i++) {
       const curLine = lines[i].trim();
-      const curIsTable = curLine.startsWith('|') || (curLine.includes('|') && curLine.endsWith('|'));
+      const curIsTable = isRealMarkdownTableLine(lines, i);
       if (curIsTable) {
         if (!inTable) {
           inTable = true;
@@ -135,13 +175,7 @@ export const findDomPositionForMarkdownOffset = (
             const leadingSpaces = (seg.raw.match(/^\s*/)?.[0] || '').length;
             const rawOffset = Math.max(0, colIdx - seg.startCol - leadingSpaces);
             const textBeforeCol = seg.raw.substring(leadingSpaces, leadingSpaces + rawOffset);
-            offsetInCell = textBeforeCol
-              .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-              .replace(/\[([^\]]*)\]\(.*$/g, '$1')
-              .replace(/[[\]]/g, '')
-              .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-              .replace(/(\*\*|__|\*|_|~~|`)/g, '')
-              .replace(/<[/]?[^>]+>/g, '').length;
+            offsetInCell = stripPairedMarkdown(textBeforeCol).length;
             break;
           }
         }
@@ -203,20 +237,6 @@ export const findDomPositionForMarkdownOffset = (
   const prefixMatch = rawLine.match(/^(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/);
   const prefixLen = prefixMatch ? prefixMatch[0].length : 0;
 
-  const stripPairedMarkdown = (str: string): string => {
-    return str
-      .replace(/(\*\*\*|___)(.*?)\1/g, '$2')
-      .replace(/(\*\*|__)(.*?)\1/g, '$2')
-      .replace(/(\*|_)(.*?)\1/g, '$2')
-      .replace(/(~~)(.*?)\1/g, '$2')
-      .replace(/(`)(.*?)\1/g, '$2')
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/\[([^\]]*)\]\(.*$/g, '$1')
-      .replace(/[[\]]/g, '')
-      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/<[/]?[^>]+>/g, '');
-  };
-
   let targetOffsetInBlock = 0;
   for (let l = blockStartLine; l < lineIdx; l++) {
     const curL = lines[l];
@@ -251,7 +271,68 @@ export const findDomPositionForMarkdownOffset = (
     }
     const blankOrdinalAfterPrev = lineIdx - prevNonBlankIdx - 1;
 
+    // Leading blank line(s) before first content block (e.g. before a leading table with .top-spacer)
+    if (prevNonBlankIdx < 0) {
+      const topSpacer = container.querySelector(':scope > .top-spacer');
+      if (topSpacer) {
+        return { node: topSpacer, offset: 0 };
+      }
+      const firstChild = container.firstElementChild;
+      if (firstChild && firstChild.tagName !== 'TABLE' && (firstChild.textContent || '').trim() === '') {
+        return { node: firstChild, offset: 0 };
+      }
+    }
+
     if (prevNonBlankIdx >= 0) {
+      const prevIsTableRow = isRealMarkdownTableLine(lines, prevNonBlankIdx);
+
+      if (prevIsTableRow) {
+        // Locate the table corresponding to prevNonBlankIdx so blank lines between/after tables
+        // map to the empty paragraph/spacer AFTER that table rather than a table cell.
+        let prevTableCount = 0;
+        let inTbl = false;
+        for (let i = 0; i <= prevNonBlankIdx; i++) {
+          const curIsTbl = isRealMarkdownTableLine(lines, i);
+          if (curIsTbl) {
+            if (!inTbl) {
+              inTbl = true;
+              prevTableCount++;
+            }
+          } else {
+            inTbl = false;
+          }
+        }
+        const domTables = Array.from(container.querySelectorAll('table'));
+        const prevTableEl = domTables[prevTableCount - 1];
+        if (prevTableEl) {
+          const emptyAfterTable: Element[] = [];
+          let sib: Element | null = prevTableEl.nextElementSibling;
+          while (sib) {
+            if (sib.hasAttribute('data-block-sep')) {
+              sib = sib.nextElementSibling;
+              continue;
+            }
+            if ((sib.textContent || '').trim() === '' && !sib.querySelector('table, img, iframe, hr, video')) {
+              emptyAfterTable.push(sib);
+              sib = sib.nextElementSibling;
+            } else {
+              break;
+            }
+          }
+          if (emptyAfterTable.length > 0) {
+            const targetIdx = Math.min(Math.max(0, blankOrdinalAfterPrev - 1), emptyAfterTable.length - 1);
+            return { node: emptyAfterTable[targetIdx], offset: 0 };
+          }
+          const bottomSpacer = container.querySelector(':scope > .bottom-spacer');
+          if (prevTableEl === domTables[domTables.length - 1] && bottomSpacer) {
+            return { node: bottomSpacer, offset: 0 };
+          }
+          if (sib) {
+            return { node: sib, offset: 0 };
+          }
+        }
+      }
+
       const prevClean = stripPairedMarkdown(
         lines[prevNonBlankIdx].replace(/^(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, '')
       ).trim();

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
 import { QueueItem, AuthType, Beneficiary } from '../types';
 import { SecurityService } from '../services/securityService';
-import { getClient, verifyPostOnChain } from '../lib/steem';
+import { getClientAsync, verifyPostOnChain } from '../lib/steem';
 import { sanitizeContentImageUrls } from '../services/imageCacheDb';
 import {
   buildQueuePermlink,
@@ -135,7 +135,7 @@ export function useSteemQueue(config: SteemQueueConfig) {
           : [],
     };
 
-    const client = getClient();
+    const client = await getClientAsync();
     if (!client) throw new Error('Steem client failed to initialize.');
 
     if (auth === 'KEYCHAIN') {
@@ -215,6 +215,13 @@ export function useSteemQueue(config: SteemQueueConfig) {
 
   const executePublishQueueItem = useCallback(
     async (item: QueueItem, options?: { silent?: boolean }) => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (!options?.silent) {
+          config.setPubLog({ msg: config.t('modalLoadErrorOffline'), type: 'error' });
+        }
+        return;
+      }
+
       const publishingItem: QueueItem = {
         ...item,
         status: 'publishing',

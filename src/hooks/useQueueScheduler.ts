@@ -86,6 +86,7 @@ export function useQueueScheduler({
       }
 
       if (runnableItems.length === 0) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
       isProcessingRef.current = true;
       try {

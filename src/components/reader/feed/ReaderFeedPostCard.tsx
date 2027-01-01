@@ -4,7 +4,7 @@ import {
   MessageSquare,
   Image as ImageIcon,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { SteemPost } from '../../../types';
 import { PostRenderer } from '../PostRenderer';
@@ -61,7 +61,18 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
     interactionHook,
   } = useReaderActionsContext();
   const { fetchComments } = feedHook;
-  const { handleMouseUp, quotePosition } = interactionHook;
+  const {
+    handleMouseUp,
+    quotePosition,
+    fragmentSelectModeFor,
+    selectFragmentFromElement,
+    registerSelectablePost,
+  } = interactionHook;
+  const isFragmentMode = fragmentSelectModeFor === postKey;
+
+  React.useEffect(() => {
+    registerSelectablePost?.(post);
+  }, [post, registerSelectablePost]);
 
   const cleanCurrent = cleanSteemUsername(currentUser || '');
   const isOwn = Boolean(cleanCurrent && cleanCurrent === cleanSteemUsername(post.author));
@@ -76,7 +87,7 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
   );
 
   return (
-    <motion.div
+    <m.div
       key={`${variant}-${postKey}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -99,14 +110,40 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
 
       <AnimatePresence>
         {isExpanded && (
-          <motion.div
+          <m.div
             key={`${variant}-post-expanded-content-${post.author}-${post.permlink}`}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="border-t border-[var(--border-color)] min-w-0 max-w-full overflow-x-hidden"
           >
-            <div className="flex justify-center bg-[var(--bg-main)]/40 px-3 sm:px-4 py-5 sm:py-8 min-w-0 max-w-full overflow-x-hidden">
+            {isFragmentMode && (
+              <div className="px-3 py-2 bg-[var(--accent-hex)]/10 border-b border-[var(--accent-hex)]/30 text-xs font-medium text-[var(--accent-hex)] text-center">
+                {t('tapParagraphToQuote')}
+              </div>
+            )}
+            <div
+              data-selectable-post-key={postKey}
+              onClick={
+                isFragmentMode
+                  ? (e) => {
+                      const target = e.target as HTMLElement | null;
+                      if (!target) return;
+                      const block = target.closest('p, li, blockquote, h1, h2, h3, h4, h5, h6, pre') as HTMLElement | null;
+                      if (block) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        selectFragmentFromElement?.(post, block);
+                      }
+                    }
+                  : undefined
+              }
+              className={cn(
+                'flex justify-center bg-[var(--bg-main)]/40 px-3 sm:px-4 py-5 sm:py-8 min-w-0 max-w-full overflow-x-hidden',
+                isFragmentMode &&
+                  '[&_p]:cursor-pointer [&_p]:rounded-lg [&_p]:px-2 [&_p]:py-1 [&_p]:border [&_p]:border-dashed [&_p]:border-[var(--accent-hex)]/40 [&_p]:hover:bg-[var(--accent-hex)]/10 [&_blockquote]:cursor-pointer [&_blockquote]:hover:bg-[var(--accent-hex)]/10 [&_li]:cursor-pointer [&_li]:hover:bg-[var(--accent-hex)]/10',
+              )}
+            >
               <PostRenderer
                 body={post.body}
                 mode="full"
@@ -188,9 +225,9 @@ export const ReaderFeedPostCard: React.FC<ReaderFeedPostCardProps> = ({
                 </div>
               </div>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 };

@@ -135,7 +135,7 @@ export const WalletDelegationsPanel: React.FC<WalletDelegationsPanelProps> = ({
             min="0"
             value={delSp}
             onChange={(e) => setDelSp(e.target.value)}
-            placeholder="SP amount"
+            placeholder={t('walletDelegateAmountPlaceholder')}
             className="surface-input border rounded-xl px-3 py-2 text-xs font-mono outline-none focus:ring-1 focus:ring-cyan-500"
           />
           <button

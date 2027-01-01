@@ -112,12 +112,30 @@ export function applyVoteUpdater(voter: string, weight: number): PostUpdater {
   return (post) => {
     if (!cleanVoter) return post;
     const existing = post.active_votes || [];
-    if (existing.some((v) => normalizeAuthor(v.voter) === cleanVoter)) {
-      return post;
+    if (weight === 0) {
+      const filtered = existing.filter((v) => normalizeAuthor(v.voter) !== cleanVoter);
+      if (filtered.length === existing.length) return post;
+      return {
+        ...post,
+        active_votes: filtered,
+      };
+    }
+    const existingIdx = existing.findIndex((v) => normalizeAuthor(v.voter) === cleanVoter);
+    if (existingIdx !== -1) {
+      const prevVote = existing[existingIdx] || {};
+      if (prevVote.weight === weight && prevVote.percent === weight) {
+        return post;
+      }
+      const updated = [...existing];
+      updated[existingIdx] = { ...prevVote, weight, percent: weight };
+      return {
+        ...post,
+        active_votes: updated,
+      };
     }
     return {
       ...post,
-      active_votes: [...existing, { voter: cleanVoter, weight }],
+      active_votes: [...existing, { voter: cleanVoter, weight, percent: weight }],
     };
   };
 }

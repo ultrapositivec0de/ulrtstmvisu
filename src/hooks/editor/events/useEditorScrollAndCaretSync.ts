@@ -1,5 +1,13 @@
 import { useCallback } from 'react';
-import { calculateVisibleEditorHeight, getExactCaretYInTextarea } from '../../../lib/viewportLayout';
+import {
+  DEFAULT_CARET_COMFORT_MARGIN_PX,
+  calculateCaretScrollTop,
+  calculateVisibleEditorHeight,
+  getExactCaretYInTextarea,
+} from '../../../lib/viewportLayout';
+import { saveEditorScroll } from '../../../services/editor/editorPersistence';
+import { useDeviceStore } from '../../../store/deviceStore';
+import { useEditorUiStore } from '../../../store/editorUiStore';
 
 interface EditorScrollAndCaretSyncConfig {
   editorRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -10,6 +18,12 @@ interface EditorScrollAndCaretSyncConfig {
   keyboardOffset?: number;
   widgetPos: any;
   toolbarIconSize: number;
+}
+
+function getMeasuredWidgetHeight(): number | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const el = document.querySelector('.steem-widget-container') as HTMLElement | null;
+  return el && el.offsetHeight > 0 ? el.offsetHeight : undefined;
 }
 
 export function useEditorScrollAndCaretSync({
@@ -23,30 +37,43 @@ export function useEditorScrollAndCaretSync({
   toolbarIconSize,
 }: EditorScrollAndCaretSyncConfig) {
   const scrollCaretIntoView = useCallback(
-    (block: ScrollLogicalPosition = 'center') => {
+    (block: ScrollLogicalPosition = 'nearest') => {
+      const { caretAnchorMode, caretAnchorPercent } = useEditorUiStore.getState();
+      const { browserBottomInset, showMobileBottomBar, isMobileLayout } = useDeviceStore.getState();
+      const actualWidgetHeight = getMeasuredWidgetHeight();
+      const reservedOpts = {
+        isMobile: isMobileLayout || window.innerWidth < 1024,
+        isKeyboardOpen,
+        keyboardOffset,
+        widgetPos,
+        toolbarIconSize,
+        actualWidgetHeight,
+        browserBottomInset,
+        showMobileBottomBar,
+      };
+      const comfortMargin = DEFAULT_CARET_COMFORT_MARGIN_PX;
+
       const textarea = editorRef?.current;
       const isTextareaActive = textarea && document.activeElement === textarea;
 
       if (isTextareaActive) {
-        const visibleHeight = calculateVisibleEditorHeight(textarea.clientHeight, {
-          isMobile: window.innerWidth < 1024,
-          isKeyboardOpen,
-          keyboardOffset,
-          widgetPos,
-          toolbarIconSize,
-        });
-
+        const visibleHeight = calculateVisibleEditorHeight(textarea.clientHeight, reservedOpts);
         const caretY = getExactCaretYInTextarea(textarea, textarea.selectionStart);
         const caretRelativeY = caretY - textarea.scrollTop;
 
         if (block === 'center') {
-          const targetY = caretY - visibleHeight / 2;
+          const targetY = calculateCaretScrollTop(caretY, textarea.clientHeight, reservedOpts, {
+            currentScrollTop: textarea.scrollTop,
+            mode: caretAnchorMode,
+            anchorPercent: caretAnchorPercent,
+            comfortMarginPx: comfortMargin,
+          });
           textarea.scrollTo({ top: Math.max(0, targetY), behavior: 'auto' });
         } else if (block === 'nearest') {
-          if (caretRelativeY < 15) {
-            textarea.scrollTop = Math.max(0, caretY - 25);
-          } else if (caretRelativeY > visibleHeight - 20) {
-            textarea.scrollTop = caretY - visibleHeight + 35;
+          if (caretRelativeY < comfortMargin) {
+            textarea.scrollTop = Math.max(0, caretY - comfortMargin);
+          } else if (caretRelativeY > visibleHeight - comfortMargin) {
+            textarea.scrollTop = Math.max(0, caretY - visibleHeight + comfortMargin);
           }
         }
         return;
@@ -83,22 +110,22 @@ export function useEditorScrollAndCaretSync({
       if (hasValidRect) {
         const editorRect = editor.getBoundingClientRect();
         const caretTop = rect.top - editorRect.top;
-        const visibleHeight = calculateVisibleEditorHeight(editorRect.height, {
-          isMobile: window.innerWidth < 1024,
-          isKeyboardOpen,
-          keyboardOffset,
-          widgetPos,
-          toolbarIconSize,
-        });
+        const visibleHeight = calculateVisibleEditorHeight(editorRect.height, reservedOpts);
 
         if (block === 'center') {
-          const targetY = editor.scrollTop + caretTop - visibleHeight / 2 + rect.height / 2;
+          const caretDocY = editor.scrollTop + caretTop + rect.height;
+          const targetY = calculateCaretScrollTop(caretDocY, editorRect.height, reservedOpts, {
+            currentScrollTop: editor.scrollTop,
+            mode: caretAnchorMode,
+            anchorPercent: caretAnchorPercent,
+            comfortMarginPx: comfortMargin,
+          });
           editor.scrollTo({ top: Math.max(0, targetY), behavior: 'auto' });
         } else if (block === 'nearest') {
-          if (caretTop < 15) {
-            editor.scrollBy({ top: caretTop - 25, behavior: 'auto' });
-          } else if (caretTop + rect.height > visibleHeight - 20) {
-            editor.scrollBy({ top: caretTop + rect.height - visibleHeight + 35, behavior: 'auto' });
+          if (caretTop < comfortMargin) {
+            editor.scrollBy({ top: caretTop - comfortMargin, behavior: 'auto' });
+          } else if (caretTop + rect.height > visibleHeight - comfortMargin) {
+            editor.scrollBy({ top: caretTop + rect.height - visibleHeight + comfortMargin, behavior: 'auto' });
           }
         }
       }
@@ -108,7 +135,7 @@ export function useEditorScrollAndCaretSync({
 
   const handleEditorScroll = useCallback(() => {
     if (editorRef.current) {
-      localStorage.setItem('steem_editor_scroll', String(editorRef.current.scrollTop));
+      saveEditorScroll(editorRef.current.scrollTop);
     }
     if (!syncScrollEnabled) return;
     const editor = editorRef.current;

@@ -16,7 +16,9 @@ interface WysiwygKeyDownConfig {
   fmtLine?: (prefix: string) => void;
   handleLink: () => void;
   insertHtmlAtCursor: (html: string) => void;
-  handleIndent: () => void;
+  handleIndent: (dir?: 'in' | 'out') => void;
+  onUndo?: () => Promise<boolean> | boolean;
+  onRedo?: () => Promise<boolean> | boolean;
 }
 
 export function useWysiwygKeyDown({
@@ -32,14 +34,30 @@ export function useWysiwygKeyDown({
   handleLink,
   insertHtmlAtCursor,
   handleIndent,
+  onUndo,
+  onRedo,
 }: WysiwygKeyDownConfig) {
   const handleWysiwygKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       const isMod = e.ctrlKey || e.metaKey;
+      const lowerKey = e.key.toLowerCase();
+
+      if (isMod && !e.altKey) {
+        if (lowerKey === 'z' && !e.shiftKey && onUndo) {
+          e.preventDefault();
+          void onUndo();
+          return;
+        }
+        if (((lowerKey === 'z' && e.shiftKey) || (lowerKey === 'y' && !e.shiftKey)) && onRedo) {
+          e.preventDefault();
+          void onRedo();
+          return;
+        }
+      }
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        handleIndent();
+        handleIndent(e.shiftKey ? 'out' : 'in');
         return;
       }
 
@@ -403,6 +421,8 @@ export function useWysiwygKeyDown({
       setActiveFormats,
       scrollCaretIntoView,
       savedVisualRangeRef,
+      onUndo,
+      onRedo,
     ]
   );
 

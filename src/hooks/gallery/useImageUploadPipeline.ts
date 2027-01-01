@@ -1,9 +1,16 @@
-import { useState, useCallback, useEffect, Dispatch, SetStateAction } from 'react';
+import { useState, useCallback, useEffect, useRef, Dispatch, SetStateAction } from 'react';
 import { SecurityService } from '../../services/securityService';
 import { sanitizeImageFilename } from '../../utils/steemImagePrediction';
 import { ImageItem, AuthType } from '../../types';
 import { useDeviceStore } from '../../store/deviceStore';
+import { useAppUIStore } from '../../store/appUIStore';
 import { upsertCachedImage } from '../../services/imageCacheDb';
+import {
+  buildAnchoredFirstImageUploadOptions,
+  captureVisualCursorRange,
+  createMarkdownCursorAnchor,
+  type CapturedEditorCursorAnchor,
+} from '../../utils/editor/uploadPlaceholderHelpers';
 import { inspectImageFilesBatch } from '../../services/media/imageFormatGuard';
 import {
   processImageBatchWithTransforms,
@@ -21,8 +28,16 @@ import { isSafeImageUrl } from '../../utils/urlSafety';
 
 export const sanitizeFilename = sanitizeImageFilename;
 
+export type ImageUploadSource = 'widget' | 'gallery';
+
+export interface PendingImageUploadIntent {
+  source: ImageUploadSource;
+  cursorAnchor: CapturedEditorCursorAnchor | null;
+}
+
 export interface UploadBatchOptions {
   insertFirstAtCursor?: boolean;
+  openGalleryOnMultiple?: boolean;
   onBatchReady?: (resolvedFiles: File[]) => void;
   onFileUploaded?: (file: File, finalUrl: string, exifTable: string, index: number) => void;
   onFileFailed?: (file: File, error: Error, index: number) => void;
@@ -45,6 +60,14 @@ export interface UseImageUploadPipelineConfig {
   setImages: Dispatch<SetStateAction<ImageItem[]>>;
   setSourceInput: Dispatch<SetStateAction<string>>;
   insertImage: (url: string, name: string, position: 'left' | 'right' | 'center' | 'plain') => void;
+  formatPlainImageMarkup?: (url: string, name: string, exifTable?: string) => string;
+  editorMode?: 'visual' | 'markdown' | 'reading';
+  editorRef?: React.RefObject<HTMLTextAreaElement | null>;
+  wysiwygRef?: React.RefObject<HTMLDivElement | null>;
+  cursorPositionRef?: React.MutableRefObject<{ start: number; end: number } | null>;
+  savedVisualRangeRef?: React.MutableRefObject<Range | null>;
+  updateContentFromWysiwyg?: (forceImmediate?: boolean) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useImageUploadPipeline({
@@ -63,9 +86,18 @@ export function useImageUploadPipeline({
   setImages,
   setSourceInput,
   insertImage,
+  formatPlainImageMarkup,
+  editorMode,
+  editorRef,
+  wysiwygRef,
+  cursorPositionRef,
+  savedVisualRangeRef,
+  updateContentFromWysiwyg,
+  recordBeforeMutation,
 }: UseImageUploadPipelineConfig) {
   const [isUploading, setIsUploading] = useState(false);
   const [imageUploadAccount, setImageUploadAccount] = useState('');
+  const pendingUploadIntentRef = useRef<PendingImageUploadIntent | null>(null);
   const [isExifEnabled, setIsExifEnabled] = useState(() => {
     if (typeof localStorage === 'undefined') return false;
     return localStorage.getItem('steem_exif_enabled') === 'true';
@@ -370,8 +402,15 @@ export function useImageUploadPipeline({
           type: 'success',
         });
         setTimeout(() => setPubLog({ msg: '', type: null }), 3000);
-        if (resolvedFiles.length > 1 && useDeviceStore.getState().isMobileLayout) {
-          setIsMiniGalleryOpen(true);
+        if (resolvedFiles.length > 1) {
+          if (useDeviceStore.getState().isMobileLayout) {
+            setIsMiniGalleryOpen(true);
+          } else if (options.openGalleryOnMultiple) {
+            const uiState = useAppUIStore.getState();
+            if (!uiState.isEditorFullScreen && !uiState.isSidebarOpen) {
+              uiState.setIsSidebarOpen(true);
+            }
+          }
         }
       } else {
         setTimeout(() => setPubLog({ msg: '', type: null }), 3000);
@@ -379,13 +418,68 @@ export function useImageUploadPipeline({
     }
   }, [isUploading, ensureAuthAndSigner, getExifTableFromBlob, setPubLog, t, setImages, setSourceInput, insertImage, setIsMiniGalleryOpen]);
 
+  const prepareWidgetUpload = useCallback(() => {
+    let cursorAnchor: CapturedEditorCursorAnchor | null = null;
+    if (editorMode === 'markdown') {
+      cursorAnchor = createMarkdownCursorAnchor(editorRef?.current ?? null, cursorPositionRef?.current);
+    } else if (editorMode === 'visual') {
+      const range = captureVisualCursorRange(wysiwygRef?.current ?? null, savedVisualRangeRef);
+      cursorAnchor = { mode: 'visual', range };
+    }
+    pendingUploadIntentRef.current = {
+      source: 'widget',
+      cursorAnchor,
+    };
+  }, [editorMode, editorRef, wysiwygRef, cursorPositionRef, savedVisualRangeRef]);
+
+  const prepareGalleryUpload = useCallback(() => {
+    pendingUploadIntentRef.current = {
+      source: 'gallery',
+      cursorAnchor: null,
+    };
+  }, []);
+
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputEl = e.target;
     const rawFiles = inputEl?.files ? Array.from(inputEl.files) : [];
     if (inputEl) inputEl.value = '';
+
+    const intent = pendingUploadIntentRef.current;
+    pendingUploadIntentRef.current = null;
     if (rawFiles.length === 0) return;
-    await uploadImageFiles(rawFiles, { insertFirstAtCursor: true });
-  }, [uploadImageFiles]);
+
+    if (intent?.source === 'widget') {
+      if (intent.cursorAnchor) {
+        await uploadImageFiles(rawFiles, {
+          ...buildAnchoredFirstImageUploadOptions({
+            cursorAnchor: intent.cursorAnchor,
+            editorRef,
+            wysiwygRef,
+            updateContentFromWysiwyg,
+            recordBeforeMutation,
+            formatPlainImageMarkup,
+          }),
+          openGalleryOnMultiple: true,
+        });
+      } else {
+        await uploadImageFiles(rawFiles, {
+          insertFirstAtCursor: true,
+          openGalleryOnMultiple: true,
+        });
+      }
+      return;
+    }
+
+    // Default / gallery upload: add all images to gallery only without inserting into editor text
+    await uploadImageFiles(rawFiles, { insertFirstAtCursor: false });
+  }, [
+    uploadImageFiles,
+    editorRef,
+    wysiwygRef,
+    updateContentFromWysiwyg,
+    recordBeforeMutation,
+    formatPlainImageMarkup,
+  ]);
 
   return {
     isUploading,
@@ -397,6 +491,8 @@ export function useImageUploadPipeline({
     getExifTableFromBlob,
     uploadExternalImage,
     uploadImageFiles,
+    prepareWidgetUpload,
+    prepareGalleryUpload,
     handleFileUpload,
   };
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { X, ZoomIn, ZoomOut, RotateCcw, Copy, Check, Download } from 'lucide-react';
 import { useLightboxStore } from '../../store/lightboxStore';
 import { useEditorStore } from '../../store';
@@ -181,7 +181,7 @@ export const ImageLightboxModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         key="image-lightbox-overlay"
         role="dialog"
         aria-modal="true"
@@ -263,8 +263,8 @@ export const ImageLightboxModal: React.FC = () => {
                 download={decodedFilename || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download image"
-                title="Download image"
+                aria-label={t('lightboxDownloadImage')}
+                title={t('lightboxDownloadImage')}
                 className="p-2 rounded-xl surface-card hover:surface-card-hover text-primary transition-colors cursor-pointer border border-token active:scale-95"
               >
                 <Download size={18} />
@@ -293,7 +293,7 @@ export const ImageLightboxModal: React.FC = () => {
           className="flex-1 w-full h-full flex items-center justify-center overflow-hidden relative"
           style={{ cursor: scale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'zoom-out' }}
         >
-          <motion.img
+          <m.img
             src={displaySrc || imageSrc}
             alt={imageAlt || 'Expanded Image'}
             draggable={false}
@@ -344,7 +344,7 @@ export const ImageLightboxModal: React.FC = () => {
             </button>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 };

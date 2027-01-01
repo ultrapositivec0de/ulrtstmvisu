@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 
 export const STORAGE_KEY_FLOAT_CONFIG = 'steem_float_config';
+export const STORAGE_KEY_FLOAT_UNDO_MIGRATION = 'steem_float_undo_hint_v1';
+export const STORAGE_KEY_FLOAT_UNDO_CENTER_MIGRATION = 'steem_float_undo_center_v2';
 export const DEFAULT_FLOAT_TOOLS = [
   'B',
   'I',
   'sub',
   'sup',
+  'Undo',
+  'Redo',
   'Img',
   'Gallery',
   'Caption',
@@ -14,6 +18,16 @@ export const DEFAULT_FLOAT_TOOLS = [
   'Separator',
   'HR',
 ];
+
+function insertHistoryToolsCentered(tools: string[], historyTools: readonly string[]): string[] {
+  if (historyTools.length === 0) return tools;
+  const imgIdx = tools.indexOf('Img');
+  const insertAt =
+    imgIdx > 0
+      ? Math.min(imgIdx, Math.max(1, Math.floor(tools.length / 2)))
+      : Math.floor(tools.length / 2);
+  return [...tools.slice(0, insertAt), ...historyTools, ...tools.slice(insertAt)];
+}
 
 export type WidgetPosition = 'floating' | 'bottom' | 'hidden';
 
@@ -38,17 +52,76 @@ function loadInitialWidgetNoBorder(): boolean {
   return saved === null ? true : saved === 'true';
 }
 
-function loadInitialEnabledTools(): string[] {
-  if (typeof localStorage === 'undefined') return DEFAULT_FLOAT_TOOLS;
+export function loadInitialEnabledTools(): string[] {
+  if (typeof localStorage === 'undefined') return [...DEFAULT_FLOAT_TOOLS];
   const saved = localStorage.getItem(STORAGE_KEY_FLOAT_CONFIG);
+  const migrated = localStorage.getItem(STORAGE_KEY_FLOAT_UNDO_MIGRATION) === '1';
+  const migratedCenter = localStorage.getItem(STORAGE_KEY_FLOAT_UNDO_CENTER_MIGRATION) === '1';
+
+  const markMigrated = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY_FLOAT_UNDO_MIGRATION, '1');
+    } catch (e) {
+      console.debug(e);
+    }
+  };
+
+  const markCenterMigrated = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY_FLOAT_UNDO_CENTER_MIGRATION, '1');
+    } catch (e) {
+      console.debug(e);
+    }
+  };
+
+  if (!saved) {
+    if (!migrated) markMigrated();
+    if (!migratedCenter) markCenterMigrated();
+    return [...DEFAULT_FLOAT_TOOLS];
+  }
+
   try {
-    const initial = saved ? JSON.parse(saved) : DEFAULT_FLOAT_TOOLS;
+    const initial = JSON.parse(saved);
     const filtered = (
-      Array.isArray(initial) ? Array.from(new Set(initial)) : DEFAULT_FLOAT_TOOLS
-    ).filter((tool: any) => tool !== 'Grid');
-    return filtered.length > 0 ? filtered : DEFAULT_FLOAT_TOOLS;
+      Array.isArray(initial) ? Array.from(new Set(initial)) : [...DEFAULT_FLOAT_TOOLS]
+    ).filter((tool): tool is string => typeof tool === 'string' && tool !== 'Grid');
+
+    let result = filtered.length > 0 ? filtered : [...DEFAULT_FLOAT_TOOLS];
+    let didChange = false;
+
+    if (!migrated) {
+      const missingHistoryTools = (['Undo', 'Redo'] as const).filter(
+        (key) => !result.includes(key),
+      );
+      if (missingHistoryTools.length > 0) {
+        result = insertHistoryToolsCentered(result, missingHistoryTools);
+        didChange = true;
+      }
+      markMigrated();
+      markCenterMigrated();
+    } else if (!migratedCenter) {
+      // Reposition Undo/Redo away from the far left edge once for users migrated by v1
+      const startsWithHistory =
+        (result[0] === 'Undo' && (result[1] === 'Redo' || !result.includes('Redo'))) ||
+        (result[0] === 'Redo' && !result.includes('Undo'));
+      if (startsWithHistory && result.length >= 4) {
+        const leadingHistory = result.filter((key) => key === 'Undo' || key === 'Redo');
+        const rest = result.filter((key) => key !== 'Undo' && key !== 'Redo');
+        result = insertHistoryToolsCentered(rest, leadingHistory);
+        didChange = true;
+      }
+      markCenterMigrated();
+    }
+
+    if (didChange) {
+      persistEnabledTools(result);
+    }
+
+    return result;
   } catch {
-    return DEFAULT_FLOAT_TOOLS;
+    if (!migrated) markMigrated();
+    if (!migratedCenter) markCenterMigrated();
+    return [...DEFAULT_FLOAT_TOOLS];
   }
 }
 
@@ -133,7 +206,17 @@ export const useUiOverlayStore = create<UiOverlayStoreState>((set) => ({
     }),
 
   setWidgetPos: (val) =>
-    set((s) => ({ widgetPos: typeof val === 'function' ? val(s.widgetPos) : val })),
+    set((s) => {
+      const next = typeof val === 'function' ? val(s.widgetPos) : val;
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem('steem_widget_pos', next);
+        } catch (e) {
+          console.debug(e);
+        }
+      }
+      return { widgetPos: next };
+    }),
   setIsWidgetVisible: (val) =>
     set((s) => ({ isWidgetVisible: typeof val === 'function' ? val(s.isWidgetVisible) : val })),
   setFloatingPos: (val) =>

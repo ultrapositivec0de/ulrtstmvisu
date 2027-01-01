@@ -7,6 +7,7 @@ import {
   postMatchesCommunityFilter,
   applyPriorityAuthorsOrder,
 } from "../../utils/reader/postFilters";
+import { saveCurationPostsCache } from "../../services/reader/curationCacheStorage";
 
 interface UseReaderCurationProps {
   currentUser?: string | null;
@@ -75,7 +76,7 @@ export function useReaderCuration({
 
   useEffect(() => {
     if (curationPosts && curationPosts.length > 0) {
-      localStorage.setItem("steem_cached_curation_posts", JSON.stringify(curationPosts.slice(0, 50)));
+      saveCurationPostsCache(curationPosts);
     }
   }, [curationPosts]);
 

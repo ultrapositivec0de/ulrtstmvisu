@@ -1,4 +1,12 @@
 # Changelog
+## [2027-01-01] - Version 4.8.22 (ultrasteemeditor/4.8.22)
+### Added & Improved
+- **Release Updates**: Cross-platform release synchronization and system improvements.
+
+## [2026-12-30] - Version 4.8.21 (ultrasteemeditor/4.8.21)
+### Added & Improved
+- **Release Updates**: Fixed Vite dependency pre-bundling scan, dev Service Worker request storm, caret & scroll position preservation on reload, and modal tab lazy-loading with pointer-down preloading.
+
 ## [2026-12-29] - Version 4.8.20 (ultrasteemeditor/4.8.20)
 ### Added & Improved
 - **Release Updates**: Optimized modal opening and responsiveness: isolated per-modal Suspense boundaries with spinner fallback, cached loaders with idle and hover/focus preloading, deferred non-blocking cache size scanning in SettingsModal, reduced BaseModal reflow/exit delay, memoized AppModals, and switched floating overlays to backdrop-blur-dynamic.

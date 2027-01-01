@@ -1,8 +1,8 @@
 {
   "onboardingDetails": {
     "src/store/onboardingStore.ts": 190,
-    "src/components/onboarding/OnboardingTourOverlay.tsx": 327,
-    "src/components/onboarding/InteractiveGuideOverlay.tsx": 259,
+    "src/components/onboarding/OnboardingTourOverlay.tsx": 330,
+    "src/components/onboarding/InteractiveGuideOverlay.tsx": 262,
     "src/components/onboarding/onboardingGuideCatalog.ts": 345
   },
   "tourLogicSignals": {
@@ -76,34 +76,34 @@
     {
       "attr": "data-tour=publish-preflight",
       "locations": [
-        "src/components/common/MobileBottomBar.tsx:112",
-        "src/components/header/HeaderRightActions.tsx:560"
+        "src/components/common/MobileBottomBar.tsx:113",
+        "src/components/header/HeaderRightActions.tsx:202"
       ]
     },
     {
       "attr": "data-tour=drafts-media",
       "locations": [
-        "src/components/common/MobileBottomBar.tsx:127",
-        "src/components/sidebar/Sidebar.tsx:194"
+        "src/components/common/MobileBottomBar.tsx:129",
+        "src/components/sidebar/Sidebar.tsx:189"
       ]
     },
     {
       "attr": "data-tour=settings-themes",
       "locations": [
-        "src/components/common/MobileBottomBar.tsx:138",
-        "src/components/header/HeaderRightActions.tsx:159"
+        "src/components/common/MobileBottomBar.tsx:140",
+        "src/components/header/HeaderThemeAndLangMenus.tsx:81"
       ]
     },
     {
       "attr": "data-tour=editor-modes",
       "locations": [
-        "src/components/editor/EditorTopBar.tsx:78"
+        "src/components/editor/EditorTopBar.tsx:87"
       ]
     },
     {
       "attr": "data-tour=reader-profile",
       "locations": [
-        "src/components/header/Header.tsx:252"
+        "src/components/header/Header.tsx:186"
       ]
     },
     {
@@ -117,11 +117,11 @@
   "i18nKeyCount": 96,
   "i18nIssues": [],
   "globalLocaleParity": {
-    "uk": 1732,
-    "en": 1732,
-    "es": 1732,
-    "ko": 1732,
-    "union": 1732
+    "uk": 1537,
+    "en": 1537,
+    "es": 1537,
+    "ko": 1537,
+    "union": 1537
   },
   "globalMissingCounts": {
     "uk": 0,
@@ -153,52 +153,52 @@
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 102,
+      "line": 108,
       "text": "{/* Opt-in Interactive Live Onboarding Proposal */}"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 107,
+      "line": 113,
       "text": "<span className=\"truncate\">{t('welcomeOnboardingTitle')}</span>"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 111,
+      "line": 117,
       "text": "onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 112,
+      "line": 118,
       "text": "aria-pressed={isInteractiveGuideEnabled}"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 115,
+      "line": 121,
       "text": "isInteractiveGuideEnabled"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 120,
+      "line": 126,
       "text": "{isInteractiveGuideEnabled ? t('on') : t('off')}"
     },
     {
       "file": "src/components/modals/AccountPromptModal.tsx",
-      "line": 124,
+      "line": 130,
       "text": "{t('welcomeOnboardingDesc')}"
     },
     {
-      "file": "src/components/modals/AppModals.tsx",
-      "line": 10,
+      "file": "src/components/modals/PwaFloatingBanner.tsx",
+      "line": 11,
       "text": "import { useOnboardingStore } from '../../store/onboardingStore';"
     },
     {
-      "file": "src/components/modals/AppModals.tsx",
-      "line": 230,
-      "text": "const isInteractiveGuideEnabled = useOnboardingStore(s => s.isInteractiveGuideEnabled);"
+      "file": "src/components/modals/PwaFloatingBanner.tsx",
+      "line": 45,
+      "text": "const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);"
     },
     {
-      "file": "src/components/modals/AppModals.tsx",
-      "line": 858,
+      "file": "src/components/modals/PwaFloatingBanner.tsx",
+      "line": 77,
       "text": "!isInteractiveGuideEnabled &&"
     },
     {
@@ -208,77 +208,77 @@
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 41,
+      "line": 44,
       "text": "const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 42,
+      "line": 45,
       "text": "const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 43,
+      "line": 46,
       "text": "const startTour = useOnboardingStore((s) => s.startTour);"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 45,
+      "line": 64,
       "text": "const handleRestartTour = () => {"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 48,
+      "line": 67,
       "text": "startTour();"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 140,
+      "line": 159,
       "text": "{t('onboardingSettingsTitle')}"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 142,
+      "line": 161,
       "text": "<p className=\"text-[10px] text-[var(--text-muted)]\">{t('onboardingSettingsDesc')}</p>"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 146,
+      "line": 165,
       "text": "onClick={handleRestartTour}"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 149,
+      "line": 168,
       "text": "{t('onboardingRestartTourBtn')}"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 155,
+      "line": 174,
       "text": "<p className=\"text-xs font-semibold text-[var(--text-main)]\">{t('onboardingLiveGuideTitle')}</p>"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 156,
+      "line": 175,
       "text": "<p className=\"text-[10px] text-[var(--text-muted)]\">{t('onboardingLiveGuideDesc')}</p>"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 160,
+      "line": 179,
       "text": "onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 161,
+      "line": 180,
       "text": "aria-pressed={isInteractiveGuideEnabled}"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 164,
+      "line": 183,
       "text": "isInteractiveGuideEnabled"
     },
     {
       "file": "src/components/modals/settings/SettingsAboutTab.tsx",
-      "line": 172,
+      "line": 191,
       "text": "isInteractiveGuideEnabled ? 'left-5' : 'left-0.5'"
     },
     {
@@ -288,93 +288,98 @@
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 33,
+      "line": 36,
       "text": "const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 34,
+      "line": 37,
       "text": "const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 92,
+      "line": 106,
       "text": "<span className=\"truncate\">{t('onboardingLiveGuideTitle')}</span>"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 95,
+      "line": 109,
       "text": "{t('onboardingLiveGuideDesc')}"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 100,
+      "line": 114,
       "text": "onClick={() => setInteractiveGuideEnabled(!isInteractiveGuideEnabled)}"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 101,
+      "line": 115,
       "text": "aria-pressed={isInteractiveGuideEnabled}"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 104,
+      "line": 118,
       "text": "isInteractiveGuideEnabled"
     },
     {
       "file": "src/components/modals/settings/SettingsEditorControlsSection.tsx",
-      "line": 111,
+      "line": 125,
       "text": "isInteractiveGuideEnabled ? \"left-5\" : \"left-0.5\""
     },
     {
       "file": "src/components/screens/AppWorkspaceHost.tsx",
-      "line": 11,
+      "line": 16,
       "text": "import { OnboardingTourOverlay } from '../onboarding/OnboardingTourOverlay';"
     },
     {
       "file": "src/components/screens/AppWorkspaceHost.tsx",
-      "line": 12,
+      "line": 17,
       "text": "import { InteractiveGuideOverlay } from '../onboarding/InteractiveGuideOverlay';"
     },
     {
       "file": "src/components/screens/AppWorkspaceHost.tsx",
-      "line": 95,
-      "text": "<InteractiveGuideOverlay"
+      "line": 74,
+      "text": "<InteractiveGuideOverlay isAccountPromptOpen={showAccountPrompt} />"
     },
     {
       "file": "src/components/screens/AppWorkspaceHost.tsx",
-      "line": 101,
-      "text": "<OnboardingTourOverlay t={headerProps.t as any} />"
+      "line": 76,
+      "text": "<OnboardingTourOverlay />"
     },
     {
       "file": "src/services/backup/batchSettingsBackupParser.ts",
-      "line": 60,
+      "line": 59,
       "text": "'steem_onboarding_state_v1',"
     },
     {
       "file": "src/services/backup/batchSettingsBackupService.ts",
-      "line": 11,
+      "line": 10,
       "text": "import { useOnboardingStore } from '../../store/onboardingStore';"
     },
     {
       "file": "src/services/backup/batchSettingsBackupService.ts",
-      "line": 216,
+      "line": 217,
       "text": "const rawOnboarding = localStorage.getItem('steem_onboarding_state_v1');"
     },
     {
       "file": "src/services/backup/batchSettingsBackupService.ts",
-      "line": 217,
+      "line": 218,
       "text": "if (rawOnboarding) {"
     },
     {
       "file": "src/services/backup/batchSettingsBackupService.ts",
-      "line": 218,
+      "line": 219,
       "text": "const parsed = JSON.parse(rawOnboarding);"
     },
     {
       "file": "src/services/backup/batchSettingsBackupService.ts",
-      "line": 220,
+      "line": 221,
       "text": "useOnboardingStore.getState().setShowSteemSyntaxHints(parsed.showSteemSyntaxHints);"
+    },
+    {
+      "file": "src/store/index.ts",
+      "line": 13,
+      "text": "export * from './onboardingStore';"
     }
   ]
 }

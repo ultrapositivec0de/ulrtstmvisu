@@ -11,6 +11,13 @@ import {
 import { BaseModal } from './BaseModal';
 import { cn } from '../../lib/utils';
 import { Draft } from '../../types';
+import { useHistoryStore } from '../../store';
+import {
+  clearVisualHtmlBackup,
+  saveVisualHtmlBackup,
+  setVisualHtmlStale,
+} from '../../services/editor/editorPersistence';
+import { getModalPreloadHandlers, loadPublishModal } from './modalLoaders';
 
 export interface DraftsModalProps {
   isOpen: boolean;
@@ -151,8 +158,9 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
                     setPubTitle(restoredTitle);
                     if (draft.tags !== undefined) setPubTags(draft.tags);
                     setCurrentDraftId(draft.id);
+                    useHistoryStore.getState().clearHistory();
                     setContent(draft.body);
-                    localStorage.removeItem('steem_autosave_temp_visual_html');
+                    clearVisualHtmlBackup();
                     
                     if (editorMode === 'visual' && wysiwygRef.current) {
                       isSyncingRef.current = true;
@@ -161,8 +169,8 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
                         const parsed = await m.parse(draft.body);
                         if (wysiwygRef.current) {
                           wysiwygRef.current.innerHTML = parsed;
-                          localStorage.setItem('steem_autosave_temp_visual_html', parsed);
-                          localStorage.setItem('steem_visual_html_is_stale', 'false');
+                          saveVisualHtmlBackup(parsed);
+                          setVisualHtmlStale(false);
                         }
                       }
                       isSyncingRef.current = false;
@@ -195,7 +203,9 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
               </button>
 
               <div className="flex gap-1 items-center shrink-0">
-                <button 
+                <button
+                  type="button"
+                  {...getModalPreloadHandlers(loadPublishModal)}
                   onClick={(e) => {
                     e.stopPropagation();
                     const hadEditMode = Boolean(editingPermlink);
@@ -209,6 +219,7 @@ export const DraftsModal: React.FC<DraftsModalProps> = (props) => {
                     setPubTitle(restoredTitle);
                     if (draft.tags !== undefined) setPubTags(draft.tags);
                     setCurrentDraftId(draft.id);
+                    useHistoryStore.getState().clearHistory();
                     setContent(draft.body);
                     if (draft.editingPermlink) {
                       notify(t('draftEditModeLoadedNotify'), 'info');

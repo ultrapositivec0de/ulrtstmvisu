@@ -13,6 +13,7 @@ import { useReaderCuration } from './useReaderCuration';
 import { useReaderInbox } from './useReaderInbox';
 import { useReaderInteraction } from './useReaderInteraction';
 import { useReaderActions, ReaderInboxSliceRef, ReaderCurationSliceRef } from './useReaderActions';
+import { callWithFallback } from '../../lib/steem';
 
 export interface UseReaderOrchestrationParams {
   editorFontSize?: number;
@@ -155,6 +156,71 @@ export function useReaderOrchestration({
   });
   curationHookRef.current = curationHook;
 
+  const handleJumpToFeedPost = useCallback(
+    async (target: {
+      author: string;
+      permlink: string;
+      commentAuthor?: string;
+      commentPermlink?: string;
+    }) => {
+      const store = useReaderStore.getState();
+      store.setViewMode('feed');
+
+      let rootAuthor = target.author;
+      let rootPermlink = target.permlink;
+      const existing = feedHook.posts.find(
+        (p) => p.author === rootAuthor && p.permlink === rootPermlink,
+      );
+
+      let postToExpand = existing;
+      if (!postToExpand) {
+        try {
+          const fetched: SteemPost | null = await callWithFallback(
+            'condenser_api.get_content',
+            [rootAuthor, rootPermlink],
+          );
+          if (fetched && fetched.author && fetched.permlink) {
+            const ext = fetched as SteemPost & { root_author?: string; root_permlink?: string };
+            if (ext.root_author && ext.root_permlink && (ext.root_author !== rootAuthor || ext.root_permlink !== rootPermlink)) {
+              const rootFetched: SteemPost | null = await callWithFallback(
+                'condenser_api.get_content',
+                [ext.root_author, ext.root_permlink],
+              ).catch(() => null);
+              if (rootFetched?.author && rootFetched?.permlink) {
+                rootAuthor = rootFetched.author;
+                rootPermlink = rootFetched.permlink;
+                postToExpand = rootFetched;
+              } else {
+                postToExpand = fetched;
+              }
+            } else {
+              postToExpand = fetched;
+            }
+          }
+        } catch {
+          // Ignore RPC lookup failure; still try expanding known key
+        }
+      }
+
+      if (postToExpand) {
+        feedHook.setPosts((prev) => {
+          const key = `${postToExpand!.author}/${postToExpand!.permlink}`;
+          if (prev.some((p) => `${p.author}/${p.permlink}` === key)) return prev;
+          return [postToExpand!, ...prev];
+        });
+      }
+
+      const expandKey = `${rootAuthor}/${rootPermlink}`;
+      store.setExpandedPosts((prev) => {
+        const next = new Set(prev);
+        next.add(expandKey);
+        return next;
+      });
+      feedHook.fetchComments(rootAuthor, rootPermlink);
+    },
+    [feedHook],
+  );
+
   const inboxHook = useReaderInbox({
     currentUser,
     config,
@@ -162,6 +228,7 @@ export function useReaderOrchestration({
     rawInboxData,
     targetReaderPost,
     setRespondedReplies,
+    onJumpToFeedPost: handleJumpToFeedPost,
   });
   inboxHookRef.current = inboxHook;
 

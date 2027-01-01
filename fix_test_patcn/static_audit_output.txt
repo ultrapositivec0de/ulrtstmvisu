@@ -1,0 +1,331 @@
+====================================================
+1. LOCALE & ORTHOGRAPHY ("ПРОПИСИ") DEEP AUDIT
+====================================================
+Total keys in uk.ts: 1774
+
+Placeholder {var} mismatches across locales: 8
+  - [uploadProgress] (en): uk={current,name,total} vs en={current,total}
+  - [uploadProgress] (es): uk={current,name,total} vs es={current,total}
+  - [uploadProgress] (ko): uk={current,name,total} vs ko={current,total}
+  - [uploadComplete] (en): uk={count,total} vs en={count}
+  - [uploadComplete] (es): uk={count,total} vs es={}
+  - [uploadComplete] (ko): uk={count,total} vs ko={}
+  - [splitSuccess] (es): uk={count} vs es={}
+  - [splitSuccess] (ko): uk={count} vs ko={}
+
+Mixed Cyrillic+Latin single tokens (potential homoglyph typos): 51
+  - [uk:txExpirationGuidance] token="RPCвузол" in "Час дії транзакції вичерпано. Перевірте точність системного часу або змініть RPC-вузол у Keychain."
+  - [uk:saveUnencrypted] token="PINкоду" in "Зберегти без PIN-коду"
+  - [uk:previewDisabledEco] token="ресурсів<br>Натисніть" in "Прев'ю вимкнено для економії ресурсів.<br>Натисніть кнопку з оком, щоб увімкнути живий перегляд."
+  - [uk:markdownCode] token="Markdownкод" in "Markdown-код"
+  - [uk:previewDisabledDesc] token="ресурсів<br>Натисніть" in "Прев'ю вимкнено для економії ресурсів.<br>Натисніть кнопку з оком, щоб увімкнути знову."
+  - [uk:settingsVaultEnterPinError] token="PINкод" in "Введіть PIN-код"
+  - [uk:settingsVaultInvalidPinError] token="PINкод" in "Невірний PIN-код"
+  - [uk:galleryVerifyingPinLog] token="PINкоду" in "🔑 Перевірка PIN-коду..."
+  - [uk:audioPreset_space-nebula_desc] token="FMмодульованим" in "Об’ємний, надихаючий космічний синтезатор із плавним плаваючим глайдом і сріблястим FM-модульованим хвостом згасання."
+  - [uk:pkgDesc_dompurify] token="XSSзагроз" in "Надійне очищення HTML від XSS-загроз при читанні стрічки дописів."
+  - [uk:livePreviewDisabledHint] token="ресурсів<br>Натисніть" in "Прев'ю вимкнено для економії ресурсів.<br>Натисніть кнопку з оком, щоб увімкнути знову."
+  - [uk:verifyingPinMsg] token="PINкоду" in "🔑 Перевірка PIN-коду..."
+  - [uk:lowGpuModeDesc] token="JSанімації" in "Спрощує прошарки композитингу, прибирає градієнти, прозорі накладання, розмиття та JS-анімації для зменшення навантаження на графічний процесор у Linux та Android WebView."
+  - [uk:cacheCategoryNativeLinux] token="WebViewкеш" in "Системний WebView-кеш та теки Desktop"
+  - [uk:cachePartialBlobWarning] token="blobфайли" in "Часткове очищення: фізичні .blob-файли на WebKitGTK звільняються повністю після видалення всіх blob-записів або перезапуску."
+  - [uk:cachePartialBlobWarning] token="blobзаписів" in "Часткове очищення: фізичні .blob-файли на WebKitGTK звільняються повністю після видалення всіх blob-записів або перезапуску."
+  - [uk:rpcNodeHealthTitle] token="RPCнод" in "Статус RPC-нод Steem"
+  - [uk:preflightInvalidLinks] token="URLпосилання" in "Некоректні URL-посилання: {count}"
+  - [uk:preflightHttpLinksWarn] token="HTTPпосилання" in "Виявлено незахищені HTTP-посилання: {count}"
+  - [uk:profileEmptyPromptTitle] token="Steemпрофілю" in "Перегляд Steem-профілю"
+  - [uk:profileClaimOwnAccountHint] token="Postingключем" in "Винагороду може забрати лише власник цього акаунта своїм Posting-ключем."
+  - [uk:walletSettingsToggleDesc] token="Activeмодуль" in "Ізольований локальний Active-модуль (шифрування кожним окремим PIN-кодом, автоблокування через 3 хв)."
+  - [uk:walletSettingsToggleDesc] token="PINкодом" in "Ізольований локальний Active-модуль (шифрування кожним окремим PIN-кодом, автоблокування через 3 хв)."
+  - [uk:walletSettingsOpenBtn] token="Activeоперацій" in "Відкрити прихований модуль Active-операцій"
+  - [uk:walletModalTitle] token="Activeгаманець" in "Прихований Active-гаманець"
+  - [uk:walletDisclaimerBody] token="Activeключі" in "Цей прихований модуль працює виключно локально на вашому пристрої та не передає Active-ключі чи PIN-коди на жодні сервери."
+  - [uk:walletDisclaimerBody] token="PINкоди" in "Цей прихований модуль працює виключно локально на вашому пристрої та не передає Active-ключі чи PIN-коди на жодні сервери."
+  - [uk:walletDisclaimerRule2] token="PINкодом" in "Кожен фінансовий акаунт шифрується незалежно власним PIN-кодом в окремій базі браузера."
+  - [uk:walletErrWifRequired] token="Activeключ" in "Введіть приватний Active-ключ (WIF)."
+  - [uk:walletErrPinMismatch] token="PINкоди" in "Введені PIN-коди не збігаються."
+  - [uk:walletErrIsPostingKey] token="Postingключ" in "Ви ввели Posting-ключ замість Active. Для фінансових операцій потрібен Active WIF."
+  - [uk:walletErrIsOwnerKey] token="Ownerключ" in "Ви ввели Owner-ключ! Задля безпеки додавайте лише Active WIF."
+  - [uk:walletErrIsMemoKey] token="Memoключ" in "Ви ввели Memo-ключ замість Active."
+  - [uk:walletErrKeyMismatch] token="Activeповноважень" in "Цей ключ не належить до Active-повноважень зазначеного акаунту."
+  - [uk:walletAccountAddedNotify] token="Activeключ" in "Active-ключ @{user} зашифровано та додано!"
+  - [uk:walletErrWrongAccountPin] token="PINкод" in "Невірний PIN-код для цього акаунту"
+  - [uk:walletAddAccountFormTitle] token="Activeакаунта" in "Шифрування нового Active-акаунта"
+  - [uk:walletErrAccountLocked] token="PINкодом" in "Спочатку розблокуйте обраний акаунт його PIN-кодом."
+  - [uk:walletCreateAccountTitle] token="Steemакаунта" in "Реєстрація нового Steem-акаунта"
+  - [uk:walletKeygenPublicOnlyNote] token="STMключі" in "У блокчейн передаються лише публічні STM-ключі; приватні зберігаються у вас."
+  - [uk:tourStepPublishDesc] token="RPCнод" in "Перед публікацією перевіряйте посилання, теги, прогноз відновлення RC і стан RPC-нод або плануйте допис у чергу."
+  - [uk:tourStepSettingsDesc] token="Activeоперацій" in "Обирайте з 11 комфортних тем, шрифти доступності, керуйте Smart Vault і приватним гаманцем Active-операцій."
+  - [uk:backupCatReaderFilters] token="RPCноди" in "Фільтри Reader, списки та RPC-ноди"
+  - [uk:walletKeychainReadyHint] token="Activeправами" in "Розширення Steem Keychain виявлено. Транзакції підписуватимуться з Active-правами через браузерний запит."
+  - [uk:onboardingLiveGuideTitle] token="Liveгід" in "Інтерактивне ознайомлення (Live-гід)"
+  - [uk:guideBarLabel] token="Liveгід" in "Live-гід"
+  - [uk:guideItemPublishDesc] token="RPCнод" in "Відкриває вікно публікації: перевірка посилань, вибір тегів і бенефіціарів, пінг RPC-нод, прогноз RC та Черга 2.0."
+  - [uk:guideItemKeysDesc] token="Postingключів" in "Безпечне керування Steem Keychain і зашифрованим локальним сховищем Posting-ключів."
+  - [uk:guideItemTextModeDesc] token="Markdownредактор" in "Повертає вас із режиму читання або галереї назад у Візуальний чи Markdown-редактор."
+  - [uk:guideItemHiddenWalletDesc] token="Activeоперацій" in "Перехід до Active-операцій (перекази, Power Up/Down, делегації, маркет, створення акаунта) через PIN-сховище або Keychain."
+  - [uk:guideItemHiddenWalletDesc] token="PINсховище" in "Перехід до Active-операцій (перекази, Power Up/Down, делегації, маркет, створення акаунта) через PIN-сховище або Keychain."
+
+Identical uk === en strings: 18
+  - [weight] = "%"
+  - [leftContent] = " ✍️ "
+  - [rightContent] = " ✍️ "
+  - [typeHere] = " ✍️ "
+  - [reader] = "Steem"
+  - [audioPreset_mech_blue_name] = "Cherry MX Blue (Clicky)"
+  - [audioPreset_mech_brown_name] = "Cherry MX Brown (Tactile)"
+  - [audioPreset_mech_red_name] = "Cherry MX Red (Linear)"
+  - [audioPreset_topre_thock_name] = "Topre Capacitive Thock"
+  - [audioPreset_deep-thock_name] = "Lubed Linear (Deep Thock)"
+  - [audioPreset_soft-minimal_name] = "Soft Chiclet (Minimal)"
+  - [signingWithKeychain] = "Keychain"
+  - [addToKeychainBtn] = "+ Keychain"
+  - [profileVotingPower] = "Voting Power (VP)"
+  - [profileResourceCredits] = "Resource Credits (RC)"
+  - [walletTabDex] = "Steem DEX"
+  - [walletSubTabPower] = "Power Up / Down"
+  - [walletSignerKeychain] = "Steem Keychain"
+
+Ukrainian orthography / terminology / spacing notices in uk.ts: 36
+  - [downloadMd] (space_before_punct): "Завантажити .md"
+  - [exportMd] (space_before_punct): "Експорт .md"
+  - [importMd] (space_before_punct): "Імпорт .md"
+  - [previewError] (orthography_превью_vs_прев_ю): "Помилка рендерингу превью"
+  - [saveUnencrypted] (PIN_vs_ПІН_terminology): "Зберегти без PIN-коду"
+  - [excludeMutedAccounts] (calque_виключити_vs_вимкнути): "Виключати приховані акаунти"
+  - [settingsVaultEnterPinError] (PIN_vs_ПІН_terminology): "Введіть PIN-код"
+  - [settingsVaultInvalidPinError] (calque_невірний_vs_неправильний_хибний): "Невірний PIN-код"
+  - [settingsVaultInvalidPinError] (PIN_vs_ПІН_terminology): "Невірний PIN-код"
+  - [settingsVaultMinPinError] (PIN_vs_ПІН_terminology): "PIN має містити мінімум 4 символи"
+  - [backupInvalidFileError] (calque_невірний_vs_неправильний_хибний): "Невірний файл резервної копії або чернеток не знайдено"
+  - [galleryVerifyingPinLog] (PIN_vs_ПІН_terminology): "🔑 Перевірка PIN-коду..."
+  - [readerSupportedFormats] (space_before_punct): "Підтримує .md, .txt, .html"
+  - [audioImportJsonTitle] (space_before_punct): "Імпортувати .json пресет із пристрою"
+  - [verifyingPinMsg] (PIN_vs_ПІН_terminology): "🔑 Перевірка PIN-коду..."
+  - [cachePartialBlobWarning] (space_before_punct): "Часткове очищення: фізичні .blob-файли на WebKitGTK звільняються повністю після видалення всіх blob-записів або перезапуску."
+  - [walletSettingsToggleDesc] (PIN_vs_ПІН_terminology): "Ізольований локальний Active-модуль (шифрування кожним окремим PIN-кодом, автоблокування через 3 хв)."
+  - [walletDisclaimerBody] (PIN_vs_ПІН_terminology): "Цей прихований модуль працює виключно локально на вашому пристрої та не передає Active-ключі чи PIN-коди на жодні сервери."
+  - [walletDisclaimerRule1] (PIN_vs_ПІН_terminology): "Розробники не зберігають ваші ключі та не можуть відновити втрачений PIN або скасувати блокчейн-транзакцію."
+  - [walletDisclaimerRule2] (PIN_vs_ПІН_terminology): "Кожен фінансовий акаунт шифрується незалежно власним PIN-кодом в окремій базі браузера."
+  - [walletErrPinTooShort] (PIN_vs_ПІН_terminology): "PIN або пароль акаунту має містити щонайменше 4 символи."
+  - [walletErrPinMismatch] (PIN_vs_ПІН_terminology): "Введені PIN-коди не збігаються."
+  - [walletErrWrongAccountPin] (calque_невірний_vs_неправильний_хибний): "Невірний PIN-код для цього акаунту"
+  - [walletErrWrongAccountPin] (PIN_vs_ПІН_terminology): "Невірний PIN-код для цього акаунту"
+  - [walletPerAccountVaultHint] (PIN_vs_ПІН_terminology): "Кожен акаунт має окреме шифрування та незалежний PIN."
+  - [walletEnterAccountPinPlaceholder] (PIN_vs_ПІН_terminology): "PIN для @{user}..."
+  - [walletNewAccountPinLabel] (PIN_vs_ПІН_terminology): "Окремий PIN / Пароль акаунту"
+  - [walletConfirmPinLabel] (PIN_vs_ПІН_terminology): "Підтвердіть PIN"
+  - [walletErrAccountLocked] (PIN_vs_ПІН_terminology): "Спочатку розблокуйте обраний акаунт його PIN-кодом."
+  - [walletSignerActiveVault] (PIN_vs_ПІН_terminology): "Сховище (PIN)"
+  - [walletKeychainMissingHint] (PIN_vs_ПІН_terminology): "Розширення Steem Keychain не знайдено у вікні браузера. Встановіть/увімкніть Steem Keychain або оберіть Сховище (PIN)."
+  - [guideItemHiddenWalletDesc] (PIN_vs_ПІН_terminology): "Перехід до Active-операцій (перекази, Power Up/Down, делегації, маркет, створення акаунта) через PIN-сховище або Keychain."
+  - [guideItemExportDesc] (space_before_punct): "Зберігає поточний допис у .md файл із метаданими."
+  - [guideItemImportDesc] (space_before_punct): "Завантажує локальний .md або .txt файл у редактор із розбором YAML frontmatter."
+  - [walletSystemGatePasscodeLabel] (PIN_vs_ПІН_terminology): "Спеціальний системний пароль / PIN"
+  - [walletSystemGateErrWrongPasscode] (calque_невірний_vs_неправильний_хибний): "Невірний системний пароль розблокування."
+
+Terminology consistency in uk.ts:
+  - "фід*" vs "стрічк*": 0 vs 22
+  - "ПІН*" vs "PIN": 14 vs 22
+  - "прев'ю" vs "превью": 16 vs 1
+
+Missing t('...') keys in uk.ts: 2
+  - copySuccess at src/components/wallet/accounts/AccountCreatorPanel.tsx:362
+  - copy at src/components/wallet/accounts/AccountCreatorPanel.tsx:367
+
+Unused / orphan keys in uk.ts (never referenced literally or via known dynamic prefix): 393
+  Sample: nativeName, flag, addMention, posFloating, posBottom, posPreview, widgetMinimal, settingsToolsDesc, noTemplates, words, chars, clean, steemitSetup, fontSans, fontSerif, fontMono, trafficDesc, darkMode, lightMode, exifDesc, addBeneficiary, signatureFound, twoTapPublish, steemitOptions, vaultPin, mobileEditor, mobilePreview, publishNext, autoPublish, gridWithCaptions, addAccount, templateName, saveTemplate, mentionUsername, saveMention, transparent, borderless, systemDialogAlert, systemDialogConfirm, systemDialogPrompt, aboutApp, removedPackages, externalLibs, version, github, copyright, showInWidget, hideInWidget, opacity, noBorder
+
+====================================================
+2. HARDCODED UI STRINGS CHECK (i18n VIOLATIONS)
+====================================================
+Hardcoded UI string candidates in src/components + src/hooks: 32
+  - [eng_jsx] src/components/audio/AudioControlWidget.tsx:163 -> <span className="text-[10px] text-[var(--text-muted)] leading-none">Web Audio Synth</span>
+  - [eng_attr] src/components/common/ImageLightboxModal.tsx:266 -> aria-label="Download image"
+  - [eng_attr] src/components/common/ImageLightboxModal.tsx:267 -> title="Download image"
+  - [cyrillic] src/components/docReader/useDocReader.ts:132 -> const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-щьюяіїєґ0-9]/gi, '-').slice(0, 30)}`;
+  - [cyrillic] src/components/docReader/useDocReader.ts:144 -> const id = `heading-${headingIdx++}-${rawText.toLowerCase().replace(/[^a-zа-щьюяіїєґ0-9]/gi, '-').slice(0, 30)}`;
+  - [eng_jsx] src/components/editor/TableSelectorPopup.tsx:111 -> insertAtCursor(tableImportFormat === 'markdown' ? '| Head |\n| --- |\n' : '<table data-format="html" style="width:100%">
+  - [eng_jsx] src/components/editor/TableSelectorPopup.tsx:122 -> insertAtCursor(tableImportFormat === 'markdown' ? '| Head | Head |\n| --- | --- |\n' : '<table data-format="html" style=
+  - [eng_jsx] src/components/editor/TableSelectorPopup.tsx:133 -> insertAtCursor(tableImportFormat === 'markdown' ? '| Head | Head |\n| --- | --- |\n| Cell | Cell |\n| Cell | Cell |\n' :
+  - [eng_jsx] src/components/editor/TableSelectorPopup.tsx:144 -> insertAtCursor(tableImportFormat === 'markdown' ? '| Head | Head | Head |\n| --- | --- | --- |\n| Cell | Cell | Cell |\n
+  - [eng_attr] src/components/editor/TamedWidgetSettingsMenu.tsx:51 -> title="Drag to reorder"
+  - [eng_attr] src/components/editor/VideoEmbedModal.tsx:115 -> placeholder="https://www.youtube.com/watch?v=... | https://3speak.tv/watch?v=user/permlink"
+  - [eng_attr] src/components/gallery/ImageCropPreview.tsx:358 -> aria-label="Resize watermark"
+  - [eng_attr] src/components/gallery/WatermarkControlsSection.tsx:249 -> aria-label="Clear"
+  - [eng_jsx] src/components/header/Header.tsx:161 -> Steem<span className="text-cyan-400">Editor</span>
+  - [eng_jsx] src/components/header/Header.tsx:163 -> <span className="text-[7px] sm:text-[9px] font-bold text-muted-token tracking-widest uppercase hidden 2xl:block">Profess
+  - [eng_jsx] src/components/header/HeaderMobileFormatMenu.tsx:118 -> <span className="shrink-0 mr-auto">Code</span>
+  - [eng_jsx] src/components/modals/AboutModal.tsx:65 -> <h2 className="text-3xl font-bold mb-2 tracking-tight">Ultra Steem <span className="text-cyan-400">Editor</span></h2>
+  - [cyrillic] src/components/modals/QuickStyleMenu.tsx:152 -> <span className="font-bold text-sm">Аа</span>
+  - [eng_jsx] src/components/modals/settings/SettingsAboutTab.tsx:69 -> <h3 className="text-xl font-black tracking-tight text-[var(--text-main)]">SteemEditor <span className="text-cyan-400">Pr
+  - [cyrillic] src/components/modals/settings/SettingsAppearanceSection.tsx:248 -> <span className="text-[11px] opacity-80 shrink-0">Аа Ґґ Її Aa</span>
+  - [eng_jsx] src/components/modals/settings/SettingsKeysAndPwaTabs.tsx:61 -> <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest block">Pixabay</label>
+  - [eng_jsx] src/components/modals/settings/SettingsKeysAndPwaTabs.tsx:79 -> <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest block">Unsplash</label>
+  - [eng_attr] src/components/reader/curation/ReaderCurationFiltersAndMuteBar.tsx:213 -> placeholder="hive-145157..."
+  - [eng_jsx] src/components/reader/profile/ReaderProfileBalancesCard.tsx:70 -> {formatNum(profile.steemBalanceNum)} <span className="text-[10px] text-cyan-400">STEEM</span>
+  - [eng_jsx] src/components/reader/profile/ReaderProfileBalancesCard.tsx:79 -> {formatNum(profile.sbdBalanceNum)} <span className="text-[10px] text-emerald-400">SBD</span>
+  - [eng_attr] src/components/reader/profile/ReaderProfileView.tsx:237 -> title="Steemit"
+  - [eng_attr] src/components/wallet/HiddenWalletGate.tsx:437 -> placeholder="steemusername"
+  - [eng_attr] src/components/wallet/accounts/AccountCreatorPanel.tsx:247 -> placeholder="newsteemuser"
+  - [eng_jsx] src/components/wallet/dex/SteemDexPanel.tsx:295 -> <span>Fill-or-Kill</span>
+  - [eng_attr] src/components/wallet/ops/WalletDelegationsPanel.tsx:138 -> placeholder="SP amount"
+  - [eng_jsx] src/components/wallet/ops/WalletPowerOpsPanel.tsx:148 -> <label className="text-[10px] font-bold uppercase text-muted-token">STEEM</label>
+  - [eng_jsx] src/hooks/gallery/useGalleryLayoutMarkup.ts:79 -> attribution = `<div align="${singleCaptionAlign}"><sup>By <a href="${photographerUrl}">${photographer}</a> on <a href="h
+
+====================================================
+3. ZUSTAND STORES & MODULE INTERCONNECTEDNESS AUDIT
+====================================================
+Store useAccessibilityStore        (accessibilityStore.ts     ): 4 prod files
+Store useAppUIStore                (appUIStore.ts             ): 14 prod files
+Store useAuthSessionStore          (authSessionStore.ts       ): 11 prod files
+Store useDeviceStore               (deviceStore.ts            ): 19 prod files
+Store useEditorStore               (editorStore.ts            ): 52 prod files
+Store useEditorUiStore             (editorUiStore.ts          ): 8 prod files
+Store useFeedbackStore             (feedbackStore.ts          ): 10 prod files
+Store useHistoryStore              (historyStore.ts           ): 1 prod files
+Store useImageFormatGuardStore     (imageFormatGuardStore.ts  ): 1 prod files
+Store useImageOptimizerStore       (imageOptimizerStore.ts    ): 2 prod files
+Store useLightboxStore             (lightboxStore.ts          ): 8 prod files
+Store useMediaPreferencesStore     (mediaPreferencesStore.ts  ): 4 prod files
+Store useModalStore                (modalStore.ts             ): 21 prod files
+Store useNodeHealthStore           (nodeHealthStore.ts        ): 3 prod files
+Store useNotificationsStore        (notificationsStore.ts     ): 7 prod files
+Store useOnboardingStore           (onboardingStore.ts        ): 7 prod files
+Store usePerformanceStore          (performanceStore.ts       ): 10 prod files
+Store usePublishStore              (publishStore.ts           ): 8 prod files
+Store useReaderProfileStore        (readerProfileStore.ts     ): 4 prod files
+Store useReaderStore               (readerStore.ts            ): 27 prod files
+Store useThemeStore                (themeStore.ts             ): 3 prod files
+Store useUiOverlayStore            (uiOverlayStore.ts         ): 7 prod files
+
+====================================================
+4. UNIMPORTED / ORPHAN MODULES CHECK IN src/
+====================================================
+Potentially unimported/orphan modules in src/: 5
+  - src/components/audio/index.ts
+  - src/components/docReader/index.ts
+  - src/components/modals/index.ts
+  - src/lib/cursorSync.ts
+  - src/services/audio/index.ts
+
+====================================================
+5. LOCALSTORAGE KEY CONTENTION / DUPLICATE WRITERS
+====================================================
+  [!] Key "steem_username" written by 3 DIFFERENT files:
+      - src/hooks/useReaderBlockchainActions.ts:161 (setItem)
+      - src/hooks/useWorkspaceEditorState.ts:96 (setItem)
+      - src/hooks/useWorkspaceEditorState.ts:98 (removeItem)
+      - src/store/authSessionStore.ts:139 (setItem)
+      - src/store/authSessionStore.ts:141 (removeItem)
+      - src/store/authSessionStore.ts:155 (setItem)
+  [!] Key "steem_editor_cursor" written by 4 DIFFERENT files:
+      - src/hooks/editor/useCodeEditorSync.ts:350 (setItem)
+      - src/hooks/editor/useWysiwygCursorBridge.ts:281 (setItem)
+      - src/hooks/editor/useWysiwygCursorBridge.ts:291 (setItem)
+      - src/hooks/useEditorModeManager.ts:75 (setItem)
+      - src/hooks/useEditorModeManager.ts:487 (setItem)
+      - src/hooks/useEditorShortcutsAndAutosave.ts:170 (setItem)
+      - src/hooks/useEditorShortcutsAndAutosave.ts:202 (setItem)
+  [!] Key "steem_hidden_replies" written by 3 DIFFERENT files:
+      - src/hooks/reader/useReaderInbox.ts:61 (setItem)
+      - src/hooks/usePwaAndNotifications.ts:58 (setItem)
+      - src/services/cacheManagerService.ts:184 (removeItem)
+  [!] Key "steem_editor_scroll" written by 4 DIFFERENT files:
+      - src/components/editor/EditorPane.tsx:147 (setItem)
+      - src/hooks/editor/events/useEditorScrollAndCaretSync.ts:111 (setItem)
+      - src/hooks/useEditorModeManager.ts:559 (removeItem)
+      - src/hooks/useEditorShortcutsAndAutosave.ts:203 (setItem)
+      - src/hooks/useEditorShortcutsAndAutosave.ts:213 (setItem)
+  [!] Key "steem_app_agent" written by 3 DIFFERENT files:
+      - src/components/modals/AboutModal.tsx:127 (setItem)
+      - src/components/modals/AboutModal.tsx:142 (setItem)
+      - src/components/modals/settings/SettingsAboutTab.tsx:323 (setItem)
+      - src/components/modals/settings/SettingsAboutTab.tsx:337 (setItem)
+      - src/hooks/usePostSettings.ts:22 (setItem)
+      - src/hooks/usePostSettings.ts:57 (setItem)
+  [!] Key "steem_wysiwyg_spacing" written by 3 DIFFERENT files:
+      - src/components/editor/EditorSpacingPopover.tsx:145 (setItem)
+      - src/components/editor/EditorSpacingPopover.tsx:168 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:239 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:263 (setItem)
+      - src/hooks/useThemeAndStyles.ts:304 (setItem)
+  [!] Key "steem_editor_font_size" written by 3 DIFFERENT files:
+      - src/components/editor/EditorSpacingPopover.tsx:197 (setItem)
+      - src/components/editor/EditorSpacingPopover.tsx:220 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:136 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:160 (setItem)
+      - src/hooks/useThemeAndStyles.ts:276 (setItem)
+  [!] Key "steem_editor_font" written by 3 DIFFERENT files:
+      - src/components/modals/QuickStyleMenu.tsx:142 (setItem)
+      - src/components/modals/QuickStyleMenu.tsx:167 (setItem)
+      - src/components/modals/settings/SettingsAppearanceSection.tsx:237 (setItem)
+      - src/components/modals/settings/SettingsAppearanceSection.tsx:265 (setItem)
+      - src/hooks/useThemeAndStyles.ts:272 (setItem)
+  [!] Key "steem_gallery_cache_results" written by 2 DIFFERENT files:
+      - src/hooks/useImageSearch.ts:44 (removeItem)
+      - src/hooks/useImageSearch.ts:46 (setItem)
+      - src/services/cacheManagerService.ts:247 (removeItem)
+  [!] Key "steem_beautify" written by 4 DIFFERENT files:
+      - src/components/editor/EditorSpacingPopover.tsx:108 (setItem)
+      - src/components/editor/EditorTopBar.tsx:234 (setItem)
+      - src/components/modals/QuickStyleMenu.tsx:201 (setItem)
+      - src/store/editorStore.ts:181 (setItem)
+  [!] Key "steem_toolbar_icon_size" written by 3 DIFFERENT files:
+      - src/components/editor/EditorSpacingPopover.tsx:248 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:187 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:211 (setItem)
+      - src/hooks/useThemeAndStyles.ts:300 (setItem)
+  [!] Key "steem_cached_curation_posts" written by 2 DIFFERENT files:
+      - src/hooks/reader/useReaderCuration.ts:78 (setItem)
+      - src/services/cacheManagerService.ts:183 (removeItem)
+  [!] Key "steem_autosave_temp_visual_html" written by 3 DIFFERENT files:
+      - src/components/header/HeaderDocumentToolsMenus.tsx:188 (removeItem)
+      - src/components/modals/DraftsModal.tsx:155 (removeItem)
+      - src/components/modals/DraftsModal.tsx:164 (setItem)
+      - src/hooks/editor/useWysiwygSelectionActions.ts:281 (setItem)
+  [!] Key "steem_theme_color" written by 3 DIFFERENT files:
+      - src/components/modals/QuickStyleMenu.tsx:108 (setItem)
+      - src/components/modals/settings/SettingsAppearanceSection.tsx:301 (setItem)
+      - src/hooks/useThemeAndStyles.ts:268 (setItem)
+  [!] Key "steem_pexels_key_raw" written by 2 DIFFERENT files:
+      - src/components/modals/keys/KeysMediaApiSection.tsx:104 (setItem)
+      - src/components/modals/keys/KeysMediaApiSection.tsx:218 (removeItem)
+      - src/components/modals/settings/SettingsKeysAndPwaTabs.tsx:45 (setItem)
+  [!] Key "steem_vote_logs" written by 2 DIFFERENT files:
+      - src/components/reader/curation/ReaderCurationSettingsPanel.tsx:354 (removeItem)
+      - src/hooks/reader/useReaderActions.ts:138 (setItem)
+  [!] Key "steem_autosave_temp" written by 2 DIFFERENT files:
+      - src/hooks/editor/useCodeEditorSync.ts:313 (setItem)
+      - src/hooks/editor/useWysiwygSelectionActions.ts:266 (setItem)
+      - src/hooks/editor/useWysiwygSelectionActions.ts:320 (setItem)
+  [!] Key "steem_editor_source_links" written by 2 DIFFERENT files:
+      - src/hooks/useSteemGallery.ts:284 (setItem)
+      - src/services/cacheManagerService.ts:282 (removeItem)
+  [!] Key "steem_widget_pos" written by 2 DIFFERENT files:
+      - src/components/editor/TamedWidgetSettingsMenu.tsx:241 (setItem)
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:52 (setItem)
+  [!] Key "steem_remove_title_line" written by 2 DIFFERENT files:
+      - src/components/modals/publish/PublishMetadataOptions.tsx:83 (setItem)
+      - src/hooks/usePostSettings.ts:53 (setItem)
+  [!] Key "steem_reward_type" written by 2 DIFFERENT files:
+      - src/components/modals/publish/PublishMetadataOptions.tsx:119 (setItem)
+      - src/hooks/usePostSettings.ts:49 (setItem)
+  [!] Key "steem_sync_scroll" written by 2 DIFFERENT files:
+      - src/components/modals/settings/SettingsEditorControlsSection.tsx:73 (setItem)
+      - src/store/editorStore.ts:167 (setItem)
+  [!] Key "steem_traffic_optimized" written by 2 DIFFERENT files:
+      - src/components/sidebar/SidebarGalleryControlsPanel.tsx:288 (setItem)
+      - src/hooks/gallery/useStockPhotos.ts:45 (setItem)
+  [!] Key "steem_exif_enabled" written by 2 DIFFERENT files:
+      - src/components/sidebar/SidebarGalleryControlsPanel.tsx:300 (setItem)
+      - src/hooks/gallery/useImageUploadPipeline.ts:76 (setItem)
+  [!] Key "steem_muted_users" written by 2 DIFFERENT files:
+      - src/hooks/usePwaAndNotifications.ts:83 (setItem)
+      - src/hooks/useReaderBlockchainActions.ts:400 (setItem)
+  [!] Key "steem_visual_html_is_stale" written by 2 DIFFERENT files:
+      - src/components/modals/DraftsModal.tsx:165 (setItem)
+      - src/hooks/editor/useCodeEditorSync.ts:318 (setItem)
+  [!] Key "steem_cached_posts" written by 2 DIFFERENT files:
+      - src/hooks/reader/useReaderFeedCacheSync.ts:59 (removeItem)
+      - src/services/cacheManagerService.ts:155 (removeItem)

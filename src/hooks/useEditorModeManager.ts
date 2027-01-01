@@ -1,7 +1,15 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { useEditorStore, getRowColFromOffset, getOffsetFromRowCol } from '../store';
+import { useEditorStore, getRowColFromOffset } from '../store';
+import { useDeviceStore } from '../store/deviceStore';
+import { useEditorUiStore } from '../store/editorUiStore';
 import { getAllFormatRangesInLine } from '../utils/formatUtils';
 import { calculateCaretScrollTop } from '../lib/viewportLayout';
+import {
+  clearEditorScroll,
+  readEditorCursor,
+  readEditorScroll,
+  saveEditorCursor,
+} from '../services/editor/editorPersistence';
 
 interface UseEditorModeManagerProps {
   editorRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -16,7 +24,7 @@ interface UseEditorModeManagerProps {
   setActiveFormats: React.Dispatch<React.SetStateAction<any>>;
   saveVisualSelection: () => void;
   restoreVisualSelection: () => void;
-  syncCursorMarkdownToVisual: (options?: { skipAutoScroll?: boolean }) => Promise<void>;
+  syncCursorMarkdownToVisual: (options?: { skipAutoScroll?: boolean; preventFocus?: boolean }) => Promise<void>;
   syncCursorVisualToMarkdown: () => { md: string } | null;
   htmlToMarkdown: (html: string) => string;
   setContent: (content: string) => void;
@@ -70,12 +78,7 @@ export function useEditorModeManager({
     if (start === null || end === null || start === undefined || end === undefined) return;
     const pos = { start, end };
     cursorPositionRef.current = pos;
-
-    try {
-      localStorage.setItem('steem_editor_cursor', JSON.stringify(pos));
-    } catch (err) {
-      console.warn('Failed to save cursor position:', err);
-    }
+    saveEditorCursor(pos.start, pos.end);
 
     const text = ta.value;
     const rowColPos = getRowColFromOffset(text, start);
@@ -201,10 +204,17 @@ export function useEditorModeManager({
 
   const numIconSize = typeof toolbarIconSize === 'number' ? toolbarIconSize : (toolbarIconSize === 'large' ? 24 : toolbarIconSize === 'small' ? 16 : 20);
 
-  const restoreMarkdownCursorAndScroll = useCallback((retryCount = 0, forceScrollToCaret = false) => {
+  const isLikelyTouchMobile = () => {
+    if (typeof window === 'undefined') return false;
+    const isNarrow = window.innerWidth < 768;
+    const isCoarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    return isNarrow && isCoarsePointer;
+  };
+
+  const restoreMarkdownCursorAndScroll = useCallback((retryCount = 0, forceScrollToCaret = false, forceFocus = false) => {
     if (!editorRef.current) {
       if (retryCount < 15) {
-        setTimeout(() => restoreMarkdownCursorAndScroll(retryCount + 1, forceScrollToCaret), 30);
+        setTimeout(() => restoreMarkdownCursorAndScroll(retryCount + 1, forceScrollToCaret, forceFocus), 30);
       }
       return;
     }
@@ -225,24 +235,20 @@ export function useEditorModeManager({
         start = cursorPositionRef.current.start;
         end = cursorPositionRef.current.end;
       } else {
-        const saved = localStorage.getItem('steem_editor_cursor');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed.start === 'number' && typeof parsed.end === 'number') {
-            start = parsed.start;
-            end = parsed.end;
-            cursorPositionRef.current = parsed;
-          }
+        const parsed = readEditorCursor();
+        if (parsed) {
+          start = parsed.start;
+          end = parsed.end;
+          cursorPositionRef.current = parsed;
         }
       }
 
       const safeStart = Math.min(Math.max(0, start), textVal.length);
       const safeEnd = Math.min(Math.max(0, end), textVal.length);
 
-      const isMobileOrTouch =
-        typeof window !== 'undefined' && (window.innerWidth < 1024 || 'ontouchstart' in window);
+      const shouldFocus = forceFocus || !isLikelyTouchMobile();
       isSyncingRef.current = true;
-      if (!isMobileOrTouch) {
+      if (shouldFocus) {
         ta.focus({ preventScroll: true });
       }
       ta.setSelectionRange(safeStart, safeEnd);
@@ -253,10 +259,9 @@ export function useEditorModeManager({
       useEditorStore.getState().setSelection(safeStart, safeEnd);
 
       // Restore scroll position
-      const savedScroll = localStorage.getItem('steem_editor_scroll');
-      if (!forceScrollToCaret && savedScroll !== null) {
-        const scrollTop = Number(savedScroll);
-        if (!isNaN(scrollTop) && scrollTop > 0) {
+      const scrollTop = readEditorScroll();
+      if (!forceScrollToCaret && scrollTop !== null) {
+        if (scrollTop >= 0) {
           ta.scrollTop = scrollTop;
           requestAnimationFrame(() => {
             if (editorRef.current === ta) {
@@ -281,12 +286,27 @@ export function useEditorModeManager({
           
           const caretY = clone.scrollHeight;
           document.body.removeChild(clone);
-          ta.scrollTop = calculateCaretScrollTop(caretY, ta.clientHeight, {
-            isMobile: window.innerWidth < 1024,
-            isKeyboardOpen,
-            widgetPos,
-            toolbarIconSize: numIconSize,
-          });
+          const { caretAnchorMode, caretAnchorPercent } = useEditorUiStore.getState();
+          const { isMobileLayout, browserBottomInset, showMobileBottomBar } = useDeviceStore.getState();
+          const widgetEl = document.querySelector('.steem-widget-container') as HTMLElement | null;
+          ta.scrollTop = calculateCaretScrollTop(
+            caretY,
+            ta.clientHeight,
+            {
+              isMobile: isMobileLayout || window.innerWidth < 1024,
+              isKeyboardOpen,
+              widgetPos,
+              toolbarIconSize: numIconSize,
+              actualWidgetHeight: widgetEl && widgetEl.offsetHeight > 0 ? widgetEl.offsetHeight : undefined,
+              browserBottomInset,
+              showMobileBottomBar,
+            },
+            {
+              currentScrollTop: ta.scrollTop,
+              mode: caretAnchorMode,
+              anchorPercent: caretAnchorPercent,
+            }
+          );
         }
       } else {
         // Compute from caretY
@@ -306,12 +326,27 @@ export function useEditorModeManager({
         
         const caretY = clone.scrollHeight;
         document.body.removeChild(clone);
-        ta.scrollTop = calculateCaretScrollTop(caretY, ta.clientHeight, {
-          isMobile: window.innerWidth < 1024,
-          isKeyboardOpen,
-          widgetPos,
-          toolbarIconSize: numIconSize,
-        });
+        const { caretAnchorMode, caretAnchorPercent } = useEditorUiStore.getState();
+        const { isMobileLayout, browserBottomInset, showMobileBottomBar } = useDeviceStore.getState();
+        const widgetEl = document.querySelector('.steem-widget-container') as HTMLElement | null;
+        ta.scrollTop = calculateCaretScrollTop(
+          caretY,
+          ta.clientHeight,
+          {
+            isMobile: isMobileLayout || window.innerWidth < 1024,
+            isKeyboardOpen,
+            widgetPos,
+            toolbarIconSize: numIconSize,
+            actualWidgetHeight: widgetEl && widgetEl.offsetHeight > 0 ? widgetEl.offsetHeight : undefined,
+            browserBottomInset,
+            showMobileBottomBar,
+          },
+          {
+            currentScrollTop: ta.scrollTop,
+            mode: caretAnchorMode,
+            anchorPercent: caretAnchorPercent,
+          }
+        );
       }
 
       setTimeout(() => {
@@ -329,17 +364,10 @@ export function useEditorModeManager({
 
     const getPos = () => {
       if (cursorPositionRef.current) return cursorPositionRef.current;
-      try {
-        const saved = localStorage.getItem('steem_editor_cursor');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed.start === 'number' && typeof parsed.end === 'number') {
-            cursorPositionRef.current = parsed;
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.warn('Failed to parse saved cursor in restoration effect', e);
+      const parsed = readEditorCursor();
+      if (parsed) {
+        cursorPositionRef.current = parsed;
+        return parsed;
       }
       return null;
     };
@@ -369,11 +397,10 @@ export function useEditorModeManager({
             useEditorStore.getState().setSelection(pos.start, pos.end);
           }
 
-          const savedScrollRaw = localStorage.getItem('steem_editor_scroll');
-          const savedScroll = savedScrollRaw !== null ? Number(savedScrollRaw) : NaN;
-          const hasSavedScroll = Number.isFinite(savedScroll) && savedScroll > 0;
+          const savedScroll = readEditorScroll() ?? NaN;
+          const hasSavedScroll = Number.isFinite(savedScroll) && savedScroll >= 0;
 
-          await syncCursorMarkdownToVisual({ skipAutoScroll: hasSavedScroll });
+          await syncCursorMarkdownToVisual({ skipAutoScroll: hasSavedScroll, preventFocus: isMobileOrTouch });
 
           if (wysiwygRef.current && !isMobileOrTouch) {
             wysiwygRef.current.focus({ preventScroll: true });
@@ -483,11 +510,7 @@ export function useEditorModeManager({
       const pos = getRowColFromOffset(val, start);
       const cursorObj = { start, end };
       cursorPositionRef.current = cursorObj;
-      try {
-        localStorage.setItem('steem_editor_cursor', JSON.stringify(cursorObj));
-      } catch {
-        /* ignore storage error */
-      }
+      saveEditorCursor(cursorObj.start, cursorObj.end);
 
       useEditorStore.setState({
         content: val,
@@ -556,21 +579,34 @@ export function useEditorModeManager({
       } else {
         isSyncingRef.current = true;
       }
-      localStorage.removeItem('steem_editor_scroll');
+      clearEditorScroll();
       setEditorMode('markdown');
 
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          try {
-            restoreMarkdownCursorAndScroll(0, true);
-          } finally {
+      const hydrateMarkdown = (attempt = 0) => {
+        if (transitionId !== modeTransitionIdRef.current) return;
+        if (!editorRef.current) {
+          if (attempt < 10) {
+            requestAnimationFrame(() => hydrateMarkdown(attempt + 1));
+          } else {
+            isTransitioningModeRef.current = false;
+            isSyncingRef.current = false;
+          }
+          return;
+        }
+        try {
+          restoreMarkdownCursorAndScroll(0, true, true);
+        } finally {
+          if (transitionId === modeTransitionIdRef.current) {
             setTimeout(() => {
-              isTransitioningModeRef.current = false;
-              isSyncingRef.current = false;
+              if (transitionId === modeTransitionIdRef.current) {
+                isTransitioningModeRef.current = false;
+                isSyncingRef.current = false;
+              }
             }, 250);
           }
-        }, 50);
-      });
+        }
+      };
+      requestAnimationFrame(() => hydrateMarkdown(0));
     }
   }, [
     editorMode,
@@ -621,9 +657,8 @@ export function useEditorModeManager({
       if (isTransitioningModeRef.current) return;
       setTimeout(() => {
         if (isTransitioningModeRef.current) return;
-        // On mobile/touch devices, do not aggressively pop up the virtual keyboard just from switching tabs
-        const isMobileOrTouch = typeof window !== 'undefined' && (window.innerWidth < 1024 || 'ontouchstart' in window);
-        if (isMobileOrTouch) {
+        // On touch phones, do not aggressively pop up the virtual keyboard just from switching tabs
+        if (isLikelyTouchMobile()) {
           isSyncingRef.current = false;
           return;
         }

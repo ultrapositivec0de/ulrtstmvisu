@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, MoveVertical, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
 
 interface EditorSpacingPopoverProps {
@@ -68,7 +68,7 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
               className="fixed inset-0 z-40 cursor-default"
               onClick={() => setIsSpacingMenuOpen(false)}
             />
-            <motion.div
+            <m.div
               key="spacing-popover-content"
               initial={{ opacity: 0, y: 10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -103,9 +103,7 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                 </div>
                 <button
                   onClick={() => {
-                    const next = !beautifyEnabled;
-                    setBeautifyEnabled(next);
-                    localStorage.setItem('steem_beautify', String(next));
+                    setBeautifyEnabled(!beautifyEnabled);
                   }}
                   className={cn(
                     "w-9 h-5 rounded-full transition-all duration-300 relative border shrink-0",
@@ -142,7 +140,6 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                       key={p.id}
                       onClick={() => {
                         setWysiwygSpacing(p.id);
-                        localStorage.setItem('steem_wysiwyg_spacing', String(p.id));
                       }}
                       className={cn(
                         "py-1 px-0.5 rounded text-[9px] font-bold transition-all text-center truncate",
@@ -163,9 +160,7 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                     max="40"
                     value={wysiwygSpacing}
                     onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setWysiwygSpacing(val);
-                      localStorage.setItem('steem_wysiwyg_spacing', String(val));
+                      setWysiwygSpacing(parseInt(e.target.value, 10));
                     }}
                     className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1 rounded-lg appearance-none cursor-pointer"
                   />
@@ -194,7 +189,6 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                       key={p.id}
                       onClick={() => {
                         setEditorFontSize(p.id);
-                        localStorage.setItem('steem_editor_font_size', String(p.id));
                       }}
                       className={cn(
                         "py-1 px-0.5 rounded text-[9px] font-bold transition-all text-center truncate",
@@ -215,9 +209,7 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                     max="32"
                     value={editorFontSize}
                     onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setEditorFontSize(val);
-                      localStorage.setItem('steem_editor_font_size', String(val));
+                      setEditorFontSize(parseInt(e.target.value, 10));
                     }}
                     className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1 rounded-lg appearance-none cursor-pointer"
                   />
@@ -243,16 +235,14 @@ export const EditorSpacingPopover: React.FC<EditorSpacingPopoverProps> = ({
                     max="32"
                     value={toolbarIconSize}
                     onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setToolbarIconSize(val);
-                      localStorage.setItem('steem_toolbar_icon_size', String(val));
+                      setToolbarIconSize(parseInt(e.target.value, 10));
                     }}
                     className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1 rounded-lg appearance-none cursor-pointer"
                   />
                   <span className="text-[9px] text-muted-token font-mono">32px</span>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </React.Fragment>
         )}
       </AnimatePresence>

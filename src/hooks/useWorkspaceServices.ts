@@ -134,6 +134,7 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     cursorPositionRef,
     saveVisualSelection,
     saveCursorPosition,
+    updateContentFromWysiwyg,
     activeTableRef,
     activeTableRowRef,
     activeTableCellRef,
@@ -147,6 +148,9 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     importTable,
     insertAtCursor,
     setTableSelectorPos,
+    performUndo,
+    performRedo,
+    recordBeforeMutation,
   } = editorCore;
 
   const setShowTableSelector = useModalStore((s) => s.setIsTableSelectorOpen);
@@ -242,6 +246,13 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     performanceMode,
     setIsMiniGalleryOpen,
     authType,
+    editorMode,
+    editorRef,
+    wysiwygRef,
+    cursorPositionRef,
+    savedVisualRangeRef,
+    updateContentFromWysiwyg,
+    recordBeforeMutation,
   });
 
   const {
@@ -370,6 +381,7 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     fmt,
     fmtLine,
     handleLink,
+    handleIndent,
     insertAtCursor,
     importTable,
     setTableSelectorPos,
@@ -381,7 +393,11 @@ export function useWorkspaceServices(params: UseWorkspaceServicesParams) {
     extractMentions,
     contentForPublish,
     fileInputRef,
+    onBeforeWidgetImageUpload: gallery.prepareWidgetUpload,
     setIsMiniGalleryOpen,
+    performUndo,
+    performRedo,
+    recordBeforeMutation,
     t,
   });
 

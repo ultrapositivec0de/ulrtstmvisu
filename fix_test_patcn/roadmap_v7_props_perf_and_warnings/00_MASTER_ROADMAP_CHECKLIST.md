@@ -1,0 +1,7 @@
+- [ ] [Етап 01 — Попередження хуків, Fast Refresh, типізація `@ts-ignore` та no-op заглушка](./STAGE_01_HOOK_DEPS_AND_STABILITY_WARNINGS.md)
+- [ ] [Етап 02 — Гігієна коду, `console.log`, невикористовувані змінні та захист залежностей Tauri](./STAGE_02_CODE_HYGIENE_LOGGING_AND_UNUSED.md)
+- [ ] [Етап 03 — Декомпозиція пропсів `EditorPane` і `Sidebar` та мемоізація `EditorScreen`](./STAGE_03_EDITOR_PANE_AND_SIDEBAR_PROPS_REDUCTION.md)
+- [ ] [Етап 04 — Декомпозиція пропсів модальних вікон і хедера та типізація стиків](./STAGE_04_MODALS_AND_HEADER_PROPS_REDUCTION.md)
+- [ ] [Етап 05 — Оптимізація стартового бандлу та зменшення фонового навантаження](./STAGE_05_STARTUP_BUNDLE_AND_ENERGY_OPTIMIZATION.md)
+- [ ] [Етап 06 — Стабільність round-trip редактора, онбординг, кеш/WebKit і доступність](./STAGE_06_EDITOR_ROUNDTRIP_ONBOARDING_AND_CACHE.md)
+- [ ] [Етап 07 — Оновлення діагностичних скриптів, синхронізація планів та фінальна верифікація](./STAGE_07_AUDIT_SCRIPTS_DOCS_AND_FINAL_VERIFICATION.md)

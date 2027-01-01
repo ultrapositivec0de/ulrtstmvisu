@@ -8,6 +8,7 @@ import {
   UserX,
   Pin,
   PinOff,
+  Quote as QuoteIcon,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SteemPost } from '../../../types';
@@ -42,7 +43,8 @@ export const ReaderFeedPostActions: React.FC<ReaderFeedPostActionsProps> = ({
 
   const { feedHook, interactionHook, handleLocalVote, handleEdit } = useReaderActionsContext();
   const { fetchComments } = feedHook;
-  const { quotePosition, setQuotePosition } = interactionHook;
+  const { quotePosition, setQuotePosition, fragmentSelectModeFor, toggleFragmentSelectMode } = interactionHook;
+  const isFragmentMode = fragmentSelectModeFor === `${post.author}/${post.permlink}`;
 
   return (
     <div
@@ -115,6 +117,26 @@ export const ReaderFeedPostActions: React.FC<ReaderFeedPostActionsProps> = ({
             {t('youReplied')}
           </span>
         )}
+      </button>
+
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleFragmentSelectMode?.(post);
+        }}
+        className={cn(
+          'flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] sm:min-h-0 hover:bg-[var(--bg-card-hover)]/60 rounded-lg transition-all border border-transparent cursor-pointer',
+          isFragmentMode
+            ? 'text-[var(--accent-hex)] bg-[var(--accent-hex)]/10 border-[var(--accent-hex)]/30'
+            : 'text-[var(--text-muted)] hover:text-[var(--accent-hex)]',
+        )}
+        title={t('selectFragment')}
+        aria-label={t('selectFragment')}
+      >
+        <QuoteIcon size={16} />
+        <span className="text-xs font-medium hidden sm:inline">{t('selectFragment')}</span>
       </button>
 
       <button

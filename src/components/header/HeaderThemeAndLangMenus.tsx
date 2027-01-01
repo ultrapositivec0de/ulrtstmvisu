@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { ChevronDown, Sun, Moon, Palette, Languages, Check } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { AVAILABLE_LANGUAGES, detectDeviceLanguage } from '../../locales';
 import { useEditorStore } from '../../store';
 import { ThemeSwatchGrid } from '../theme/ThemeSwatchGrid';
-import { loadSettingsModal } from '../modals/modalLoaders';
+import { getModalPreloadHandlers, loadSettingsModal } from '../modals/modalLoaders';
 import type { ModalType } from '../../store/modalStore';
 import type { SettingsTab } from '../../store/appUIStore';
 import type { TranslationKey } from '../../locales';
@@ -123,7 +123,7 @@ export const HeaderThemeAndLangMenus: React.FC<HeaderThemeAndLangMenusProps> = (
 
         <AnimatePresence>
           {showThemeMenu && (
-            <motion.div
+            <m.div
               key="header-theme-popover"
               initial={performanceMode ? false : { opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -149,8 +149,7 @@ export const HeaderThemeAndLangMenus: React.FC<HeaderThemeAndLangMenusProps> = (
                   </button>
                   <button
                     type="button"
-                    onPointerEnter={() => { void loadSettingsModal(); }}
-                    onFocus={() => { void loadSettingsModal(); }}
+                    {...getModalPreloadHandlers(loadSettingsModal)}
                     onClick={() => {
                       setShowThemeMenu(false);
                       setSettingsTab('general');
@@ -169,7 +168,7 @@ export const HeaderThemeAndLangMenus: React.FC<HeaderThemeAndLangMenusProps> = (
                 }}
                 t={t}
               />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -213,7 +212,7 @@ export const HeaderThemeAndLangMenus: React.FC<HeaderThemeAndLangMenusProps> = (
 
         <AnimatePresence>
           {showLangMenu && (
-            <motion.div
+            <m.div
               key="header-language-panel"
               initial={performanceMode ? false : { opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -275,7 +274,7 @@ export const HeaderThemeAndLangMenus: React.FC<HeaderThemeAndLangMenusProps> = (
                   </button>
                 );
               })}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

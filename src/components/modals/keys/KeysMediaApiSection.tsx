@@ -2,6 +2,7 @@ import React from 'react';
 import { Lock, Image as ImageIcon } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { SecurityService } from '../../../services/securityService';
+import { clearRawMediaApiKeys, saveRawMediaApiKey } from '../../../services/security/rawMediaKeysStorage';
 
 export interface KeysMediaApiSectionProps {
   isUnlocked: boolean;
@@ -101,7 +102,7 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
                 if (!tempPexelsKey.trim()) return;
                 try {
                   if (savePexelsUnencrypted) {
-                    localStorage.setItem('steem_pexels_key_raw', tempPexelsKey.trim());
+                    saveRawMediaApiKey('pexels', tempPexelsKey.trim());
                   } else {
                     await SecurityService.savePexelsKey(tempPexelsKey.trim());
                   }
@@ -139,7 +140,7 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
                 if (!tempPixabayKey.trim()) return;
                 try {
                   if (savePexelsUnencrypted) {
-                    localStorage.setItem('steem_pixabay_key', tempPixabayKey.trim());
+                    saveRawMediaApiKey('pixabay', tempPixabayKey.trim());
                   } else {
                     await SecurityService.saveApiKey('pixabay', tempPixabayKey.trim());
                   }
@@ -177,7 +178,7 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
                 if (!tempUnsplashAccessKey.trim()) return;
                 try {
                   if (savePexelsUnencrypted) {
-                    localStorage.setItem('steem_unsplash_access_key', tempUnsplashAccessKey.trim());
+                    saveRawMediaApiKey('unsplashAccess', tempUnsplashAccessKey.trim());
                   } else {
                     await SecurityService.saveApiKey('unsplashAccess', tempUnsplashAccessKey.trim());
                   }
@@ -215,11 +216,7 @@ export const KeysMediaApiSection: React.FC<KeysMediaApiSectionProps> = ({
                 setPexelsApiKey('');
                 setPixabayApiKey('');
                 setUnsplashAccessKey('');
-                localStorage.removeItem('steem_pexels_key_raw');
-                localStorage.removeItem('steem_pixabay_key');
-                localStorage.removeItem('steem_unsplash_app_id');
-                localStorage.removeItem('steem_unsplash_access_key');
-                localStorage.removeItem('steem_unsplash_secret_key');
+                clearRawMediaApiKeys();
                 await SecurityService.clearAllApiKeys();
                 notify(t('keysCleared'));
               }

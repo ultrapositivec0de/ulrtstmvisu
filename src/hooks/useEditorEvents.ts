@@ -29,7 +29,10 @@ export interface UseEditorEventsOptions {
   fmtLine?: (prefix: string) => void;
   handleLink: () => void;
   insertHtmlAtCursor: (html: string) => void;
-  handleIndent: () => void;
+  handleIndent: (dir?: 'in' | 'out') => void;
+  onUndo?: () => Promise<boolean> | boolean;
+  onRedo?: () => Promise<boolean> | boolean;
+  recordBeforeMutation?: (immediate?: boolean) => void;
 }
 
 export function useEditorEvents(options: UseEditorEventsOptions) {
@@ -52,6 +55,9 @@ export function useEditorEvents(options: UseEditorEventsOptions) {
     handleLink,
     insertHtmlAtCursor,
     handleIndent,
+    onUndo,
+    onRedo,
+    recordBeforeMutation,
   } = options;
 
   const updateContentFromWysiwyg = useCallback(
@@ -79,6 +85,9 @@ export function useEditorEvents(options: UseEditorEventsOptions) {
     saveCursorPosition,
     setActiveFormats,
     scrollCaretIntoView,
+    onUndo,
+    onRedo,
+    recordBeforeMutation,
   });
 
   const { tryHeadingEnterBreakout, handleWysiwygBeforeInput } = useWysiwygHeadingBreakout({
@@ -101,6 +110,8 @@ export function useEditorEvents(options: UseEditorEventsOptions) {
     handleLink,
     insertHtmlAtCursor,
     handleIndent,
+    onUndo,
+    onRedo,
   });
 
   return {

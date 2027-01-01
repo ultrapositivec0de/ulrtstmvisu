@@ -2,6 +2,7 @@ import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { Beneficiary } from '../../../types';
+import { getModalPreloadHandlers, loadMentionsModal } from '../modalLoaders';
 
 export interface PublishBeneficiariesSectionProps {
   beneficiaries: Beneficiary[];
@@ -75,7 +76,7 @@ export const PublishBeneficiariesSection: React.FC<PublishBeneficiariesSectionPr
         <div className="p-3 bg-[var(--bg-main)]/40 rounded-xl border border-[var(--border-color)]">
           <div className="flex justify-between items-center mb-2">
             <label className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-wider">{t('mentions')}</label>
-            <button onClick={() => setActiveModal('mentions')} className="text-[9px] text-cyan-400 hover:underline uppercase font-bold cursor-pointer">
+            <button type="button" {...getModalPreloadHandlers(loadMentionsModal)} onClick={() => setActiveModal('mentions')} className="text-[9px] text-cyan-400 hover:underline uppercase font-bold cursor-pointer">
               {t('editMentionsListBtn')}
             </button>
           </div>

@@ -3,6 +3,16 @@ import { SteemNotification } from '../types';
 import { callWithFallback } from '../lib/steem';
 import { usePerformanceStore } from '../store/performanceStore';
 import { useNotificationsStore } from '../store/notificationsStore';
+import { useReaderStore } from '../store/readerStore';
+import { useEditorStore } from '../store/editorStore';
+import {
+  cacheActiveLocaleInSw,
+  warmOfflineEditorInSw,
+} from '../services/pwa/swBridge';
+import {
+  preloadPwaOfflineEditorBundle,
+  shouldSkipBackgroundPreload,
+} from '../components/modals/modalLoaders';
 
 interface UsePwaAndNotificationsProps {
   t: (key: any) => string;
@@ -51,21 +61,13 @@ export function usePwaAndNotifications({
     const store = useNotificationsStore.getState();
     store.setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
 
-    try {
-      const saved = localStorage.getItem('steem_hidden_replies');
-      const hiddenSet = new Set<string>(saved ? JSON.parse(saved) : []);
-      store.rawNotifications.forEach((r) => hiddenSet.add(r.permlink));
-      localStorage.setItem('steem_hidden_replies', JSON.stringify(Array.from(hiddenSet).slice(-200)));
-    } catch (e) {
-      console.error('Failed to mark all as read', e);
-    }
+    const permlinks = store.rawNotifications
+      .map((r) => r?.permlink)
+      .filter((p): p is string => typeof p === 'string' && p.length > 0);
+    useReaderStore.getState().markRepliesHidden(permlinks);
 
     window.dispatchEvent(new Event('steem_mark_all_read'));
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem('steem_notif_enabled', String(notifEnabled));
-  }, [notifEnabled]);
 
   // Fetch muted users globally
   useEffect(() => {
@@ -80,7 +82,6 @@ export function usePwaAndNotifications({
         if (result && Array.isArray(result)) {
           const fetched = result.map((f: any) => f.following);
           useNotificationsStore.getState().setMutedUsers(fetched);
-          localStorage.setItem('steem_muted_users', JSON.stringify(fetched));
         }
       } catch (err) {
         console.warn('Failed to fetch muted users globally:', err);
@@ -222,16 +223,72 @@ export function usePwaAndNotifications({
       store.setDeferredPrompt((window as any).__steemDeferredInstallPrompt);
     }
 
+    let swMessageHandler: ((event: MessageEvent) => void) | null = null;
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       if (import.meta.env.PROD) {
         const baseHref = document.baseURI || window.location.href;
         const baseDir = baseHref.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
         const swUrl = new URL('sw.js', baseDir).href;
 
+        swMessageHandler = (event: MessageEvent) => {
+          if (event.data?.type === 'OFFLINE_READY') {
+            useNotificationsStore.getState().setSwOfflineReady(Boolean(event.data.ready));
+          }
+        };
+        navigator.serviceWorker.addEventListener('message', swMessageHandler);
+
         navigator.serviceWorker
           .register(swUrl, { scope: baseDir })
           .then((reg) => {
             console.log('PWA Service Worker registered successfully:', reg.scope);
+
+            const notifyWaiting = (worker: ServiceWorker | null) => {
+              if (!worker) return;
+              const s = useNotificationsStore.getState();
+              s.setSwWaitingWorker(worker);
+              s.setSwUpdateAvailable(true);
+            };
+
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              notifyWaiting(reg.waiting);
+            }
+
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                  notifyWaiting(installing);
+                }
+              });
+            });
+
+            const activeLang = useEditorStore.getState().currentLang || 'uk';
+            cacheActiveLocaleInSw(activeLang);
+
+            const isStandaloneNow =
+              standaloneMedia.matches ||
+              wcoMedia.matches ||
+              (navigator as any).standalone === true;
+            if (isStandaloneNow && !shouldSkipBackgroundPreload()) {
+              const win = window as Window & {
+                requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+              };
+              const runWarm = () => {
+                if (shouldSkipBackgroundPreload()) return;
+                void warmOfflineEditorInSw(useEditorStore.getState().currentLang || 'uk').then((res) => {
+                  if (res?.ready) {
+                    useNotificationsStore.getState().setSwOfflineReady(true);
+                  }
+                });
+                preloadPwaOfflineEditorBundle();
+              };
+              if (typeof win.requestIdleCallback === 'function') {
+                win.requestIdleCallback(runWarm, { timeout: 3000 });
+              } else {
+                window.setTimeout(runWarm, 2000);
+              }
+            }
           })
           .catch((err) => {
             console.warn('PWA Service Worker registration skipped/unavailable:', err);
@@ -270,6 +327,16 @@ export function usePwaAndNotifications({
       s.setDeferredPrompt(null);
       s.setShowPwaBanner(false);
       notify(t('pwaInstalled'), 'success');
+
+      const activeLang = useEditorStore.getState().currentLang || 'uk';
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        void warmOfflineEditorInSw(activeLang).then((res) => {
+          if (res?.ready) {
+            useNotificationsStore.getState().setSwOfflineReady(true);
+          }
+        });
+        preloadPwaOfflineEditorBundle({ force: true });
+      }
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -284,6 +351,9 @@ export function usePwaAndNotifications({
       window.removeEventListener('steem_pwa_prompt_ready', handleEarlyPromptReady);
       window.removeEventListener('appinstalled', handleAppInstalled);
       window.removeEventListener('steem_pwa_app_installed', handleAppInstalled);
+      if (swMessageHandler && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', swMessageHandler);
+      }
     };
   }, [t, notify]);
 

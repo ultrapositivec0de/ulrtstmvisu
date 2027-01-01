@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { AccountPromptModal } from './AccountPromptModal';
@@ -8,7 +8,7 @@ import { TableSelectorPopup } from '../editor/TableSelectorPopup';
 import { SystemDialogModal } from './SystemDialogModal';
 import { ImageLightboxModal } from '../common/ImageLightboxModal';
 import { ImageFormatGuardModal } from '../gallery/ImageFormatGuardModal';
-import { ModalSuspenseBoundary } from './ModalSuspenseBoundary';
+import { createRetryableLazy, ModalSuspenseBoundary } from './ModalSuspenseBoundary';
 import { loadAudioPresetsModal, loadImageOptimizerModal } from './modalLoaders';
 import { useImageOptimizerStore } from '../../store/imageOptimizerStore';
 import { useAuthSessionStore } from '../../store/authSessionStore';
@@ -20,8 +20,8 @@ import { useAppUIStore } from '../../store/appUIStore';
 import { useEditorUiStore } from '../../store/editorUiStore';
 import { useTranslation } from '../../hooks/useTranslation';
 
-const LazyAudioPresetsModal = React.lazy(loadAudioPresetsModal);
-const LazyImageOptimizerModal = React.lazy(loadImageOptimizerModal);
+const LazyAudioPresetsModal = createRetryableLazy(loadAudioPresetsModal);
+const LazyImageOptimizerModal = createRetryableLazy(loadImageOptimizerModal);
 
 export interface TableSelectorOverlayProps {
   showTableSelector: boolean;
@@ -106,7 +106,7 @@ export const GlobalOverlaysHost: React.FC<GlobalOverlaysHostProps> = ({
       {/* Operation Status Toast (Published, Uploaded, Saved, Error, Loading) */}
       <AnimatePresence>
         {pubLog.msg && activeModal !== 'publish' && (
-          <motion.div
+          <m.div
             key="pub-log-status-toast"
             role={pubLog.type === 'error' ? 'alert' : 'status'}
             aria-live={pubLog.type === 'error' ? 'assertive' : 'polite'}
@@ -147,7 +147,7 @@ export const GlobalOverlaysHost: React.FC<GlobalOverlaysHostProps> = ({
             >
               <X size={15} />
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -173,7 +173,7 @@ export const GlobalOverlaysHost: React.FC<GlobalOverlaysHostProps> = ({
 
       {/* Audio Typing Synth Presets Modal */}
       {isAudioPresetsModalOpen && (
-        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')} onClose={() => setIsAudioPresetsModalOpen(false)}>
           <LazyAudioPresetsModal
             isOpen={isAudioPresetsModalOpen}
             onClose={() => setIsAudioPresetsModalOpen(false)}
@@ -214,7 +214,7 @@ export const GlobalOverlaysHost: React.FC<GlobalOverlaysHostProps> = ({
 
       {/* Opt-In Image Compression & Crop Modal */}
       {isOptimizerOpen && (
-        <ModalSuspenseBoundary ariaLabel={t('loadingModal')}>
+        <ModalSuspenseBoundary ariaLabel={t('loadingModal')} onClose={() => useImageOptimizerStore.getState().finishOptimizer(null)}>
           <LazyImageOptimizerModal />
         </ModalSuspenseBoundary>
       )}

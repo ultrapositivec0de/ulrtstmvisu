@@ -5,6 +5,7 @@ import { SecurityService } from '../../../services/securityService';
 import { useMediaPreferencesStore } from '../../../store/mediaPreferencesStore';
 import type { CompressionOutputFormat, MaxImageDimension } from '../../../services/media/imageCompressionService';
 import { WatermarkControlsSection } from '../../gallery/WatermarkControlsSection';
+import { getModalPreloadHandlers, loadHiddenWalletModal } from '../modalLoaders';
 
 export interface SettingsGalleryTabProps {
   imageInsertFormat: 'html' | 'markdown' | string;
@@ -395,6 +396,7 @@ export const SettingsVaultTab: React.FC<SettingsVaultTabProps> = ({
           {showPrivateOps && (
             <button
               type="button"
+              {...getModalPreloadHandlers(loadHiddenWalletModal)}
               onClick={onOpenHiddenWallet}
               className="w-full py-2 px-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >

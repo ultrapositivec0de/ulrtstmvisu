@@ -2,6 +2,7 @@ import React from 'react';
 import { Wallet, Shield, ArrowDownCircle, UserCheck, KeyRound } from 'lucide-react';
 import { SteemProfileData, cleanSteemUsername } from '../../../services/steem/profileService';
 import { useModalStore } from '../../../store/modalStore';
+import { getModalPreloadHandlers, loadHiddenWalletModal } from '../../modals/modalLoaders';
 
 interface ReaderProfileBalancesCardProps {
   profile: SteemProfileData;
@@ -48,6 +49,7 @@ export const ReaderProfileBalancesCard: React.FC<ReaderProfileBalancesCardProps>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            {...getModalPreloadHandlers(loadHiddenWalletModal)}
             onClick={handleOpenHiddenWallet}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[rgb(var(--accent-color)/0.14)] hover:bg-[rgb(var(--accent-color)/0.24)] border border-[rgb(var(--accent-color)/0.4)] text-cyan-400 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
           >

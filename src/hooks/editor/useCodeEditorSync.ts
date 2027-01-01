@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useEditorStore, getRowColFromOffset } from '../../store';
-import { calculateVisibleEditorHeight, getExactCaretYInTextarea } from '../../lib/viewportLayout';
+import { useHistoryStore } from '../../store/historyStore';
+import { useDeviceStore } from '../../store/deviceStore';
+import {
+  DEFAULT_CARET_COMFORT_MARGIN_PX,
+  calculateVisibleEditorHeight,
+  getExactCaretYInTextarea,
+} from '../../lib/viewportLayout';
+import {
+  readEditorCursor,
+  saveAutosaveMarkdown,
+  saveEditorCursor,
+  setVisualHtmlStale,
+} from '../../services/editor/editorPersistence';
 
 interface UseCodeEditorSyncOptions {
   ref: React.ForwardedRef<HTMLTextAreaElement>;
@@ -71,11 +83,18 @@ export function useCodeEditorSync({
           state.selectionStart !== undefined &&
           state.selectionEnd !== undefined
         ) {
+          const valLen = localRef.current.value.length;
+          const safeStart = Math.min(Math.max(0, state.selectionStart), valLen);
+          const safeEnd = Math.min(Math.max(0, state.selectionEnd), valLen);
           if (
-            localRef.current.selectionStart !== state.selectionStart ||
-            localRef.current.selectionEnd !== state.selectionEnd
+            localRef.current.selectionStart !== safeStart ||
+            localRef.current.selectionEnd !== safeEnd
           ) {
-            localRef.current.setSelectionRange(state.selectionStart, state.selectionEnd);
+            try {
+              localRef.current.setSelectionRange(safeStart, safeEnd);
+            } catch {
+              // ignore
+            }
           }
         }
       }
@@ -96,17 +115,10 @@ export function useCodeEditorSync({
         let sStart = storeState.selectionStart;
         let sEnd = storeState.selectionEnd;
         if (typeof sStart !== 'number' || typeof sEnd !== 'number') {
-          try {
-            const saved = localStorage.getItem('steem_editor_cursor');
-            if (saved) {
-              const parsed = JSON.parse(saved);
-              if (parsed && typeof parsed.start === 'number' && typeof parsed.end === 'number') {
-                sStart = parsed.start;
-                sEnd = parsed.end;
-              }
-            }
-          } catch {
-            // ignore
+          const saved = readEditorCursor();
+          if (saved) {
+            sStart = saved.start;
+            sEnd = saved.end;
           }
         }
         if (typeof sStart === 'number' && typeof sEnd === 'number') {
@@ -206,26 +218,34 @@ export function useCodeEditorSync({
 
   const ensureCaretVisibleInView = useCallback((target: HTMLTextAreaElement) => {
     if (!target) return;
-    const isMobile = window.innerWidth < 1024;
+    const { isMobileLayout, browserBottomInset, showMobileBottomBar } = useDeviceStore.getState();
+    const widgetEl = typeof document !== 'undefined'
+      ? (document.querySelector('.steem-widget-container') as HTMLElement | null)
+      : null;
+    const actualWidgetHeight = widgetEl && widgetEl.offsetHeight > 0 ? widgetEl.offsetHeight : undefined;
     const visibleHeight = calculateVisibleEditorHeight(target.clientHeight, {
-      isMobile,
+      isMobile: isMobileLayout || window.innerWidth < 1024,
       isKeyboardOpen: !!isKeyboardOpen,
       keyboardOffset: keyboardOffset || 0,
       widgetPos: widgetPos || 'bottom',
       toolbarIconSize: toolbarIconSize || 18,
+      actualWidgetHeight,
+      browserBottomInset,
+      showMobileBottomBar,
     });
+    const comfortMargin = DEFAULT_CARET_COMFORT_MARGIN_PX;
 
-    if (target.scrollHeight <= visibleHeight - 20 && target.scrollTop === 0) {
+    if (target.scrollHeight <= visibleHeight - comfortMargin && target.scrollTop === 0) {
       return;
     }
 
     const caretY = getExactCaretYInTextarea(target, target.selectionStart);
     const caretRelativeY = caretY - target.scrollTop;
 
-    if (caretRelativeY > visibleHeight - 20) {
-      target.scrollTop = caretY - visibleHeight + 35;
-    } else if (caretRelativeY < 15) {
-      target.scrollTop = Math.max(0, caretY - 25);
+    if (caretRelativeY > visibleHeight - comfortMargin) {
+      target.scrollTop = Math.max(0, caretY - visibleHeight + comfortMargin);
+    } else if (caretRelativeY < comfortMargin) {
+      target.scrollTop = Math.max(0, caretY - comfortMargin);
     }
   }, [isKeyboardOpen, keyboardOffset, widgetPos, toolbarIconSize]);
 
@@ -270,10 +290,22 @@ export function useCodeEditorSync({
     const val = target.value;
     const start = target.selectionStart;
     const end = target.selectionEnd;
-    const prevLen = latestContentRef.current.length;
+    const prevVal = latestContentRef.current;
+    const prevStart = latestSelectionStartRef.current ?? 0;
+    const prevEnd = latestSelectionEndRef.current ?? prevStart;
+    const prevLen = prevVal.length;
     const isBulkChange = Math.abs(val.length - prevLen) > 250;
     if (isBulkChange) {
       lastPasteTimeRef.current = Date.now();
+    }
+
+    if (val !== prevVal) {
+      useHistoryStore.getState().pushTypingPreEdit({
+        content: prevVal,
+        cursorStart: prevStart,
+        cursorEnd: prevEnd,
+        mode: 'markdown',
+      });
     }
 
     latestContentRef.current = val;
@@ -309,16 +341,9 @@ export function useCodeEditorSync({
     if (localSaveTimeoutRef.current) clearTimeout(localSaveTimeoutRef.current);
     localSaveTimeoutRef.current = setTimeout(() => {
       localSaveTimeoutRef.current = null;
-      try {
-        localStorage.setItem('steem_autosave_temp', latestContentRef.current);
-        localStorage.setItem(
-          'steem_editor_cursor',
-          JSON.stringify({ start: latestSelectionStartRef.current, end: latestSelectionEndRef.current })
-        );
-        localStorage.setItem('steem_visual_html_is_stale', 'true');
-      } catch (err) {
-        console.warn('Failed to save content and cursor to localStorage', err);
-      }
+      saveAutosaveMarkdown(latestContentRef.current);
+      saveEditorCursor(latestSelectionStartRef.current ?? 0, latestSelectionEndRef.current ?? 0);
+      setVisualHtmlStale(true);
     }, backupDelay);
 
     scheduleCaretVisibilityCheck(target, false);
@@ -346,11 +371,7 @@ export function useCodeEditorSync({
       latestSelectionStartRef.current = liveStart;
       latestSelectionEndRef.current = liveEnd;
       const pos = getRowColFromOffset(liveVal, liveStart);
-      try {
-        localStorage.setItem('steem_editor_cursor', JSON.stringify({ start: liveStart, end: liveEnd }));
-      } catch (err) {
-        console.warn('Failed to save cursor to localStorage', err);
-      }
+      saveEditorCursor(liveStart, liveEnd);
       const currentStore = useEditorStore.getState();
       if (
         currentStore.cursor?.row !== pos.row ||

@@ -4,6 +4,7 @@ import {
   ACCOUNT_PROMPT_SEEN_KEY,
   useAuthSessionStore,
 } from '../store/authSessionStore';
+import { readRawPexelsKey } from '../services/security/rawMediaKeysStorage';
 
 /**
  * Auth orchestrator combining non-secret session state (`useAuthSessionStore`)
@@ -66,7 +67,7 @@ export function useSteemAuth() {
       session.setShowAccountPrompt(false);
     }
 
-    const rawPxKey = localStorage.getItem('steem_pexels_key_raw');
+    const rawPxKey = readRawPexelsKey();
     if (rawPxKey) {
       setPexelsApiKey(rawPxKey);
     } else {
@@ -94,6 +95,11 @@ export function useSteemAuth() {
         );
       }
     };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('steem_keychain_ready', handleKeychainReady);
+      window.addEventListener('load', handleKeychainReady);
+    }
 
     let checkAttempts = 0;
     const keychainInterval = setInterval(() => {

@@ -34,7 +34,18 @@ export interface PlatformInfo {
   isMobileBrowser: boolean;
   isWaterfox: boolean;
   isFirefox: boolean;
+  isStandalonePwa: boolean;
+  isGeckoMobileBrowser: boolean;
   platform: DevicePlatform;
+}
+
+export function isGeckoMobileUserAgent(ua: string, isTouchDevice: boolean): boolean {
+  if (!ua) return false;
+  const isMobileContext = /Android|Mobile|Tablet|Fennec/i.test(ua) || isTouchDevice;
+  if (!isMobileContext) return false;
+  const isGeckoEngine = /Firefox|Fennec|Waterfox|Iceweasel|Mull|LibreWolf|Gecko\//i.test(ua);
+  const isChromiumOrWebkitImpostor = /like Gecko|; wv\)|Chrome\/|CriOS\/|EdgA\/|SamsungBrowser\//i.test(ua);
+  return isGeckoEngine && !isChromiumOrWebkitImpostor;
 }
 
 export function detectPlatformInfo(): PlatformInfo {
@@ -58,6 +69,8 @@ export function detectPlatformInfo(): PlatformInfo {
       isMobileBrowser: false,
       isWaterfox: false,
       isFirefox: false,
+      isStandalonePwa: false,
+      isGeckoMobileBrowser: false,
       platform: 'desktop-web'
     };
   }
@@ -96,6 +109,12 @@ export function detectPlatformInfo(): PlatformInfo {
   const isNativeDesktop = (isTauri && !isAndroid && !isIOS) || isNeutralino;
   const isNativeApp = isTauri || isNeutralino || isCapacitor || isCordova;
 
+  const isStandaloneDisplay =
+    (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+    Boolean(nav.standalone === true);
+  const isStandalonePwa = isStandaloneDisplay || isNativeApp;
+  const isGeckoMobileBrowser = isGeckoMobileUserAgent(ua, isTouchDevice);
+
   // Granular platform label
   let platform: DevicePlatform = 'desktop-web';
   if (isTauri) {
@@ -127,6 +146,8 @@ export function detectPlatformInfo(): PlatformInfo {
     isMobileBrowser,
     isWaterfox,
     isFirefox,
+    isStandalonePwa,
+    isGeckoMobileBrowser,
     platform
   };
 }

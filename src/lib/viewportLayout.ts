@@ -1,17 +1,33 @@
 import React from 'react';
 
+export type CaretAnchorMode = 'optimal' | 'lower-third' | 'center' | 'custom';
+
+export const DEFAULT_EDITOR_WIDGET_GAP_PX = 16;
+export const DEFAULT_CARET_COMFORT_MARGIN_PX = 24;
+
 export interface EditorBottomReservedOptions {
   isMobile: boolean;
   isKeyboardOpen: boolean;
   keyboardOffset?: number;
   widgetPos?: string;
   toolbarIconSize?: number;
+  actualWidgetHeight?: number;
+  widgetGapPx?: number;
+  browserBottomInset?: number;
   showMobileBottomBar?: boolean;
+  isFullscreen?: boolean;
+}
+
+export interface CaretScrollOptions {
+  currentScrollTop?: number;
+  mode?: CaretAnchorMode;
+  anchorPercent?: number;
+  comfortMarginPx?: number;
 }
 
 /**
  * Calculates reserved bottom space in the editor to prevent toolbar/keyboard overlap.
- * Universally handles smartphones, 1600x720 screens, and Full HD tablets (1920x1080/1200).
+ * Mirrors the unified --editor-bottom-clearance CSS formula across desktop, mobile, and fullscreen.
  */
 export function calculateEditorBottomReserved({
   isMobile,
@@ -19,22 +35,45 @@ export function calculateEditorBottomReserved({
   keyboardOffset = 0,
   widgetPos = 'bottom',
   toolbarIconSize = 18,
+  actualWidgetHeight,
+  widgetGapPx = DEFAULT_EDITOR_WIDGET_GAP_PX,
+  browserBottomInset = 0,
   showMobileBottomBar = false,
+  isFullscreen = false,
 }: EditorBottomReservedOptions): number {
-  const dynamicWidgetHeight = toolbarIconSize + 24; // dynamically scales with icon size (12-32px -> 36-56px + padding)
-  
-  // If virtual keyboard is open or has offset on ANY device (phone, tablet, touch):
+  const widgetHeight =
+    typeof actualWidgetHeight === 'number' && actualWidgetHeight > 0
+      ? actualWidgetHeight
+      : toolbarIconSize + 30; // mirrors toolbar button height (icon + padding)
+
+  if (widgetPos === 'hidden') {
+    return (isKeyboardOpen ? keyboardOffset : 0) + widgetGapPx;
+  }
+
+  if (widgetPos === 'floating') {
+    return (isKeyboardOpen ? keyboardOffset : 0) + widgetGapPx + 8;
+  }
+
+  // Virtual keyboard open: widget sits 8px above keyboard edge
   if (isKeyboardOpen || keyboardOffset > 0) {
-    return keyboardOffset + dynamicWidgetHeight + 12;
+    return keyboardOffset + 8 + widgetHeight + widgetGapPx;
   }
 
-  // Mobile layout: include bottom bar only if it is actually visible
+  // Mobile layout: EditorPane already sits above MobileBottomBar when visible via --app-content-bottom-padding
   if (isMobile) {
-    return showMobileBottomBar ? dynamicWidgetHeight + 72 : dynamicWidgetHeight + 24;
+    if (isFullscreen) {
+      return browserBottomInset + 8 + widgetHeight + widgetGapPx;
+    }
+    return (showMobileBottomBar ? 8 : browserBottomInset + 8) + widgetHeight + widgetGapPx;
   }
 
-  // Desktop mode: toolbar widget bottom-4 (16px) + dynamicWidgetHeight (36-56px) + comfortable clearance
-  return widgetPos === 'bottom' ? dynamicWidgetHeight + 76 : (widgetPos === 'floating' ? 56 : 32);
+  // Desktop fullscreen: 32px footer + 12px gap + widget + clearance gap
+  if (isFullscreen) {
+    return 32 + 12 + widgetHeight + widgetGapPx;
+  }
+
+  // Desktop normal: bottom-4 (16px) + actual widget height + gap
+  return 16 + widgetHeight + widgetGapPx;
 }
 
 /**
@@ -49,15 +88,52 @@ export function calculateVisibleEditorHeight(
 }
 
 /**
- * Calculates target scrollTop to center or position caret nicely above widget/keyboard
+ * Calculates target scrollTop to position caret cleanly above widget/keyboard.
+ * Default mode ('optimal') avoids unnecessary scrolling when caret is already visible.
  */
 export function calculateCaretScrollTop(
   caretY: number,
   containerHeight: number,
-  options: EditorBottomReservedOptions
+  options: EditorBottomReservedOptions,
+  caretOptions: CaretScrollOptions = {}
 ): number {
   const visibleHeight = calculateVisibleEditorHeight(containerHeight, options);
-  return Math.max(0, caretY - visibleHeight / 2);
+  const {
+    currentScrollTop,
+    mode = 'optimal',
+    anchorPercent = 67,
+    comfortMarginPx = DEFAULT_CARET_COMFORT_MARGIN_PX,
+  } = caretOptions;
+
+  if (mode === 'center') {
+    return Math.max(0, caretY - visibleHeight / 2);
+  }
+
+  if (mode === 'lower-third') {
+    return Math.max(0, caretY - visibleHeight * 0.67);
+  }
+
+  if (mode === 'custom') {
+    const clampedPct = Math.min(85, Math.max(10, Number.isFinite(anchorPercent) ? anchorPercent : 67));
+    return Math.max(0, caretY - visibleHeight * (clampedPct / 100));
+  }
+
+  // 'optimal' mode: keep scroll stable when caret is already inside the safe visible corridor
+  const safeMargin = Math.min(comfortMarginPx, Math.floor(visibleHeight * 0.25));
+  if (typeof currentScrollTop === 'number' && Number.isFinite(currentScrollTop)) {
+    const minVisibleY = currentScrollTop + safeMargin;
+    const maxVisibleY = currentScrollTop + visibleHeight - safeMargin;
+    if (caretY >= minVisibleY && caretY <= maxVisibleY) {
+      return Math.max(0, currentScrollTop);
+    }
+    if (caretY < minVisibleY) {
+      return Math.max(0, caretY - safeMargin);
+    }
+    return Math.max(0, caretY - visibleHeight + safeMargin);
+  }
+
+  // No currentScrollTop (e.g., mode switch): place comfortably near lower-third without giant empty gap
+  return Math.max(0, caretY - visibleHeight * 0.72);
 }
 
 let mirrorDiv: HTMLDivElement | null = null;
@@ -227,18 +303,20 @@ export function getMiniGalleryBottomStyle({
   widgetPos,
 }: MiniGalleryBottomOptions): string | undefined {
   if (isKeyboardOpen && keyboardOffset > 0) {
-    return `calc(${keyboardOffset}px + var(--toolbar-btn-size, 3rem) + 0.5rem)`;
+    return `calc(${keyboardOffset}px + var(--widget-actual-height, 3rem) + 0.75rem)`;
   }
   if (isMobile) {
     if (isEditorFullScreen || isFullScreen) {
-      return 'calc(env(safe-area-inset-bottom, 0px) + var(--toolbar-btn-size, 3rem) + 0.35rem)';
+      return 'calc(env(safe-area-inset-bottom, 0px) + var(--browser-bottom-inset, 0px) + var(--widget-actual-height, 3rem) + 0.85rem)';
     }
-    return 'calc(var(--app-bottom-total, 0px) + var(--toolbar-btn-size, 3rem) + 0.35rem)';
+    return 'calc(var(--app-floating-widget-bottom, 0px) + var(--widget-actual-height, 3rem) + 0.5rem)';
   }
   if (isEditorFullScreen || isFullScreen) {
     return widgetPos === 'bottom'
-      ? 'calc(2rem + var(--toolbar-btn-size, 3rem) + 1.5rem)'
-      : 'calc(2.5rem)';
+      ? 'calc(2rem + env(safe-area-inset-bottom, 0px) + var(--browser-bottom-inset, 0px) + var(--widget-actual-height, 3rem) + 1.25rem)'
+      : 'calc(2.5rem + env(safe-area-inset-bottom, 0px) + var(--browser-bottom-inset, 0px))';
   }
-  return widgetPos === 'bottom' ? 'calc(4.5rem)' : undefined;
+  return widgetPos === 'bottom'
+    ? 'calc(1rem + var(--widget-actual-height, 3rem) + 0.5rem)'
+    : undefined;
 }

@@ -1,6 +1,6 @@
 [package]
 name = "ultraeditor"
-version = "4.8.20"
+version = "4.8.22"
 description = "Ultra Steem Editor"
 authors = ["UltraEditor"]
 edition = "2024"

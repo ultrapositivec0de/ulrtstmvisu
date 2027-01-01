@@ -6,7 +6,7 @@ import {
   FileText,
   Link as LinkIcon,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { cn } from '../../../lib/utils';
 import { SteemPost } from '../../../types';
 import { getWordCounts } from '../../../utils/postFormatting';
@@ -66,7 +66,7 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({ 
   };
 
   return (
-    <motion.div
+    <m.div
       key={postKey}
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -274,6 +274,6 @@ export const ReaderCurationPostCard: React.FC<ReaderCurationPostCardProps> = ({ 
           className="w-full accent-green-500 h-1 surface-card rounded-full appearance-none cursor-pointer"
         />
       </div>
-    </motion.div>
+    </m.div>
   );
 };

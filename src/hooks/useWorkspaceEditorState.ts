@@ -91,14 +91,6 @@ export function useWorkspaceEditorState({
   const setNewMention = useEditorUiStore((s) => s.setNewMention);
   const currentUser = authType === 'VAULT' ? (selectedVaultUser || username) : username;
 
-  useEffect(() => {
-    if (username) {
-      localStorage.setItem('steem_username', username);
-    } else {
-      localStorage.removeItem('steem_username');
-    }
-  }, [username]);
-
   const targetReaderPost = useEditorUiStore((s) => s.targetReaderPost);
   const setTargetReaderPost = useEditorUiStore((s) => s.setTargetReaderPost);
   const editingPermlink = useEditorStore((s) => s.editingPermlink);

@@ -9,6 +9,7 @@ import {
   patchPostAcrossCaches,
   removeVoteUpdater,
 } from '../../services/reader/postCachePatcher';
+import { appendVoteLog } from '../../services/reader/voteLogService';
 
 export interface ReaderInboxSliceRef {
   inbox: SteemPost[];
@@ -108,37 +109,30 @@ export function useReaderActions({
       await onVote(author, permlink, weight);
 
       if (configRef.current.enableVoteLogging) {
-        try {
-          const logsStr = localStorage.getItem('steem_vote_logs');
-          const logs = logsStr ? JSON.parse(logsStr) : [];
-          let isComment = true;
-          const foundInPosts = postsRef.current.find((p) => matchesPostKey(p, author, permlink));
-          const foundInCuration = curationHookRef.current?.curationPosts.find((p) =>
-            matchesPostKey(p, author, permlink),
-          );
-          const foundInInbox = inboxHookRef.current?.inbox.find((p) =>
-            matchesPostKey(p, author, permlink),
-          );
-          const foundInComments = Object.values(postCommentsRef.current)
-            .flat()
-            .find((p: SteemPost) => matchesPostKey(p, author, permlink));
+        let isComment = true;
+        const foundInPosts = postsRef.current.find((p) => matchesPostKey(p, author, permlink));
+        const foundInCuration = curationHookRef.current?.curationPosts.find((p) =>
+          matchesPostKey(p, author, permlink),
+        );
+        const foundInInbox = inboxHookRef.current?.inbox.find((p) =>
+          matchesPostKey(p, author, permlink),
+        );
+        const foundInComments = Object.values(postCommentsRef.current)
+          .flat()
+          .find((p: SteemPost) => matchesPostKey(p, author, permlink));
 
-          const target = foundInPosts || foundInCuration || foundInInbox || foundInComments;
-          if (target && target.parent_author === '') {
-            isComment = false;
-          }
-
-          logs.push({
-            author,
-            permlink,
-            weight: weight / 100,
-            isComment,
-            timestamp: new Date().toISOString(),
-          });
-          localStorage.setItem('steem_vote_logs', JSON.stringify(logs));
-        } catch (e) {
-          console.error('Failed to log vote', e);
+        const target = foundInPosts || foundInCuration || foundInInbox || foundInComments;
+        if (target && target.parent_author === '') {
+          isComment = false;
         }
+
+        appendVoteLog({
+          author,
+          permlink,
+          weight: weight / 100,
+          isComment,
+          timestamp: new Date().toISOString(),
+        });
       }
     } catch (err) {
       if (patchHandle) {

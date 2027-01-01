@@ -1,5 +1,5 @@
-import { Buffer } from 'buffer';
 import { SecurityService } from '../securityService';
+import { loadBuffer } from '../steem/dsteemLoader';
 import { NativeHttpService } from '../nativeHttpService';
 import {
   findWorkingPredictedImageUrl,
@@ -128,10 +128,10 @@ export async function uploadSingleImageToSteem({
   const file = new File([originalFile], sanitizedName, { type: originalFile.type });
 
   if (uploadAuthType === 'VAULT') {
-    const arrayBuffer = await file.arrayBuffer();
-    const fileBuffer = Buffer.from(arrayBuffer);
-    const prefix = Buffer.from('ImageSigningChallenge', 'utf8');
-    const dataToSign = Buffer.concat([prefix, fileBuffer]);
+    const [Buf, arrayBuffer] = await Promise.all([loadBuffer(), file.arrayBuffer()]);
+    const fileBuffer = Buf.from(arrayBuffer);
+    const prefix = Buf.from('ImageSigningChallenge', 'utf8');
+    const dataToSign = Buf.concat([prefix, fileBuffer]);
 
     let attempt = 0;
     let lastErr: any = null;

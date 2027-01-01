@@ -1,8 +1,11 @@
-import React, { useRef } from 'react';
-import { MotionConfig } from 'motion/react';
+import React, { useEffect, useRef } from 'react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { usePerformanceStore } from '../../store/performanceStore';
+import { syncPerformanceClassesToRoot, usePerformanceStore } from '../../store/performanceStore';
+import { useReaderProfileStore } from '../../store/readerProfileStore';
+import { useReaderStore } from '../../store/readerStore';
 import { useAuthSessionStore } from '../../store/authSessionStore';
+import { useDeviceStore } from '../../store/deviceStore';
 import { useWorkspaceContext } from '../../hooks/useWorkspaceContext';
 import { Header } from '../header/Header';
 import { GlobalEditorStyles } from '../common/GlobalEditorStyles';
@@ -13,6 +16,8 @@ import { ReadingRulerOverlay } from '../accessibility/ReadingRulerOverlay';
 import { OnboardingTourOverlay } from '../onboarding/OnboardingTourOverlay';
 import { InteractiveGuideOverlay } from '../onboarding/InteractiveGuideOverlay';
 
+const loadDomAnimation = () => import('motion/react').then((res) => res.domAnimation);
+
 export const AppWorkspaceHost: React.FC = () => {
   const { themeAndStyles, editorState, viewport, appUI } = useWorkspaceContext();
   const { visualStyle, neonTextColored, isDarkMode } = themeAndStyles;
@@ -20,13 +25,24 @@ export const AppWorkspaceHost: React.FC = () => {
   const { isKeyboardOpen, vvHeight } = viewport;
   const { activeView } = appUI;
 
+  const fixedBottomExceedsDvh = useDeviceStore((s) => s.fixedBottomExceedsDvh);
   const globalPerfMode = usePerformanceStore((s) => s.performanceMode);
   const lowGpuMode = usePerformanceStore((s) => s.lowGpuMode);
   const showAccountPrompt = useAuthSessionStore((s) => s.showAccountPrompt);
   const effectivePerf = performanceMode || globalPerfMode;
   const workspaceRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    syncPerformanceClassesToRoot(globalPerfMode, lowGpuMode);
+  }, [globalPerfMode, lowGpuMode]);
+
+  useEffect(() => {
+    void useReaderProfileStore.getState().hydrateFromDb();
+    void useReaderStore.getState().hydratePinnedPostsFromDb();
+  }, []);
+
   return (
+    <LazyMotion features={loadDomAnimation} strict>
     <MotionConfig reducedMotion={(effectivePerf || lowGpuMode) ? 'always' : 'user'}>
       <div
         className={cn(
@@ -40,7 +56,7 @@ export const AppWorkspaceHost: React.FC = () => {
           lowGpuMode && 'low-gpu-mode',
         )}
         style={{
-          height: isKeyboardOpen && vvHeight ? `${vvHeight}px` : '100dvh',
+          height: (isKeyboardOpen || fixedBottomExceedsDvh) && vvHeight ? `${vvHeight}px` : '100dvh',
         }}
       >
         <GlobalEditorStyles visualStyle={visualStyle} neonTextColored={neonTextColored} />
@@ -60,5 +76,6 @@ export const AppWorkspaceHost: React.FC = () => {
         <OnboardingTourOverlay />
       </div>
     </MotionConfig>
+    </LazyMotion>
   );
 };

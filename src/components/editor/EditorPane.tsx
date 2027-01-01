@@ -16,8 +16,9 @@ import { TamedWidget } from './TamedWidget';
 import { TableFloatingActionMenu } from './TableFloatingActionMenu';
 import { MiniGalleryStrip } from './MiniGalleryStrip';
 import { WysiwygCanvas } from './WysiwygCanvas';
-import { EditorPaneProps, getEditorBottomSpacingClass } from './editorPaneTypes';
+import { EditorPaneProps, getEditorBottomClearanceValue, getEditorBottomSpacingClass } from './editorPaneTypes';
 import { useEditorDropUpload } from '../../hooks/editor/events/useEditorDropUpload';
+import { saveEditorScroll } from '../../services/editor/editorPersistence';
 import { UploadCloud } from 'lucide-react';
 
 export type { EditorPaneProps };
@@ -31,6 +32,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   typingSound,
   onOpenAudioPresetsModal,
   uploadImageFiles,
+  prepareGalleryUpload,
   editorPaneRef,
   editorRef,
   wysiwygRef,
@@ -94,6 +96,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   handleIndent,
   handleLink,
   importTable,
+  performUndo,
+  performRedo,
   TOOLS_MAP,
 }) => {
   const { t } = useTranslation();
@@ -131,20 +135,37 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const [isSourceDrawerOpen, setIsSourceDrawerOpen] = React.useState(false);
 
   const scrollSaveTimeoutRef = React.useRef<any>(null);
+  React.useEffect(() => {
+    return () => {
+      if (scrollSaveTimeoutRef.current) {
+        clearTimeout(scrollSaveTimeoutRef.current);
+        scrollSaveTimeoutRef.current = null;
+      }
+    };
+  }, []);
   const handleWysiwygScroll = React.useCallback(() => {
     if (scrollSaveTimeoutRef.current) clearTimeout(scrollSaveTimeoutRef.current);
     scrollSaveTimeoutRef.current = setTimeout(() => {
       if (wysiwygRef.current) {
-        try {
-          localStorage.setItem('steem_editor_scroll', String(wysiwygRef.current.scrollTop));
-        } catch {
-          /* ignore */
-        }
+        saveEditorScroll(wysiwygRef.current.scrollTop);
       }
     }, 250);
   }, [wysiwygRef]);
 
   const bottomSpacingClass = getEditorBottomSpacingClass(isKeyboardOpen, widgetPos, isEditorFullScreen, isFullScreen);
+  const editorBottomClearance = getEditorBottomClearanceValue({
+    isKeyboardOpen,
+    isMobileLayout,
+    widgetPos,
+    isEditorFullScreen,
+    isFullScreen,
+  });
+
+  React.useEffect(() => {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.style.setProperty('--editor-bottom-clearance', editorBottomClearance);
+    }
+  }, [editorBottomClearance]);
 
   const {
     isDragOverEditor,
@@ -176,9 +197,12 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               paddingTop: 'env(safe-area-inset-top, 0px)',
               paddingLeft: 'env(safe-area-inset-left, 0px)',
               paddingRight: 'env(safe-area-inset-right, 0px)',
-              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+              paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + var(--browser-bottom-inset, 0px))',
+              ['--editor-bottom-clearance' as any]: editorBottomClearance,
             }
-          : {}
+          : {
+              ['--editor-bottom-clearance' as any]: editorBottomClearance,
+            }
       }
       className={cn(
         'flex-1 flex flex-col min-w-0 border-r border-[var(--border-color)] transition-all relative',
@@ -225,6 +249,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         visualStyle={visualStyle}
         isDarkMode={isDarkMode}
         notify={notify}
+        performUndo={performUndo}
+        performRedo={performRedo}
         t={t}
       />
 
@@ -262,6 +288,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             beautifyEnabled ? 'px-4 lg:px-8 pt-4 lg:pt-6 max-w-[min(100%,var(--read-measure,72ch))] mx-auto selection:bg-[rgb(var(--accent-color)/0.3)]' : 'px-3 pt-3 lg:px-6 lg:pt-6',
             bottomSpacingClass,
           )}
+          style={{ paddingBottom: editorBottomClearance }}
           placeholder={t('placeholder')}
         />
       ) : editorMode === 'reading' ? (
@@ -367,7 +394,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         onClose={() => setIsMiniGalleryOpen(false)}
         images={images}
         onInsertImage={(url, name) => insertImage(url, name, 'plain')}
-        onUploadMore={() => fileInputRef.current?.click()}
+        onUploadMore={() => {
+          prepareGalleryUpload?.();
+          fileInputRef.current?.click();
+        }}
         isMobileLayout={isMobileLayout}
         isSidebarOpen={isSidebarOpen}
         isKeyboardOpen={isKeyboardOpen}
@@ -389,6 +419,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           handleLink={handleLink}
           importTable={importTable}
           insertAtCursor={insertAtCursor}
+          performUndo={performUndo}
+          performRedo={performRedo}
           performanceMode={performanceMode}
           editorPaneRef={editorPaneRef}
           widgetRef={widgetRef}

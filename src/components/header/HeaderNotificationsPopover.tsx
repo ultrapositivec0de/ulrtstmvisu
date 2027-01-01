@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Bell, Trash2, ArrowRight, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -68,7 +68,7 @@ export const HeaderNotificationsPopover: React.FC<HeaderNotificationsPopoverProp
 
       <AnimatePresence>
         {showNotificationList && (
-          <motion.div
+          <m.div
             key="header-notification-panel"
             {...getMotionConfig()}
             className="fixed top-14 left-2 right-2 sm:absolute sm:top-full sm:left-auto sm:right-0 sm:origin-top-right sm:mt-2 sm:w-80 max-w-[calc(100vw-1rem)] sm:max-w-sm mx-auto bg-[var(--modal-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl z-[100] overflow-hidden"
@@ -118,7 +118,7 @@ export const HeaderNotificationsPopover: React.FC<HeaderNotificationsPopoverProp
                 </div>
               )}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

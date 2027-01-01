@@ -11,6 +11,7 @@ interface UseTableOperationsProps {
   tableImportFormat?: 'markdown' | 'html';
   setTableImportFormat?: (format: 'markdown' | 'html') => void;
   insertAtCursor: (text: string, ...args: any[]) => void;
+  recordBeforeMutation?: (immediate?: boolean) => void;
   notify: (msg: string, type?: 'success' | 'error' | 'loading') => void;
   t: (key: any) => string;
 }
@@ -22,6 +23,7 @@ export function useTableOperations(props: UseTableOperationsProps) {
     setIsWidgetVisible,
     setActiveModal,
     insertAtCursor,
+    recordBeforeMutation,
     notify,
     t,
   } = props;
@@ -103,6 +105,7 @@ export function useTableOperations(props: UseTableOperationsProps) {
 
   const deleteActiveTableRow = useCallback(() => {
     if (activeTableRow && wysiwygRef.current && wysiwygRef.current.contains(activeTableRow)) {
+      recordBeforeMutation?.(true);
       const table = activeTableRow.closest('table');
       activeTableRow.remove();
       if (table && (!table.textContent || table.textContent.trim() === '')) {
@@ -114,10 +117,11 @@ export function useTableOperations(props: UseTableOperationsProps) {
       updateContentFromWysiwyg();
       setIsWidgetVisible(false);
     }
-  }, [activeTableRow, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
+  }, [activeTableRow, recordBeforeMutation, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
 
   const deleteActiveTableCol = useCallback(() => {
     if (activeTableCell && activeTable && wysiwygRef.current && wysiwygRef.current.contains(activeTableCell)) {
+      recordBeforeMutation?.(true);
       const colIndex = (activeTableCell as HTMLTableCellElement).cellIndex;
       const rows = activeTable.querySelectorAll('tr');
       rows.forEach(row => {
@@ -136,10 +140,11 @@ export function useTableOperations(props: UseTableOperationsProps) {
       updateContentFromWysiwyg();
       setIsWidgetVisible(false);
     }
-  }, [activeTable, activeTableCell, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
+  }, [activeTable, activeTableCell, recordBeforeMutation, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
 
   const deleteActiveTable = useCallback(() => {
     if (activeTable && wysiwygRef.current && wysiwygRef.current.contains(activeTable)) {
+      recordBeforeMutation?.(true);
       activeTable.remove();
       setActiveTable(null);
       setActiveTableRow(null);
@@ -147,7 +152,7 @@ export function useTableOperations(props: UseTableOperationsProps) {
       updateContentFromWysiwyg();
       setIsWidgetVisible(false);
     }
-  }, [activeTable, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
+  }, [activeTable, recordBeforeMutation, updateContentFromWysiwyg, setIsWidgetVisible, wysiwygRef]);
 
   const importTable = useCallback(() => {
     setActiveModal('tableImport');
@@ -166,11 +171,12 @@ export function useTableOperations(props: UseTableOperationsProps) {
       return;
     }
 
+    recordBeforeMutation?.(true);
     insertAtCursor(resultTable, 'end');
     setTableImportText('');
     setActiveModal(null);
     notify(t('importTableSuccess'), 'success');
-  }, [tableImportText, insertAtCursor, tableImportFormat, t, notify, setActiveModal, setTableImportText]);
+  }, [tableImportText, insertAtCursor, tableImportFormat, recordBeforeMutation, t, notify, setActiveModal, setTableImportText]);
 
   return {
     activeTable,

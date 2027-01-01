@@ -2,6 +2,9 @@ import React from 'react';
 import { Compass } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { useOnboardingStore } from '../../../store/onboardingStore';
+import { useEditorUiStore } from '../../../store/editorUiStore';
+import { useDeviceStore } from '../../../store/deviceStore';
+import type { CaretAnchorMode } from '../../../lib/viewportLayout';
 
 export interface SettingsEditorControlsSectionProps {
   widgetPos: 'floating' | 'bottom' | 'hidden' | 'left' | 'right';
@@ -32,6 +35,20 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
 }) => {
   const isInteractiveGuideEnabled = useOnboardingStore((s) => s.isInteractiveGuideEnabled);
   const setInteractiveGuideEnabled = useOnboardingStore((s) => s.setInteractiveGuideEnabled);
+  const caretAnchorMode = useEditorUiStore((s) => s.caretAnchorMode);
+  const setCaretAnchorMode = useEditorUiStore((s) => s.setCaretAnchorMode);
+  const caretAnchorPercent = useEditorUiStore((s) => s.caretAnchorPercent);
+  const setCaretAnchorPercent = useEditorUiStore((s) => s.setCaretAnchorPercent);
+
+  const browserBottomInsetMode = useDeviceStore((s) => s.browserBottomInsetMode);
+  const setBrowserBottomInsetMode = useDeviceStore((s) => s.setBrowserBottomInsetMode);
+  const manualBrowserBottomInsetPx = useDeviceStore((s) => s.manualBrowserBottomInsetPx);
+  const setManualBrowserBottomInsetPx = useDeviceStore((s) => s.setManualBrowserBottomInsetPx);
+  const isMobileLayout = useDeviceStore((s) => s.isMobileLayout);
+  const isGeckoMobileBrowser = useDeviceStore((s) => s.isGeckoMobileBrowser);
+  const isStandalonePwa = useDeviceStore((s) => s.isStandalonePwa);
+
+  const showBrowserInsetCalibration = !isStandalonePwa && (isMobileLayout || isGeckoMobileBrowser || browserBottomInsetMode === 'manual');
 
   return (
     <div className="space-y-4 pt-4 border-t border-[var(--border-color)]">
@@ -49,7 +66,6 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
               type="button"
               onClick={() => {
                 setWidgetPos(pos.id as any);
-                localStorage.setItem('steem_widget_pos', pos.id);
               }}
               className={cn(
                 "py-2 px-1 rounded-xl border text-[10px] font-bold uppercase transition-all text-center truncate cursor-pointer",
@@ -68,9 +84,7 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
         <span className="text-xs font-bold text-[var(--text-main)]">{t('syncScroll')}</span>
         <button
           onClick={() => {
-            const next = !syncScrollEnabled;
-            setSyncScrollEnabled(next);
-            localStorage.setItem('steem_sync_scroll', next.toString());
+            setSyncScrollEnabled(!syncScrollEnabled);
           }}
           className={cn(
             "w-9 h-5 rounded-full transition-all relative cursor-pointer border border-transparent",
@@ -133,7 +147,6 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
               key={preset.id}
               onClick={() => {
                 setEditorFontSize(preset.id);
-                localStorage.setItem('steem_editor_font_size', String(preset.id));
               }}
               className={cn(
                 "py-1.5 px-1 rounded-lg text-[10px] font-semibold uppercase transition-all text-center truncate cursor-pointer",
@@ -155,9 +168,7 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
             max="32"
             value={editorFontSize}
             onChange={(e) => {
-              const val = parseInt(e.target.value, 10);
-              setEditorFontSize(val);
-              localStorage.setItem('steem_editor_font_size', String(val));
+              setEditorFontSize(parseInt(e.target.value, 10));
             }}
             className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1.5 rounded-lg appearance-none cursor-pointer border border-[var(--border-color)]"
           />
@@ -184,7 +195,6 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
               key={preset.id}
               onClick={() => {
                 setToolbarIconSize(preset.id);
-                localStorage.setItem('steem_toolbar_icon_size', String(preset.id));
               }}
               className={cn(
                 "py-1.5 px-2 rounded-lg text-[10px] font-semibold uppercase transition-all text-center cursor-pointer",
@@ -206,9 +216,7 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
             max="32"
             value={toolbarIconSize}
             onChange={(e) => {
-              const val = parseInt(e.target.value, 10);
-              setToolbarIconSize(val);
-              localStorage.setItem('steem_toolbar_icon_size', String(val));
+              setToolbarIconSize(parseInt(e.target.value, 10));
             }}
             className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1.5 rounded-lg appearance-none cursor-pointer border border-[var(--border-color)]"
           />
@@ -236,7 +244,6 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
               key={preset.id}
               onClick={() => {
                 setWysiwygSpacing(preset.id);
-                localStorage.setItem('steem_wysiwyg_spacing', String(preset.id));
               }}
               className={cn(
                 "py-1.5 px-1 rounded-lg text-[10px] font-semibold uppercase transition-all text-center truncate cursor-pointer",
@@ -258,15 +265,140 @@ export const SettingsEditorControlsSection: React.FC<SettingsEditorControlsSecti
             max="40"
             value={wysiwygSpacing}
             onChange={(e) => {
-              const val = parseInt(e.target.value, 10);
-              setWysiwygSpacing(val);
-              localStorage.setItem('steem_wysiwyg_spacing', String(val));
+              setWysiwygSpacing(parseInt(e.target.value, 10));
             }}
             className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1.5 rounded-lg appearance-none cursor-pointer border border-[var(--border-color)]"
           />
           <span className="text-[10px] text-[var(--text-muted)] font-mono">40px</span>
         </div>
       </div>
+
+      {/* Caret Scroll Anchor Mode */}
+      <div className="space-y-2 pt-2 border-t border-[var(--border-color)]/60">
+        <div className="flex justify-between items-center">
+          <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">
+            {t('caretAnchorModeLabel')}
+          </label>
+          {caretAnchorMode === 'custom' && (
+            <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/40 border border-cyan-800/30 px-2 py-0.5 rounded">
+              {caretAnchorPercent}%
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-[var(--bg-main)]/60 p-1 rounded-xl border border-[var(--border-color)]">
+          {(
+            [
+              { id: 'optimal', label: t('caretAnchorOptimal') },
+              { id: 'lower-third', label: t('caretAnchorLowerThird') },
+              { id: 'center', label: t('caretAnchorCenter') },
+              { id: 'custom', label: t('caretAnchorCustom') },
+            ] as Array<{ id: CaretAnchorMode; label: string }>
+          ).map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => setCaretAnchorMode(mode.id)}
+              className={cn(
+                'py-1.5 px-1 rounded-lg text-[10px] font-semibold uppercase transition-all text-center truncate cursor-pointer',
+                caretAnchorMode === mode.id
+                  ? 'bg-cyan-600 text-on-accent shadow'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)]/50'
+              )}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+
+        {caretAnchorMode === 'custom' && (
+          <div className="flex items-center gap-3 pt-1">
+            <span className="text-[10px] text-[var(--text-muted)] font-mono">20%</span>
+            <input
+              type="range"
+              min="20"
+              max="80"
+              value={caretAnchorPercent}
+              onChange={(e) => setCaretAnchorPercent(parseInt(e.target.value, 10))}
+              aria-label={t('caretAnchorPercentLabel')}
+              className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1.5 rounded-lg appearance-none cursor-pointer border border-[var(--border-color)]"
+            />
+            <span className="text-[10px] text-[var(--text-muted)] font-mono">80%</span>
+          </div>
+        )}
+      </div>
+
+      {/* Browser Bottom Toolbar Calibration (Mobile / GeckoView / Waterfox) */}
+      {showBrowserInsetCalibration && (
+        <div className="space-y-2 pt-2 border-t border-[var(--border-color)]/60">
+          <div className="flex justify-between items-center gap-2">
+            <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">
+              {t('browserBottomInsetTitle')}
+            </label>
+            {browserBottomInsetMode === 'manual' && (
+              <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/40 border border-cyan-800/30 px-2 py-0.5 rounded">
+                {manualBrowserBottomInsetPx} px
+              </span>
+            )}
+          </div>
+          <p className="text-[10px] text-[var(--text-muted)] leading-snug">
+            {t('browserBottomInsetDesc')}
+          </p>
+
+          <div className="grid grid-cols-2 gap-1.5 bg-[var(--bg-main)]/60 p-1 rounded-xl border border-[var(--border-color)]">
+            {(['auto', 'manual'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setBrowserBottomInsetMode(mode)}
+                className={cn(
+                  'py-1.5 px-2 rounded-lg text-[10px] font-semibold uppercase transition-all text-center cursor-pointer',
+                  browserBottomInsetMode === mode
+                    ? 'bg-cyan-600 text-on-accent shadow'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)]/50'
+                )}
+              >
+                {mode === 'auto' ? t('browserBottomInsetAuto') : t('browserBottomInsetManual')}
+              </button>
+            ))}
+          </div>
+
+          {browserBottomInsetMode === 'manual' && (
+            <>
+              <div className="grid grid-cols-4 gap-1.5 bg-[var(--bg-main)]/60 p-1 rounded-xl border border-[var(--border-color)]">
+                {[0, 48, 56, 64].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setManualBrowserBottomInsetPx(preset)}
+                    className={cn(
+                      'py-1.5 px-1 rounded-lg text-[10px] font-semibold transition-all text-center cursor-pointer',
+                      manualBrowserBottomInsetPx === preset
+                        ? 'bg-cyan-600 text-on-accent shadow'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)]/50'
+                    )}
+                  >
+                    {preset}px
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <span className="text-[10px] text-[var(--text-muted)] font-mono">0px</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="120"
+                  value={manualBrowserBottomInsetPx}
+                  onChange={(e) => setManualBrowserBottomInsetPx(parseInt(e.target.value, 10))}
+                  className="flex-1 accent-cyan-500 bg-[var(--bg-card)] h-1.5 rounded-lg appearance-none cursor-pointer border border-[var(--border-color)]"
+                />
+                <span className="text-[10px] text-[var(--text-muted)] font-mono">120px</span>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };

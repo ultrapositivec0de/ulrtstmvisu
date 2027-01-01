@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -61,7 +61,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
         className="fixed inset-0 z-[9998]"
         onClick={() => setShowTableSelector(false)}
       >
-        <motion.div
+        <m.div
           key="table-selector-popup-card"
           initial={{ opacity: 0, y: tableSelectorPos.direction === 'down' ? -10 : 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -213,7 +213,7 @@ export const TableSelectorPopup: React.FC<TableSelectorPopupProps> = React.memo(
               <Plus size={10} /> {t('tableSelectorAddBtn')}
             </button>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </AnimatePresence>
   );

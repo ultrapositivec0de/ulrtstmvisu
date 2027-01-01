@@ -1,7 +1,13 @@
 import { useCallback } from 'react';
 import { useEditorStore } from '../../store';
+import { useHistoryStore } from '../../store/historyStore';
 import { htmlToMarkdown } from '../../lib/editorSync';
+import { expandWordBounds } from '../../utils/formatUtils';
 import { isWysiwygContentEmpty } from '../../utils/editor/wysiwygDomSerializer';
+import {
+  saveAutosaveMarkdown,
+  saveVisualHtmlBackup,
+} from '../../services/editor/editorPersistence';
 
 export interface UseWysiwygSelectionActionsOptions {
   wysiwygRef: React.RefObject<HTMLDivElement | null>;
@@ -152,17 +158,7 @@ export function useWysiwygSelectionActions(options: UseWysiwygSelectionActionsOp
 
             if (node && node.nodeType === Node.TEXT_NODE) {
               const textValue = node.nodeValue || '';
-              const wordBoundaryRegex = /[\s\n.,!?;:"'()[\]{}*~`<>#_]/;
-
-              let start = offset;
-              let end = offset;
-
-              while (start > 0 && !wordBoundaryRegex.test(textValue[start - 1])) {
-                start--;
-              }
-              while (end < textValue.length && !wordBoundaryRegex.test(textValue[end])) {
-                end++;
-              }
+              const { start, end } = expandWordBounds(textValue, offset);
 
               if (start < end) {
                 range.setStart(node, start);
@@ -260,14 +256,16 @@ export function useWysiwygSelectionActions(options: UseWysiwygSelectionActionsOp
         const md = htmlToMarkdown(currentHtml);
         const currentContent = useEditorStore.getState().content;
         if (md !== currentContent) {
+          const storeState = useEditorStore.getState();
+          useHistoryStore.getState().pushTypingPreEdit({
+            content: currentContent,
+            cursorStart: storeState.selectionStart ?? undefined,
+            cursorEnd: storeState.selectionEnd ?? undefined,
+            mode: 'visual',
+          });
           lastSyncContentRef.current = md;
           setContent(md);
-          try {
-            localStorage.setItem('steem_autosave_temp', md);
-            sessionStorage.setItem('steem_autosave_temp', md);
-          } catch (e) {
-            console.debug(e);
-          }
+          saveAutosaveMarkdown(md);
           saveVisualSelection();
         }
       };
@@ -277,11 +275,7 @@ export function useWysiwygSelectionActions(options: UseWysiwygSelectionActionsOp
       } else if (onDemandSyncEnabled) {
         wysiwygLocalBackupTimeoutRef.current = setTimeout(() => {
           if (!wysiwygRef.current) return;
-          try {
-            localStorage.setItem('steem_autosave_temp_visual_html', wysiwygRef.current.innerHTML);
-          } catch (e) {
-            console.debug(e);
-          }
+          saveVisualHtmlBackup(wysiwygRef.current.innerHTML);
         }, 2500) as any;
 
         wysiwygSyncTimeoutRef.current = setTimeout(doSync, 4000) as any;
@@ -314,14 +308,16 @@ export function useWysiwygSelectionActions(options: UseWysiwygSelectionActionsOp
 
       const md = htmlToMarkdown(html);
       if (md !== storeContent) {
+        const storeState = useEditorStore.getState();
+        useHistoryStore.getState().pushTypingPreEdit({
+          content: storeContent,
+          cursorStart: storeState.selectionStart ?? undefined,
+          cursorEnd: storeState.selectionEnd ?? undefined,
+          mode: 'visual',
+        });
         lastSyncContentRef.current = md;
         setContent(md);
-        try {
-          localStorage.setItem('steem_autosave_temp', md);
-          sessionStorage.setItem('steem_autosave_temp', md);
-        } catch (e) {
-          console.debug(e);
-        }
+        saveAutosaveMarkdown(md);
         return md;
       }
     }

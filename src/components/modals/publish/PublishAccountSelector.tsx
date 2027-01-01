@@ -3,6 +3,7 @@ import { ShieldCheck, Lock, Info } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { AuthType } from '../../../types';
 import { SecurityService } from '../../../services/securityService';
+import { getModalPreloadHandlers, loadKeysModal } from '../modalLoaders';
 
 export interface PublishAccountSelectorProps {
   authType: AuthType;
@@ -112,6 +113,8 @@ export const PublishAccountSelector: React.FC<PublishAccountSelectorProps> = ({
             <div className="space-y-3 text-center py-2">
               <p className="text-xs text-[var(--text-muted)]">{t('vaultNotConfigured')}</p>
               <button
+                type="button"
+                {...getModalPreloadHandlers(loadKeysModal)}
                 onClick={() => setActiveModal('keys')}
                 className="text-xs font-bold text-cyan-400 hover:underline cursor-pointer"
               >

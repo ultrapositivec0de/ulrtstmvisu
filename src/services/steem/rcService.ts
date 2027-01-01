@@ -102,6 +102,7 @@ export async function fetchRcAccount(
 ): Promise<RcAccountRaw | null> {
   const cleanAccount = account.trim().replace(/^@/, '').toLowerCase();
   if (!cleanAccount) return null;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
 
   const cached = accountRcCache.get(cleanAccount);
   if (!forceRefresh && cached && Date.now() - cached.fetchedAt < RC_CACHE_TTL_MS) {

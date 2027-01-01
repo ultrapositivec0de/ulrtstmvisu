@@ -9,6 +9,7 @@ import {
   hasActiveWatermark,
   type WatermarkConfig,
 } from '../../services/media/imageWatermarkRenderer';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface ImageCropPreviewProps {
   file: File;
@@ -39,6 +40,7 @@ export const ImageCropPreview: React.FC<ImageCropPreviewProps> = ({
   previewImageUrl,
   alt,
 }) => {
+  const { t } = useTranslation();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
   const [dims, setDims] = useState<{ w: number; h: number }>({ w: 16, h: 9 });
@@ -355,7 +357,7 @@ export const ImageCropPreview: React.FC<ImageCropPreviewProps> = ({
                 {onChangeWatermarkScale && (
                   <button
                     type="button"
-                    aria-label="Resize watermark"
+                    aria-label={t('imgWmResizeAria')}
                     onPointerDown={(e) => startPointerDrag('wm-resize', e)}
                     className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-[var(--accent)] border border-[var(--accent-text)] cursor-nwse-resize opacity-85 group-hover:opacity-100"
                   />
